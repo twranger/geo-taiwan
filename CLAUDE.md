@@ -23,3 +23,7 @@
 
 對話串之間不能直接傳訊息。做了會影響別人的決定就寫進這一頁；合併前先把 `origin/main` 併進自己的分支再測一次。
 推到 `main` 就會直接上線（GitHub Pages），所以合併等於部署：要等使用者明確說「合併」。
+
+## 共用元件紀錄
+
+- **投影模式（2026-11-30）**：`assets/present.js` 會在每個 `section.unit` 右上角加「全螢幕」按鈕，讓單一小單元全螢幕並依螢幕寬度放大（CSS `zoom`，最多 1.7 倍，並設 `--pz-z` 變數）。新頁面只要照樣用 `section.unit` 並在 `site-nav.js` 後面引入 `present.js` 就有。區塊裡用 `vh` 訂高度的元件，全螢幕時請用 `calc((100vh - …) / var(--pz-z,1))` 修正（範例：`assets/timewalk.js` 的 `.pz-on .tw-stage`）。
