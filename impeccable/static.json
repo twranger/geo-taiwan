@@ -6,7 +6,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 687,
+    "line": 688,
     "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
@@ -16,7 +16,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 688,
+    "line": 689,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 13 more)"
   },
   {
@@ -26,7 +26,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 739,
+    "line": 740,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 10 more)"
   },
   {
@@ -36,7 +36,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 795,
+    "line": 796,
     "snippet": "1.3:1 (need 3:1) — text #000000 on #11252c (and 1 more)"
   },
   {
@@ -46,7 +46,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 800,
+    "line": 801,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #0e2026 (and 2 more)"
   },
   {
@@ -56,7 +56,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 804,
+    "line": 805,
     "snippet": "1.7:1 (need 4.5:1) — text #000000 on #31382f (and 1 more)"
   },
   {
@@ -66,7 +66,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 705,
+    "line": 706,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -76,7 +76,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 729,
+    "line": 730,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -86,7 +86,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 757,
+    "line": 758,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -96,7 +96,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 779,
+    "line": 780,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -106,7 +106,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 811,
+    "line": 812,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -137,7 +137,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 519,
+    "line": 520,
     "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
@@ -147,7 +147,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 520,
+    "line": 521,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 13 more)"
   },
   {
@@ -157,7 +157,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 570,
+    "line": 571,
     "snippet": "1.3:1 (need 3:1) — text #000000 on #11252c (and 1 more)"
   },
   {
@@ -167,7 +167,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 571,
+    "line": 572,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 3 more)"
   },
   {
@@ -177,7 +177,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 590,
+    "line": 591,
     "snippet": "1.7:1 (need 4.5:1) — text #000000 on #31382f"
   },
   {
@@ -187,7 +187,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 537,
+    "line": 538,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -197,7 +197,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 546,
+    "line": 547,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -207,7 +207,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 557,
+    "line": 558,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -217,7 +217,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 578,
+    "line": 579,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -227,7 +227,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 597,
+    "line": 598,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -237,7 +237,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 617,
+    "line": 618,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -452,7 +452,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
-    "line": 755,
+    "line": 756,
     "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
@@ -462,7 +462,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
-    "line": 756,
+    "line": 757,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 12 more)"
   },
   {
@@ -472,7 +472,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
-    "line": 809,
+    "line": 810,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 17 more)"
   },
   {
@@ -482,7 +482,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
-    "line": 771,
+    "line": 772,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -492,7 +492,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
-    "line": 800,
+    "line": 801,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -502,7 +502,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
-    "line": 823,
+    "line": 824,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -512,7 +512,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
-    "line": 841,
+    "line": 842,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -543,7 +543,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 510,
+    "line": 511,
     "snippet": "border-left: 4px + border-radius: 10px"
   },
   {
@@ -553,7 +553,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 590,
+    "line": 591,
     "snippet": "border-left: 4px + border-radius: 10px"
   },
   {
@@ -563,7 +563,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 612,
+    "line": 613,
     "snippet": "border-left: 4px + border-radius: 10px"
   },
   {
@@ -573,18 +573,8 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 701,
+    "line": 702,
     "snippet": "border-left: 4px + border-radius: 10px"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 414,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
     "antipattern": "low-contrast",
@@ -594,6 +584,16 @@
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
     "line": 415,
+    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
+    "line": 416,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 31 more)"
   },
   {
@@ -603,7 +603,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 485,
+    "line": 486,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 22 more)"
   },
   {
@@ -613,7 +613,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 510,
+    "line": 511,
     "snippet": "1.6:1 (need 4.5:1) — text #000000 on #25322e (and 5 more)"
   },
   {
@@ -623,7 +623,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 528,
+    "line": 529,
     "snippet": "1.4:1 (need 4.5:1) — text #000000 on #11272f (and 2 more)"
   },
   {
@@ -633,7 +633,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 721,
+    "line": 722,
     "snippet": "1.3:1 (need 3:1) — text #000000 on #0e2026 (and 1 more)"
   },
   {
@@ -643,7 +643,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 765,
+    "line": 766,
     "snippet": "1.2:1 (need 4.5:1) — text #e2eef0 on #ffffff"
   },
   {
@@ -653,7 +653,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 437,
+    "line": 438,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -663,7 +663,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 498,
+    "line": 499,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -673,7 +673,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 516,
+    "line": 517,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -683,7 +683,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 560,
+    "line": 561,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -693,7 +693,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 621,
+    "line": 622,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -703,7 +703,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 667,
+    "line": 668,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -713,7 +713,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 708,
+    "line": 709,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -723,7 +723,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 741,
+    "line": 742,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -733,7 +733,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 757,
+    "line": 758,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -775,7 +775,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/nmth-quest.html",
-    "line": 681,
+    "line": 682,
     "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
@@ -785,7 +785,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/nmth-quest.html",
-    "line": 682,
+    "line": 683,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 3 more)"
   },
   {
@@ -795,7 +795,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/nmth-quest.html",
-    "line": 687,
+    "line": 688,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -805,7 +805,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/nmth-quest.html",
-    "line": 689,
+    "line": 690,
     "snippet": "<div> \"gm\": children flush against bg on all sides (no inset)"
   },
   {
@@ -836,7 +836,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/prehistory.html",
-    "line": 909,
+    "line": 910,
     "snippet": "border-left: 5px + border-radius: 10px"
   },
   {
@@ -846,7 +846,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/prehistory.html",
-    "line": 854,
+    "line": 855,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 2 more)"
   },
   {
@@ -856,7 +856,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/prehistory.html",
-    "line": 863,
+    "line": 864,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -866,7 +866,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/prehistory.html",
-    "line": 891,
+    "line": 892,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -876,7 +876,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/prehistory.html",
-    "line": 896,
+    "line": 897,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -886,7 +886,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/prehistory.html",
-    "line": 914,
+    "line": 915,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -928,7 +928,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 613,
+    "line": 614,
     "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
@@ -938,7 +938,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 614,
+    "line": 615,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 10 more)"
   },
   {
@@ -948,7 +948,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 719,
+    "line": 720,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 4 more)"
   },
   {
@@ -958,7 +958,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 632,
+    "line": 633,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -968,7 +968,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 697,
+    "line": 698,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -978,7 +978,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 735,
+    "line": 736,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -988,7 +988,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 750,
+    "line": 751,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -998,7 +998,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 777,
+    "line": 778,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1008,7 +1008,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 798,
+    "line": 799,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1039,7 +1039,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 594,
+    "line": 595,
     "snippet": "border-left: 4px + border-radius: 10px"
   },
   {
@@ -1049,7 +1049,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 508,
+    "line": 509,
     "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
@@ -1059,7 +1059,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 509,
+    "line": 510,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 6 more)"
   },
   {
@@ -1069,7 +1069,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 525,
+    "line": 526,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 18 more)"
   },
   {
@@ -1079,7 +1079,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 515,
+    "line": 516,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1089,7 +1089,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 601,
+    "line": 602,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1099,7 +1099,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 617,
+    "line": 618,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1109,7 +1109,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 632,
+    "line": 633,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1140,7 +1140,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit1.html",
-    "line": 396,
+    "line": 397,
     "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
@@ -1150,7 +1150,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit1.html",
-    "line": 397,
+    "line": 398,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 7 more)"
   },
   {
@@ -1160,7 +1160,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit1.html",
-    "line": 402,
+    "line": 403,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1181,7 +1181,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1424,
+    "line": 1425,
     "snippet": "border-top: 4px + border-radius: 16px"
   },
   {
@@ -1191,7 +1191,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2243,
+    "line": 2244,
     "snippet": "border-top: 3px + border-radius: 10px"
   },
   {
@@ -1201,7 +1201,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2251,
+    "line": 2252,
     "snippet": "border-top: 3px + border-radius: 10px"
   },
   {
@@ -1211,18 +1211,8 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2259,
+    "line": 2260,
     "snippet": "border-top: 3px + border-radius: 10px"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1291,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
     "antipattern": "low-contrast",
@@ -1232,6 +1222,16 @@
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
     "line": 1292,
+    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
+    "line": 1293,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 21 more)"
   },
   {
@@ -1241,7 +1241,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1384,
+    "line": 1385,
     "snippet": "1.3:1 (need 3:1) — text #000000 on #11252c (and 1 more)"
   },
   {
@@ -1251,7 +1251,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1385,
+    "line": 1386,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 179 more)"
   },
   {
@@ -1261,7 +1261,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1387,
+    "line": 1388,
     "snippet": "1.7:1 (need 4.5:1) — text #000000 on #31382f (and 1 more)"
   },
   {
@@ -1271,7 +1271,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1400,
+    "line": 1401,
     "snippet": "1.2:1 (need 4.5:1) — text #e2eef0 on #ffffff (and 1 more)"
   },
   {
@@ -1281,7 +1281,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1447,
+    "line": 1448,
     "snippet": "1.6:1 (need 4.5:1) — text #000000 on #1f3439 (and 6 more)"
   },
   {
@@ -1291,7 +1291,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1539,
+    "line": 1540,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #0e2026 (and 62 more)"
   },
   {
@@ -1301,7 +1301,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2164,
+    "line": 2165,
     "snippet": "1.6:1 (need 4.5:1) — text #000000 on #1b3339 (and 3 more)"
   },
   {
@@ -1311,7 +1311,7 @@
     "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2477,
+    "line": 2478,
     "snippet": "4.2:1 (need 4.5:1) — text #6b7f86 on #ffffff",
     "advisory": true
   },
@@ -1322,7 +1322,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2338,
+    "line": 2339,
     "snippet": ":hover state 1.5:1 (need 4.5:1) — text #000000 on #1b3138 (and 2 more)"
   },
   {
@@ -1332,7 +1332,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1313,
+    "line": 1314,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1342,7 +1342,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1337,
+    "line": 1338,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1352,7 +1352,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1357,
+    "line": 1358,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1362,7 +1362,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1365,
+    "line": 1366,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -1372,7 +1372,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1373,
+    "line": 1374,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1382,7 +1382,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1381,
+    "line": 1382,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -1392,7 +1392,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1394,
+    "line": 1395,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1402,7 +1402,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1409,
+    "line": 1410,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -1412,7 +1412,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1416,
+    "line": 1417,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1422,17 +1422,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1456,
-    "snippet": "<div>: children flush against bg on right/left (no inset)"
-  },
-  {
-    "antipattern": "cramped-padding",
-    "name": "Cramped padding",
-    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1458,
+    "line": 1457,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1452,7 +1442,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1469,
+    "line": 1460,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1462,7 +1452,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1495,
+    "line": 1470,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1472,7 +1462,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1497,
+    "line": 1496,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1482,7 +1472,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1519,
+    "line": 1498,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1492,7 +1482,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1547,
+    "line": 1520,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1512,7 +1502,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1552,
+    "line": 1549,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1522,7 +1512,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1577,
+    "line": 1553,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1532,7 +1522,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1605,
+    "line": 1578,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1542,7 +1532,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1630,
+    "line": 1606,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1552,7 +1542,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1658,
+    "line": 1631,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1562,7 +1552,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1671,
+    "line": 1659,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1572,7 +1562,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1692,
+    "line": 1672,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1592,7 +1582,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1697,
+    "line": 1694,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1602,7 +1592,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1720,
+    "line": 1698,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1622,7 +1612,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1723,
+    "line": 1722,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1632,7 +1622,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1725,
+    "line": 1724,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1642,7 +1632,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1745,
+    "line": 1726,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1662,7 +1652,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1750,
+    "line": 1747,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1672,7 +1662,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1773,
+    "line": 1751,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1692,7 +1682,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1776,
+    "line": 1775,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1702,7 +1692,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1778,
+    "line": 1777,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1712,7 +1702,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1798,
+    "line": 1779,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1732,7 +1722,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1803,
+    "line": 1800,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1742,7 +1732,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1831,
+    "line": 1804,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1752,7 +1742,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1851,
+    "line": 1832,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1772,7 +1762,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1856,
+    "line": 1853,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1782,7 +1772,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1879,
+    "line": 1857,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1802,7 +1792,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1884,
+    "line": 1881,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1812,7 +1802,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1909,
+    "line": 1885,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1822,7 +1812,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1932,
+    "line": 1910,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1842,7 +1832,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1937,
+    "line": 1934,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1852,7 +1842,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1957,
+    "line": 1938,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1872,7 +1862,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1962,
+    "line": 1959,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1882,7 +1872,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1986,
+    "line": 1963,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1892,7 +1882,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1990,
+    "line": 1987,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1902,7 +1892,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2015,
+    "line": 1991,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1912,7 +1902,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2045,
+    "line": 2016,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1922,7 +1912,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2068,
+    "line": 2046,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1932,7 +1922,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2095,
+    "line": 2069,
     "snippet": "<div>: children flush against bg on right/left (no inset)"
   },
   {
@@ -1942,7 +1932,17 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2296,
+    "line": 2096,
+    "snippet": "<div>: children flush against bg on right/left (no inset)"
+  },
+  {
+    "antipattern": "cramped-padding",
+    "name": "Cramped padding",
+    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
+    "line": 2297,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1952,7 +1952,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2309,
+    "line": 2310,
     "snippet": "<div> \"migration-tabs\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -1962,7 +1962,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2381,
+    "line": 2382,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1972,7 +1972,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2447,
+    "line": 2448,
     "snippet": "<details>: children flush against border-top on top (no inset)"
   },
   {
@@ -1982,7 +1982,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2519,
+    "line": 2520,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -1992,7 +1992,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2541,
+    "line": 2542,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2033,7 +2033,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1061,
+    "line": 1062,
     "snippet": "border-left: 5px"
   },
   {
@@ -2043,7 +2043,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 781,
+    "line": 782,
     "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
   },
   {
@@ -2053,7 +2053,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 782,
+    "line": 783,
     "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 28 more)"
   },
   {
@@ -2063,7 +2063,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 858,
+    "line": 859,
     "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 2 more)"
   },
   {
@@ -2073,7 +2073,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 807,
+    "line": 808,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2083,7 +2083,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 821,
+    "line": 822,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2093,7 +2093,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 829,
+    "line": 830,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2103,7 +2103,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 838,
+    "line": 839,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2113,7 +2113,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 846,
+    "line": 847,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2123,7 +2123,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 856,
+    "line": 857,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2133,7 +2133,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 866,
+    "line": 867,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2143,7 +2143,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 880,
+    "line": 881,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2153,7 +2153,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 886,
+    "line": 887,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2163,7 +2163,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 910,
+    "line": 911,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2173,7 +2173,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 932,
+    "line": 933,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2183,7 +2183,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 944,
+    "line": 945,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2193,7 +2193,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 953,
+    "line": 954,
     "snippet": "<div> \"lmbox\": children flush against border on all sides (no inset)"
   },
   {
@@ -2203,7 +2203,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 968,
+    "line": 969,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2213,7 +2213,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 976,
+    "line": 977,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2223,7 +2223,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 985,
+    "line": 986,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2233,7 +2233,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 994,
+    "line": 995,
     "snippet": "<div> \"deerbox\": children flush against border on all sides (no inset)"
   },
   {
@@ -2243,7 +2243,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1007,
+    "line": 1008,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2253,7 +2253,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1021,
+    "line": 1022,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2263,7 +2263,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1031,
+    "line": 1032,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2273,7 +2273,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1069,
+    "line": 1070,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2304,7 +2304,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/assets/timewalk.js",
-    "line": 145,
+    "line": 146,
     "snippet": "border-left:5px solid #b8862b"
   }
 ]

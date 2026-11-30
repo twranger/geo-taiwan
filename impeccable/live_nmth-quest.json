@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "antipattern": "text-occlusion",
+    "name": "Text occluded by an overlapping element",
+    "description": "Text is painted under an opaque element or a second text run, so part of it cannot be read. A decorative box, a stacked layer, or an inline element with leaked padding lands on the words instead of beside them. Give overlapping layers room, or move the text out from under the layer above it.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://geo.twranger.com/nmth-quest.html",
+    "line": 0,
+    "snippet": "button \"全螢幕\" is 50% covered by an opaque element (button.pz-btn)",
+    "selector": "#gmFs"
+  }
+]
