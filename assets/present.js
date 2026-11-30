@@ -13,6 +13,7 @@ section.unit:fullscreen{overflow:auto;background:var(--paper,#eef2f1);padding:48
 section.unit:fullscreen::backdrop{background:var(--paper,#eef2f1)}
 section.unit.pz-on .pz-btn{position:fixed;top:10px;right:14px;background:var(--ink,#123);color:var(--paper,#fff);border-color:var(--ink,#123)}
 body.pz-lock{overflow:hidden}
+.pz-on .pz-split,:fullscreen .pz-split{grid-template-columns:minmax(0,1fr)!important}
 .pz-nav{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:12px;background:var(--surface,#fff);border:1px solid var(--line,#ccd);border-radius:999px;padding:4px 6px}
 .pz-nav[hidden]{display:none}
 section.unit.pz-on.pz-paged,section.unit.pz-paged:fullscreen{padding-bottom:72px!important}
@@ -33,13 +34,17 @@ const wrapOf=sec=>sec.querySelector(':scope > .wrap')||sec.firstElementChild;
 let fitting=false,ro=null,raf=0,pages=null,pg=0,nav=null,baseZ=1,ANC=[];
 const ATOM='.duo,.mapbox,.tw-stage,svg,canvas,figure,tr,p,h1,h2,h3,h4,li,.tabs,.qbox,label,button,.tw-gal,.tw-guess,.tw-clues,.pw-law,.pw-tl,.unit-head,.tw-acts,.tw-task';
 const hide=(el,on)=>{if(on){if(!el.dataset.pzHid){el.dataset.pzHid='1';el.dataset.pzDisp=el.style.display;el.style.display='none'}}else if(el.dataset.pzHid){el.style.display=el.dataset.pzDisp||'';delete el.dataset.pzHid;delete el.dataset.pzDisp}};
-function unhideAll(w){w.querySelectorAll('[data-pz-hid]').forEach(e=>hide(e,false))}
+function unhideAll(w){w.querySelectorAll('[data-pz-hid]').forEach(e=>hide(e,false));w.querySelectorAll('.pz-split').forEach(e=>e.classList.remove('pz-split'))}
 /* 把小單元切成幾個「頁面」：每頁剛好放進螢幕，不用捲動 */
-function units(w,lim){
+function units(w,lim,hard){
   const out=[];
   const walk=el=>{for(const c of el.children){
     if(/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(c.tagName))continue;
-    const r=c.getBoundingClientRect();if(!r.height)continue;
+    let r=c.getBoundingClientRect();if(!r.height)continue;
+    if(r.height*.75>hard&&c.children.length>1&&getComputedStyle(c).display==='grid'){
+      c.classList.add('pz-split');
+      if([...c.children].every(k=>k.getBoundingClientRect().height<=r.height)){walk(c);continue}
+      c.classList.remove('pz-split');r=c.getBoundingClientRect()}
     if(r.height>lim&&c.children.length>1&&!c.matches(ATOM))walk(c);else out.push(c)}};
   walk(w);return out;
 }
@@ -54,7 +59,7 @@ function show(i){
   pages.forEach((P,k)=>P.forEach(e=>hide(e,k!==i)));
   ANC.forEach(a=>hide(a,!pages[i].some(u=>a.contains(u))));
   pages[i].forEach(e=>{if(e.tagName==='TR'){const th=e.closest('table')&&e.closest('table').tHead;if(th)hide(th,false)}});
-  {const w=wrapOf(cur);setZ(cur,w,baseZ);const av=window.innerHeight-48-72-6,h=w.getBoundingClientRect().height;if(h>av)setZ(cur,w,Math.max(Math.min(baseZ,.75),baseZ*av/h))}
+  {const w=wrapOf(cur);setZ(cur,w,baseZ);const av=window.innerHeight-48-72-6,h=w.getBoundingClientRect().height;if(h>av)setZ(cur,w,Math.max(Math.min(baseZ,window.innerHeight<800?.65:.75),baseZ*av/h))}
   const n=navBar(cur);n.hidden=pages.length<2;cur.classList.toggle('pz-paged',pages.length>1);n.querySelector('span').textContent=`第 ${i+1} / ${pages.length} 頁`;
   n.querySelector('[data-d="-1"]').disabled=i===0;n.querySelector('[data-d="1"]').disabled=i===pages.length-1;
   cur.scrollTop=0;window.dispatchEvent(new Event('resize'));
@@ -72,7 +77,7 @@ function fit(sec){
   if(z>=.9){setZ(sec,w,Math.min(z,maxZ));pages=[[...w.children]];pg=0;const n=navBar(sec);n.hidden=true;sec.classList.remove('pz-paged');requestAnimationFrame(()=>requestAnimationFrame(()=>{fitting=false}));return}
   // 2) 放不下：分頁
   availH-=60;w.style.zoom=1;
-  const U=units(w,availH/.95);
+  const U=units(w,availH/.95,availH);
   const R=U.map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom]});
   const top0=w.getBoundingClientRect().top;
   const tallest=Math.max(...R.map(([t,b])=>b-t));
