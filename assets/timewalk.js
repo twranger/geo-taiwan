@@ -105,7 +105,7 @@ const css=`
 .tw-prog{height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:0 0 12px}
 .tw-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9b949,#c0392b);transition:width .5s}
 .tw-stage{position:relative;height:min(72vh,680px);min-height:420px;background:#14110c;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--shadow)}
-.pz-on .tw-stage{height:calc((100vh - 150px) / var(--pz-z,1));min-height:0}
+.pz-on .tw-stage{height:560px;min-height:0}
 .tw-stage.tw-full{position:fixed;inset:0;height:auto;z-index:9999;border-radius:0}
 .tw-stage:fullscreen{height:100%;border-radius:0}
 .tw-layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;cursor:grab}

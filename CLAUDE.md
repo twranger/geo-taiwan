@@ -26,4 +26,4 @@
 
 ## 共用元件紀錄
 
-- **投影模式（2026-11-30）**：`assets/present.js` 會在每個 `section.unit` 右上角加「全螢幕」按鈕，讓單一小單元全螢幕並依螢幕寬度放大（CSS `zoom`，最多 1.7 倍，並設 `--pz-z` 變數）。新頁面只要照樣用 `section.unit` 並在 `site-nav.js` 後面引入 `present.js` 就有。區塊裡用 `vh` 訂高度的元件，全螢幕時請用 `calc((100vh - …) / var(--pz-z,1))` 修正（範例：`assets/timewalk.js` 的 `.pz-on .tw-stage`）。
+- **投影模式（2026-11-30）**：`assets/present.js` 會在每個 `section.unit` 右上角加「全螢幕」按鈕。全螢幕時自動縮放（CSS `zoom`，並設 `--pz-z` 變數），讓整個小單元剛好放進螢幕、不用捲動；內容太長時自動分成幾頁，下方有「上一頁／下一頁」（簡報筆的 PageUp/PageDown 也可以）。分頁時，`.duo`、`.mapbox`、`.tabs`、`p`、`ul` 等不會被切開（清單在 `present.js` 的 `ATOM`）。新頁面只要照樣用 `section.unit` 並在 `site-nav.js` 後面引入 `present.js` 就有。全螢幕時不要用 `vh` 訂元件高度（會和自動縮放互相影響），改用固定高度，例如 `assets/timewalk.js` 的 `.pz-on .tw-stage{height:560px}`。
