@@ -105,6 +105,7 @@ const css=`
 .tw-prog{height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:0 0 12px}
 .tw-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9b949,#c0392b);transition:width .5s}
 .tw-stage{position:relative;height:min(72vh,680px);min-height:420px;background:#14110c;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--shadow)}
+.pz-on .tw-stage{height:calc((100vh - 150px) / var(--pz-z,1));min-height:0}
 .tw-stage.tw-full{position:fixed;inset:0;height:auto;z-index:9999;border-radius:0}
 .tw-stage:fullscreen{height:100%;border-radius:0}
 .tw-layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;cursor:grab}
@@ -354,8 +355,9 @@ function go(i){
 }
 function clampV(){
   const W=stage.clientWidth,H=stage.clientHeight,a=ACTS[cur],w=a.w*view.z,h=a.h*view.z;
-  view.x=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,view.x));
-  view.y=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,view.y));
+  const open=card&&card.classList.contains('on'),ex=open&&W>760?Math.min(400,W-24)+12:0,ey=open&&W<=760?H*.58:0;
+  view.x=w<=W-ex?(W-ex-w)/2:Math.min(0,Math.max(W-ex-w,view.x));
+  view.y=h<=H-ey?(H-ey-h)/2:Math.min(0,Math.max(H-ey-h,view.y));
 }
 function apply(anim){
   clampV();
@@ -544,7 +546,7 @@ function renderRot(){
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{deg+=+b.dataset.r;upd()});
   if(done){deg=90}upd();
 }
-function closeCard(){card.classList.remove('on');openId=null;layer.querySelectorAll('.tw-hs.cur').forEach(b=>b.classList.remove('cur'))}
+function closeCard(){card.classList.remove('on');apply(true);openId=null;layer.querySelectorAll('.tw-hs.cur').forEach(b=>b.classList.remove('cur'))}
 function markTasks(){const a=ACTS[cur],s=SAVE[a.key];taskEl.querySelector('.tw-cnt').textContent=a.tasks.filter(t=>s.seen.includes(t.a)).length+' / '+a.tasks.length;taskEl.querySelectorAll('li').forEach(li=>li.classList.toggle('ok',s.seen.includes(li.dataset.a)))}
 function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),2200)}
 function chime(){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(660,AC.currentTime);o.frequency.setValueAtTime(990,AC.currentTime+.12);g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.5);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.5)}
