@@ -1,6 +1,6 @@
 # 網站製作規範（twranger 全部網站共用）
 
-**版本 2 ・ 2026-11-26**　　適用：twranger.com 底下所有網站，任何 AI 對話串或人來改都一樣。
+**版本 3 ・ 2026-12-01**　　適用：twranger.com 底下所有網站，任何 AI 對話串或人來改都一樣。
 
 這份是「通用規則」。各專案自己的設計（色票、字體、版面）寫在該專案的 `DESIGN.md`，
 專案的檔案分工與指令寫在 `CLAUDE.md`。三份有衝突時：專案的 `DESIGN.md` ＞ 這一份 ＞ 你的習慣。
@@ -116,9 +116,9 @@
 
 ## 9. 參考工具（做設計工作前先查有沒有新版）
 
-| 工具 | 用途 | 2026-11-26 查到的版本 |
+| 工具 | 用途 | 2026-12-01 查到的版本 |
 |---|---|---|
-| [Impeccable](https://github.com/pbakaus/impeccable) | 掃出 AI 味、對比、小字等問題：`npx impeccable@latest detect`；上線基本功清單：`npx impeccable@latest foundations` | 4.11.1（這個月從 4.9 更新到 4.11，更新很頻繁） |
+| [Impeccable](https://github.com/pbakaus/impeccable) | 掃出 AI 味、對比、小字等問題：`npx impeccable@latest detect`；上線基本功清單：`npx impeccable@latest foundations` | 4.12.1（11 月從 4.9 更新到 4.12，更新很頻繁；4.12.1 的檢查規則清單和 4.11.1 相同） |
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 依產品類型查配色、字體、UX 準則 | 2.2.3（1 月後沒有新版） |
 | [Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md) | 參考知名產品的設計規格寫法：`npx getdesign@latest add <名稱>` | getdesign 0.6.26（10 月後沒有新版） |
 | Framelink Figma MCP | 有 Figma 設計稿時，讓 AI 直接讀版面資料照稿實作 | 有設計稿時再設定 |
@@ -129,5 +129,6 @@
 
 ## 版本紀錄
 
+- **版本 3（2026-12-01）**：只更新第 9 節的工具版本表：Impeccable 4.11.1 → 4.12.1（用 `detect --list-rules` 比對，62 條檢查規則沒有增減或改寫），另外兩個工具沒有新版。規則條文沒有改。
 - **版本 2（2026-11-26）**：改成全部網站共用。依 Impeccable 4.11 新增：標題上方小標籤一律不做、不用 emoji 當圖示、幽靈卡片、硬邊陰影、條紋格線背景、等寬字裝科技感、瀏覽器預設樣式要顧、五種狀態、少用彈出視窗；新增第 5 節「上線基本功」。新增「東西多的時候」「第一次開站下載量」「部署要使用者同意」「量不到的數字不要報」。
 - **版本 1（2026-11-11）**：海佃溪遊記專案內的 `DESIGN.md`／`CLAUDE.md`：互動十條、通用設計、操作效率、檔案分工。
