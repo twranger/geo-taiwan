@@ -77,3 +77,10 @@ await page.route(/d3\.min\.js/, r => r.fulfill({ body: fs.readFileSync('d3.min.j
 ## 共用工具改動紀錄
 
 - 2026-12-03：`railSpy()` 改成照段落列連結找目標（原本只找 `section.unit`）。
+
+## 第五到七章（2026-12-03，分支 `claude/project-thread-rb9tkn`）
+
+- 第五章 `#ch5`：`#luermen`（領航員挑戰，程式 `ch5.js`）→ `#siege`（圍城九個月：時間軸、示意地圖、鄭軍人數說法）→ `#treaty`（上半「1662 年，打開真正的條約」分類互動 `ch5-treaty.js`，原本是 main 上的 `assets/treaty.js`；下半「說好的事，做到了嗎？」在 `ch5.js`）。
+- 第六章 `#ch6`：`#words`（好多種叫法＋寫一句話）→ `#legend` → `#sources`（加了「鄭軍到底有幾個人？」）→ `#timewalk`。程式 `ch6.js`；史料實境仍是 `assets/timewalk.js`。
+- 第七章 `#ch7`：`#taijiang`（`old-taijiang.js` 沒有改）→ `#renames`（一個地方換了幾個名字）→ `#names`（拿掉和 `tuntian.html` 重複的「鄭氏軍隊屯墾」分頁，改成連到兵營頁）。程式 `ch7.js`。
+- 合併 main 時，main 上的「一船一船的鹿皮去哪裡了？」（`#deerskin`、`assets/deerskin.js`）先放在第四章 `#deer` 和 `#trade` 中間，第三、四章的對話串可以再調整位置。段落列只列章，所以 main 上加的「打開條約」「鹿皮去哪裡」兩個段落列連結沒有留。
