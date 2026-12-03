@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西班牙人在北臺灣｜海佃地圖</title>
+<meta name="description" content="1626 到 1642 年，西班牙人在雞籠、淡水待了 16 年。他們為什麼來？巴賽人怎麼看他們？一座島為什麼有六個名字？1642 年該投降還是打到底？用史料和古地圖一起討論。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/spanish-north/spanish.css?v=1">
+<link rel="stylesheet" href="assets/site-nav.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=5">
+<nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
+<script src="assets/site-nav.js?v=5" defer></script>
+<script src="assets/present.js?v=4" defer></script>
+<script src="assets/spanish-north/spanish.js?v=1" defer></script>
+
+<header class="top">
+  <div class="wrap">
+    <h1>西班牙人在北臺灣</h1>
+    <p class="lede">1626 年到 1642 年，西班牙人在雞籠（今天的基隆）和淡水待了 16 年。這段時間不長，可是留下很多問題可以想：他們為什麼來？住在那裡的巴賽人怎麼看他們？最後為什麼投降？</p>
+  </div>
+</header>
+
+<nav class="rail" aria-label="段落">
+  <div class="wrap">
+    <a href="#why">為什麼要來</a>
+    <a href="#names">一座島，六個名字</a>
+    <a href="#maps">三張古地圖</a>
+    <a href="#basay">巴賽人站哪邊</a>
+    <a href="#mission">傳教士和教堂</a>
+    <a href="#surrender">投降，還是打到底</a>
+    <a href="#more">還有更多</a>
+  </div>
+</nav>
+
+<main>
+<section class="unit" id="why">
+  <div class="wrap">
+    <div class="unit-head">
+    <h2>西班牙人為什麼要從馬尼拉跑來雞籠？</h2>
+    <p class="sub">西班牙人在菲律賓的馬尼拉已經住了 50 多年。1626 年，他們派船北上，到臺灣北部蓋城堡。先猜猜看原因，再看史料怎麼說。</p>
+    </div>
+    <div class="cols">
+      <fieldset class="pick" id="whyPick">
+        <legend>你覺得是哪些原因？（可以選很多個）</legend>
+        <label><input type="checkbox" value="trade"> 想做生意：用美洲的白銀買中國的絲綢</label>
+        <label><input type="checkbox" value="dutch"> 荷蘭人在大員，擋到他們的商船</label>
+        <label><input type="checkbox" value="faith"> 想去中國、日本傳天主教</label>
+        <label><input type="checkbox" value="farm"> 想找土地種田、養活自己</label>
+        <button type="button" class="bigbtn" id="whyGo">看看史料怎麼說</button>
+      </fieldset>
+      <div id="whyOut" aria-live="polite">
+        <p class="think">選好以後按「看看史料怎麼說」，這裡會出現每一個原因的史料紀錄。</p>
+      </div>
+    </div>
+
+    <ol class="tl" aria-label="西班牙人在北臺灣的 16 年">
+      <li><span class="y">1626 年 5 月</span><span>西班牙艦隊沿著臺灣東岸北上，先到三貂角，再進入雞籠港。5 月 16 日在港口裡的小島（今天的和平島）舉行占領典禮，開始蓋聖薩爾瓦多城。<span class="s">史料紀錄｜出處：維基百科〈臺灣西班牙統治時期〉〈諸聖教堂 (和平島)〉</span></span></li>
+      <li><span class="y">1626 年</span><span>剛到的時候，附近村社的原住民不肯賣食物給他們，補給船又沒來。不少人生病、餓死，活下來的人吃狗和老鼠，直到漢人商人運糧食來賣。<span class="s">史料紀錄｜出處：維基百科〈臺灣西班牙統治時期〉</span></span></li>
+      <li><span class="y">1628 年</span><span>在淡水蓋聖多明哥城。<span class="s">史料紀錄｜出處：維基百科〈西治臺灣歷史年表〉。英文維基百科寫 1629 年，年份有兩種說法</span></span></li>
+      <li><span class="y">1632 年</span><span>派 80 個士兵沿淡水河、基隆河走進臺北盆地，找出雞籠和淡水之間的陸路。<span class="s">史料紀錄｜出處：維基百科〈臺灣西班牙統治時期〉</span></span></li>
+      <li><span class="y">1637 年</span><span>馬尼拉沒錢了，總督下令拆掉淡水的城，雞籠只留一百多個士兵。<span class="s">史料紀錄｜出處：維基百科〈雞籠之戰〉</span></span></li>
+      <li><span class="y">1641 年 8 月</span><span>荷蘭人第一次北上，勸西班牙人投降，被拒絕後回去。<span class="s">史料紀錄｜出處：維基百科〈第一次聖薩爾瓦多城戰役〉</span></span></li>
+      <li><span class="y">1642 年 8 月</span><span>荷蘭人再來，打了 6 天，西班牙人投降，離開臺灣。往下看「投降，還是打到底」。<span class="s">史料紀錄｜出處：英文維基百科〈Battle of San Salvador (1642)〉，引 Borao 2009</span></span></li>
+    </ol>
+    <p class="src-line">出處網址：<a href="https://zh.wikipedia.org/zh-tw/臺灣西班牙統治時期" target="_blank" rel="noopener">維基百科〈臺灣西班牙統治時期〉</a>、<a href="https://zh.wikipedia.org/zh-tw/西治臺灣歷史年表" target="_blank" rel="noopener">〈西治臺灣歷史年表〉</a>、<a href="https://zh.wikipedia.org/zh-tw/雞籠之戰" target="_blank" rel="noopener">〈雞籠之戰〉</a>、<a href="https://zh.wikipedia.org/zh-tw/第一次聖薩爾瓦多城戰役" target="_blank" rel="noopener">〈第一次聖薩爾瓦多城戰役〉</a>、<a href="https://zh.wikipedia.org/zh-tw/諸聖教堂_(和平島)" target="_blank" rel="noopener">〈諸聖教堂 (和平島)〉</a>、<a href="https://en.wikipedia.org/wiki/Spanish_Formosa" target="_blank" rel="noopener">英文維基百科〈Spanish Formosa〉</a>、<a href="https://en.wikipedia.org/wiki/Battle_of_San_Salvador_(1642)" target="_blank" rel="noopener">〈Battle of San Salvador (1642)〉</a></p>
+  </div>
+</section>
+
+<section class="unit" id="names">
+  <div class="wrap">
+    <div class="unit-head">
+    <h2>一座島，六個名字</h2>
+    <p class="sub">基隆港口有一座小島，西班牙人的城堡就蓋在上面。四百年來，不同的人給它取了不同的名字。點一個名字，看看是誰取的、想說什麼。</p>
+    </div>
+    <div class="duo">
+      <div class="name-btns" id="nameList" role="group" aria-label="選一個名字">
+        <button type="button" data-n="tuman" aria-pressed="false"><b>Tuman</b><span>巴賽人</span></button>
+        <button type="button" data-n="big" aria-pressed="false"><b>大雞籠嶼</b><span>漢人航海的人</span></button>
+        <button type="button" data-n="ss" aria-pressed="false"><b>聖薩爾瓦多島</b><span>西班牙人，1626 年</span></button>
+        <button type="button" data-n="kelang" aria-pressed="false"><b>Kelang 小島</b><span>荷蘭人，1654 年的地圖</span></button>
+        <button type="button" data-n="sheliao" aria-pressed="false"><b>社寮島</b><span>1870 年代</span></button>
+        <button type="button" data-n="heping" aria-pressed="false"><b>和平島</b><span>二次大戰以後到今天</span></button>
+      </div>
+      <article class="panel pad name-card" id="nameCard" aria-live="polite">
+        <p class="think">選左邊的一個名字。</p>
+      </article>
+    </div>
+    <div class="think">
+      <p><b>想一想：</b>六個名字裡，今天的地圖上還看得到哪幾個？最早住在島上的巴賽人取的名字，為什麼大部分的人都沒聽過？</p>
+    </div>
+    <p class="src-line">出處：<a href="https://zh.wikipedia.org/zh-tw/和平島" target="_blank" rel="noopener">維基百科〈和平島〉</a>、<a href="https://zh.wikipedia.org/zh-tw/臺灣西班牙統治時期" target="_blank" rel="noopener">〈臺灣西班牙統治時期〉</a>、<a href="https://zh.wikipedia.org/zh-tw/大臺北古地圖" target="_blank" rel="noopener">〈大臺北古地圖〉</a>、<a href="https://zh.wikipedia.org/zh-tw/基隆市" target="_blank" rel="noopener">〈基隆市〉</a></p>
+  </div>
+</section>
+
+<section class="unit" id="maps">
+  <div class="wrap">
+    <div class="unit-head">
+    <h2>三張古地圖：畫的人最想知道什麼？</h2>
+    <p class="sub">下面三張都是 17 世紀的人親手畫的，現在收藏在西班牙和荷蘭的檔案館。同一個地方，西班牙人和荷蘭人畫出來很不一樣。看看每張圖畫了什麼、沒畫什麼。</p>
+    </div>
+    <div class="tabs maps-box">
+    <div class="pills maptabs" id="mapTabs" role="tablist" aria-label="選一張地圖">
+      <button type="button" role="tab" id="tab-m1626" aria-controls="m1626" aria-selected="true">1626 年・西班牙人畫的</button>
+      <button type="button" role="tab" id="tab-m1630" aria-controls="m1630" aria-selected="false" tabindex="-1">約 1630 年・荷蘭人畫的</button>
+      <button type="button" role="tab" id="tab-m1654" aria-controls="m1654" aria-selected="false" tabindex="-1">約 1654 年・荷蘭人畫的</button>
+    </div>
+
+    <div class="mapview" id="m1626" role="tabpanel" aria-labelledby="tab-m1626">
+      <figure class="oldmap">
+        <span class="frame tall"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Map_of_the_Spanish_Port_in_Jilong%2C_Taiwan%2C_1626.jpg/500px-Map_of_the_Spanish_Port_in_Jilong%2C_Taiwan%2C_1626.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Map_of_the_Spanish_Port_in_Jilong%2C_Taiwan%2C_1626.jpg/500px-Map_of_the_Spanish_Port_in_Jilong%2C_Taiwan%2C_1626.jpg 500w, https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Map_of_the_Spanish_Port_in_Jilong%2C_Taiwan%2C_1626.jpg/960px-Map_of_the_Spanish_Port_in_Jilong%2C_Taiwan%2C_1626.jpg 960w" sizes="(max-width:900px) 92vw, 500px" width="500" height="695" loading="lazy" alt="1626 年西班牙人畫的雞籠港地圖：港灣裡畫了幾艘大帆船，岸邊和小島上有紅色的房子，下方是一大片咖啡色的山。"></span>
+        <figcaption>〈西班牙人在美麗島的港口〉，1626 年，Pedro de Vera 畫。西班牙塞維亞「印度群島總檔案館」收藏。公有領域。<a class="zoom" href="https://commons.wikimedia.org/wiki/File:Map_of_the_Spanish_Port_in_Jilong,_Taiwan,_1626.jpg" target="_blank" rel="noopener">看大圖和出處</a></figcaption>
+      </figure>
+      <div class="panel pad map-info">
+        <h3>西班牙人剛到雞籠時畫的</h3>
+        <p class="orig">Descripción del puerto de los españoles en Ysla Hermosa</p>
+        <p>圖名的意思是「西班牙人在美麗島的港口」<span class="tag">本站翻譯</span>。這張圖是西班牙人占領雞籠那一年畫的。</p>
+        <h4>找找看</h4>
+        <ul>
+          <li>港灣裡有幾艘大帆船？</li>
+          <li>找到「MONTES GRANDES DE MUCHA MADERA」，意思是「有很多木材的大山」<span class="tag">本站翻譯</span>。蓋城堡、修船都要木頭。</li>
+          <li>港口入口旁邊有一段小字，寫的是水有多深。船要知道水深，才不會撞到海底。</li>
+        </ul>
+        <p class="think"><b>想一想：</b>畫這張圖的人最在意船、港口和木材。如果換巴賽人來畫自己的家，會畫什麼？</p>
+      </div>
+    </div>
+
+    <div class="mapview" id="m1630" role="tabpanel" aria-labelledby="tab-m1630" hidden>
+      <figure class="oldmap">
+        <span class="frame"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/AMH-7131-NA_Map_of_Spanish_fort_at_Tamsui%2C_later_in_hands_of_the_VOC.jpg/960px-AMH-7131-NA_Map_of_Spanish_fort_at_Tamsui%2C_later_in_hands_of_the_VOC.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/AMH-7131-NA_Map_of_Spanish_fort_at_Tamsui%2C_later_in_hands_of_the_VOC.jpg/960px-AMH-7131-NA_Map_of_Spanish_fort_at_Tamsui%2C_later_in_hands_of_the_VOC.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/AMH-7131-NA_Map_of_Spanish_fort_at_Tamsui%2C_later_in_hands_of_the_VOC.jpg/1280px-AMH-7131-NA_Map_of_Spanish_fort_at_Tamsui%2C_later_in_hands_of_the_VOC.jpg 1280w" sizes="(max-width:900px) 92vw, 640px" width="960" height="674" loading="lazy" alt="約 1630 年荷蘭人畫的航海圖：整張紙上畫滿放射狀的方位線，只有一條細長的海岸線，兩端各畫了一座小城堡，陸地裡面是空白的。"></span>
+        <figcaption>約 1630 年，作者不詳。荷蘭國家檔案館收藏（編號 VELH0141）。公有領域。<a class="zoom" href="https://commons.wikimedia.org/wiki/File:AMH-7131-NA_Map_of_Spanish_fort_at_Tamsui,_later_in_hands_of_the_VOC.jpg" target="_blank" rel="noopener">看大圖和出處</a></figcaption>
+      </figure>
+      <div class="panel pad map-info">
+        <h3>荷蘭人畫的「敵人」</h3>
+        <p class="orig">Caerte van des vijants gelegentheijt op Quelang ende Tangswij op het noorteijnde van Isla Formosa</p>
+        <p>荷蘭文圖名的意思是「福爾摩沙島北端，敵人在雞籠和淡水的情況圖」<span class="tag">本站翻譯</span>。這裡的「敵人」，指的就是西班牙人。</p>
+        <h4>找找看</h4>
+        <ul>
+          <li>整張紙上最多的是什麼？（從一個點往外放射的直線，是航海時用來找方向的線。）</li>
+          <li>陸地只畫了哪一部分？裡面有沒有畫村社或人？</li>
+          <li>海岸線兩端各有一座小城堡，就是西班牙人在雞籠和淡水的城。</li>
+        </ul>
+        <p class="think"><b>想一想：</b>荷蘭人只想知道怎麼開船過去、城堡在哪裡。這張圖是用來做什麼的？</p>
+      </div>
+    </div>
+
+    <div class="mapview" id="m1654" role="tabpanel" aria-labelledby="tab-m1654" hidden>
+      <figure class="oldmap">
+        <span class="frame"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/AMH-4602-NA_Map_of_Tamsuy_and_Kelang.jpg/960px-AMH-4602-NA_Map_of_Tamsuy_and_Kelang.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/AMH-4602-NA_Map_of_Tamsuy_and_Kelang.jpg/960px-AMH-4602-NA_Map_of_Tamsuy_and_Kelang.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/AMH-4602-NA_Map_of_Tamsuy_and_Kelang.jpg/1280px-AMH-4602-NA_Map_of_Tamsuy_and_Kelang.jpg 1280w" sizes="(max-width:900px) 92vw, 640px" width="960" height="745" loading="lazy" alt="約 1654 年荷蘭人畫的淡水和雞籠地圖：畫滿山、河、田地和一群群小房子，左下角是雞籠的小島，右下角是淡水河口，左上角有一張編號的地名表。"></span>
+        <figcaption>約 1654 年，荷蘭國家檔案館收藏（編號 VEL1127）。公有領域。<a class="zoom" href="https://commons.wikimedia.org/wiki/File:AMH-4602-NA_Map_of_Tamsuy_and_Kelang.jpg" target="_blank" rel="noopener">看大圖和出處</a></figcaption>
+      </figure>
+      <div class="panel pad map-info">
+        <h3>荷蘭人管了 12 年以後畫的</h3>
+        <p class="orig">Kaartje van Tamsuy en omleggende dorpen, zoo mede het eilandje Kelang</p>
+        <p>中文通常譯成〈淡水與其附近村社暨雞籠島略圖〉，也有人叫它「大臺北古地圖」。這是目前知道最早畫出臺北盆地的地圖。</p>
+        <h4>找找看</h4>
+        <ul>
+          <li>這張圖的方向和今天的地圖不一樣：左下角的大島是和平島，右下角是淡水河口。</li>
+          <li>沿著河邊有一群群小房子，是原住民的村社。研究的人對照出來，有唭哩岸、社子、劍潭、大直、內湖、汐止、松山一帶的村社。</li>
+          <li>左上角有一張編號的表，寫著每個地方的名字。</li>
+        </ul>
+        <p class="think"><b>想一想：</b>和 1630 年那張比，這張多畫了很多村社和田。荷蘭人為什麼開始想知道這些？（提示：要向村社收稅、找人做事，就要先知道人住在哪裡。）</p>
+      </div>
+    </div>
+    </div>
+    <p class="src-line">出處：<a href="https://commons.wikimedia.org/wiki/File:Map_of_the_Spanish_Port_in_Jilong,_Taiwan,_1626.jpg" target="_blank" rel="noopener">維基共享資源（1626 年西班牙地圖，原件在印度群島總檔案館 MP Filipinas 6）</a>、<a href="https://www.atlasofmutualheritage.nl/en/id/2240" target="_blank" rel="noopener">Atlas of Mutual Heritage（約 1630 年荷蘭地圖）</a>、<a href="https://www.atlasofmutualheritage.nl/en/id/2241" target="_blank" rel="noopener">Atlas of Mutual Heritage（約 1654 年荷蘭地圖）</a>、<a href="https://zh.wikipedia.org/zh-tw/大臺北古地圖" target="_blank" rel="noopener">維基百科〈大臺北古地圖〉</a>（引翁佳音 1998《大臺北古地圖考釋》）。圖片直接從維基共享資源載入。</p>
+  </div>
+</section>
+
+<section class="unit" id="basay">
+  <div class="wrap">
+    <div class="unit-head">
+    <h2>巴賽人：北臺灣的生意人，站在哪一邊？</h2>
+    <p class="sub">西班牙人來以前，基隆、金山、貢寮一帶的海邊就住著巴賽人（也叫馬賽人）。他們和大部分原住民不一樣，主要不是靠種田、打獵過生活。</p>
+    </div>
+    <div class="cols">
+      <div class="panel pad txt">
+        <h3>巴賽人怎麼過生活</h3>
+        <p>巴賽人很會划船、做買賣。他們替別的村社做弓箭、刀斧、縫衣服，甚至蓋房子，再換回稻米。也把硫磺、金子、鹿皮賣給中國和日本的商人。</p>
+        <p>因為他們到處做生意，巴賽話成了北臺灣不同族群溝通用的語言。</p>
+        <p>西班牙人和漢人來了以後，巴賽人也學會用白銀。原本結婚送的聘禮是瑪瑙、衣服、陶甕，後來很多人改送西班牙的銀幣。</p>
+        <p class="src-line">史料紀錄｜出處：<a href="https://zh.wikipedia.org/zh-tw/臺灣西班牙統治時期" target="_blank" rel="noopener">維基百科〈臺灣西班牙統治時期〉</a>、<a href="https://zh.wikipedia.org/zh-tw/巴賽族" target="_blank" rel="noopener">〈巴賽族〉</a>；<a href="https://file.moc.gov.tw/001/Upload/497/relfile/11903/187565/a626a9f2-a115-40c5-a323-7c240c874c5f.pdf" target="_blank" rel="noopener">梁廷毓 2023〈臺灣北部沿海地帶的原漢互動記憶之口述調查〉</a>（整理翁佳音、康培德、陳宗仁等人的研究）</p>
+      </div>
+      <div>
+        <h3>下面四筆紀錄，原住民站在哪一邊？</h3>
+        <p class="key" aria-hidden="true">
+          <span class="mk-es"><svg viewBox="0 0 24 24" class="es-ic"><circle cx="12" cy="12" r="8"/></svg>和西班牙人一起</span>
+          <span class="mk-nl"><svg viewBox="0 0 24 24" class="es-ic"><path d="M12 4l8 15H4z"/></svg>和荷蘭人一起</span>
+          <span class="mk-both"><svg viewBox="0 0 24 24" class="es-ic"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>誰都不幫</span>
+        </p>
+        <ul class="sides">
+          <li><span class="y">1626 年</span><span class="who mk-both"><svg viewBox="0 0 24 24" class="es-ic" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>誰都不幫</span><p>西班牙人占了雞籠島上的村落，附近村社的人就不賣食物給他們。</p><span class="s">史料紀錄｜〈臺灣西班牙統治時期〉</span></li>
+          <li><span class="y">1641 年</span><span class="who mk-nl"><svg viewBox="0 0 24 24" class="es-ic" aria-hidden="true"><path d="M12 4l8 15H4z"/></svg>和荷蘭人一起</span><p>荷蘭人第一次北上，同行的有大約 500 個淡水原住民。回程時，荷蘭人把大雞籠社燒了。</p><span class="s">史料紀錄｜〈第一次聖薩爾瓦多城戰役〉</span></li>
+          <li><span class="y">1642 年</span><span class="who mk-es"><svg viewBox="0 0 24 24" class="es-ic" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>和西班牙人一起</span><p>荷蘭人登陸時，有 30 到 40 個原住民弓箭手和西班牙人一起守。</p><span class="s">史料紀錄｜英文維基百科〈Battle of San Salvador (1642)〉，引 Borao 2009</span></li>
+          <li><span class="y">1642 年</span><span class="who mk-nl"><svg viewBox="0 0 24 24" class="es-ic" aria-hidden="true"><path d="M12 4l8 15H4z"/></svg>和荷蘭人一起</span><p>同一場仗，有大約 1,000 個淡水的巴賽弓箭手來到對岸幫荷蘭人。荷蘭指揮官覺得弓箭沒什麼用，叫他們留在原地。</p><span class="s">史料紀錄｜〈雞籠之戰〉〈巴賽族〉</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="think">
+      <p><b>想一想：</b>「原住民」是一整群想法一樣的人嗎？不同的村社為什麼會做不同的選擇？如果你是村社的頭目，你會考慮哪些事情？</p>
+      <p style="margin-top:8px"><b>再想一想：</b>這四筆紀錄都是西班牙人、荷蘭人寫的。巴賽人自己沒有留下文字紀錄。如果巴賽人來寫，可能會寫什麼不一樣的地方？</p>
+    </div>
+    <p class="src-line">出處網址：<a href="https://zh.wikipedia.org/zh-tw/第一次聖薩爾瓦多城戰役" target="_blank" rel="noopener">維基百科〈第一次聖薩爾瓦多城戰役〉</a>、<a href="https://zh.wikipedia.org/zh-tw/雞籠之戰" target="_blank" rel="noopener">〈雞籠之戰〉</a>、<a href="https://en.wikipedia.org/wiki/Battle_of_San_Salvador_(1642)" target="_blank" rel="noopener">英文維基百科〈Battle of San Salvador (1642)〉</a></p>
+  </div>
+</section>
+
+<section class="unit" id="mission">
+  <div class="wrap">
+    <div class="unit-head">
+    <h2>傳教士和一座埋在地下的教堂</h2>
+    <p class="sub">西班牙艦隊出發時，船上就有 5 位神父。他們在和平島蓋了「諸聖教堂」，也到淡水、宜蘭的村社傳教。</p>
+    </div>
+    <div class="cols">
+      <div class="panel pad txt">
+        <h3>為了傳教，先學巴賽話</h3>
+        <p>神父 Jacinto Esquivel（艾斯奇維）為了傳教，編了一本《淡水語辭彙》和一本用淡水話寫的教義書。1632 年，他第一次在文字裡提到巴賽話。可惜這兩本書都不見了。</p>
+        <p>很多原住民接受天主教，是為了村子的安全：有神父在，西班牙士兵比較不會來找麻煩，也可以和西班牙人一起對抗敵對的村社。可是神父去了敵對的村社，原住民又會生氣，甚至有傳教士因此被殺。</p>
+        <p class="src-line">史料紀錄｜出處：<a href="https://zh.wikipedia.org/zh-tw/臺灣西班牙統治時期" target="_blank" rel="noopener">維基百科〈臺灣西班牙統治時期〉</a>、<a href="https://www.taipeitimes.com/News/feat/archives/2026/01/25/2003851168" target="_blank" rel="noopener">Taipei Times 2026-01-25（巴賽語復振）</a></p>
+      </div>
+      <div class="panel pad txt">
+        <h3>挖出來的教堂</h3>
+        <p>西班牙人走了以後，教堂慢慢荒廢，被埋在地下。2014 年，考古學家在和平島的造船廠停車場找到它的地基。</p>
+        <p>2019 年起，臺灣和西班牙的考古學家一起挖，在教堂範圍裡找到 21 具遺骸。有歐洲人，也有原住民小孩的甕棺。還挖到錢幣、十字架和鈕扣。</p>
+        <p>再往下挖，還有 400 到 2,000 年前的煉鐵爐碎片，和大約 3,000 年前的陶片、玉器。西班牙人來以前，這座島早就有人住了很久。</p>
+        <p class="src-line">考古紀錄｜出處：<a href="https://zh.wikipedia.org/zh-tw/諸聖教堂_(和平島)" target="_blank" rel="noopener">維基百科〈諸聖教堂 (和平島)〉</a>、<a href="https://www.taipeitimes.com/News/taiwan/archives/2014/05/30/2003591592" target="_blank" rel="noopener">Taipei Times 2014-05-30</a>、<a href="https://news.pts.org.tw/article/340432" target="_blank" rel="noopener">公視新聞 2016-11-11</a></p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px">同一件事，兩個數字</h3>
+    <p class="sub" style="margin-bottom:8px">有多少原住民受洗成為天主教徒？兩份資料寫的不一樣。</p>
+    <div class="tbl">
+      <table class="nums">
+        <thead><tr><th scope="col">資料</th><th scope="col">寫的數字</th><th scope="col">算的是</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://homepage.ntu.edu.tw/~borao/2Profesores/Paper%20Macao%20Overview.pdf" target="_blank" rel="noopener">鮑曉鷗（Borao）2007 年的論文</a></td><td class="n">將近 1,800 人</td><td>到 1644 年為止受洗的原住民</td></tr>
+          <tr><td><a href="https://en.wikipedia.org/wiki/Spanish_Formosa" target="_blank" rel="noopener">英文維基百科〈Spanish Formosa〉</a></td><td class="n">大約 5,000 人</td><td>傳教士讓多少原住民改信天主教，沒寫算到哪一年</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="think">
+      <p><b>想一想：</b>兩個數字差這麼多，可能是哪裡不一樣？（算的時間？算的地方？「受洗」和「改信」一樣嗎？）你會比較相信哪一個？為什麼？</p>
+    </div>
+
+    <div class="think">
+      <p><b>後來呢：</b>巴賽話後來幾乎沒有人說了。1936 年，語言學家淺井惠倫找到貢寮的潘氏腰等老人，記下大約 1,000 個詞。2025 年，巴賽語第一次重新在教室裡上課，班上大約 30 個學生。</p>
+      <p class="src-line" style="margin-top:6px">出處：<a href="https://www.taipeitimes.com/News/feat/archives/2026/01/25/2003851168" target="_blank" rel="noopener">Taipei Times 2026-01-25</a>、<a href="https://zh.wikipedia.org/zh-tw/巴賽族" target="_blank" rel="noopener">維基百科〈巴賽族〉</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="surrender">
+  <div class="wrap">
+    <div class="unit-head">
+    <h2>1642 年：投降，還是打到底？</h2>
+    <p class="sub">西班牙長官 Gonzalo Portillo（波爾的里奧）接到的命令是：守住城堡，「到死為止，絕對不可以投降」。看看那 8 天發生了什麼，再替他做決定。</p>
+    </div>
+    <div class="cols">
+      <ol class="days" aria-label="1642 年 8 月的戰況">
+        <li><span class="y">8 月 19 日</span><span>荷蘭船隊開到雞籠島外。第一次登陸被西班牙人的大砲打回去。</span></li>
+        <li><span class="y">8 月 20 日</span><span>荷蘭人繞到島的另一邊登陸，搶下島上最高的山丘。</span></li>
+        <li><span class="y">8 月 21 日起</span><span>雙方互相開砲。西班牙人每打 10 發，荷蘭人就打回 200 多發。</span></li>
+        <li><span class="y">8 月 24 日</span><span>荷蘭人架好兩門大砲，用 108 發砲彈打壞西班牙人山上的砲臺。</span></li>
+        <li><span class="y">8 月 25 日</span><span>西班牙人死了 6 個士兵、壞了 2 門砲，只好退回主城。荷蘭人在山上可以看到城裡的動靜，還切斷了城裡的水源。</span></li>
+        <li><span class="y">8 月 26 日</span><span>？</span></li>
+      </ol>
+      <div class="panel pad">
+        <h3>如果你是 Portillo</h3>
+        <p class="txt" style="margin-top:8px">城裡大約剩 60 個士兵（西班牙人和菲律賓人），還有神父。上級說絕對不可以投降，可是馬尼拉只派來兩艘小船、20 個士兵。你會怎麼做？</p>
+        <div class="vote" id="vote">
+          <div class="pills" role="group" aria-label="你的決定">
+            <button type="button" data-v="give" aria-pressed="false">開城投降</button>
+            <button type="button" data-v="fight" aria-pressed="false">繼續打下去</button>
+          </div>
+          <div class="vote-out" id="voteOut" aria-live="polite" hidden></div>
+        </div>
+      </div>
+    </div>
+    <p class="src-line">史料紀錄｜出處：<a href="https://zh.wikipedia.org/zh-tw/雞籠之戰" target="_blank" rel="noopener">維基百科〈雞籠之戰〉</a>（每天的戰況、砲彈數、傷亡）、<a href="https://en.wikipedia.org/wiki/Battle_of_San_Salvador_(1642)" target="_blank" rel="noopener">英文維基百科〈Battle of San Salvador (1642)〉</a>（守軍人數、援軍），兩篇都引用鮑曉鷗 2009《The Spanish Experience in Taiwan》；<a href="https://hkupress.hku.hk/image/catalog/pdf-preview/9789622090835.pdf" target="_blank" rel="noopener">同書試讀本第 28 頁</a>（「到死為止，絕對不可以投降」的命令，本站翻譯）</p>
+
+    <h3 style="margin-top:32px">荷蘭人到底來了幾個人？</h3>
+    <p class="sub" style="margin-bottom:8px">查資料的時候，常常會遇到不同資料寫的數字不一樣。</p>
+    <div class="tbl">
+      <table class="nums">
+        <thead><tr><th scope="col">資料</th><th scope="col">寫的數字</th><th scope="col">寫法</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://en.wikipedia.org/wiki/Battle_of_San_Salvador_(1642)" target="_blank" rel="noopener">英文維基百科</a></td><td class="n">369</td><td>荷蘭士兵</td></tr>
+          <tr><td><a href="https://zh.wikipedia.org/zh-tw/雞籠之戰" target="_blank" rel="noopener">中文維基百科</a></td><td class="n">396</td><td>哈魯斯帶的士兵</td></tr>
+          <tr><td><a href="https://hkupress.hku.hk/image/catalog/pdf-preview/9789622090835.pdf" target="_blank" rel="noopener">鮑曉鷗 2009 的書</a></td><td class="n">690</td><td>哈魯斯的整個船隊</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="think">
+      <p><b>想一想：</b>369 和 396 很像，可能是怎麼回事？690 和另外兩個為什麼差那麼多？（提示：「士兵」和「整個船隊」算的人一樣嗎？船上還有誰？）要寫報告的時候，你會怎麼寫這個數字？</p>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="more">
+  <div class="wrap">
+    <div class="unit-head">
+    <h2>還有更多可以討論的</h2>
+    <p class="sub">點開來看，每一題都可以和同學討論。</p>
+    </div>
+    <div class="qa">
+      <details>
+        <summary>城堡裡的菲律賓人</summary>
+        <p>西班牙人很少，所以從菲律賓找了很多人來當兵、蓋城堡、當鐵匠。說好做一段時間就換人，可是很多人好幾年都回不了家，有些人逃到原住民的村社躲起來。</p>
+        <p>1642 年投降以後，西班牙人被送回馬尼拉，菲律賓人卻被荷蘭人留下來當奴隸。荷蘭人甚至把躲在原住民村社的人抓回大員。</p>
+        <p class="think"><b>想一想：</b>課本說「荷蘭人趕走西班牙人」。這句話裡，有沒有被漏掉的人？</p>
+        <p class="src-line">史料紀錄｜出處：<a href="https://zh.wikipedia.org/zh-tw/臺灣西班牙統治時期" target="_blank" rel="noopener">維基百科〈臺灣西班牙統治時期〉</a>（人口：菲律賓人）</p>
+      </details>
+      <details>
+        <summary>西班牙人為什麼賺不到錢？</summary>
+        <p>西班牙人每年從馬尼拉派兩次補給船，載美洲的白銀到雞籠，買漢人商人的絲綢，再運回馬尼拉。可是從雞籠買的貨，沒有比漢人直接運到馬尼拉便宜；1630 年起，美洲運來的白銀又越來越少。養士兵的錢，大部分要靠馬尼拉補貼。</p>
+        <p>神父艾斯奇維建議，找中國和日本的農民來種田，讓北臺灣自己養得活自己，可是一直沒被同意。</p>
+        <p class="think"><b>想一想：</b>如果當年真的找農民來種田，你覺得西班牙人會待得比較久嗎？對住在那裡的原住民會有什麼影響？</p>
+        <p class="src-line">史料紀錄｜出處：<a href="https://zh.wikipedia.org/zh-tw/臺灣西班牙統治時期" target="_blank" rel="noopener">維基百科〈臺灣西班牙統治時期〉</a>（衰亡與撤退、經濟）</p>
+      </details>
+      <details>
+        <summary>投降以後，誰被怪罪？</summary>
+        <p>西班牙俘虜先被送到荷蘭人在巴達維亞（今天的雅加達）的總部，1643 年回到馬尼拉。長官 Portillo 怕被追究，不敢回馬尼拉。最後被怪罪的，是當初下令減少臺灣駐軍的菲律賓總督 Corcuera，他卸任後被關了好幾年。</p>
+        <p class="think"><b>想一想：</b>丟掉雞籠，是誰的責任？守城的長官？下令裁軍的總督？還是沒錢的馬尼拉？</p>
+        <p class="src-line">史料紀錄｜出處：<a href="https://zh.wikipedia.org/zh-tw/雞籠之戰" target="_blank" rel="noopener">維基百科〈雞籠之戰〉</a>（寫關了 4 年）、<a href="https://en.wikipedia.org/wiki/Battle_of_San_Salvador_(1642)" target="_blank" rel="noopener">英文維基百科</a>（寫關了 5 年）</p>
+      </details>
+      <details>
+        <summary>西班牙人走了，巴賽人呢？</summary>
+        <p>1644 年，荷蘭人找來雞籠一帶一個巴賽村社（西班牙文寫作 Quimaurri）的長老問話，他說出了宜蘭一帶六個噶瑪蘭村社的名字。這位長老叫 Teodoro，這是一個西班牙語的天主教名字。</p>
+        <p class="think"><b>想一想：</b>一個巴賽人，有西班牙名字，替荷蘭人說明宜蘭的村社。他會怎麼介紹自己？</p>
+        <p class="src-line">史料紀錄｜出處：<a href="https://hkupress.hku.hk/image/catalog/pdf-preview/9789622090835.pdf" target="_blank" rel="noopener">鮑曉鷗 2009《The Spanish Experience in Taiwan》試讀本目錄</a>（附錄 17、表 3.3）</p>
+      </details>
+    </div>
+    <a class="bigbtn" href="unit4.html">回到「大航海時代的臺灣」</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>每一段都附出處。標「史料紀錄」的是當時的人寫下、後來的研究者整理的紀錄；標「本站翻譯」的是這個網站自己翻的。三張古地圖都是公有領域，圖片從維基共享資源載入。</p>
+    <p class="credit">海佃地圖 ｜ Haidian Hidden Library ｜ 2026</p>
+  </div>
+</footer>
