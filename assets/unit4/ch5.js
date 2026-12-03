@@ -230,10 +230,12 @@ const pts={};Object.entries(PT).forEach(([k,[x,y,n,a]])=>{const g=svg.append('g'
 const tl=$('#sgTl');
 tl.innerHTML=`<div class="sg-bar" aria-hidden="true"><div class="sg-fill" id="sgFill"></div>${EV.map(e=>`<i style="left:${((day(e.d)-D0)/(DN-D0)*100).toFixed(2)}%"></i>`).join('')}</div>
  <div class="sg-ends" aria-hidden="true"><span>1661 年 4 月</span><span>1662 年 2 月</span></div>
- <div class="sg-chips">${EV.map((e,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${e.chip}</button>`).join('')}</div>`;
+ <ol class="sg-steps">${EV.map((e,i)=>`<li><button type="button" data-i="${i}" aria-pressed="false" aria-label="${i+1}. ${e.chip}" title="${e.chip}">${i+1}</button></li>`).join('')}</ol>
+ <p class="sg-cap" id="sgCap"></p>`;
 let cur=0;
 function show(i){cur=i;const e=EV[i],n=day(e.d)-D0+1;
-  $$('#sgTl [data-i]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  $$('#sgTl [data-i]').forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);b.classList.toggle('past',k<i)});
+  $('#sgCap').innerHTML=`<b>${e.chip}</b><span>第 ${i+1} 件，共 ${EV.length} 件</span>`;
   $('#sgFill').style.width=((day(e.d)-D0)/(DN-D0)*100)+'%';
   ring.selectAll('*').remove();routes.selectAll('*').remove();
   e.hl.forEach(k=>{const [x,y]=PT[k];ring.append('circle').attr('cx',x).attr('cy',y-2).attr('r',20).attr('class','sg-ring');});
