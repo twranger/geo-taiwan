@@ -3,61 +3,12 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
     "line": 688,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 689,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 13 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 740,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 10 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 796,
-    "snippet": "1.3:1 (need 3:1) — text #000000 on #11252c (and 1 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 801,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #0e2026 (and 2 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/energy.html",
-    "line": 805,
-    "snippet": "1.7:1 (need 4.5:1) — text #000000 on #31382f (and 1 more)"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "cramped-padding",
@@ -134,51 +85,12 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
     "line": 520,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 521,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 13 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 571,
-    "snippet": "1.3:1 (need 3:1) — text #000000 on #11252c (and 1 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 572,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 3 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/explore.html",
-    "line": 591,
-    "snippet": "1.7:1 (need 4.5:1) — text #000000 on #31382f"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "cramped-padding",
@@ -449,31 +361,12 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
     "line": 756,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
-    "line": 757,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 12 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/gnss.html",
-    "line": 810,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 17 more)"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "cramped-padding",
@@ -580,71 +473,23 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
     "line": 415,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 416,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 31 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 486,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 22 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 511,
-    "snippet": "1.6:1 (need 4.5:1) — text #000000 on #25322e (and 5 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 529,
-    "snippet": "1.4:1 (need 4.5:1) — text #000000 on #11272f (and 2 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 722,
-    "snippet": "1.3:1 (need 3:1) — text #000000 on #0e2026 (and 1 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/index.html",
-    "line": 766,
-    "snippet": "1.2:1 (need 4.5:1) — text #e2eef0 on #ffffff"
+    "line": 459,
+    "snippet": "4.48:1 (need 4.5:1) — text #557079 on #e9edee (gradient on div.globe-box)",
+    "advisory": true
   },
   {
     "antipattern": "cramped-padding",
@@ -748,6 +593,16 @@
     "advisory": true
   },
   {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "/home/runner/work/geo-taiwan/geo-taiwan/nmth-host.html",
+    "line": 502,
+    "snippet": "3.7:1 (need 4.5:1) — text #d9462b on #e9f0ef"
+  },
+  {
     "antipattern": "dark-glow",
     "name": "Glowing shadow accents",
     "description": "Colored glow shadows — a zero-offset chromatic halo (box- or text-shadow) on any background, or any colored blurred shadow on a dark background — are the default \"cool\" look of AI-generated UIs. Use neutral elevation shadows and subtle, purposeful lighting instead.",
@@ -772,21 +627,12 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/nmth-quest.html",
     "line": 682,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/nmth-quest.html",
-    "line": 683,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 3 more)"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "cramped-padding",
@@ -838,16 +684,6 @@
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/prehistory.html",
     "line": 910,
     "snippet": "border-left: 5px + border-radius: 10px"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/prehistory.html",
-    "line": 855,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 2 more)"
   },
   {
     "antipattern": "cramped-padding",
@@ -925,31 +761,23 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
     "line": 614,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 615,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 10 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/quakes.html",
-    "line": 720,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 4 more)"
+    "line": 708,
+    "snippet": "placeholder \"例如：安佃國小\" 3.2:1 (need 4.5:1) — text #557079 on #0f1e29",
+    "advisory": true
   },
   {
     "antipattern": "cramped-padding",
@@ -1046,31 +874,12 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
     "line": 509,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 510,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 6 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/sealevel.html",
-    "line": 526,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 18 more)"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "cramped-padding",
@@ -1137,21 +946,23 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit1.html",
     "line": 397,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit1.html",
-    "line": 398,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 7 more)"
+    "line": 419,
+    "snippet": "4.48:1 (need 4.5:1) — text #557079 on #e9edee (gradient on div.globe-box)",
+    "advisory": true
   },
   {
     "antipattern": "cramped-padding",
@@ -1218,91 +1029,12 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
     "line": 1292,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1293,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 21 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1385,
-    "snippet": "1.3:1 (need 3:1) — text #000000 on #11252c (and 1 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1386,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 179 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1388,
-    "snippet": "1.7:1 (need 4.5:1) — text #000000 on #31382f (and 1 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1401,
-    "snippet": "1.2:1 (need 4.5:1) — text #e2eef0 on #ffffff (and 1 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1448,
-    "snippet": "1.6:1 (need 4.5:1) — text #000000 on #1f3439 (and 6 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 1540,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #0e2026 (and 62 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2165,
-    "snippet": "1.6:1 (need 4.5:1) — text #000000 on #1b3339 (and 3 more)"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "low-contrast",
@@ -1314,16 +1046,6 @@
     "line": 2478,
     "snippet": "4.2:1 (need 4.5:1) — text #6b7f86 on #ffffff",
     "advisory": true
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
-    "line": 2339,
-    "snippet": ":hover state 1.5:1 (need 4.5:1) — text #000000 on #1b3138 (and 2 more)"
   },
   {
     "antipattern": "cramped-padding",
@@ -1953,7 +1675,7 @@
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit3.html",
     "line": 2310,
-    "snippet": "<div> \"migration-tabs\": children flush against border+bg on top/bottom (no inset)"
+    "snippet": "<div> \"migration-tabs\": children flush against border on top/bottom (no inset)"
   },
   {
     "antipattern": "cramped-padding",
@@ -2033,38 +1755,19 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1062,
+    "line": 1063,
     "snippet": "border-left: 5px"
   },
   {
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 782,
-    "snippet": "2.7:1 (need 4.5:1) — text #ff7155 on #ffffff"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
+    "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
     "line": 783,
-    "snippet": "2.6:1 (need 4.5:1) — text #8ca6ad on #ffffff (and 28 more)"
-  },
-  {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 859,
-    "snippet": "1.3:1 (need 4.5:1) — text #000000 on #11252c (and 2 more)"
+    "snippet": "4.3:1 (need 4.5:1) — text #d9462b on #ffffff",
+    "advisory": true
   },
   {
     "antipattern": "cramped-padding",
@@ -2073,7 +1776,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 808,
+    "line": 809,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2083,7 +1786,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 822,
+    "line": 823,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2093,7 +1796,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 830,
+    "line": 831,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2103,7 +1806,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 839,
+    "line": 840,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2113,7 +1816,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 847,
+    "line": 848,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2123,7 +1826,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 857,
+    "line": 858,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2133,7 +1836,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 867,
+    "line": 868,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2143,7 +1846,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 881,
+    "line": 882,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2153,7 +1856,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 887,
+    "line": 888,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2163,7 +1866,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 911,
+    "line": 912,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2173,7 +1876,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 933,
+    "line": 934,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2183,7 +1886,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 945,
+    "line": 946,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2193,7 +1896,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 954,
+    "line": 955,
     "snippet": "<div> \"lmbox\": children flush against border on all sides (no inset)"
   },
   {
@@ -2203,7 +1906,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 969,
+    "line": 970,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2213,7 +1916,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 977,
+    "line": 978,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2223,7 +1926,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 986,
+    "line": 987,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2233,7 +1936,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 995,
+    "line": 996,
     "snippet": "<div> \"deerbox\": children flush against border on all sides (no inset)"
   },
   {
@@ -2243,7 +1946,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1008,
+    "line": 1009,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2253,7 +1956,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1022,
+    "line": 1023,
     "snippet": "<div> \"mapbox\": children flush against border+bg on top/bottom (no inset)"
   },
   {
@@ -2263,7 +1966,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1032,
+    "line": 1033,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {
@@ -2273,7 +1976,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 1070,
+    "line": 1071,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
   },
   {

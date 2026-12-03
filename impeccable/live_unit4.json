@@ -7,8 +7,8 @@
     "category": "quality",
     "file": "https://geo.twranger.com/unit4.html",
     "line": 0,
-    "snippet": "2.7:1 (need 4.5:1) — text #d8901a on #ffffff",
-    "selector": "p.pw-legend > b"
+    "snippet": "2.7:1 (need 4.5:1) — text #d8901a on #ffffff (and 1 more)",
+    "selector": "p.pw-legend > b:nth-of-type(2)"
   },
   {
     "antipattern": "low-contrast",
