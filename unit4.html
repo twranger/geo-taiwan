@@ -773,6 +773,8 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <link rel="stylesheet" href="assets/site-nav.css?v=1">
 <link rel="stylesheet" href="assets/unit4/u4-shell.css?v=1">
+<link rel="stylesheet" href="assets/unit4/ch1.css?v=1">
+<link rel="stylesheet" href="assets/unit4/ch2.css?v=1">
 <link rel="stylesheet" href="assets/site.css?v=5">
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
 <script src="assets/site-nav.js?v=7" defer></script>
@@ -782,7 +784,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
   <div class="wrap">
     <div>
       <h1>大航海時代的<span class="accent">臺灣</span></h1>
-      <p class="lede">十七世紀，荷蘭人、西班牙人和鄭氏政權先後來到臺灣，臺灣成為世界貿易的據點。開船跟著他們走一趟、當一次鄭成功的領航員、做一次部落獵人的決定，再去找找地名裡藏著的故事。</p>
+      <p class="lede">十七世紀，荷蘭人、西班牙人和鄭氏政權先後來到臺灣，臺灣成為世界貿易的據點。看看世界為什麼來到東亞、當一次鄭成功的領航員、做一次部落獵人的決定，再去找找地名裡藏著的故事。</p>
     </div>
   </div>
 </header>
@@ -802,7 +804,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 
 <main>
 <div class="chap" id="ch1">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第一章　世界為什麼來到東亞？</h2><p class="chap-lede">五百多年前，歐洲人為了香料和絲綢開船來到亞洲；那時候的東亞海上，早就很熱鬧了。</p></div></header>
+<header class="chap-head"><div class="wrap"><h2 class="chap-t">第一章　世界為什麼來到東亞？</h2><p class="chap-lede">五百多年前，歐洲人為了香料和絲綢開船來到亞洲。他們來的時候，大明不准百姓出海，東亞的海上卻早就很熱鬧了。</p></div></header>
 <section class="unit" id="before">
   <div class="wrap">
     <div class="unit-head">
@@ -843,10 +845,77 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
     <div class="panel pad pw-end" id="pwEnd"></div>
   </div>
 </section>
+
+<section class="unit" id="seaban">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#9c6b00">禁</div>
+      <h2>同一個時候，大明關上了海門</h2>
+      <p class="sub">歐洲人一艘一艘開到亞洲的時候，大明在做什麼？一步一步看下去，想想看：不准出海，海上就會變安靜嗎？</p>
+    </div>
+    <div class="sb-wrap">
+      <ol class="sb-steps" id="sbSteps" aria-live="polite"></ol>
+      <div class="sb-ctl"><button type="button" class="bigbtn sb-go" id="sbGo">從 1433 年開始看</button><button type="button" class="sb-again" id="sbAgain" hidden>從頭再看一次</button><span class="note" id="sbN"></span></div>
+    </div>
+    <div class="qbox"><b>想一想</b>大明不准百姓出海，是想讓海上安全一點。結果卻是偷偷做生意的人和海盜變多了。為什麼會這樣？</div>
+    <p class="src-line">出處：周婉窈《少年臺灣史》第二篇 1、3。</p>
+  </div>
+</section>
 </div>
 
 <div class="chap" id="ch2">
 <header class="chap-head"><div class="wrap"><h2 class="chap-t">第二章　臺灣為什麼被看見？</h2><p class="chap-lede">臺灣本來不在大船的航線上。後來海商、海盜和荷蘭人一個一個來到附近，臺灣才被看見。</p></div></header>
+<section class="unit" id="seen">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#5E5E5E">見</div>
+      <h2>臺灣是怎麼被看見的？</h2>
+      <p class="sub">很長一段時間，中國的帆船往日本、往東南亞都不停臺灣，明國人還以為臺灣是兩三個小島。1500 年代後期開始，各方的人一個一個來到臺灣附近。按「下一件事」看下去。</p>
+    </div>
+    <div class="duo">
+      <div>
+        <div class="mapbox" id="seenBox"><svg id="seenSvg" data-w="640" data-h="560" role="img" aria-label="1582 到 1624 年，各方的人來到臺灣附近的地圖"></svg></div>
+        <p class="seen-fact"><b>那時候：</b>澎湖屬於明國，臺灣不屬於明國。臺灣上的村社各自管自己，沒有一個統一的王。</p>
+      </div>
+      <div>
+        <article class="panel pad card seen-card" id="seenCard" aria-live="polite"></article>
+        <div class="seen-nav"><button type="button" class="seen-prev" id="seenPrev">上一件事</button><button type="button" class="bigbtn" id="seenNext">下一件事</button><span class="note" id="seenStep"></span></div>
+      </div>
+    </div>
+    <div class="qbox"><b>想一想</b>這些人都說自己「發現」或「看見」了臺灣。可是在他們來以前，臺灣上一直都有人住。從誰的眼睛看，才叫「發現」？</div>
+    <p class="src-line">出處：周婉窈《少年臺灣史》第二篇 1、2。地圖是本站自己畫的，船走的線只是示意。</p>
+  </div>
+</section>
+
+<section class="unit" id="merchants">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#0072B2">商</div>
+      <h2>商人？海盜？還是官員？</h2>
+      <p class="sub">大明不准百姓出海，出海做生意就是犯法。所以同一個人，可能今天被叫做商人、明天被叫做海盜，後來又當了官。看看這三個和臺灣有關的人。</p>
+    </div>
+    <div class="duo mc-duo">
+      <div>
+        <div class="mc-list" id="mcList" role="group" aria-label="選一個人">
+          <button type="button" data-k="lidan" aria-pressed="false">李旦</button>
+          <button type="button" data-k="zzl" aria-pressed="false">鄭芝龍</button>
+          <button type="button" data-k="yan" aria-pressed="false">顏思齊</button>
+        </div>
+        <div class="mc-name">
+          <p><b>你會怎麼叫鄭芝龍？</b></p>
+          <div class="mc-opts" id="mcName" role="group" aria-label="你會怎麼叫鄭芝龍">
+            <button type="button" data-v="shang" aria-pressed="false">商人</button>
+            <button type="button" data-v="dao" aria-pressed="false">海盜</button>
+            <button type="button" data-v="guan" aria-pressed="false">官員</button>
+          </div>
+          <div class="mc-fb" id="mcNameFb" aria-live="polite"></div>
+        </div>
+      </div>
+      <article class="panel pad card mc-card" id="mcCard" aria-live="polite"><p class="note">選一個人。</p></article>
+    </div>
+  </div>
+</section>
+
 <section class="unit" id="hub">
   <div class="wrap">
     <div class="unit-head">
@@ -1103,6 +1172,6 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/unit4/old-quiz.js?v=1" defer></script>
 <script src="assets/unit4/old-trade.js?v=1" defer></script>
 <script src="assets/unit4/old-sources.js?v=1" defer></script>
-<script src="assets/unit4/old-before.js?v=1" defer></script>
-<script src="assets/unit4/old-powers.js?v=1" defer></script>
+<script src="assets/unit4/ch1.js?v=1" defer></script>
+<script src="assets/unit4/ch2.js?v=1" defer></script>
 <script src="assets/unit4/u4-init.js?v=1" defer></script>

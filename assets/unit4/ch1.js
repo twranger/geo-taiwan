@@ -1,4 +1,85 @@
-/* 第四單元：海上強權。從 unit4.html 原本的內嵌程式搬出來（2026-12-03），內容沒有改。 */
+/* 第四單元第一章：世界為什麼來到東亞？
+   前情提要（before）和海上強權（powers）從舊的 unit4.html 搬來；海上強權拿掉美國和排順序遊戲（2026-12-03）。
+   新的小單元「大明關上了海門」（seaban）在最下面。 */
+/* ---- 前情提要 ---- */
+(function(){
+
+/* =========================================================
+   0. 前情提要：大航海時代以前與以後
+   ========================================================= */
+(()=>{
+const bproj=d3.geoNaturalEarth1().rotate([-30,0]).fitExtent([[6,6],[754,414]],{type:'MultiPoint',coordinates:[[-150,62],[205,62],[-150,-52],[205,-52]]});
+const bm=flatMap('#bfSvg',LANDS.world,bproj);zoomButtons($('#bfBox'),bm);
+const bl=bm.g.append('g');const bd=bm.svg.append('defs');
+const COL={silk:'#E69F00',sea:'#0072B2',dias:'#CC79A7',col:'#D55E00',gama:'#009E73',mag:'#7a3f8f',am:'#D55E00',eu:'#0072B2',af:'#5E5E5E',ag:'#8a8a8a'};
+Object.entries(COL).forEach(([k,c])=>bd.append('marker').attr('id','bf-'+k).attr('viewBox','0 0 10 10').attr('refX',8).attr('refY',5).attr('markerWidth',4.5).attr('markerHeight',4.5).attr('orient','auto').append('path').attr('d','M0,0L10,5L0,10z').attr('fill',c));
+const line=(pts,k,dash,delay=0)=>{const p=bl.append('path').attr('class','route'+(dash?' dash':'')).attr('stroke',COL[k]).attr('d',bm.path({type:'LineString',coordinates:pts})).attr('marker-end',`url(#bf-${k})`);const L=p.node().getTotalLength();if(!dash){p.attr('stroke-dasharray',`${L} ${L}`).attr('stroke-dashoffset',L).transition().delay(delay).duration(1400).attr('stroke-dashoffset',0);}return p;};
+const pin=(lon,lat,label,c,side)=>marker(bm,lon,lat,{label,color:c,r:5,side}).classed('bfmk',true);
+const P={xian:[108.9,34.3],dun:[94.7,40.1],sam:[66.97,39.65],bag:[44.4,33.3],con:[28.98,41.0],ven:[12.3,45.4],mol:[127.5,-0.8],mal:[102.25,2.2],cal:[75.8,11.25],aden:[45.0,12.8],alex:[29.9,31.2],lis:[-9.14,38.7],cape:[18.5,-34.4],sev:[-6,37.4],bah:[-74.5,24.1],man:[120.98,14.6],aca:[-99.9,16.85],potosi:[-65.75,-19.6]};
+const ROUTE={
+ silk:[P.xian,P.dun,P.sam,P.bag,P.con,P.ven],
+ sea:[P.mol,P.mal,[90,5],P.cal,[60,14],P.aden,[38.5,20],[33.5,28],P.alex,[20,35],P.ven],
+ dias:[P.lis,[-18,28],[-22,10],[-5,-2],[6,-16],[14,-30],P.cape],
+ gama:[P.lis,[-18,28],[-24,8],[-22,-18],[10,-38],[30,-36],[40.6,-15.1],[40.1,-3.2],[58,6],P.cal],
+ col:[[-6.9,37.2],[-15.5,28.1],[-40,26],P.bah],
+ mag:[P.sev,[-20,10],[-35,-10],[-43,-23],[-58,-40],[-68,-53],[-78,-45],[-100,-25],[-140,-10],[175,8],[144.8,13.4],[123.9,10.3],P.mol,[110,-10],[80,-25],[40,-36],P.cape,[-5,-10],[-20,10],P.sev]};
+const clear=()=>{bl.selectAll('*').remove();bm.svg.selectAll('.bfmk').remove();};
+
+const CHAIN=[['摩鹿加群島的農民',P.mol,'採下丁香，曬乾。'],['麻六甲的商人',P.mal,'用船運到麻六甲海峽的大港口。'],['印度的商人',P.cal,'在印度西岸轉手。'],['阿拉伯商人',P.aden,'渡過阿拉伯海，進入紅海。'],['埃及的商人',P.alex,'用駱駝運到地中海邊的亞歷山卓。'],['威尼斯商人',P.ven,'運過地中海，賣給歐洲各地。']];
+let ci=0;
+const T={
+ old:{draw(){line(ROUTE.silk,'silk',false);line(ROUTE.sea,'sea',false,300);
+   [['長安',P.xian,'r'],['撒馬爾罕',P.sam,'t'],['君士坦丁堡',P.con,'t'],['威尼斯',P.ven,'l']].forEach(([n,p,s])=>pin(p[0],p[1],n,COL.silk,s));
+   [['摩鹿加群島',P.mol,'r'],['麻六甲',P.mal,'b'],['卡利卡特',P.cal,'b'],['亞丁',P.aden,'b'],['亞歷山卓',P.alex,'l']].forEach(([n,p,s])=>pin(p[0],p[1],n,COL.sea,s));
+   $('#bfSub').innerHTML=`<span class="bf-k"><i style="background:${COL.silk}"></i>絲路（陸路）</span><span class="bf-k"><i style="background:${COL.sea}"></i>香料之路（海路）</span>`;},
+  card(){const step=CHAIN[ci];return `<h3>一包丁香的長途旅行</h3>
+   <p>500 多年前，歐洲人想要亞洲的<b>香料</b>（胡椒、丁香、肉豆蔻）、<b>絲綢</b>和<b>瓷器</b>。這些東西要靠陸上的<b>絲路</b>，或海上的<b>香料之路</b>，一站一站轉手運到歐洲。</p>
+   <ol class="bf-chain">${CHAIN.map((c,i)=>`<li class="${i<ci?'done':i===ci?'on':''}"><b>${c[0]}</b>${i<=ci?`<span>${c[2]}</span>`:''}</li>`).join('')}</ol>
+   <div class="bf-price"><span>同一包丁香，到這一站的價錢大約是一開始的</span><b>${[1,2,4,8,16,30][ci]} 倍</b><small>（示意：每轉手一次，就要多付運費、稅金和商人的利潤）</small></div>
+   <button class="tr-go" id="bfNext" type="button">${ci<CHAIN.length-1?'交給下一站 →':'再看一次'}</button>
+   ${ci===CHAIN.length-1?`<div class="qbox"><b>想一想</b>如果你是歐洲的商人，不想讓這麼多人賺走價差，你會怎麼做？按上面的「② 為什麼要出海」看看答案。</div>`:''}`;},
+  after(){bm.svg.selectAll('.bf-cur').remove();const p=CHAIN[ci][1];const m=bm.pin(p[0],p[1]).attr('class','zs bf-cur bfmk');m.append('circle').attr('r',13).attr('fill','none').attr('stroke','#D55E00').attr('stroke-width',3);
+   $('#bfNext').onclick=()=>{ci=ci<CHAIN.length-1?ci+1:0;$('#bfCard').innerHTML=T.old.card();T.old.after();};}},
+ why:{draw(){pin(P.con[0],P.con[1],'君士坦丁堡（1453）','#5E5E5E','t');pin(P.lis[0],P.lis[1],'里斯本（葡萄牙）','#5E5E5E','l');pin(P.sev[0],P.sev[1],'塞維亞（西班牙）','#5E5E5E','b');$('#bfSub').innerHTML='';},
+  card(){return `<h3>為什麼要冒險出海？</h3>
+   <div class="bf-why"><p><b><span class="cb" style="--cb:#C79100">錢</span>香料太貴了</b>經過一層又一層的商人，香料到了歐洲貴得不得了。</p>
+   <p><b><span class="cb" style="--cb:#B2182B">擋</span>東邊的路被擋住</b>1453 年，鄂圖曼帝國攻下君士坦丁堡，控制了東地中海的要道，歐洲人很難自己往東走。</p>
+   <p><b><span class="cb" style="--cb:#0072B2">船</span>有了新的船和工具</b>更適合遠洋的帆船、指南針（羅盤）和測量星星位置的儀器，讓船可以離開海岸，開到大海中間。</p>
+   <p><b><span class="cb" style="--cb:#7a3f8f">金</span>想找黃金、香料，也想傳教</b>國王和商人想賺錢，教會想把天主教傳到世界各地。</p></div>
+   <p>最先出發的是<b>葡萄牙</b>和<b>西班牙</b>。按下面的航線看看他們怎麼走：</p>
+   <div class="bf-voy" id="bfVoy">${[['dias','1488','迪亞士'],['col','1492','哥倫布'],['gama','1498','達伽馬'],['mag','1519–1522','麥哲倫船隊']].map(([k,y,n])=>`<button type="button" data-v="${k}"><i style="background:${COL[k]}"></i><b>${y}</b>${n}</button>`).join('')}</div>
+   <div id="bfVoyTxt" class="bf-voytxt"></div>`;},
+  after(){const TXT={dias:'葡萄牙的<b>迪亞士</b>沿著非洲西岸一路往南，繞過非洲最南端的<b>好望角</b>，證明可以從大西洋開進印度洋。',
+    col:'替西班牙出航的<b>哥倫布</b>以為往西開就能到亞洲，結果抵達了<b>美洲</b>旁邊的島嶼。歐洲人從此知道有一塊「新大陸」。',
+    gama:'葡萄牙的<b>達伽馬</b>繞過好望角，在非洲東岸找到領航員，橫越印度洋，抵達<b>印度的卡利卡特</b>。歐洲人終於可以自己開船到亞洲買香料。',
+    mag:'<b>麥哲倫</b>帶著西班牙船隊往西出發，穿過南美洲南端的海峽，橫越太平洋到菲律賓。麥哲倫在菲律賓戰死，剩下的船員在 1522 年回到西班牙，完成第一次<b>環繞地球一圈</b>的航行。'};
+   $('#bfVoy').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$$('#bfVoy button').forEach(x=>x.classList.toggle('sel',x===b));bl.selectAll('*').remove();line(ROUTE[b.dataset.v],b.dataset.v,false);$('#bfVoyTxt').innerHTML=TXT[b.dataset.v]+(b.dataset.v==='gama'?' <span class="note">之後，荷蘭人和英國人也跟著這條路來到亞洲，1624 年荷蘭人來到臺灣。</span>':'');};
+   $('#bfVoy [data-v="gama"]').click();}},
+ change:{draw(){line([P.potosi,[-80,-8],P.aca,[-140,15],[165,13],P.man],'ag',false);line([P.man,[117,20],[118.1,24.5]],'ag',false,900);
+   line([[-70,10],[-40,30],[-10,40]],'am',false,200);line([[-10,35],[-40,22],[-65,12]],'eu',false,500);line([[5,4],[-30,-5],[-38,-10]],'af',false,800);
+   [['波托西銀礦',P.potosi,'l'],['阿卡普科',P.aca,'l'],['馬尼拉',P.man,'r']].forEach(([n,p,s])=>pin(p[0],p[1],n,'#8a6d00',s));
+   $('#bfSub').innerHTML=`<span class="bf-k"><i style="background:${COL.ag}"></i>美洲白銀經馬尼拉到中國</span><span class="bf-k"><i style="background:${COL.am}"></i>美洲的作物到舊大陸</span><span class="bf-k"><i style="background:${COL.eu}"></i>歐洲的牲畜、作物和疾病到美洲</span><span class="bf-k"><i style="background:${COL.af}"></i>非洲人被賣到美洲當奴隸</span>`;},
+  card(){return `<h3>世界連在一起了</h3>
+   <p>大航海以後，各大洲的人、物產和疾病開始大量交流，這叫做<b>哥倫布大交換</b>：</p>
+   <ul class="bf-list"><li><span class="cb" style="--cb:#4f8a4a">食</span>美洲的<b>番薯、玉米、辣椒、番茄、花生</b>傳到歐洲和亞洲。1593 年，福建商人陳振龍從菲律賓帶回番薯藤，後來番薯也成了臺灣人的重要糧食。</li>
+   <li><span class="cb" style="--cb:#5E5E5E">銀</span>1565 年起，西班牙的<b>大帆船</b>把美洲挖到的<b>白銀</b>運到馬尼拉，換中國的絲綢和瓷器，白銀大量流進中國。</li>
+   <li><span class="cb" style="--cb:#B2182B">病</span>歐洲人把馬、牛、小麥帶到美洲，也帶去了<b>天花</b>等傳染病，美洲原住民因此大量死亡。</li>
+   <li><span class="cb" style="--cb:#8c2f39">奴</span>歐洲人在美洲開墾大農場，從非洲抓了很多人，<b>賣到美洲當奴隸</b>。</li></ul>
+   <div class="qbox"><b>小活動：餐桌上的大航海</b>下面這些食物，哪些原本是<strong>美洲</strong>才有的？點一下分類。
+    <div class="bf-food" id="bfFood"></div><div id="bfFoodFb"></div></div>`;},
+  after(){const F=[['番薯',1],['稻米',0],['玉米',1],['茶',0],['辣椒',1],['甘蔗',0],['番茄',1],['香蕉',0],['花生',1],['胡椒',0]];const st={};
+   const draw=()=>{$('#bfFood').innerHTML=F.map(([n,a],i)=>{const s=st[i];return `<div class="bf-f ${s==null?'':(s===a?'ok':'bad')}"><b>${n}</b><span><button type="button" data-i="${i}" data-a="1" ${s!=null?'disabled':''} class="${s===1?'sel':''}">美洲來的</button><button type="button" data-i="${i}" data-a="0" ${s!=null?'disabled':''} class="${s===0?'sel':''}">本來就在亞洲</button></span></div>`;}).join('');
+    const n=Object.keys(st).length;if(n===F.length){const c=F.filter(([x,a],i)=>st[i]===a).length;$('#bfFoodFb').innerHTML=`<p style="margin-top:8px">答對 ${c} / ${F.length}。番薯、玉米、辣椒、番茄、花生原本都只長在美洲。臺灣話把番薯叫「番薯」、玉米叫「番麥」，名字裡的<strong>「番」</strong>，常常是「從外地來的」意思。</p>`;}};
+   $('#bfFood').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;st[b.dataset.i]=+b.dataset.a;draw();};draw();}}};
+let bt='old';
+const show=()=>{clear();T[bt].draw();$('#bfCard').innerHTML=T[bt].card();T[bt].after&&T[bt].after();$$('#bfTabs [data-b]').forEach(b=>b.setAttribute('aria-selected',b.dataset.b===bt));};
+$('#bfTabs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){bt=b.dataset.b;show();}});
+show();
+})();
+
+})();
+
+/* ---- 海上強權（精簡） ---- */
 (function(){
 
 /* =========================================================
@@ -53,15 +134,6 @@ const PW=[
   next:'第二次世界大戰以後，被<strong>美國</strong>（和蘇聯）取代。',
   col:'塗色：1920 年前後大英帝國的範圍（含自治領、保護國和託管地），深色是英國本土。另外北美洲東岸的 13 個殖民地在 1783 年就獨立了，這裡沒有塗。',
   pins:[['倫敦',-0.13,51.5,'英國的首都，也是英國東印度公司的大本營。','l'],['詹姆斯敦',-76.8,37.2,'1607 年建立，是英國在北美洲第一個長久的殖民地。','l'],['紐約',-74.0,40.7,'1664 年從荷蘭手中拿到，改了這個名字。','r'],['孟加拉',88.36,22.57,'1757 年普拉西戰役後，被英國東印度公司控制。','l'],['香港',114.17,22.3,'鴉片戰爭後取得，1997 年交還中國。','r']]},
- {k:'us',n:'美國',c:'#5E5E5E',span:[1776,2000],peak:[1945,2000],now:1,era:'第二次世界大戰以後：1945 年到今天',
-  rise:'美國原本是英國在北美洲的殖民地，1776 年宣布獨立。1800 年代一路往西擴張到太平洋岸，1898 年打贏美西戰爭。第二次世界大戰以後，美國成為世界最強的國家之一，海軍也最強。',
-  gains:[['1867','向俄國買下<b>阿拉斯加</b>'],['1898','把<b>夏威夷</b>併入美國'],['1898','美西戰爭後，從西班牙手中取得<b>菲律賓、關島、波多黎各</b>'],['1946','讓<b>菲律賓</b>獨立']],
-  got:'和前面幾個國家不一樣，二戰以後美國主要不是靠占殖民地，而是靠最強的海軍、和很多國家結盟，還有在世界各地的軍事基地。',
-  tw:'1950 年韓戰爆發後，美國第七艦隊開始巡防臺灣海峽；1951–1965 年，美國提供臺灣「美援」，幫助建設和經濟發展。',
-  fall:['美國到今天還是世界上最強的國家之一，後來會怎樣還不知道。','今天美國仍然有世界上最強的海軍，但其他國家的海軍也在快速成長。'],
-  next:'以後會不會被別的國家追過去？<strong>還不知道</strong>。你可以和同學討論看看。',
-  col:'塗色：深色是美國（包括阿拉斯加、夏威夷），淺色是 1898 年以後取得的屬地。菲律賓在 1946 年獨立。',
-  pins:[['華盛頓',-77.04,38.9,'美國的首都。','r'],['夏威夷',-157.86,21.3,'1898 年併入美國，珍珠港是美國海軍的重要基地。','r'],['菲律賓',120.98,14.6,'1898 年從西班牙手中取得，1946 年獨立。','l'],['關島',144.79,13.44,'1898 年從西班牙手中取得，到今天還是美國的屬地。','r']]}
 ];
 /* ---- timeline ---- */
 const tl=$('#pwTl');const TICKS=[1500,1600,1700,1800,1900].map(y=>`<u style="left:${X(y)}"></u>`).join('')+`<u style="left:${X(1624)};width:calc(${X(1662)} - ${X(1624)});background:rgba(216,144,26,.22)"></u>`;
@@ -104,23 +176,34 @@ function show(i){
 }
 $$('#pwTl .pw-row[data-i]').forEach(r=>{const go=()=>show(+r.dataset.i);r.querySelector('button').onclick=go;r.querySelector('.pw-track').onclick=go});
 show(0);
-/* ---- ending: pattern + sort ---- */
-const ORDER=['大明（鄭和）','葡萄牙、西班牙','荷蘭','英國','美國'];
-$('#pwEnd').innerHTML=`<h3>整段歷史：前因後果</h3>
- <p>1400 年代初，<b>大明</b>的鄭和船隊是最強的海上力量，但 1433 年以後就不再出海。新航路打開後，<b>葡萄牙、西班牙</b>先出發（1500 年代），<b>荷蘭</b>在 1600 年代追上，<b>英國</b>在 1700–1800 年代成為最強，第二次世界大戰以後換<b>美國</b>。這幾個國家的時間其實是重疊的：荷蘭追上葡萄牙的時候，葡萄牙、西班牙都還在亞洲做生意。這些國家的起起落落，有相同的規律：</p>
- <div class="pw-law"><div><b>① 找到新路</b><span>先開出新航路、占到重要的港口和海峽，就能控制貿易。</span></div><div><b>② 賺大錢</b><span>香料、白銀、絲綢、茶葉帶來大筆財富，再拿去造船、養軍隊。</span></div><div><b>③ 戰爭和負擔</b><span>據點太遠太多、一直打仗，錢越花越多，國家吃不消。</span></div><div><b>④ 被追過去</b><span>更會做生意、船更多、海軍更強的對手，搶走據點和航線。</span></div></div>
- <p><b>排排看：</b>依照成為海上最強國家的先後順序，點一點下面的按鈕。</p>
- <div class="pw-sort" id="pwSort"></div><p class="pw-ans" id="pwAns" aria-live="polite"></p>
- <div class="qbox"><b>想一想</b>荷蘭比西班牙小很多，為什麼能在 1600 年代追過西班牙和葡萄牙？提示：看看荷蘭「怎麼起家」那一段。</div>`;
-let pick=[];
-const shuffled=[...ORDER].sort(()=>Math.random()-.5);
-function drawSort(){
-  $('#pwSort').innerHTML=shuffled.map(o=>`<button ${pick.includes(o)?'disabled':''}>${pick.includes(o)?(pick.indexOf(o)+1)+'. ':''}${o}</button>`).join('')+(pick.length?'<button data-r="1">重來</button>':'');
-  $$('#pwSort button').forEach(b=>b.onclick=()=>{if(b.dataset.r){pick=[];$('#pwAns').textContent='';return drawSort()}
-    const o=b.textContent.replace(/^\d\.\s/,'');pick.push(o);drawSort();
-    if(pick.length===ORDER.length){const ok=pick.every((v,i)=>v===ORDER[i]);
-      $('#pwAns').innerHTML=ok?'<span class="ok">完全正確！</span> 大明（鄭和）→ 葡萄牙、西班牙 → 荷蘭 → 英國 → 美國。':'<span class="no">順序不太對</span>，回到上面的時間軸看看深色的時期，再按「重來」。'}});
-}
-drawSort();
+/* ---- ending：精簡版（2026-12-03）。拿掉排順序遊戲和美國，改成接到第二章 ---- */
+$('#pwEnd').innerHTML=`<h3>這些國家和臺灣有什麼關係？</h3>
+ <p>這幾個國家不是一個換一個「輪流」，而是同一段時間裡互相競爭、搶生意。荷蘭追上來的時候，葡萄牙、西班牙都還在亞洲。</p>
+ <p>荷蘭人很想在中國附近有一個做生意的地方：先去搶葡萄牙人的澳門，打輸了；再去占澎湖，又被明國的軍隊打敗。最後才在 1624 年來到臺灣的大員。下一章就從這裡說起。</p>
+ <div class="qbox"><b>想一想</b>荷蘭比西班牙小很多，為什麼能在 1600 年代追上西班牙和葡萄牙？提示：看看荷蘭「怎麼起家」那一段。</div>
+ <p class="src-line">出處：周婉窈《少年臺灣史》第二篇 1。</p>`;
 })();
+})();
+
+
+/* ---- 大明關上了海門（seaban）：一步一步看因果 ---- */
+(function(){
+const box=$('#sbSteps'),go=$('#sbGo'),again=$('#sbAgain');if(!box||!go)return;
+const S=[
+ ['1433 年起，大明嚴格「海禁」','大明不准百姓自己出海。出海做生意，就是犯法。'],
+ ['外國只能用「朝貢」的方式來做生意','外國要先承認大明是老大、派人來進貢，大明才用朝貢的名義，讓他們買賣東西。'],
+ ['偷偷做生意的人、海盜，反而變多了','宋朝、元朝的時候，海上生意很熱鬧；突然不准了，想賺錢的人只好偷偷來（走私），海盜也跟著變多。很多人既是商人，也是海盜。'],
+ ['海盜一路往南，靠近了臺灣','一百多年裡，海盜活動的海域從北邊慢慢往南移，成員也從江南人變成以福建人為主。臺灣就在福建對面，慢慢被捲了進來。'],
+ ['歐洲人來的時候，這片海早就很熱鬧了','所以荷蘭人來到東亞時，遇到的不是一片空空的海，而是很多海商、海盜，還有不准百姓出海的大明。']
+];
+let n=0;
+function draw(){
+  box.innerHTML=S.slice(0,n).map(([t,p],i)=>`<li class="sb-step${i===n-1?' new':''}"><b>${t}</b><span>${p}</span></li>`).join('');
+  go.hidden=n>=S.length;again.hidden=n<S.length;
+  go.textContent=n===0?'從 1433 年開始看':'然後呢？';
+  $('#sbN').textContent=n?`看到第 ${n} 步，共 ${S.length} 步`:'';
+}
+go.addEventListener('click',()=>{if(n<S.length){n++;draw();}});
+again.addEventListener('click',()=>{n=0;draw();go.focus();});
+draw();
 })();
