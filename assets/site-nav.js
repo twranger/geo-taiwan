@@ -14,7 +14,7 @@ const SITE=[
  {u:'第三單元',t:'尋根探源話臺灣',pages:[
    {f:'unit3.html',n:'尋根探源話臺灣',d:'史前文化、考古遺址、原住民族'},
    {f:'prehistory.html',n:'史前生存大冒險',d:'走進 3D 的史前村落，完成生存任務'}]},
- {u:'第四單元',t:'大航海時代的臺灣',pages:[{f:'unit4.html',n:'大航海時代的臺灣',d:'荷蘭、西班牙、鄭氏，臺江內海的變化'},{f:'villages-1650.html',n:'400 年前的臺灣村社',d:'1650 年荷蘭人記下的村落，今天在哪裡'},{f:'sinkan.html',n:'用羅馬字寫自己的話',d:'新港文書：打開一份 1756 年的雙語賣地契'},{f:'koxinga-faces.html',n:'好多個鄭成功',d:'清朝、日本、國民黨、共產黨各自挑了鄭成功哪一段'},{f:'tuntian.html',n:'從地名找回鄭氏的兵營',d:'用史料在地圖上找營盤地名，看屯田對原住民族村社、移民、糖和米的影響'},{f:'nmth-quest.html',n:'臺史博：閉館之後',d:'第三、四單元複習：晚上拿手電筒看展品，重寫七張說明卡'}]},
+ {u:'第四單元',t:'大航海時代的臺灣',pages:[{f:'unit4.html',n:'大航海時代的臺灣',d:'荷蘭、西班牙、鄭氏，臺江內海的變化'},{f:'villages-1650.html',n:'400 年前的臺灣村社',d:'1650 年荷蘭人記下的村落，今天在哪裡'},{f:'sinkan.html',n:'用羅馬字寫自己的話',d:'新港文書：打開一份 1756 年的雙語賣地契'},{f:'koxinga-faces.html',n:'好多個鄭成功',d:'清朝、日本、國民黨、共產黨各自挑了鄭成功哪一段'},{f:'tuntian.html',n:'從地名找回鄭氏的兵營',d:'用史料在地圖上找營盤地名，看屯田對原住民族村社、移民、糖和米的影響'},{f:'pingpu.html',n:'平埔族群去哪裡了？',d:'用日治戶口簿和 1956 年普查，檢查「有唐山公，無唐山媽」，看平埔族群怎麼從統計表上消失'},{f:'nmth-quest.html',n:'臺史博：閉館之後',d:'第三、四單元複習：晚上拿手電筒看展品，重寫七張說明卡'}]},
  {u:'主題探究',t:'守護臺灣最美的風景',pages:[{f:'explore.html',n:'守護臺灣最美的風景',d:'選景點、查資料、做出你的推薦表'}]}];
 const here=document.documentElement.dataset.page||location.pathname.split('/').pop()||'index.html';
 const cur=SITE.findIndex(g=>g.pages.some(p=>p.f===here));const curP=cur>=0?SITE[cur].pages.find(p=>p.f===here):null;
