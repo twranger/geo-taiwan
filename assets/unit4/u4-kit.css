@@ -169,3 +169,16 @@
 .lg-end{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
 .lg-fb{color:var(--ink)}
 .lg-ans button.wrong{border-color:var(--typhoon);background:color-mix(in srgb,var(--typhoon) 8%,var(--surface))}
+
+/* ---------- 第五章「圍城九個月」：事件改成一排編號，選到的事件名寫在下面（原本 12 顆膠囊擠成三行） ---------- */
+.sg-steps{list-style:none;margin:14px 0 0;padding:0;display:flex;justify-content:space-between;gap:4px;position:relative}
+.sg-steps::before{content:"";position:absolute;left:22px;right:22px;top:21px;height:2px;background:var(--line)}
+.sg-steps li{display:flex;justify-content:center;position:relative}
+.sg-steps button{width:44px;height:44px;border-radius:50%;border:2px solid var(--k-line);background:var(--surface);color:var(--ink);font:600 16px var(--f-num);cursor:pointer;padding:0}
+.sg-steps button:hover{border-color:var(--ink)}
+.sg-steps button.past{background:var(--surface-2);color:var(--muted)}
+.sg-steps button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.sg-cap{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:10px 0 0;font-size:16px}
+.sg-cap b{font:400 20px/1.4 var(--f-display)}
+.sg-cap span{color:var(--muted);font-size:15px;white-space:nowrap}
+@media (max-width:600px){.sg-steps{flex-wrap:wrap;justify-content:flex-start;gap:8px}.sg-steps::before{display:none}}
