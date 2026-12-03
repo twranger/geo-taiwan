@@ -1,5 +1,5 @@
 /* 第四單元第一章：世界為什麼來到東亞？
-   前情提要（before）和海上強權（powers）從舊的 unit4.html 搬來；海上強權拿掉美國和排順序遊戲（2026-12-03）。
+   前情提要（before）和海上強權（powers）從舊的 unit4.html 搬來；海上強權拿掉排順序遊戲（2026-12-03）。
    新的小單元「大明關上了海門」（seaban）在最下面。 */
 /* ---- 前情提要 ---- */
 (function(){
@@ -35,7 +35,7 @@ const T={
   card(){const step=CHAIN[ci];return `<h3>一包丁香的長途旅行</h3>
    <p>500 多年前，歐洲人想要亞洲的<b>香料</b>（胡椒、丁香、肉豆蔻）、<b>絲綢</b>和<b>瓷器</b>。這些東西要靠陸上的<b>絲路</b>，或海上的<b>香料之路</b>，一站一站轉手運到歐洲。</p>
    <ol class="bf-chain">${CHAIN.map((c,i)=>`<li class="${i<ci?'done':i===ci?'on':''}"><b>${c[0]}</b>${i<=ci?`<span>${c[2]}</span>`:''}</li>`).join('')}</ol>
-   <div class="bf-price"><span>同一包丁香，到這一站的價錢大約是一開始的</span><b>${[1,2,4,8,16,30][ci]} 倍</b><small>（示意：每轉手一次，就要多付運費、稅金和商人的利潤）</small></div>
+   <div class="bf-price"><span>同一包丁香，到這一站的價錢大約是一開始的</span><b>${[1,2,4,8,16,30][ci]} 倍</b><small>（每轉手一次，就要多付運費、稅金和商人的利潤）</small></div>
    <button class="tr-go" id="bfNext" type="button">${ci<CHAIN.length-1?'交給下一站 →':'再看一次'}</button>
    ${ci===CHAIN.length-1?`<div class="qbox"><b>想一想</b>如果你是歐洲的商人，不想讓這麼多人賺走價差，你會怎麼做？按上面的「② 為什麼要出海」看看答案。</div>`:''}`;},
   after(){bm.svg.selectAll('.bf-cur').remove();const p=CHAIN[ci][1];const m=bm.pin(p[0],p[1]).attr('class','zs bf-cur bfmk');m.append('circle').attr('r',13).attr('fill','none').attr('stroke','#D55E00').attr('stroke-width',3);
@@ -134,6 +134,15 @@ const PW=[
   next:'第二次世界大戰以後，被<strong>美國</strong>（和蘇聯）取代。',
   col:'塗色：1920 年前後大英帝國的範圍（含自治領、保護國和託管地），深色是英國本土。另外北美洲東岸的 13 個殖民地在 1783 年就獨立了，這裡沒有塗。',
   pins:[['倫敦',-0.13,51.5,'英國的首都，也是英國東印度公司的大本營。','l'],['詹姆斯敦',-76.8,37.2,'1607 年建立，是英國在北美洲第一個長久的殖民地。','l'],['紐約',-74.0,40.7,'1664 年從荷蘭手中拿到，改了這個名字。','r'],['孟加拉',88.36,22.57,'1757 年普拉西戰役後，被英國東印度公司控制。','l'],['香港',114.17,22.3,'鴉片戰爭後取得，1997 年交還中國。','r']]},
+ {k:'us',n:'美國',c:'#5E5E5E',span:[1776,2000],peak:[1945,2000],now:1,era:'第二次世界大戰以後：1945 年到今天',
+  rise:'美國原本是英國在北美洲的殖民地，1776 年宣布獨立。1800 年代一路往西擴張到太平洋岸，1898 年打贏美西戰爭。第二次世界大戰以後，美國成為世界最強的國家之一，海軍也最強。',
+  gains:[['1867','向俄國買下<b>阿拉斯加</b>'],['1898','把<b>夏威夷</b>併入美國'],['1898','美西戰爭後，從西班牙手中取得<b>菲律賓、關島、波多黎各</b>'],['1946','讓<b>菲律賓</b>獨立']],
+  got:'和前面幾個國家不一樣，二戰以後美國主要不是靠占殖民地，而是靠最強的海軍、和很多國家結盟，還有在世界各地的軍事基地。',
+  tw:'1950 年韓戰爆發後，美國第七艦隊開始巡防臺灣海峽；1951–1965 年，美國提供臺灣「美援」，幫助建設和經濟發展。',
+  fall:['美國到今天還是世界上最強的國家之一，後來會怎樣還不知道。','今天美國仍然有世界上最強的海軍，但其他國家的海軍也在快速成長。'],
+  next:'以後會不會被別的國家追過去？<strong>還不知道</strong>。你可以和同學討論看看。',
+  col:'塗色：深色是美國（包括阿拉斯加、夏威夷），淺色是 1898 年以後取得的屬地。菲律賓在 1946 年獨立。',
+  pins:[['華盛頓',-77.04,38.9,'美國的首都。','r'],['夏威夷',-157.86,21.3,'1898 年併入美國，珍珠港是美國海軍的重要基地。','r'],['菲律賓',120.98,14.6,'1898 年從西班牙手中取得，1946 年獨立。','l'],['關島',144.79,13.44,'1898 年從西班牙手中取得，到今天還是美國的屬地。','r']]}
 ];
 /* ---- timeline ---- */
 const tl=$('#pwTl');const TICKS=[1500,1600,1700,1800,1900].map(y=>`<u style="left:${X(y)}"></u>`).join('')+`<u style="left:${X(1624)};width:calc(${X(1662)} - ${X(1624)});background:rgba(216,144,26,.22)"></u>`;
@@ -149,7 +158,7 @@ const colG=pm.g.append('g').attr('class','pw-col');let COL=null;
 fetch('assets/pw-colonies.json?v=1').then(r=>r.json()).then(d=>{COL=d;drawCol()}).catch(()=>{});
 function drawCol(){
   colG.selectAll('*').remove();const p=PW[cur],L=COL&&COL.lists[p.k];
-  $('#pwCol').innerHTML=p.col+(L?`<br><b>塗色的地方：大約 ${L.col.length} 個今天的國家和地區。</b>`:'')+'<span class="pw-colnote">用今天的國界畫的大約範圍；不同年代的地方畫在同一張圖上，只占一部分的也整片塗色。</span>';
+  $('#pwCol').innerHTML=p.col+(L?`<br><b>塗色的地方：大約 ${L.col.length} 個今天的國家和地區。</b>`:'');
   if(!L)return;
   const add=(names,op)=>names.forEach(n=>{const g=COL.shapes[n];if(!g)return;colG.append('path').attr('d',pm.path(g)).attr('fill',p.c).attr('fill-opacity',op).attr('stroke','#fff').attr('stroke-width',.5).attr('vector-effect','non-scaling-stroke');
     if(pm.path.area(g)<10){const c=pm.path.centroid(g);colG.append('circle').attr('cx',c[0]).attr('cy',c[1]).attr('r',2.6).attr('fill',p.c).attr('stroke','#fff').attr('stroke-width',.8).attr('vector-effect','non-scaling-stroke')}});
@@ -176,7 +185,7 @@ function show(i){
 }
 $$('#pwTl .pw-row[data-i]').forEach(r=>{const go=()=>show(+r.dataset.i);r.querySelector('button').onclick=go;r.querySelector('.pw-track').onclick=go});
 show(0);
-/* ---- ending：精簡版（2026-12-03）。拿掉排順序遊戲和美國，改成接到第二章 ---- */
+/* ---- ending：精簡版（2026-12-03）。拿掉排順序遊戲，改成接到第二章 ---- */
 $('#pwEnd').innerHTML=`<h3>這些國家和臺灣有什麼關係？</h3>
  <p>這幾個國家不是一個換一個「輪流」，而是同一段時間裡互相競爭、搶生意。荷蘭追上來的時候，葡萄牙、西班牙都還在亞洲。</p>
  <p>荷蘭人很想在中國附近有一個做生意的地方：先去搶葡萄牙人的澳門，打輸了；再去占澎湖，又被明國的軍隊打敗。最後才在 1624 年來到臺灣的大員。下一章就從這裡說起。</p>

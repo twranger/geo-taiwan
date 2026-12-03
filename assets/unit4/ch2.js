@@ -41,7 +41,7 @@ function show(i){
   lines.selectAll('*').remove();
   if(e.from){const a=proj(e.from),b=proj(e.p);
     lines.append('path').attr('class','seen-line').attr('stroke',C[e.w]).attr('d',`M${a[0]},${a[1]} Q${(a[0]+b[0])/2+(b[1]-a[1])*.15},${(a[1]+b[1])/2-(b[0]-a[0])*.15} ${b[0]},${b[1]}`);}
-  card.innerHTML=`<p class="seen-y">${e.y}</p><h3>${e.t}</h3><p class="seen-who"><i style="background:${C[e.w]}"></i>${WHO[e.w]}</p><p>${e.x}</p>${e.approx?'<p class="note">地圖上的點只是大概的位置。</p>':''}`;
+  card.innerHTML=`<p class="seen-y">${e.y}</p><h3>${e.t}</h3><p class="seen-who"><i style="background:${C[e.w]}"></i>${WHO[e.w]}</p><p>${e.x}</p>`;
   prev.disabled=cur===0;next.disabled=cur===EV.length-1;
   $('#seenStep').textContent=`第 ${cur+1} 件，共 ${EV.length} 件`;
 }
@@ -58,11 +58,10 @@ const P={
  zzl:{n:'鄭芝龍',
   p:['福建泉州南安人，年輕時出海，加入海盜、海商集團。大明不准百姓出海，出海的人本來就是犯法的人。','他在日本平戶娶了田川氏，1624 年生下兒子福松，就是後來的鄭成功。','1625 年李旦死後，他接收李旦的海上勢力，成為大海盜集團的頭目。1628 年，他接受明國的招撫，當了明國的「游擊將軍」，可是還是繼續控制海上的貿易：又是官員、又是商人，也像海盜。'],
   s:'周婉窈《少年臺灣史》第二篇 3',
-  story:'有一本書說，他會說好幾種語言，荷蘭人和明國談判澎湖的事情時，李旦派他去兩邊傳話。這是作者的說法，可以當故事聽。',ss:'李文成《上癮臺灣史》Chapter 1-01'},
+  story:'有一本書說，他會說好幾種語言，荷蘭人和明國談判澎湖的事情時，李旦派他去兩邊傳話。',ss:'李文成《上癮臺灣史》Chapter 1-01'},
  yan:{n:'顏思齊',
   p:['很多地方的故事說，他是最早帶人到臺灣開墾的人之一。','可是關於他的史料很少，又有點奇怪：有學者認為他可能就是李旦的手下，甚至可能就是李旦的另一個名字，因為兩個人死亡的時間一樣。','1950 年代，在今天的嘉義縣水上鄉發現了一座顏思齊的墓。'],
-  s:'李文成《上癮臺灣史》Chapter 1-01（引翁佳音的研究）',
-  note:'關於顏思齊，學者還在爭論，這裡寫的是「有一種說法」。'}
+  s:'李文成《上癮臺灣史》Chapter 1-01（引翁佳音的研究）'}
 };
 const pc=$('#mcCard');
 function person(k){
@@ -83,6 +82,6 @@ const FB={
 $('#mcName').addEventListener('click',e=>{
   const b=e.target.closest('button[data-v]');if(!b)return;
   $$('#mcName button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-  $('#mcNameFb').innerHTML=`<p>${FB[b.dataset.v]}</p><p>三個答案都對，看是<b>誰在說、在什麼時候說</b>。同一個人，站在不同的位置，叫法就不一樣。第六章還會再看到這種事。</p>`;
+  $('#mcNameFb').innerHTML=`<p>${FB[b.dataset.v]}</p><p>三個答案都對，看是<b>誰在說、在什麼時候說</b>。同一個人，站在不同的位置，叫法就不一樣。</p>`;
 });
 })();
