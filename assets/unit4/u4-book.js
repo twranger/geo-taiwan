@@ -46,7 +46,7 @@ if(rail){rail.innerHTML=`<a class="rl-home" href="#top"><svg viewBox="0 0 24 24"
   $$('a',rail).map(a=>a.outerHTML).join('');
   $$('a:not(.rl-home)',rail).forEach(a=>{const c=byId(a.getAttribute('href').slice(1));if(!c)return;
     const short=clean(a.textContent).replace(/^第.章\s*/,'');
-    a.innerHTML=c.isQuiz?`<span class="rl-t">小測驗</span>`:`<span class="rl-n">${c.i+1}</span><span class="rl-t">${short}</span>`;
+    a.innerHTML=c.isQuiz?`<span class="rl-n">測</span><span class="rl-t">小測驗</span>`:`<span class="rl-n">${c.i+1}</span><span class="rl-t">${short}</span>`;
     a.setAttribute('aria-label',c.isQuiz?'單元小測驗':`第${c.n}章 ${c.title}`);});}
 
 /* 章首：這一章有哪些活動；章尾：下一章 */
@@ -70,7 +70,8 @@ function show(id,{focus=false,target=null}={}){
   document.body.classList.toggle('u4-at-cover',!c);
   info.forEach(x=>{x.el.hidden=!!c&&x!==c;if(!c)x.el.hidden=true;});
   cur=c||null;
-  railLinks().forEach(a=>{const on=!!c&&a.getAttribute('href')==='#'+c.id;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');
+  const ci=c?info.indexOf(c):-1;
+  railLinks().forEach(a=>{const on=!!c&&a.getAttribute('href')==='#'+c.id;const k=info.findIndex(x=>'#'+x.id===a.getAttribute('href'));a.classList.toggle('rl-past',k>-1&&k<ci);a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');
     if(on&&rail.scrollWidth>rail.clientWidth)rail.scrollTo({left:a.offsetLeft-rail.clientWidth/2+a.offsetWidth/2,behavior:'auto'});});
   /* 原本藏起來的地圖、畫布重新量一次大小 */
   dispatchEvent(new Event('resize'));
