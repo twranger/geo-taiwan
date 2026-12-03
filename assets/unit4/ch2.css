@@ -1,0 +1,31 @@
+/* 第二章：臺灣為什麼被看見？（ch2.js）只放本章新增的樣式。 */
+.seen-fact{margin-top:10px;font-size:16px;max-width:40em}
+.seen-card{min-height:240px}
+.seen-card h3{font-size:22px;margin:2px 0 8px;line-height:1.4}
+.seen-y{font-family:var(--f-num);font-size:15px;color:var(--muted);margin:0}
+.seen-who{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);margin:0 0 8px}
+.seen-who i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.seen-nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+.seen-nav .bigbtn{min-height:56px;padding:0 26px}
+.seen-prev{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:16px}
+.seen-prev:disabled{opacity:.45}
+.seen-line{fill:none;stroke-width:2.5;stroke-dasharray:6 5;pointer-events:none}
+.seen-mk.later{opacity:.25}
+.seen-mk.past{opacity:.6}
+.seen-mk.cur circle{stroke:var(--ink);stroke-width:3}
+.mc-list{display:flex;flex-wrap:wrap;gap:10px}
+.mc-list button,.mc-opts button{min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:18px;font-weight:700}
+.mc-list button:hover,.mc-opts button:hover{border-color:var(--ink)}
+.mc-list button[aria-pressed="true"],.mc-opts button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mc-name{margin-top:22px}
+.mc-opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.mc-fb{margin-top:10px;max-width:40em}
+.mc-card h3{font-size:22px;margin:0 0 8px}
+.mc-story{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--plate) 12%,var(--surface))}
+.mc-story p{margin:0}
+.seen-mk:not(.cur) text{display:none}
+.seen-mk.cur text{font-size:17px;font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.seen-mk.cur{opacity:1}
+/* 全螢幕：地圖用固定高度，整個小單元放進一頁（不用 vh） */
+.pz-on #seenSvg{height:430px;max-height:none}
+.pz-on #seen .seen-card{min-height:0}
