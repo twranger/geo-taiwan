@@ -783,6 +783,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/site-nav.js?v=7" defer></script>
 <script src="assets/present.js?v=4" defer></script>
 <script src="assets/timewalk.js?v=11" defer></script>
+<script src="assets/deerskin.js?v=4" defer></script>
 <header class="top">
   <div class="wrap">
     <div>
@@ -992,6 +993,19 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
     </div>
   </div>
 </section>
+<!-- 鹿皮貿易：程式在 assets/deerskin.js -->
+<section class="unit" id="deerskin">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#8a4b00">皮</div>
+      <h2>一船一船的鹿皮去哪裡了？</h2>
+      <p class="sub">上面的獵人遊戲是模擬。這裡分成兩種：「史料紀錄」是當時留下來的數字，不能改；「試試看」是模型，可以拉拉看。也看看一張鹿皮經過哪些人的手。</p>
+    </div>
+    <div id="dsApp"></div>
+    <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
+  </div>
+</section>
+
 <section class="unit" id="trade">
   <div class="wrap">
     <div class="unit-head">
@@ -1067,14 +1081,13 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
   <div class="wrap">
     <div class="unit-head">
       <div class="badge" style="background:#2a6fb0">約</div>
-      <h2>投降條約：說好的事，做到了嗎？</h2>
-      <p class="sub">普羅民遮城和熱蘭遮城，都是雙方先談好條件、簽了約，荷蘭人才投降的。條約上寫了什麼？後來真的照著做了嗎？每一張卡片先猜一猜，再按「後來呢？」。</p>
+      <h2>1662 年，打開真正的條約</h2>
+      <p class="sub">1662 年 2 月 1 日，國姓爺和荷蘭長官揆一簽下條約，荷蘭人交出城堡後離開。條約裡寫了哪些東西要交出去、哪些可以帶走？一張一張分分看。</p>
     </div>
-    <div class="tabs" id="tyTabs" role="tablist">
-      <button role="tab" data-t="z" aria-selected="true">熱蘭遮城條約（1662 年 2 月 1 日）</button>
-      <button role="tab" data-t="p" aria-selected="false">普羅民遮城投降（1661 年 5 月 4 日）</button>
-    </div>
-    <p class="ty-intro" id="tyIntro"></p>
+    <div id="trtApp"></div>
+    <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
+    <h3 class="ty-h">說好的事，做到了嗎？</h3>
+    <p class="ty-intro">普羅民遮城和熱蘭遮城，都是雙方先談好條件，荷蘭人才投降的。每一張卡片先猜一猜，再按「後來呢？」。</p>
     <div class="ty-grid" id="tyGrid"></div>
     <div class="qbox ty-end"><b>想一想</b>戰爭打贏的一方，為什麼可以不照約定做？如果你是被留下來的人，你會希望條約多寫什麼？</div>
     <p class="note ty-src" id="tySrc"></p>
@@ -1269,6 +1282,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/unit4/ch1.js?v=3" defer></script>
 <script src="assets/unit4/ch2.js?v=2" defer></script>
 <script src="assets/unit4/ch5.js?v=1" defer></script>
+<script src="assets/unit4/ch5-treaty.js?v=1" defer></script>
 <script src="assets/unit4/ch6.js?v=1" defer></script>
 <script src="assets/unit4/ch7.js?v=1" defer></script>
 <script src="assets/unit4/u4-init.js?v=1" defer></script>

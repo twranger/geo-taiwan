@@ -46,9 +46,11 @@
 @media (max-width:600px){.sg-row{grid-template-columns:minmax(0,1fr)}.sg-lab{font-size:24px}.sg-lab.sea,.sg-lab.sea2{font-size:26px}.sg-lab.sand{font-size:22px}}
 
 /* 5-3 投降條約 */
-.ty-intro{margin:16px 0 0;max-width:40em}
+.ty-h{font-size:24px;margin-top:48px}
+.ty-intro{margin:8px 0 0;max-width:40em}
+.ty-g{margin:0;font-size:14px;color:var(--muted)}
 .ty-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px;align-items:start}
-.ty-card h3{font-size:20px;margin-bottom:6px}
+.ty-card h4{font-family:var(--f-display);font-weight:400;font-size:20px;margin:2px 0 6px}
 .ty-t{margin:0}
 .ty-guess{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ty-guess span{font-size:15px;color:var(--muted)}

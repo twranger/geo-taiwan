@@ -253,30 +253,22 @@ $('#sgArmy').innerHTML=AR.map(([n,c,t,v],i)=>`<div class="sg-row"><p class="sg-w
    ========================================================= */
 (function(){
 const SB='周婉窈《少年臺灣史》第二篇 3';
-const TY={
- z:{intro:'1662 年 2 月 1 日，揆一和國姓爺簽下的條約一共有 18 條。這裡挑出 3 條，用白話寫出來。',
-  src:'條約內容：<a href="https://china.usc.edu/node/20504" target="_blank" rel="noopener">條約英譯〈Treaty between Koxinga and the Dutch Government 1662〉（美國南加州大學 US-China Institute）</a>。後來的事：'+SB+'。',
-  cards:[
-   {n:'第 2 條',t:'熱蘭遮城、大砲、公司的貨物和錢，全部交給國姓爺。',o:'y',r:'做到了。荷蘭人把城堡和公司的財產交了出來。國姓爺把熱蘭遮城改叫「安平鎮」。'},
-   {n:'第 6 條',t:'荷蘭士兵可以舉著旗子、打著鼓、扛著槍，由長官帶隊走出城，上船離開。',o:'y',r:'做到了。2 月 9 日，荷蘭人搭船前往巴達維亞。讓投降的軍隊有尊嚴地走出城，是當時打仗常見的約定。'},
-   {n:'第 9 條',t:'被關在臺灣的公司人員，要在約定的時間內放出來，讓他們上船回去。',o:'n',r:'沒有做到。兩位牧師和他們的家人，還有好幾戶失去丈夫、爸爸的婦女和孩子，一直被關在赤崁。二十多年後，1683 年清國的施琅攻下臺灣，還活著的人才被放出來。'}]},
- p:{intro:'1661 年 5 月 4 日，普羅民遮城的荷蘭人和鄭軍談好條件，投降出城。',
-  src:'出處：'+SB+'（含小事典〈《梅氏日記》〉）。',
-  cards:[
-   {n:'投降以後',t:'荷蘭人交出城堡投降。照約定，投降的人應該得到保護。',o:'n',r:'沒有做到。城裡和附近有兩百七十多人成為俘虜，遭遇非常悲慘，最後只有三個人活下來。'},
-   {n:'活下來的人',t:'活下來的三個人裡，有一位土地測量師。他後來做了一件很重要的事，你猜是什麼？',o:'s',r:'他叫梅氏，在鄭軍那邊待了九個月，見過國姓爺好幾次。1662 年 2 月 9 日他跟著離開臺灣，把親眼看到的事寫成報告交給公司，就是今天的《梅氏日記》。這場戰爭的很多細節，就是靠他的紀錄才知道的。'}]}};
+const CARDS=[
+ {g:'熱蘭遮城條約',n:'第 9 條',t:'被關在臺灣的公司人員，要在約定的時間內放出來，讓他們上船回去。',o:'n',r:'沒有做到。兩位牧師和他們的家人，還有好幾戶失去丈夫、爸爸的婦女和孩子，一直被關在赤崁。二十多年後，1683 年清國的施琅攻下臺灣，還活著的人才被放出來。'},
+ {g:'普羅民遮城，1661 年 5 月 4 日',n:'投降以後',t:'荷蘭人交出城堡投降。照約定，投降的人應該得到保護。',o:'n',r:'沒有做到。城裡和附近有兩百七十多人成為俘虜，遭遇非常悲慘，最後只有三個人活下來。'},
+ {g:'普羅民遮城，1661 年 5 月 4 日',n:'活下來的人',t:'活下來的三個人裡，有一位土地測量師。他後來做了一件很重要的事，你猜是什麼？',o:'s',r:'他叫梅氏，在鄭軍那邊待了九個月，見過國姓爺好幾次。1662 年 2 月 9 日他跟著離開臺灣，把親眼看到的事寫成報告交給公司，就是今天的《梅氏日記》。這場戰爭的很多細節，就是靠他的紀錄才知道的。'}];
+const SRC='出處：'+SB+'（含小事典〈《梅氏日記》〉）；第 9 條：<a href="https://china.usc.edu/node/20504" target="_blank" rel="noopener">條約英譯（美國南加州大學 US-China Institute）</a>。';
 const ICON={y:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',n:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',s:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h9l3 3v11H4z M7 9h6M7 12h6"/></svg>'};
 const TAG={y:'做到了',n:'沒有做到',s:'留下了史料'};
-let tab='z';const st={};
-function draw(){const T=TY[tab];$('#tyIntro').textContent=T.intro;$('#tySrc').innerHTML=T.src;
-  $('#tyGrid').innerHTML=T.cards.map((c,i)=>{const k=tab+i,s=st[k]||{};const open=s.open;
+const st={};
+function draw(){$('#tySrc').innerHTML=SRC;
+  $('#tyGrid').innerHTML=CARDS.map((c,i)=>{const s=st[i]||{};const open=s.open;
    const guess=c.o==='s'?'':`<div class="ty-guess" role="group" aria-label="你猜呢？"><span>你猜：</span>${['y','n'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${s.g===g}" ${open?'disabled':''}>${g==='y'?'有做到':'沒做到'}</button>`).join('')}</div>`;
-   return `<article class="panel pad ty-card${open?' open o-'+c.o:''}" data-k="${i}"><h3>${c.n}</h3><p class="ty-t">${c.t}</p>${guess}
-    ${open?`<p class="ty-tag t-${c.o}">${ICON[c.o]}${TAG[c.o]}${s.g&&c.o!=='s'?`<span>${s.g===c.o?'你猜對了':'和你猜的不一樣'}</span>`:''}</p><p class="ty-r">${c.r}</p>`:`<button type="button" class="bigbtn alt ty-open" data-open>後來呢？</button>`}</article>`;}).join('');}
-$('#tyGrid').addEventListener('click',e=>{const card=e.target.closest('.ty-card');if(!card)return;const k=tab+card.dataset.k;st[k]=st[k]||{};
+   return `<article class="panel pad ty-card${open?' open':''}" data-k="${i}"><p class="ty-g">${c.g}</p><h4>${c.n}</h4><p class="ty-t">${c.t}</p>${guess}
+    ${open?`<p class="ty-tag t-${c.o}" tabindex="-1">${ICON[c.o]}${TAG[c.o]}${s.g&&c.o!=='s'?`<span>${s.g===c.o?'你猜對了':'和你猜的不一樣'}</span>`:''}</p><p class="ty-r">${c.r}</p>`:`<button type="button" class="bigbtn alt ty-open" data-open>後來呢？</button>`}</article>`;}).join('');}
+$('#tyGrid').addEventListener('click',e=>{const card=e.target.closest('.ty-card');if(!card)return;const k=+card.dataset.k;st[k]=st[k]||{};
   const g=e.target.closest('[data-g]');if(g){st[k].g=g.dataset.g;draw();return;}
-  if(e.target.closest('[data-open]')){st[k].open=true;draw();const n=$(`#tyGrid [data-k="${card.dataset.k}"] .ty-tag`);n&&n.focus&&n.setAttribute('tabindex','-1');n&&n.focus();}});
-$('#tyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$$('#tyTabs [data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));draw();});
+  if(e.target.closest('[data-open]')){st[k].open=true;draw();const n=$(`#tyGrid [data-k="${k}"] .ty-tag`);n&&n.focus();}});
 draw();
 })();
 
