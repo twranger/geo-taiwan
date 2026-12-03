@@ -1,12 +1,12 @@
 /* 第四單元：左右兩欄（地圖＋說明）不留大片空白（2026-12-03，最終版外殼）
    每一章打開時，找出並排的兩欄：
-   1. 一欄是地圖（.mapbox）：地圖欄的高度跟著說明欄走（最少 420px、最多一個畫面高），
+   1. 一欄是地圖（.mapbox）：地圖欄的高度跟著說明欄走（最少 360px、最多一個畫面高），
       說明比一個畫面還長時，地圖固定在畫面上跟著捲動。地圖會填滿這個高度（多出來的是海）。
       說明欄是面板而且比地圖矮時，面板拉長到和地圖一樣高。
    2. 沒有地圖的兩欄不管，交給 u4-kit.js（互動元件那一串負責：短的一邊跟著捲）。
    手機（兩欄疊成一欄）和全螢幕投影時不做。只在打開章、改變視窗大小、欄裡的內容改變時重算，平常沒有程式在跑。 */
 (function(){
-const MIN=420;
+const MIN=360;
 const isMapCol=c=>!!(c&&[...c.children].some(k=>k.classList.contains('mapbox')));
 const isPanel=c=>c.classList.contains('panel')||(c.children.length===1&&c.firstElementChild.classList.contains('panel'));
 let pairs=[],ro=null,raf=0;

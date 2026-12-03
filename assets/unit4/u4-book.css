@@ -3,8 +3,8 @@
 
 /* ---------- 1. 色票：紙、墨、海、一個朱紅 ---------- */
 :root{
-  --paper:#f4efe4; --surface:#fffdf8; --surface-2:#ece5d6;
-  --ink:#1b2a33; --muted:#56636b; --line:#d8cfbd; --line-2:#b9ad95;
+  --paper:#f0efec; --surface:#fcfbf9; --surface-2:#e9e6df;
+  --ink:#1b2a33; --muted:#56636b; --line:#d6d2c8; --line-2:#b5ae9f;
   --sea:#cddfe0; --sea-deep:#16384a; --land:#dcd3b3; --land-ink:#9a8e66;
   --typhoon:#b23a26; --seal:#b23a26; --seal-ink:#ffffff;
   --shadow:none;
@@ -107,7 +107,7 @@ nav.rail{background:var(--paper);backdrop-filter:none;border-bottom:1px solid va
 
 /* ---------- 4. 章首 ---------- */
 .chap{scroll-margin-top:56px}
-.u4-book .chap-head{border-top:0;padding-block:72px 56px;background:var(--night);color:var(--night-ink);border-bottom:0}
+.chap .chap-head{border-top:0;padding-block:72px 56px;background:var(--night);color:var(--night-ink);border-bottom:0}
 .u4-book .chap-head :focus-visible{outline-color:#8fd0f0}
 .u4-book .chap:first-child .chap-head{padding-top:56px}
 .chap-head .wrap{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 24px}
