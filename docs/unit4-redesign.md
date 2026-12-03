@@ -87,3 +87,4 @@ await page.route(/d3\.min\.js/, r => r.fulfill({ body: fs.readFileSync('d3.min.j
 - 第七章 `#ch7`：`#taijiang`（`old-taijiang.js` 沒有改）→ `#renames`（一個地方換了幾個名字）→ `#names`（拿掉和 `tuntian.html` 重複的「鄭氏軍隊屯墾」分頁，改成連到兵營頁）。程式 `ch7.js`。
 
 - 條約分類互動原本的 `assets/treaty.js` 搬到 `assets/unit4/ch5-treaty.js`，和「說好的事，做到了嗎？」放在同一個 `#treaty`。
+- 2026-12-03（版面方案乙「航海圖誌」，分支 `claude/project-thread-8ehu9g`）：外殼樣式和導覽放在 `assets/unit4/u4-voyage.css`、`u4-voyage.js`（載入順序：所有樣式最後、`u4-init.js` 前面）。一次只顯示一章（`body.vx-paged` 下非目前章 `display:none`），段落列、目錄和頁內 `#id` 連結會切到目標所在的章；各章開頭自動列出本章段落，章尾自動加「讀下一章」。各章 `chN.js` 不用改；新增小單元照舊用 `section.unit` 和 `.unit-head h2` 即可。

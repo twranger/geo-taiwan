@@ -5,7 +5,7 @@
 <title>大航海時代的臺灣｜海佃地圖</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 /* Layout: a field-survey notebook — sticky unit rail on top, each unit a full-width band with a map/instrument on one side and a reading card on the other */
 :root{
@@ -373,7 +373,7 @@ footer p+p{margin-top:6px}
 .sd-q .sd-three b{color:#fff;font-size:14px}
 .tr-warn{margin-top:10px;background:#fbf1e3;border-radius:10px;padding:8px 12px}
 /* source detective */
-.sd-claim{border-left:5px solid #7a3f8f;background:color-mix(in srgb,#7a3f8f 8%,var(--surface));border-radius:0 12px 12px 0;padding:10px 16px}
+.sd-claim{background:color-mix(in srgb,#7a3f8f 8%,var(--surface));border-radius:10px;padding:10px 16px}
 .sd-claim p{font-size:19px;font-weight:700;margin:4px 0 0;line-height:1.6}
 .sd-tag{font-size:14px;font-weight:700;color:#7a3f8f}
 .sd-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 8px;font-size:14px;color:var(--muted)}
@@ -600,7 +600,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 .who2 span{color:#fff;font-weight:700;border-radius:999px;padding:3px 12px;font-size:15.5px}
 .cmpbox{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
 .cmpbox svg{display:block;width:100%;height:auto}
-.cmp-handle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #10313b55;z-index:3}
+.cmp-handle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);z-index:3}
 .cmp-handle span{position:absolute;top:88%;left:50%;transform:translate(-50%,-50%);background:#10313b;color:#fff;border-radius:999px;padding:6px 10px;font-size:13px;white-space:nowrap}
 .cmp-lab{position:absolute;top:10px;font-size:15px;font-weight:700;background:#ffffffe0;color:#10313b;border-radius:8px;padding:2px 10px;z-index:2;pointer-events:none}
 .cmp-lab.l{left:10px}.cmp-lab.r{right:10px}
@@ -781,30 +781,48 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <link rel="stylesheet" href="assets/unit4/ch6.css?v=1">
 <link rel="stylesheet" href="assets/unit4/ch7.css?v=1">
 <link rel="stylesheet" href="assets/site.css?v=5">
+<link rel="stylesheet" href="assets/unit4/u4-voyage.css?v=1">
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
 <script src="assets/site-nav.js?v=8" defer></script>
 <script src="assets/present.js?v=4" defer></script>
 <script src="assets/timewalk.js?v=11" defer></script>
 <script src="assets/deerskin.js?v=4" defer></script>
-<header class="top">
-  <div class="wrap">
-    <div>
-      <h1>大航海時代的<span class="accent">臺灣</span></h1>
-      <p class="lede">十七世紀，荷蘭人、西班牙人和鄭氏政權先後來到臺灣，臺灣成為世界貿易的據點。看看世界為什麼來到東亞、當一次鄭成功的領航員、做一次部落獵人的決定，再去找找地名裡藏著的故事。</p>
+<header class="top vx-hero">
+  <div class="wrap vx-hero-in">
+    <div class="vx-hero-text">
+      <h1>大航海時代的臺灣</h1>
+      <p class="lede">十七世紀，荷蘭人、西班牙人和鄭氏政權先後來到臺灣，臺灣成為世界貿易的據點。這一頁分成七章，一次讀一章：從世界為什麼來到東亞開始，一路讀到地名裡藏著的故事。</p>
     </div>
+    <nav class="vx-toc" aria-label="七章目錄">
+      <h2 class="vx-toc-h">七章目錄</h2>
+      <ol>
+        <li><a href="#ch1"><span class="vx-n">第一章</span><span class="vx-q">世界為什麼來到東亞？</span></a></li>
+        <li><a href="#ch2"><span class="vx-n">第二章</span><span class="vx-q">臺灣為什麼被看見？</span></a></li>
+        <li><a href="#ch3"><span class="vx-n">第三章</span><span class="vx-q">誰住在臺灣、誰來了？</span></a></li>
+        <li><a href="#ch4"><span class="vx-n">第四章</span><span class="vx-q">貿易怎麼改變臺灣？</span></a></li>
+        <li><a href="#ch5"><span class="vx-n">第五章</span><span class="vx-q">1661–1662 鄭荷之戰</span></a></li>
+        <li><a href="#ch6"><span class="vx-n">第六章</span><span class="vx-q">同一段歷史，不同的說法</span></a></li>
+        <li><a href="#ch7"><span class="vx-n">第七章</span><span class="vx-q">地名裡的四百年</span></a></li>
+        <li class="vx-last"><a href="#end"><span class="vx-n">最後</span><span class="vx-q">複習一下：單元小測驗</span></a></li>
+      </ol>
+    </nav>
+    <figure class="vx-chart">
+      <svg id="vxMap" viewBox="0 0 480 540" role="img" aria-label="十七世紀東亞海上的主要港口和航線，紅色的島是臺灣"></svg>
+      <figcaption>十七世紀東亞海上的港口。線是示意的航線，不是真正的航跡。</figcaption>
+    </figure>
   </div>
 </header>
 
-<nav class="rail" aria-label="段落">
+<nav class="rail vx-bar" aria-label="章節">
   <div class="wrap" id="rail">
-    <a href="#ch1">第一章 世界來到東亞</a>
-    <a href="#ch2">第二章 臺灣被看見</a>
-    <a href="#ch3">第三章 誰住在臺灣</a>
-    <a href="#ch4">第四章 貿易</a>
-    <a href="#ch5">第五章 鄭荷之戰</a>
-    <a href="#ch6">第六章 不同的說法</a>
-    <a href="#ch7">第七章 地名</a>
-    <a href="#end">小測驗</a>
+    <a href="#ch1"><span class="vx-bn">一</span><span class="vx-bt">世界來到東亞</span></a>
+    <a href="#ch2"><span class="vx-bn">二</span><span class="vx-bt">臺灣被看見</span></a>
+    <a href="#ch3"><span class="vx-bn">三</span><span class="vx-bt">誰住在臺灣</span></a>
+    <a href="#ch4"><span class="vx-bn">四</span><span class="vx-bt">貿易</span></a>
+    <a href="#ch5"><span class="vx-bn">五</span><span class="vx-bt">鄭荷之戰</span></a>
+    <a href="#ch6"><span class="vx-bn">六</span><span class="vx-bt">不同的說法</span></a>
+    <a href="#ch7"><span class="vx-bn">七</span><span class="vx-bt">地名</span></a>
+    <a href="#end"><span class="vx-bn">測</span><span class="vx-bt">小測驗</span></a>
   </div>
 </nav>
 
@@ -1387,4 +1405,5 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/unit4/ch5-treaty.js?v=1" defer></script>
 <script src="assets/unit4/ch6.js?v=1" defer></script>
 <script src="assets/unit4/ch7.js?v=1" defer></script>
+<script src="assets/unit4/u4-voyage.js?v=1" defer></script>
 <script src="assets/unit4/u4-init.js?v=1" defer></script>
