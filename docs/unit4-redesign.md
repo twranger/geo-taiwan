@@ -87,5 +87,38 @@ await page.route(/d3\.min\.js/, r => r.fulfill({ body: fs.readFileSync('d3.min.j
 - 第七章 `#ch7`：`#taijiang`（`old-taijiang.js` 沒有改）→ `#renames`（一個地方換了幾個名字）→ `#names`（拿掉和 `tuntian.html` 重複的「鄭氏軍隊屯墾」分頁，改成連到兵營頁）。程式 `ch7.js`。
 
 - 條約分類互動原本的 `assets/treaty.js` 搬到 `assets/unit4/ch5-treaty.js`，和「說好的事，做到了嗎？」放在同一個 `#treaty`。
-- 2026-12-03（版面方案乙「航海圖誌」，分支 `claude/project-thread-8ehu9g`）：外殼樣式和導覽放在 `assets/unit4/u4-voyage.css`、`u4-voyage.js`（載入順序：所有樣式最後、`u4-init.js` 前面）。一次只顯示一章（`body.vx-paged` 下非目前章 `display:none`），段落列、目錄和頁內 `#id` 連結會切到目標所在的章；各章開頭自動列出本章段落，章尾自動加「讀下一章」。各章 `chN.js` 不用改；新增小單元照舊用 `section.unit` 和 `.unit-head h2` 即可。
-- 2026-12-03（地圖重畫，方案乙那串負責全部地圖）：地圖共用樣式在 `assets/unit4/u4-maps.css`（海圖色票 `--m-*`、經緯線、海岸、地名、縮放鈕、北方箭頭和比例尺、說明卡很長時地圖固定在畫面上）。`u4-common.js` 改了 `flatMap`（加經緯線 `.m-grat`、淺水帶 `.m-shelf`、海岸線）、`reliefMap`（地形圖加 `.m-relief` 暈渲濾鏡）、`zoomButtons`（改 SVG 圖示），新增 `mapKey()`（北方箭頭、比例尺）。手繪示意圖（鹿耳門、圍城、台江今昔）的寫死顏色由 `u4-maps.js` 畫完後換成色票，各章程式不用改。新地圖照用 `flatMap`／`reliefMap`、`marker()`、`.mlabel` 就會是同一套樣子。
+
+## 最終版（三個方案合在一起，2026-12-03，分支 `claude/unit4-final`）
+
+老師盲測後要三串聯手做一個版本。**這個分支是主線**，以方案甲「航海書」為底，加入方案乙的封面港口圖、航線式章節列、深海色章首，再併入方案丙的互動外觀。地圖、互動兩串從這個分支開自己的分支接著做，做完併回這裡。老師說「合併」才推 `main`。
+
+### 誰管哪些檔（只改自己的，避免衝突）
+
+| 範圍 | 誰 | 檔案 |
+|---|---|---|
+| **外殼與版面骨架**：封面、章節列、一次一章、章首、小單元標題和編號、章尾、色票、字體、地圖欄高度 | 主線（方案甲那串） | `assets/unit4/u4-book.css`、`u4-book.js`、`u4-layout.js`；`unit4.html` 的 `<header class="top">`、`<nav class="rail">`、`<link>`／`<script>` 的順序 |
+| **地圖繪製**：所有地圖的底圖、標記、圖例、縮放按鈕、封面港口圖 | 方案乙那串 | `u4-common.js` 的 `reliefMap`、`flatMap`、`zoomButtons`、`marker`、`mapKey`；`u4-maps.css`、`u4-maps.js`；`u4-hero-map.js`（封面港口圖，`svg#vxMap`） |
+| **互動元件**：按鈕、分頁、選項、說明卡、「想一想」、各章互動的內容和行為 | 方案丙那串 | `u4-kit.css`、`u4-kit.js`；各章 `chN.js`、`chN.css`、`old-*.js` |
+
+`unit4.html` 的 `<main>` 裡面（各章的 HTML）：互動那串可以改；主線只在需要加外殼用的 class 時改，並在這裡記一行。
+
+### 載入順序（不要調換）
+
+樣式：各章 `chN.css` → `site.css` → `u4-maps.css`（地圖）→ `u4-kit.css`（互動）→ `u4-book.css`（外殼，最後，只管外殼的東西）。
+程式：`u4-data` → `u4-common` → `old-*` → `chN.js` → `u4-maps.js`（地圖）→ `u4-init.js` → `u4-book.js` → `u4-layout.js` → `u4-hero-map.js` → `u4-kit.js`。
+
+### 外殼給其他兩串的約定
+
+- **一次一章**：不是目前這一章的 `div.chap` 有 `hidden`。章打開時 `u4-book.js` 會發一次 `resize`，在藏起來時量不到大小的元件，請在 `resize` 時重新量。
+- **小單元**照舊用 `section.unit` ＞ `.wrap` ＞ `.unit-head h2`。編號（例：`3-2`）由 `u4-book.js` 自動加在 `h2` 最前面（`span.un-no`），不要自己寫。章首的活動清單、封面目錄也是從 `h2` 自動產生，改標題就會跟著變。
+- **地圖＋說明並排**（`.duo` 或 `.grid2`，一欄裡有直接子元素 `.mapbox`）：`u4-layout.js` 讓地圖欄的高度＝說明欄的高度（最少 420px，最多一個畫面高），說明比一個畫面長時地圖跟著捲；說明欄是面板而且比較矮時面板拉長。所以：
+  - **地圖要能填滿任何高度的 `.mapbox`**：`svg` 用 `viewBox`，高度由外殼給（`height:100%`），多出來的地方是海（`--sea`）。不要在地圖程式裡寫死 `.mapbox` 或 `svg` 的高度。
+  - 地圖大小變了，外殼會發 `document` 的 `u4:layout` 事件。
+  - 沒有地圖的並排由 `u4-kit.js` 處理（短的一邊跟著捲），外殼不管。
+- **全螢幕投影**（`present.js`）時，外殼把地圖欄還原成原本的大小。
+- **色票**：外殼覆寫 `--paper`、`--surface`、`--surface-2`、`--ink`、`--muted`、`--line`、`--line-2`、`--sea`、`--land`、`--seal`（朱紅，只用在「你在哪裡」）、`--night*`（章首色帶）。請用變數，不要寫死淺色底（深色模式會看不到字）。
+- **字體**：標題 `--f-display`＝Noto Serif TC，內文 `--f-body`，數字 `--f-num`。
+
+### 主線還沒做的
+
+- 用 Impeccable 和手機、桌機、深色模式、全螢幕把合在一起的版本整個再跑一次（等地圖、互動兩串併回來以後）。
