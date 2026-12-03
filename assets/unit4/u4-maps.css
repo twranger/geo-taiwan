@@ -3,7 +3,7 @@
    地形圖（臺灣）把彩色分層設色降成柔和的暈渲，讓上面的記號當主角。
    放在 u4-voyage.css 後面。只管地圖，不管版面外殼和互動元件的按鈕、卡片。 */
 :root{
-  --sea:#d3e2e5; --land:#f0ebdf; --land-ink:#8a8775;
+  --m-sea:#d3e2e5; --m-land:#f0ebdf;
   --m-shelf:#e3ecec; --m-coast:#5d6964; --m-grat:rgba(22,38,45,.10);
   --m-ink:#16262d; --m-halo:#f7f4ec; --m-ocean:#46707f; --m-frame:#9aa3a0;
   --m-lagoon:#e2ecec; --m-sand:#e8dcb6; --m-sand-ink:#b59f63; --m-shoal:#e9e3cf;
@@ -11,14 +11,14 @@
   --m-relief:saturate(.28) sepia(.18) brightness(1.06) contrast(1.04);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --sea:#0e232a; --land:#22343a; --land-ink:#5f777c;
+  --m-sea:#0e232a; --m-land:#22343a;
   --m-shelf:#14303a; --m-coast:#8aa0a4; --m-grat:rgba(230,236,232,.08);
   --m-ink:#eef1ec; --m-halo:#0f1d22; --m-ocean:#8db3c1; --m-frame:#3a535b;
   --m-lagoon:#153039; --m-sand:#5b5440; --m-sand-ink:#8c8160; --m-shoal:#3a4a44;
   --m-field:#2e423f; --m-field-2:#364a46;
   --m-relief:saturate(.25) brightness(.62) contrast(1.1);}}
 :root[data-theme="dark"]{
-  --sea:#0e232a; --land:#22343a; --land-ink:#5f777c;
+  --m-sea:#0e232a; --m-land:#22343a;
   --m-shelf:#14303a; --m-coast:#8aa0a4; --m-grat:rgba(230,236,232,.08);
   --m-ink:#eef1ec; --m-halo:#0f1d22; --m-ocean:#8db3c1; --m-frame:#3a535b;
   --m-lagoon:#153039; --m-sand:#5b5440; --m-sand-ink:#8c8160; --m-shoal:#3a4a44;
@@ -26,14 +26,14 @@
   --m-relief:saturate(.25) brightness(.62) contrast(1.1);}
 
 /* ---------- 地圖框 ---------- */
-.mapbox,.lmbox,.sg-map,.vx-chart svg{border:1px solid var(--m-frame)!important;border-radius:var(--vx-r,10px);background:var(--sea)}
+.mapbox,.lmbox,.sg-map,.vx-chart svg{border:1px solid var(--m-frame)!important;border-radius:var(--vx-r,10px);background:var(--m-sea)!important}
 #rulBox{border:1px solid var(--m-frame)!important}
 
 /* ---------- 底圖 ---------- */
-.atlas .m-sea{fill:var(--sea)}
+.atlas .m-sea{fill:var(--m-sea)}
 .atlas .m-grat{fill:none;stroke:var(--m-grat);stroke-width:.7;vector-effect:non-scaling-stroke}
 .atlas .m-shelf path{fill:none;stroke:var(--m-shelf);stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.atlas .land,.atlas .land.plain{fill:var(--land);stroke:var(--m-coast);stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.atlas .land,.atlas .land.plain{fill:var(--m-land);stroke:var(--m-coast);stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .atlas .m-relief,#tjSvg image{filter:var(--m-relief)}
 
 /* ---------- 地名和記號 ---------- */
@@ -63,13 +63,13 @@
 .mapbox .zoomer svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mapbox .mhint{background:color-mix(in srgb,var(--m-halo) 92%,transparent);color:var(--m-ink);font-size:13px;border-radius:6px;padding:2px 8px}
 
-/* ---------- 地圖跟著閱讀 ----------
-   右邊的說明卡很長時，左邊的地圖固定在畫面上，不會在下面留一大片空白。
-   全螢幕投影時不用（那時候整個小單元已經縮放到一個畫面）。 */
-@media (min-width:901px){
-  section.unit:not(.pz-on):not(:fullscreen) .duo>div:first-child:has(.mapbox,.lmbox,.sg-map,#tjSvg){position:sticky;top:76px;align-self:start}
-  section.unit:not(.pz-on):not(:fullscreen) .duo>div:first-child .mapbox svg{max-height:calc(100vh - 140px)}
-}
+/* ---------- 封面港口圖（u4-hero-map.js）：和內文地圖同一套顏色 ---------- */
+#vxMap{background:var(--m-sea)}
+#vxMap .vx-grat{stroke:var(--m-grat)}
+#vxMap .vx-land{fill:var(--m-land);stroke:var(--m-coast)}
+#vxMap .vx-land.vx-tw{fill:var(--seal);stroke:var(--seal)}
+#vxMap .vx-pl{stroke:var(--m-halo)}
+#vxMap .vx-port{fill:var(--m-halo)}
 
 /* 北方箭頭、比例尺 */
 .m-key{pointer-events:none}

@@ -3,9 +3,9 @@
    要加新顏色：在 MAP 裡加一行「舊色: 新的 CSS 變數」。 */
 (function(){
 const MAP={
-  '#4f9ec2':'var(--sea)','#79bad6':'var(--sea)','#5aa7c9':'var(--sea)',      /* 外海 */
-  '#a8d8e8':'var(--m-lagoon)','#bcdbe6':'var(--m-lagoon)','#9ccbdd':'var(--sea)', /* 內海 */
-  '#cfe3b0':'var(--land)','#d9e8c9':'var(--m-shoal)','#9fbf82':'var(--m-coast)', /* 陸地、淺灘 */
+  '#4f9ec2':'var(--m-sea)','#79bad6':'var(--m-sea)','#5aa7c9':'var(--m-sea)',      /* 外海 */
+  '#a8d8e8':'var(--m-lagoon)','#bcdbe6':'var(--m-lagoon)','#9ccbdd':'var(--m-sea)', /* 內海 */
+  '#cfe3b0':'var(--m-land)','#d9e8c9':'var(--m-shoal)','#9fbf82':'var(--m-coast)', /* 陸地、淺灘 */
   '#b8d88a':'var(--m-field)','#c6e09b':'var(--m-field-2)',
   '#ecdca8':'var(--m-sand)','#cdb877':'var(--m-sand-ink)','#e6d39a':'var(--m-sand)','#c4ad6c':'var(--m-sand-ink)' /* 沙洲 */
 };
