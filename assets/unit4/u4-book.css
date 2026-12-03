@@ -144,23 +144,7 @@ section.unit{padding-block:72px 56px;border-bottom:1px solid var(--line)}
 .mapbox .mhint{font-size:13px;border-radius:var(--r1);background:#fffdf8e8;color:#1b2a33}
 .card h3{font-size:24px;line-height:1.4}
 .card .k{letter-spacing:0!important;font-size:14px!important;color:var(--muted)}
-/* 分頁 */
-.tabs{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:4px;display:flex}
-.tabs button{border-radius:0;padding:10px 14px;min-height:48px;font-size:16px;color:var(--muted);position:relative;font-weight:700}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected="true"],.tabs button[aria-pressed="true"]{background:none;color:var(--ink)}
-.tabs button[aria-selected="true"]::after,.tabs button[aria-pressed="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;background:var(--ink)}
-/* 按鈕：深墨實心是主要，白底框線是次要 */
-.bigbtn{border-radius:var(--r2);min-height:48px;padding:0 22px;font-size:17px;transition:background-color .15s ease-out}
-.bigbtn:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 86%,var(--paper))}
-.bigbtn:active:not(:disabled){transform:translateY(1px)}
-.bigbtn.alt{border-color:var(--line-2)}
-.bigbtn.alt:hover:not(:disabled){background:var(--surface-2)}
-.btn{border-radius:var(--r2)}
-/* 想一想：問題本身最大 */
-.qbox{position:relative;margin-top:32px;border-radius:var(--r3);background:var(--surface-2);padding:20px 24px 20px 72px;font-size:18px;line-height:1.75;max-width:46em}
-.qbox::before{content:"";position:absolute;left:24px;top:22px;width:28px;height:28px;background:var(--seal);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M9.3 9.3a2.8 2.8 0 1 1 3.9 2.6c-.8.3-1.2 1-1.2 1.8v.6'/%3E%3Ccircle cx='12' cy='17.2' r='.4' fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M9.3 9.3a2.8 2.8 0 1 1 3.9 2.6c-.8.3-1.2 1-1.2 1.8v.6'/%3E%3Ccircle cx='12' cy='17.2' r='.4' fill='black'/%3E%3C/svg%3E") center/contain no-repeat}
-.qbox b{display:block;font-family:var(--f-display);font-weight:600;font-size:16px;color:var(--seal)!important;letter-spacing:0!important;margin-bottom:4px}
+/* 分頁、按鈕、選項、「想一想」的樣子歸 u4-kit.css（互動元件），這裡不再設定。 */
 /* 出處：像書的註腳 */
 .src-line,p.src{margin-top:24px!important;padding-top:10px;border-top:1px solid var(--line);font-size:14px!important;color:var(--muted)!important;max-width:46em}
 .note,.hint-line{color:var(--muted)}
@@ -202,19 +186,14 @@ section.unit{padding-block:72px 56px;border-bottom:1px solid var(--line)}
   section.unit{padding-block:48px 40px}
   .chap section.unit h2{font-size:24px!important}
   .panel.pad{padding:18px 18px}
-  .qbox{padding:16px 16px 16px 56px;font-size:17px}
-  .qbox::before{left:16px;top:18px;width:24px;height:24px}
   .rail a{padding:0 10px;font-size:15px}
   .rl-home{margin-right:0}
   .cn-main{width:100%;justify-content:space-between;flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){.cv-ch,.rail a,.bigbtn,.cn-main{transition:none}}
-/* 分頁在手機上不換行，改成左右滑 */
 @media (max-width:600px){
-  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
-  .tabs::-webkit-scrollbar{display:none}
-  .tabs button{flex:none;white-space:nowrap}
   .rl-home{position:sticky;left:0;z-index:2;background:var(--paper);padding-right:14px;box-shadow:8px 0 8px -6px var(--paper)}
+}
 }
 /* 投影模式：編號放回標題前面 */
 .pz-on .un-no,:fullscreen .un-no{position:static;margin-right:.35em;vertical-align:.12em;font-size:.62em}
@@ -229,10 +208,13 @@ section.unit{padding-block:72px 56px;border-bottom:1px solid var(--line)}
 .u4-mapcol>.mapbox>svg{height:100%!important;max-height:none!important}
 .u4-fill{align-self:stretch}
 .u4-fill>.panel:only-child{height:100%}
-.u4-pin{position:sticky;top:var(--u4-top,72px);align-self:start}
-.pz-on .u4-mapcol,.pz-on .u4-pin,:fullscreen .u4-mapcol,:fullscreen .u4-pin{position:static;height:auto}
+:root{--k-top:var(--u4-top,72px)}
+.pz-on .u4-mapcol,:fullscreen .u4-mapcol{position:static;height:auto}
 .pz-on .u4-mapcol>.mapbox,:fullscreen .u4-mapcol>.mapbox{flex:none}
 .pz-on .u4-mapcol>.mapbox>svg,:fullscreen .u4-mapcol>.mapbox>svg{height:auto!important}
 
 /* 第一章「海上強權」卡片的小標題：不用左邊色條 */
 .pw-card h4{border-left:0!important;padding-left:0!important}
+/* 深色模式：寫死淺底色的小框改用色票（第二章「臺灣，東亞海上的十字路口」的「為什麼？」等） */
+.hs-why,.tr-warn{background:var(--surface-2)!important;color:var(--ink)}
+.hs-why b{color:var(--seal)!important}

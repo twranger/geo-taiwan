@@ -2,8 +2,8 @@
    每一章打開時，找出並排的兩欄：
    1. 一欄是地圖（.mapbox）：地圖欄的高度跟著說明欄走（最少 420px、最多一個畫面高），
       說明比一個畫面還長時，地圖固定在畫面上跟著捲動。地圖會填滿這個高度（多出來的是海）。
-   2. 沒有地圖、其中一欄是面板（.panel）而且比較矮：面板拉長到和另一欄一樣高。
-   3. 其他情形：比較矮的那一欄固定在畫面上跟著捲動。
+      說明欄是面板而且比地圖矮時，面板拉長到和地圖一樣高。
+   2. 沒有地圖的兩欄不管，交給 u4-kit.js（互動元件那一串負責：短的一邊跟著捲）。
    手機（兩欄疊成一欄）和全螢幕投影時不做。只在打開章、改變視窗大小、欄裡的內容改變時重算，平常沒有程式在跑。 */
 (function(){
 const MIN=420;
@@ -50,16 +50,12 @@ function layout(){
       const fill=isPanel(txt)&&tr.height<h-40?txt:null;
       return {map,h,fill};
     }
-    const d=ra.height-rb.height;if(Math.abs(d)<40)return null;
-    const s=d<0?p.a:p.b;
-    if(isPanel(s))return {fill:s};
-    return s.getBoundingClientRect().height<avail?{pin:s}:null;
+    return null; /* 沒有地圖的兩欄：交給 u4-kit.js（短的一邊跟著捲） */
   });
   plan.forEach(q=>{if(!q)return;
     if(q.map){q.map.classList.add('u4-mapcol');q.map.style.setProperty('--u4-h',q.h+'px');}
     if(q.fill)q.fill.classList.add('u4-fill');
-    if(q.pin)q.pin.classList.add('u4-pin');
-  });
+      });
   /* 有改到地圖大小，就讓地圖重新量一次 */
   const changed=pairs.some((p,i)=>p.a.className!==prev[i].a||p.b.className!==prev[i].b||p.a.style.getPropertyValue('--u4-h')!==prev[i].ha||p.b.style.getPropertyValue('--u4-h')!==prev[i].hb);
   if(changed)document.dispatchEvent(new CustomEvent('u4:layout'));
