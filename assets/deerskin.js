@@ -10,12 +10,16 @@ const root=document.getElementById('dsApp');
 if(!root)return;
 
 /* ---------- 史料紀錄 ----------
-   格式：{y:年份, n:張數, src:'出處（作者 年份，頁碼、表號）', url:'原文網址'}
-   只放打開原文逐一核對過的數字。缺的年份不要補。 */
-const RECORD=[];
+   荷蘭人從臺灣運到日本的鹿皮（張）。
+   出處：吳聰敏（2016）〈從貿易與產業發展看荷治時期台灣殖民地經營之績效〉，《經濟論文叢刊》44(3)，頁 379–412，附錄表（頁 407）「鹿皮出口 張」欄；
+   該欄原始資料為永積洋子（1999）表 4 頁 51，1651 年取自中村孝志（1997a）頁 109。
+   2026-12-03 用兩個版本（2016 期刊版、2012.10 工作論文版）核對，24 年數字完全一致。
+   只放核對過的數字；缺的年份不要補。 */
+const RECORD=[[1636,71700],[1637,151980],[1638,143765],[1639,15180],[1640,88901],[1641,20760],[1642,62972],[1643,38384],[1644,51221],[1645,35420],[1646,55409],[1647,54745],[1648,64867],[1649,83474],[1650,84923],[1651,99291],[1652,56700],[1653,32120],[1654,113384],[1655,73022],[1656,59762],[1657,105791],[1658,134280],[1659,69890]].map(([y,n])=>({y,n}));
 const RECORD_SRC={
-  text:'顏愛靜、陳立人（2008）〈荷治時期臺灣土地倫理之分析：以赤崁一帶原住民土地利用與地權型態變遷為例〉，《民族學報》第 27 期，頁 1–33。',
-  url:'https://ah.lib.nccu.edu.tw/handle/140.119/71688'
+  text:'吳聰敏（2016）〈從貿易與產業發展看荷治時期台灣殖民地經營之績效〉，《經濟論文叢刊》44 卷 3 期，第 407 頁附錄表；數字原本由永積洋子（1999）和中村孝志（1997）整理。',
+  url:'https://homepage.ntu.edu.tw/~ntut019/ltes/Dutch-trade-TER.pdf',
+  link:'論文 PDF'
 };
 const PACHT='https://homepage.ntu.edu.tw/~ntut019/te400/bm-T4A-Pacht.pdf';
 
@@ -52,11 +56,15 @@ const css=`
 .ds-pane{padding:20px 22px}
 .ds-pane h3{font-size:22px;margin-top:10px}
 .ds-pane p{margin-top:8px;max-width:40em}
-.ds-chart{width:100%;height:auto;display:block;margin-top:12px}
-.ds-chart text{font-family:var(--f-num);font-size:14px;fill:var(--ink)}
-.ds-chart .yl{fill:var(--muted);font-size:13px}
-.ds-chart .bar{fill:#0072B2}
-.ds-chart .base{stroke:var(--line);stroke-width:1}
+.ds-bars{list-style:none;margin:14px 0 0;padding:0}
+@media (min-width:600px){.ds-bars{columns:2;column-gap:24px}}
+.ds-bars li{display:grid;grid-template-columns:2.6em minmax(0,1fr) 4.6em;gap:6px;align-items:center;font-size:14px;line-height:1.5;break-inside:avoid}
+.ds-yr{color:var(--muted)}
+.ds-tr{height:12px}
+.ds-b{display:block;height:100%;background:#0072B2;border-radius:0 3px 3px 0}
+.ds-v{text-align:right}
+.ds-bars li.hi .ds-yr,.ds-bars li.hi .ds-v{color:var(--ink);font-weight:600}
+.ds-bars li.hi .ds-b{background:#D55E00}
 .ds-wait{margin-top:14px;border-radius:10px;background:var(--surface-2);padding:14px 16px}
 .ds-wait b{display:block;font-size:17px}
 .ds-src{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.7;max-width:46em}
@@ -106,18 +114,16 @@ function recHTML(){
   if(!RECORD.length){
     body=`<div class="ds-wait" role="status"><b>數字還在核對</b>荷蘭商船每年載走多少張鹿皮，要打開研究論文的原文一筆一筆對過才會放上來。對不上的數字不放，缺的年份也不會補。</div>`;
   }else{
-    const W=720,H=300,L=24,B=40,T=30,max=Math.max(...RECORD.map(r=>r.n)),bw=Math.min(70,(W-L*2)/RECORD.length-16),gap=(W-L*2)/RECORD.length;
-    const bars=RECORD.map((r,i)=>{const h=(H-B-T)*r.n/max,x=L+gap*i+(gap-bw)/2,y=H-B-h;
-      return `<rect class="bar" x="${x}" y="${y}" width="${bw}" height="${h}" rx="3"/><text x="${x+bw/2}" y="${y-8}" text-anchor="middle">${fmt(r.n)}</text><text class="yl" x="${x+bw/2}" y="${H-B+22}" text-anchor="middle">${r.y} 年</text>`;}).join('');
-    body=`<svg class="ds-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${RECORD.map(r=>r.y+' 年 '+fmt(r.n)+' 張').join('，')}">${bars}<line class="base" x1="${L}" x2="${W-L}" y1="${H-B}" y2="${H-B}"/></svg>
-      <p>只畫出有紀錄的年份，年份之間不是連續的。</p>`;
+    const max=Math.max(...RECORD.map(r=>r.n)),min=Math.min(...RECORD.map(r=>r.n));
+    body=`<ul class="ds-bars" aria-label="每年運到日本的鹿皮張數">${RECORD.map(r=>`<li${r.n===max||r.n===min?' class="hi"':''}><span class="ds-yr num">${r.y}</span><span class="ds-tr"><span class="ds-b" style="width:${(r.n/max*100).toFixed(1)}%"></span></span><span class="ds-v num">${fmt(r.n)}</span></li>`).join('')}</ul>
+      <p>最多的一年是 <b class="num">${RECORD.find(r=>r.n===max).y}</b> 年，<span class="num">${fmt(max)}</span> 張；最少的是 <b class="num">${RECORD.find(r=>r.n===min).y}</b> 年，只有 <span class="num">${fmt(min)}</span> 張。差這麼多，為什麼？這份紀錄沒有寫原因。你猜猜看，可能發生了什麼事？</p>`;
   }
   return `<div class="panel ds-pane">
     <span class="ds-badge ds-rec">${IC.rec}史料紀錄・不能改</span>
-    <h3>荷蘭商船載走了多少張鹿皮？</h3>
-    <p>這些數字是當時荷蘭東印度公司自己記下來的，後來的研究者整理成表。公司記的是它在意的事：買了多少、運走多少、賺了多少。獵人家裡還剩多少鹿，帳本上沒有。</p>
+    <h3>荷蘭人每年把多少張鹿皮運到日本？</h3>
+    <p>這些數字來自當時做生意留下的紀錄，後來的研究者整理成表。紀錄記下的是做生意的人在意的事：運走多少、賣了多少。獵人家裡還剩多少鹿，紀錄上沒有。</p>
     ${body}
-    <p class="ds-src">出處：${RECORD_SRC.text}<a href="${RECORD_SRC.url}" target="_blank" rel="noopener">政大學術集成</a></p>
+    <p class="ds-src">出處：${RECORD_SRC.text}<a href="${RECORD_SRC.url}" target="_blank" rel="noopener">${RECORD_SRC.link}</a></p>
   </div>`;
 }
 
