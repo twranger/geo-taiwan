@@ -773,6 +773,9 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <link rel="stylesheet" href="assets/site-nav.css?v=1">
 <link rel="stylesheet" href="assets/unit4/u4-shell.css?v=1">
+<link rel="stylesheet" href="assets/unit4/ch5.css?v=1">
+<link rel="stylesheet" href="assets/unit4/ch6.css?v=1">
+<link rel="stylesheet" href="assets/unit4/ch7.css?v=1">
 <link rel="stylesheet" href="assets/site.css?v=5">
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
 <script src="assets/site-nav.js?v=7" defer></script>
@@ -940,7 +943,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 </div>
 
 <div class="chap" id="ch5">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第五章　1661–1662 鄭荷之戰</h2><p class="chap-lede">鄭成功的船隊怎麼進入台江內海？荷蘭人守了多久、最後怎麼投降？</p></div></header>
+<header class="chap-head"><div class="wrap"><h2 class="chap-t">第五章　1661–1662 鄭荷之戰</h2><p class="chap-lede">鄭成功的船隊怎麼開進台江內海？熱蘭遮城守了九個月，最後荷蘭人怎麼投降？談好的條件，後來都做到了嗎？</p></div></header>
 <section class="unit" id="luermen">
   <div class="wrap">
     <div class="unit-head">
@@ -964,19 +967,82 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
     </div>
   </div>
 </section>
+
+<section class="unit" id="siege">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#2a6fb0">圍</div>
+      <h2>圍城九個月：熱蘭遮城發生了什麼事？</h2>
+      <p class="sub">從 1661 年 4 月 30 日鄭軍開進台江內海，到 1662 年 2 月 9 日荷蘭人搭船離開，一共 285 天。點時間軸上的事件，或按「下一件事」，一件一件看下去。</p>
+    </div>
+    <div class="duo">
+      <div>
+        <div class="sg-map"><svg id="sgMap" viewBox="0 0 640 400" role="img" aria-label="熱蘭遮城、普羅民遮城和台江內海的位置示意圖"></svg></div>
+        <div class="sg-tl" id="sgTl" role="group" aria-label="圍城時間軸"></div>
+      </div>
+      <div class="panel pad card sg-card">
+        <div id="sgCard" aria-live="polite"></div>
+        <div class="sg-nav"><button class="bigbtn alt" id="sgPrev" type="button">上一件事</button><button class="bigbtn" id="sgNext" type="button">下一件事</button></div>
+      </div>
+    </div>
+    <div class="panel pad sg-count">
+      <h3>鄭軍到底有多少人？</h3>
+      <p>不同的書寫的人數不一樣，所以我們寫「<b>一萬多到兩萬多人</b>」。</p>
+      <div class="sg-army" id="sgArmy"></div>
+      <p class="note">為什麼會不一樣？有的只算士兵，有的連開船的水手也算；親眼看到的人也只能估計。第六章的<a href="#sources">「史料偵探」</a>有一個案件專門查這件事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="treaty">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#2a6fb0">約</div>
+      <h2>投降條約：說好的事，做到了嗎？</h2>
+      <p class="sub">普羅民遮城和熱蘭遮城，都是雙方先談好條件、簽了約，荷蘭人才投降的。條約上寫了什麼？後來真的照著做了嗎？每一張卡片先猜一猜，再按「後來呢？」。</p>
+    </div>
+    <div class="tabs" id="tyTabs" role="tablist">
+      <button role="tab" data-t="z" aria-selected="true">熱蘭遮城條約（1662 年 2 月 1 日）</button>
+      <button role="tab" data-t="p" aria-selected="false">普羅民遮城投降（1661 年 5 月 4 日）</button>
+    </div>
+    <p class="ty-intro" id="tyIntro"></p>
+    <div class="ty-grid" id="tyGrid"></div>
+    <div class="qbox ty-end"><b>想一想</b>戰爭打贏的一方，為什麼可以不照約定做？如果你是被留下來的人，你會希望條約多寫什麼？</div>
+    <p class="note ty-src" id="tySrc"></p>
+  </div>
+</section>
 </div>
 
 <div class="chap" id="ch6">
 <header class="chap-head"><div class="wrap"><h2 class="chap-t">第六章　同一段歷史，不同的說法</h2><p class="chap-lede">明朝還是明國？鄭成功還是國姓爺？開臺、復臺還是來臺？說的人不同，用的詞也不同。</p></div></header>
-<section class="unit" id="timewalk">
+<section class="unit" id="words">
   <div class="wrap">
     <div class="unit-head">
-      <div class="badge" style="background:#8a5a12">境</div>
-      <h2>史料實境：走進 400 年前的大員港</h2>
-      <p class="sub">下面不是電腦畫的想像圖，而是 400 年前的人<strong>真正畫下來</strong>的地圖和版畫。拖曳、放大，找到發光的點，完成每一站的任務，收集 4 個印章，領取你的探險家證書！</p>
+      <div class="badge" style="background:#7a3f8f">詞</div>
+      <h2>同一個人、同一件事，好多種叫法</h2>
+      <p class="sub">課本寫「明朝」「鄭成功」，可是 400 年前的人不一定這樣說。選一組詞，點每一個說法，看看是誰在說、站在什麼位置說。</p>
     </div>
-    <div id="twApp"></div>
-    <noscript><p class="note">這個探險需要開啟 JavaScript。</p></noscript>
+    <div class="tabs" id="wdTabs" role="tablist">
+      <button role="tab" data-g="state" aria-selected="true">那個國家</button>
+      <button role="tab" data-g="man" aria-selected="false">那個人</button>
+      <button role="tab" data-g="act" aria-selected="false">那件事</button>
+    </div>
+    <div class="duo wd-duo">
+      <div>
+        <p class="wd-q" id="wdQ"></p>
+        <div class="wd-terms" id="wdTerms" role="group" aria-label="選一個說法"></div>
+      </div>
+      <article class="panel pad wd-card" id="wdCard" aria-live="polite"></article>
+    </div>
+    <div class="panel pad wd-build">
+      <h3>換你寫一句話</h3>
+      <p>每一格選一個詞，看看你寫出來的句子，是站在誰的位置說話。</p>
+      <div class="wd-slots" id="wdSlots"></div>
+      <p class="wd-sent" id="wdSent" aria-live="polite"></p>
+      <ul class="wd-notes" id="wdNotes"></ul>
+      <div class="qbox"><b>想一想</b>你寫的這一句，誰聽了會點頭？誰聽了可能不舒服？有沒有一句話，大家都能接受？</div>
+    </div>
+    <p class="note" style="margin-top:16px">「復臺、開臺、來臺」的祭典名稱怎麼換來換去，去看<a href="koxinga-faces.html#words">「好多個鄭成功」</a>。</p>
   </div>
 </section>
 <section class="unit" id="legend">
@@ -993,7 +1059,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
         <div id="lgCard" aria-live="polite"></div>
       </div>
     </div>
-    <p class="note" style="margin-top:16px">清朝、日本、國民黨、共產黨、荷蘭人、原住民族，各自說了一個不一樣的鄭成功。去看<a href="koxinga-faces.html">「好多個鄭成功」</a>，比比看誰挑了哪一段故事。</p>
+    <p class="note" style="margin-top:16px">清國、日本、國民黨、共產黨、荷蘭人、原住民族，各自說了一個不一樣的鄭成功。去看<a href="koxinga-faces.html">「好多個鄭成功」</a>，比比看誰挑了哪一段故事。</p>
   </div>
 </section>
 <section class="unit" id="sources">
@@ -1004,7 +1070,8 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
       <p class="sub">課本、網路、老師講的故事，是從哪裡知道的？歷史學家會先問三件事：<b>誰寫的？什麼時候寫的？他怎麼知道的？</b>選一個案件，把每一張資料卡分類，再判斷那句話到底有沒有證據。</p>
     </div>
     <div class="tabs" id="sdTabs" role="tablist">
-      <button role="tab" data-c="formosa" aria-selected="true">「福爾摩沙」是誰取的？</button>
+      <button role="tab" data-c="army" aria-selected="true">鄭軍到底有幾個人？</button>
+      <button role="tab" data-c="formosa" aria-selected="false">「福爾摩沙」是誰取的？</button>
       <button role="tab" data-c="kuo" aria-selected="false">郭懷一為什麼起事？</button>
     </div>
     <div class="panel pad sd-wrap" style="margin-top:14px">
@@ -1015,10 +1082,21 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
     </div>
   </div>
 </section>
+<section class="unit" id="timewalk">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#8a5a12">境</div>
+      <h2>史料實境：走進 400 年前的大員港</h2>
+      <p class="sub">下面不是電腦畫的想像圖，而是 400 年前的人<strong>真正畫下來</strong>的地圖和版畫。拖曳、放大，找到發光的點，完成每一站的任務，收集 4 個印章，領取你的探險家證書！</p>
+    </div>
+    <div id="twApp"></div>
+    <noscript><p class="note">這個探險需要開啟 JavaScript。</p></noscript>
+  </div>
+</section>
 </div>
 
 <div class="chap" id="ch7">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第七章　地名裡的四百年</h2><p class="chap-lede">台江內海變成陸地，很多地名卻留了下來，變成找回歷史的線索。</p></div></header>
+<header class="chap-head"><div class="wrap"><h2 class="chap-t">第七章　地名裡的四百年</h2><p class="chap-lede">台江內海變成了陸地，一個地方的名字也換了好幾次。每一次換名字，都告訴我們那時候是誰來了、誰說了算。</p></div></header>
 <section class="unit" id="taijiang">
   <div class="wrap">
     <div class="unit-head">
@@ -1040,6 +1118,27 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
     </div>
   </div>
 </section>
+<section class="unit" id="renames">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#7a5cc0">換</div>
+      <h2>一個地方，四百年換了幾個名字</h2>
+      <p class="sub">臺南、高雄、基隆，以前都不叫這個名字。選一個地方，看看它的名字是誰取的、什麼時候換掉的。</p>
+    </div>
+    <div class="tabs" id="rnTabs" role="tablist">
+      <button role="tab" data-p="anping" aria-selected="true">大員 → 安平</button>
+      <button role="tab" data-p="tainan" aria-selected="false">赤崁 → 臺南</button>
+      <button role="tab" data-p="takau" aria-selected="false">打狗 → 高雄</button>
+      <button role="tab" data-p="kelang" aria-selected="false">雞籠 → 基隆</button>
+    </div>
+    <div class="panel pad rn-panel">
+      <div class="rn-strip" id="rnStrip" role="img" aria-label="這個地方從 1600 年到今天用過的名字"></div>
+      <p class="rn-key" id="rnKey"></p>
+      <ol class="rn-steps" id="rnSteps" aria-live="polite"></ol>
+      <div class="qbox"><b>想一想</b>一個地方換名字的時候，原本住在那裡的人有沒有被問過？</div>
+    </div>
+  </div>
+</section>
 <section class="unit" id="names">
   <div class="wrap">
     <div class="unit-head">
@@ -1048,8 +1147,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
       <p class="sub">很多地名都藏著四百年前的故事。選一個主題，點地圖上的地名，或點地名按鈕，看看它是怎麼來的。</p>
     </div>
     <div class="tabs" id="nameTabs" role="tablist">
-      <button role="tab" data-n="ying" aria-selected="true">鄭氏軍隊屯墾</button>
-      <button role="tab" data-n="red" aria-selected="false">「紅毛」真的是荷蘭人嗎？</button>
+      <button role="tab" data-n="red" aria-selected="true">「紅毛」真的是荷蘭人嗎？</button>
       <button role="tab" data-n="nl" aria-selected="false">荷蘭人留下的</button>
       <button role="tab" data-n="es" aria-selected="false">西班牙人留下的</button>
     </div>
@@ -1061,7 +1159,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
         <div id="nmDetail" aria-live="polite"></div>
       </div>
     </div>
-    <p class="note" style="margin-top:12px"><a href="tuntian.html">拿著史料在地圖上找營盤，再看看屯田後來發生了什麼事</a></p>
+    <p class="nm-more">新營、林鳳營、左營、前鎮……鄭氏軍隊紮營的地方，很多變成了今天的地名。去<a href="tuntian.html">「從地名找回鄭氏的兵營」</a>，拿著史料在地圖上找營盤。</p>
   </div>
 </section>
 </div>
@@ -1096,13 +1194,12 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/unit4/old-hub.js?v=1" defer></script>
 <script src="assets/unit4/old-rulers.js?v=1" defer></script>
 <script src="assets/unit4/old-taijiang.js?v=1" defer></script>
-<script src="assets/unit4/old-luermen.js?v=1" defer></script>
-<script src="assets/unit4/old-legend.js?v=1" defer></script>
 <script src="assets/unit4/old-deer.js?v=1" defer></script>
-<script src="assets/unit4/old-names.js?v=1" defer></script>
 <script src="assets/unit4/old-quiz.js?v=1" defer></script>
 <script src="assets/unit4/old-trade.js?v=1" defer></script>
-<script src="assets/unit4/old-sources.js?v=1" defer></script>
 <script src="assets/unit4/old-before.js?v=1" defer></script>
 <script src="assets/unit4/old-powers.js?v=1" defer></script>
+<script src="assets/unit4/ch5.js?v=1" defer></script>
+<script src="assets/unit4/ch6.js?v=1" defer></script>
+<script src="assets/unit4/ch7.js?v=1" defer></script>
 <script src="assets/unit4/u4-init.js?v=1" defer></script>

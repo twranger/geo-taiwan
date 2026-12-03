@@ -1,4 +1,6 @@
-/* 第四單元：領航員挑戰。從 unit4.html 原本的內嵌程式搬出來（2026-12-03），內容沒有改。 */
+/* 第四單元第五章：1661–1662 鄭荷之戰。
+   5-1 領航員挑戰（原 old-luermen.js，2026-12-03 改兵力說法和結局）、5-2 圍城九個月、5-3 投降條約。
+   出處寫在畫面上；書的原文不放進專案。 */
 (function(){
 /* =========================================================
    5. 1661: be Koxinga's navigator
@@ -72,7 +74,7 @@ const setDate=t=>{$('#lmDate').textContent=t;};
 const setTry=()=>{$('#lmTry').textContent=miss?`選錯 ${miss} 次`:'';};
 function cardRoute(){step='route';card.innerHTML=`<span class="pill" style="background:#2a6fb0">第 1 關　選航道</span>
   <h3 style="margin-top:8px">要從哪裡開進台江內海？</h3>
-  <p>1661 年 4 月，鄭成功帶著兩萬多名士兵、幾百艘船從金門出發，先在澎湖停留等待風向，現在來到台江內海外面。荷蘭人的熱蘭遮城就守在內海的入口。</p>
+  <p>1661 年 4 月，鄭成功帶著<b>一萬多到兩萬多名</b>士兵（不同資料寫的人數不一樣）、幾百艘船從金門出發，先在澎湖停留等待風向，現在來到台江內海外面。荷蘭人的熱蘭遮城就守在內海的入口。</p>
   <div class="choice"><button data-c="A"><b>走大員港道</b><span>水比較深，大船好走。可是熱蘭遮城就在旁邊，城上有大砲，荷蘭戰船也守在這裡。</span></button>
   <button data-c="B"><b>走鹿耳門水道</b><span>離熱蘭遮城比較遠，荷蘭人幾乎沒有防守。可是水很淺、沙洲很多，大船很容易卡住。</span></button></div>
   <details class="hintd"><summary>問問何斌</summary><p>何斌以前替荷蘭人工作，後來跑到廈門投靠鄭成功，還帶去一張臺灣的地圖。他說：「鹿耳門雖然淺，可是漲潮的時候，船開得過去。」</p></details>`;}
@@ -102,9 +104,9 @@ card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy
       bad('砲火太猛了！','<p>船隊一靠近，熱蘭遮城的大砲和荷蘭戰船就一起開火，好幾艘船被打中，只好退回外海。</p><p class="note">荷蘭人最重視這條航道，把大砲和戰船都放在這裡。</p>','route');});}
   if(c==='B'){sail('B1',2200,()=>cardTide());}
   if(c==='Z'){sail('Z',1800,()=>{boom(328,258,10);setTimeout(()=>sail('Zback',1600),900);
-      bad('城牆太堅固了！','<p>士兵衝了好幾次都攻不上去，死傷很多，只好退回來。</p><p class="note">歷史上，鄭成功真的試過強攻熱蘭遮城，結果失敗，損失了好幾百名精兵。</p>','attack');});}
+      bad('城牆太堅固了！','<p>士兵衝了好幾次都攻不上去，死傷很多，只好退回來。</p><p class="note">歷史上，鄭軍在 1661 年 5 月底真的強攻過熱蘭遮城，結果失敗，死傷很多。</p>','attack');});}
   if(c==='P'){boom(612,258,4);fP.select('path:last-of-type').transition().duration(600).attr('fill','#2a6fb0');setDate('1661 年 5 月 4 日');
-    card.innerHTML=`<span class="pill" style="background:var(--leaf)">成功！</span><h3 style="margin-top:8px">普羅民遮城投降了</h3><p>普羅民遮城被團團圍住，只過了四天（5 月 4 日），城裡的荷蘭守軍就投降了。鄭成功拿到了糧食，也有了在臺灣的據點。</p><button class="bigbtn" data-act="siege">下一關</button>`;}
+    card.innerHTML=`<span class="pill" style="background:var(--leaf)">成功！</span><h3 style="margin-top:8px">普羅民遮城投降了</h3><p>普羅民遮城的守軍只有一百多人，被團團圍住。5 月 4 日，雙方<b>談好條件</b>，城裡的荷蘭人投降。鄭軍拿到了糧食，也有了在臺灣的據點。</p><button class="bigbtn" data-act="siege">下一關</button>`;}
   if(c==='hit'){sail('Z',1800,()=>{boom(328,258,10);setTimeout(()=>sail('Zback',1600),900);bad('還是攻不下來！','<p>熱蘭遮城的城牆和大砲太厲害了，硬打只會損失更多士兵。</p>','siege');});}
   if(c==='wait')siege();});
 function siege(){busy=true;const ring=fx.append('circle').attr('cx',322).attr('cy',262).attr('r',40).attr('class','lm-ring');
@@ -112,11 +114,10 @@ function siege(){busy=true;const ring=fx.append('circle').attr('cx',322).attr('c
   card.innerHTML=`<span class="pill" style="background:#2a6fb0">包圍中……</span><h3 style="margin-top:8px" id="lmSiegeT">${M[0]}</h3><p>城裡的糧食一天天變少，荷蘭人派來的援兵也打不進來。</p>`;
   const t=setInterval(()=>{i++;setDate(M[i]);$('#lmSiegeT')&&($('#lmSiegeT').textContent=M[i]);if(i%3===0)boom(322,262,2);
     if(i>=M.length-1){clearInterval(t);busy=false;fZ.select('path:last-of-type').transition().duration(600).attr('fill','#2a6fb0');ring.transition().duration(800).attr('opacity',0).remove();
-      card.innerHTML=`<span class="pill" style="background:var(--leaf)">完成！</span><h3 style="margin-top:8px">1662 年 2 月 1 日，雙方簽下條約</h3>
-       <p>熱蘭遮城被圍了大約九個月，城裡的糧食和人手越來越少。荷蘭長官揆一和鄭成功談判，雙方在條約上簽字：荷蘭人把城堡、大砲和公司的貨物、錢交出來；士兵可以<b>舉著旗子、打著鼓、帶著上了子彈的槍</b>走出城，帶著私人財物，2 月 9 日搭船離開。荷蘭人在臺灣 38 年的經營就此結束。</p>
-       <p>鄭成功把熱蘭遮城改名為「<b>安平鎮</b>」（用他福建家鄉安平的名字），在赤崁設立<b>承天府</b>。</p>
+      card.innerHTML=`<span class="pill" style="background:var(--leaf)">完成！</span><h3 style="margin-top:8px">1662 年 2 月 1 日，荷蘭人簽約投降</h3>
+       <p>熱蘭遮城被圍了大約九個月。荷蘭長官揆一和國姓爺談判，雙方簽下條約；2 月 9 日，荷蘭人搭船離開。荷蘭東印度公司在臺灣 38 年的統治就此結束。</p>
        <div class="lm-score"><b>${title()}</b><span>${miss?`一路上選錯 ${miss} 次。`:'一次都沒有選錯！'}</span></div>
-       <div class="qbox"><b>想一想</b>這場仗的結果，和台江內海的沙洲、潮汐有什麼關係？如果你是荷蘭人，會怎麼守？</div>
+       <div class="qbox"><b>想一想</b>鄭軍能開進台江內海，和沙洲、潮汐有什麼關係？如果你是荷蘭人，會怎麼守？</div>
        <button class="bigbtn alt" data-act="replay" style="margin-top:12px">再玩一次</button>`;}},420);}
 function reset(){fx.selectAll('*').remove();routes.selectAll('*').remove();miss=0;setTry();setDate('1661 年 4 月');tideBox.hidden=true;
   [fZ,fP].forEach(f=>f.select('path:last-of-type').attr('fill','#e07a2f'));placeAt('start');cardRoute();}
@@ -169,3 +170,113 @@ reset();
 })();
 
 })();
+
+/* =========================================================
+   5-2 圍城九個月：時間軸＋示意地圖＋兵力說法
+   ========================================================= */
+(function(){
+const SB='周婉窈《少年臺灣史》第二篇 3';
+const A='<a href="https://atlasofmutualheritage.nl/en/id/2242" target="_blank" rel="noopener">Atlas of Mutual Heritage〈Utrecht redoubt〉</a>';
+const V='<a href="https://vocwarfare.net/thesis/4/fort-zeelandia" target="_blank" rel="noopener">VOC Warfare〈The shameful fall of fort Zeelandia〉</a>';
+const W='<a href="https://en.wikipedia.org/wiki/Siege_of_Fort_Zeelandia" target="_blank" rel="noopener">英文維基百科〈Siege of Fort Zeelandia〉</a>';
+const U='<a href="https://china.usc.edu/node/20504" target="_blank" rel="noopener">條約英譯（美國南加州大學 US-China Institute）</a>';
+// d: 放在時間軸上的日期；when: 畫面上寫的日期（不確定的日子只寫月份或季節）
+const EV=[
+ {d:'1661-04-30',when:'1661 年 4 月 30 日',chip:'開進台江',t:'鄭軍開進台江內海',hl:['L','H'],path:'enter',
+  x:'這天是農曆四月初一，正好是大潮。鄭軍的船趁著漲潮，從水淺的鹿耳門開進台江內海，在禾寮港一帶上岸。荷蘭人以為大船過不了鹿耳門，沒有在那裡防守。',src:SB},
+ {d:'1661-05-04',when:'1661 年 5 月 4 日',chip:'普羅民遮城投降',t:'普羅民遮城談好條件，投降',hl:['P'],
+  x:'普羅民遮城（今天赤崁樓的位置）被團團圍住，城裡的守軍只有一百多人。不到五天，雙方談好條件，荷蘭人投降出城。',src:SB+'；守軍人數：'+W},
+ {d:'1661-05-12',when:'1661 年 5 月',chip:'亨布魯克牧師',t:'被派去勸降的牧師',hl:['Z','P'],
+  x:'國姓爺派被抓的荷蘭牧師亨布魯克去熱蘭遮城，勸荷蘭人投降。他沒有勸降，反而鼓勵大家守下去。他有兩個女兒在城裡，哭著求他留下；可是他的妻子和其他孩子還在鄭軍那邊，他只好回去。後來，他被處死了。',src:SB},
+ {d:'1661-05-26',when:'1661 年 5 月底',chip:'強攻失敗',t:'強攻熱蘭遮城，失敗',hl:['Z'],
+  x:'鄭軍用大砲轟城，再派士兵往前衝，被城上的大砲打退，死傷很多。國姓爺改變作法：不再硬攻，把城圍起來，不讓糧食和援兵進去。',src:V},
+ {d:'1661-08-12',when:'1661 年 8 月',chip:'援軍來了',t:'荷蘭援軍來了',hl:['S'],path:'relief',
+  x:'荷蘭東印度公司在巴達維亞（今天印尼的雅加達）的總部收到消息，派了大約十艘船、七百名士兵來救。可是夏天到秋天是颱風季節，船隊常被風浪逼回外海。',src:V},
+ {d:'1661-09-25',when:'1661 年秋天',chip:'反攻失敗',t:'荷蘭人反攻，也失敗了',hl:['Z','S'],
+  x:'援軍和城裡的士兵一起反攻，想打敗台江內海裡的鄭軍船隊，結果損失了好幾艘船和一百多名士兵。從這時候起，城裡的人只能等。',src:V+'；'+W},
+ {d:'1661-12-03',when:'1661 年 12 月',chip:'有人投奔鄭軍',t:'援軍走了，有士兵跑去投靠鄭軍',hl:['U'],
+  x:'援軍的指揮官帶著幾艘船離開了。不久，一名德國籍的士兵從城裡逃出去投靠鄭軍，告訴他們：先打城南小山丘上的<b>烏特勒支碉堡</b>，就能從高處打進熱蘭遮城。<span class="sg-aside">這件事記在荷蘭人的紀錄裡，鄭軍那邊的紀錄沒有寫。</span>',src:V+'；'+W},
+ {d:'1662-01-25',when:'1662 年 1 月 25 日',chip:'攻下碉堡',t:'攻下烏特勒支碉堡',hl:['U'],path:'qikun',
+  x:'鄭軍從南邊的七鯤鯓沙洲繞過來，把土裝進竹簍，堆成一道一道的牆（叫做「籧篨」，讀作ㄑㄩˊ ㄔㄨˊ），躲在後面一步一步往前推，再用大砲猛轟。1 月 25 日晚上，荷蘭人放棄了碉堡。',src:SB+'（小事典〈籧篨〉）；日期：'+A},
+ {d:'1662-01-27',when:'1662 年 1 月 27 日',chip:'決定談判',t:'荷蘭人決定談判',hl:['Z','U'],
+  x:'碉堡就在熱蘭遮城旁邊的高處，鄭軍在那裡可以直接把砲彈打進城裡。兩天後，荷蘭人開會，決定和國姓爺談判。',src:A},
+ {d:'1662-02-01',when:'1662 年 2 月 1 日',chip:'簽約',t:'簽下條約',hl:['Z'],
+  x:'荷蘭長官揆一和國姓爺簽下條約，一共 18 條。條約上，國姓爺的頭銜是「大明招討大將軍國姓」，荷蘭人照閩南語的發音拼出來。',src:U+'；'+SB+'（小事典〈朱成功的頭銜〉）'},
+ {d:'1662-02-09',when:'1662 年 2 月 9 日',chip:'荷蘭人離開',t:'荷蘭人搭船離開',hl:['Z','S'],path:'leave',
+  x:'荷蘭人搭船離開臺灣，前往巴達維亞。荷蘭東印度公司在臺灣 38 年的統治結束了。國姓爺把熱蘭遮城改叫「安平鎮」。不過，還有一些荷蘭人沒能一起走。',src:SB}];
+const day=s=>Date.UTC(...s.split('-').map((v,i)=>i===1?v-1:+v))/864e5;
+const D0=day(EV[0].d),DN=day(EV[EV.length-1].d);
+// 示意地圖
+const svg=d3.select('#sgMap');
+svg.append('rect').attr('width',640).attr('height',400).attr('fill','#5aa7c9');
+svg.append('path').attr('fill','#a8d8e8').attr('d','M170 0 L500 0 Q530 120 515 200 Q530 300 470 400 L330 400 Q300 330 290 280 L270 250 Q230 170 190 110 Z');
+svg.append('path').attr('fill','#cfe3b0').attr('stroke','#9fbf82').attr('d','M500 0 L640 0 L640 400 L470 400 Q530 300 515 200 Q530 120 500 0 Z');
+const SAND='#ecdca8',SANDL='#cdb877';
+[['M120 0 L160 0 Q180 50 196 92 Q188 100 180 96 Q160 50 120 0Z'],['M204 124 Q236 154 264 198 Q260 206 252 204 Q224 168 197 132Z'],
+ ['M262 222 Q290 216 302 240 Q314 290 324 330 Q338 370 352 400 L332 400 Q314 360 302 322 Q292 282 272 252 Q258 236 262 222Z']].forEach(([d])=>svg.append('path').attr('d',d).attr('fill',SAND).attr('stroke',SANDL));
+const lab=(x,y,t,c,a='middle')=>svg.append('text').attr('x',x).attr('y',y).attr('class','sg-lab'+(c?' '+c:'')).attr('text-anchor',a).text(t);
+lab(70,60,'臺灣海峽','sea','start');lab(400,120,'台江內海','sea2');lab(590,40,'臺灣本島','land');lab(352,380,'七鯤鯓','sand','end');lab(232,150,'北線尾','sand','end');
+const PT={L:[194,108,'鹿耳門','end'],H:[512,178,'禾寮港','end'],P:[556,222,'普羅民遮城（赤崁）','end'],Z:[282,230,'熱蘭遮城','end'],U:[304,276,'烏特勒支碉堡','start'],S:[110,262,'荷蘭船隊','middle']};
+const routes=svg.append('g');
+const RT={enter:'M30 150 C100 128 160 104 194 108 C260 140 380 170 506 180',relief:'M10 320 C90 300 160 280 214 252',qikun:'M346 396 C334 360 322 320 308 288',leave:'M262 238 C200 260 120 290 20 330'};
+const ring=svg.append('g');
+const pts={};Object.entries(PT).forEach(([k,[x,y,n,a]])=>{const g=svg.append('g').attr('class','sg-pt').attr('transform',`translate(${x},${y})`);
+  if(k==='S'){g.append('path').attr('d','M-14 2h28l-6 8h-16z').attr('fill','#3a2c22');g.append('path').attr('d','M0 2V-18').attr('stroke','#3a2c22').attr('stroke-width',1.6);g.append('rect').attr('x',-8).attr('y',-16).attr('width',16).attr('height',12).attr('fill','#fff').attr('stroke','#3a2c22').attr('stroke-width',.8);}
+  else if(k==='L'||k==='H'){g.append('circle').attr('r',5).attr('fill','#10313b');}
+  else{g.append('path').attr('d','M-11 8V-5h4v-4h4v4h6v-4h4v4h4V8z').attr('fill','#8a5a33').attr('stroke','#fff').attr('stroke-width',1.5);}
+  const dx=k==='P'?72:a==='end'?-14:a==='start'?14:0,dy=k==='P'?28:k==='S'?28:5;
+  g.append('text').attr('class','sg-lab pt').attr('x',dx).attr('y',dy).attr('text-anchor',a).text(n);pts[k]=g;});
+// 時間軸
+const tl=$('#sgTl');
+tl.innerHTML=`<div class="sg-bar" aria-hidden="true"><div class="sg-fill" id="sgFill"></div>${EV.map(e=>`<i style="left:${((day(e.d)-D0)/(DN-D0)*100).toFixed(2)}%"></i>`).join('')}</div>
+ <div class="sg-ends" aria-hidden="true"><span>1661 年 4 月</span><span>1662 年 2 月</span></div>
+ <div class="sg-chips">${EV.map((e,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${e.chip}</button>`).join('')}</div>`;
+let cur=0;
+function show(i){cur=i;const e=EV[i],n=day(e.d)-D0+1;
+  $$('#sgTl [data-i]').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  $('#sgFill').style.width=((day(e.d)-D0)/(DN-D0)*100)+'%';
+  ring.selectAll('*').remove();routes.selectAll('*').remove();
+  e.hl.forEach(k=>{const [x,y]=PT[k];ring.append('circle').attr('cx',x).attr('cy',y-2).attr('r',20).attr('class','sg-ring');});
+  if(e.path)routes.append('path').attr('d',RT[e.path]).attr('class','sg-route');
+  $('#sgCard').innerHTML=`<p class="sg-when"><b>${e.when}</b><span>第 ${n} 天</span></p><h3>${e.t}</h3><p>${e.x}</p><p class="note sg-src">出處：${e.src}</p>`;
+  $('#sgPrev').disabled=i===0;$('#sgNext').disabled=i===EV.length-1;}
+tl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i);});
+$('#sgPrev').onclick=()=>cur>0&&show(cur-1);$('#sgNext').onclick=()=>cur<EV.length-1&&show(cur+1);
+show(0);
+// 兵力說法
+const AR=[['《少年臺灣史》','周婉窈，2019','一萬大軍',10000],['英文維基百科','引用 Clodfelter，2017','約兩萬五千名士兵和水手',25000]];
+$('#sgArmy').innerHTML=AR.map(([n,c,t,v],i)=>`<div class="sg-row"><p class="sg-who"><b>${n}</b><span>${c}</span></p><div class="sg-track"><div class="sg-b sg-b${i}" style="width:${v/25000*100}%"><span>${t}</span></div></div></div>`).join('');
+})();
+
+/* =========================================================
+   5-3 投降條約：說好的事，做到了嗎？
+   ========================================================= */
+(function(){
+const SB='周婉窈《少年臺灣史》第二篇 3';
+const TY={
+ z:{intro:'1662 年 2 月 1 日，揆一和國姓爺簽下的條約一共有 18 條。這裡挑出 3 條，用白話寫出來。',
+  src:'條約內容：<a href="https://china.usc.edu/node/20504" target="_blank" rel="noopener">條約英譯〈Treaty between Koxinga and the Dutch Government 1662〉（美國南加州大學 US-China Institute）</a>。後來的事：'+SB+'。',
+  cards:[
+   {n:'第 2 條',t:'熱蘭遮城、大砲、公司的貨物和錢，全部交給國姓爺。',o:'y',r:'做到了。荷蘭人把城堡和公司的財產交了出來。國姓爺把熱蘭遮城改叫「安平鎮」。'},
+   {n:'第 6 條',t:'荷蘭士兵可以舉著旗子、打著鼓、扛著槍，由長官帶隊走出城，上船離開。',o:'y',r:'做到了。2 月 9 日，荷蘭人搭船前往巴達維亞。讓投降的軍隊有尊嚴地走出城，是當時打仗常見的約定。'},
+   {n:'第 9 條',t:'被關在臺灣的公司人員，要在約定的時間內放出來，讓他們上船回去。',o:'n',r:'沒有做到。兩位牧師和他們的家人，還有好幾戶失去丈夫、爸爸的婦女和孩子，一直被關在赤崁。二十多年後，1683 年清國的施琅攻下臺灣，還活著的人才被放出來。'}]},
+ p:{intro:'1661 年 5 月 4 日，普羅民遮城的荷蘭人和鄭軍談好條件，投降出城。',
+  src:'出處：'+SB+'（含小事典〈《梅氏日記》〉）。',
+  cards:[
+   {n:'投降以後',t:'荷蘭人交出城堡投降。照約定，投降的人應該得到保護。',o:'n',r:'沒有做到。城裡和附近有兩百七十多人成為俘虜，遭遇非常悲慘，最後只有三個人活下來。'},
+   {n:'活下來的人',t:'活下來的三個人裡，有一位土地測量師。他後來做了一件很重要的事，你猜是什麼？',o:'s',r:'他叫梅氏，在鄭軍那邊待了九個月，見過國姓爺好幾次。1662 年 2 月 9 日他跟著離開臺灣，把親眼看到的事寫成報告交給公司，就是今天的《梅氏日記》。這場戰爭的很多細節，就是靠他的紀錄才知道的。'}]}};
+const ICON={y:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',n:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',s:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h9l3 3v11H4z M7 9h6M7 12h6"/></svg>'};
+const TAG={y:'做到了',n:'沒有做到',s:'留下了史料'};
+let tab='z';const st={};
+function draw(){const T=TY[tab];$('#tyIntro').textContent=T.intro;$('#tySrc').innerHTML=T.src;
+  $('#tyGrid').innerHTML=T.cards.map((c,i)=>{const k=tab+i,s=st[k]||{};const open=s.open;
+   const guess=c.o==='s'?'':`<div class="ty-guess" role="group" aria-label="你猜呢？"><span>你猜：</span>${['y','n'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${s.g===g}" ${open?'disabled':''}>${g==='y'?'有做到':'沒做到'}</button>`).join('')}</div>`;
+   return `<article class="panel pad ty-card${open?' open o-'+c.o:''}" data-k="${i}"><h3>${c.n}</h3><p class="ty-t">${c.t}</p>${guess}
+    ${open?`<p class="ty-tag t-${c.o}">${ICON[c.o]}${TAG[c.o]}${s.g&&c.o!=='s'?`<span>${s.g===c.o?'你猜對了':'和你猜的不一樣'}</span>`:''}</p><p class="ty-r">${c.r}</p>`:`<button type="button" class="bigbtn alt ty-open" data-open>後來呢？</button>`}</article>`;}).join('');}
+$('#tyGrid').addEventListener('click',e=>{const card=e.target.closest('.ty-card');if(!card)return;const k=tab+card.dataset.k;st[k]=st[k]||{};
+  const g=e.target.closest('[data-g]');if(g){st[k].g=g.dataset.g;draw();return;}
+  if(e.target.closest('[data-open]')){st[k].open=true;draw();const n=$(`#tyGrid [data-k="${card.dataset.k}"] .ty-tag`);n&&n.focus&&n.setAttribute('tabindex','-1');n&&n.focus();}});
+$('#tyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$$('#tyTabs [data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));draw();});
+draw();
+})();
+

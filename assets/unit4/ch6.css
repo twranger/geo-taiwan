@@ -1,0 +1,30 @@
+/* 第四單元第六章：好多種叫法。色票用 unit4.html 定義的變數。 */
+.wd-duo{margin-top:16px}
+.wd-q{font-size:18px;font-weight:700;margin:0 0 12px}
+.wd-terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.wd-terms button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.wd-terms button b{font-size:18px}
+.wd-terms button span{font-size:14px;color:var(--muted)}
+.wd-terms button:hover{border-color:var(--ink)}
+.wd-terms button:active{transform:translateY(1px)}
+.wd-terms button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.wd-terms button[aria-pressed="true"] span{color:inherit;opacity:.85}
+.wd-card h3{font-size:24px;margin-bottom:8px}
+.wd-who{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 8px;font-weight:700}
+.wd-who span{font-size:14px;font-weight:500;color:var(--muted)}
+.wd-src{margin-top:12px}
+.wd-src a,.wd-build a{color:inherit;text-underline-offset:3px}
+.wd-build{margin-top:24px}
+.wd-build h3{font-size:22px;margin-bottom:4px}
+.wd-slots{display:grid;gap:10px;margin-top:12px}
+.wd-slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wd-slot>span{width:5em;font-size:15px;color:var(--muted)}
+.wd-slot button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.wd-slot button:hover{border-color:var(--ink)}
+.wd-slot button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.wd-sent{font-family:var(--f-display);font-size:26px;line-height:1.5;margin:18px 0 8px}
+.wd-sent b{font-weight:400;border-bottom:3px solid var(--plate);padding:0 2px}
+.wd-notes{margin:0;padding-left:1.2em;max-width:40em}
+.wd-notes li{margin:4px 0}
+.wd-notes li b{margin-right:8px}
+@media (max-width:600px){.wd-sent{font-size:22px}.wd-slot>span{width:100%}}
