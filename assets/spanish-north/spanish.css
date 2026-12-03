@@ -1,0 +1,179 @@
+/* spanish-north.html — 西班牙人在北臺灣。色票、字級照 DESIGN.md。 */
+:root{
+  --paper:#e9f0ef;--surface:#fff;--surface-2:#f4f8f7;--ink:#10313b;--muted:#557079;--line:#cad8d8;
+  --focus:#0072B2;--hit:#0b5d8f;--hit-bg:#e3eff7;--warn:#a3271b;
+  --f-display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0b191e;--surface:#11252c;--surface-2:#0e2026;--ink:#e2eef0;--muted:#8ca6ad;--line:#24414a;
+  --focus:#56B4E9;--hit:#8fd0f5;--hit-bg:#123a4d;--warn:#ff8a7a;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+::selection{background:color-mix(in srgb,var(--focus) 30%,transparent)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.es-ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+header.top{padding-block:32px 16px}
+h1{font-size:44px}
+@media (max-width:600px){h1{font-size:32px}}
+.lede{max-width:40em;color:var(--muted);margin-top:8px;font-size:18px}
+
+nav.rail{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.rail .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.rail a{flex:none;text-decoration:none;font-size:16px;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);transition:border-color .15s}
+.rail a:hover{border-color:var(--ink)}
+
+section.unit{padding-block:48px 40px;border-bottom:1px solid var(--line);scroll-margin-top:64px}
+section.unit h2{font-size:32px;padding-right:120px}
+@media (max-width:600px){section.unit h2{font-size:24px;padding-right:56px}}
+.sub{color:var(--muted);max-width:40em;margin:8px 0 24px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;min-width:0}
+.pad{padding:20px 22px}
+.duo,.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
+@media (max-width:900px){.duo,.cols{grid-template-columns:minmax(0,1fr)}}
+.txt{max-width:40em}
+.txt p+p,.txt p+ul,.txt ul+p{margin-top:8px}
+.txt ul{margin:0;padding-left:1.4em}
+.src-line{font-size:14px;color:var(--muted);margin-top:16px;max-width:46em}
+.src-line a{overflow-wrap:anywhere}
+.tag{font-size:14px;color:var(--muted);font-weight:400}
+.tag::before{content:"（"}.tag::after{content:"）"}
+.think{margin-top:16px;padding:14px 18px;border-radius:10px;background:var(--surface-2);max-width:46em}
+.panel .think{background:var(--paper)}
+h3{font-size:24px}
+
+/* 按鈕 */
+.bigbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 24px;margin-top:16px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);font-weight:700;font-size:18px;text-decoration:none;transition:opacity .15s}
+.bigbtn:hover{opacity:.88}
+.bigbtn:active{transform:translateY(1px)}
+.bigbtn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed;opacity:1;transform:none}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{min-height:48px;padding:6px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);transition:border-color .15s,background-color .15s}
+.pills button:hover{border-color:var(--ink)}
+.pills button:active{transform:translateY(1px)}
+.pills button[aria-pressed="true"],.pills button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* 1. 為什麼來：勾選 */
+.pick{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px 18px 18px;margin:0;min-width:0}
+.pick legend{font-weight:700;padding:0 6px}
+.pick label{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 10px;border-radius:10px;cursor:pointer;transition:background-color .15s}
+.pick label:hover{background:var(--surface-2)}
+.pick label+label{margin-top:4px}
+.pick input{width:22px;height:22px;flex:none;accent-color:var(--ink);margin:0}
+.reasons{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.reasons li{padding:16px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.reasons .verdict{display:flex;align-items:center;gap:8px;font-weight:700}
+.reasons .verdict .es-ic{width:20px;height:20px}
+.reasons .yes .verdict{color:var(--hit)}
+.reasons .no .verdict{color:var(--warn)}
+.reasons .you{font-size:14px;color:var(--muted);font-weight:400}
+.reasons blockquote{margin:8px 0 0;padding:10px 14px;border-radius:6px;background:var(--surface-2)}
+.reasons p{margin-top:6px;max-width:40em}
+
+/* 時間軸 */
+.tl{list-style:none;margin:32px 0 0;padding:0;max-width:52em}
+.tl li{display:grid;grid-template-columns:6.5em 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl .y{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;color:var(--muted);padding-top:3px}
+.tl .s{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+@media (max-width:600px){.tl li{grid-template-columns:1fr;gap:0}}
+
+/* 2. 名字 */
+.name-btns{display:grid;gap:8px}
+.name-btns button{display:grid;grid-template-columns:9em 1fr;align-items:center;gap:12px;text-align:left;min-height:56px;padding:6px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);transition:border-color .15s,background-color .15s}
+.name-btns button:hover{border-color:var(--ink)}
+.name-btns button:active{transform:translateY(1px)}
+.name-btns button b{font-family:var(--f-display);font-weight:400;font-size:20px;line-height:1.3}
+.name-btns button span{font-size:14px;color:var(--muted)}
+.name-btns button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.name-btns button[aria-pressed="true"] span{color:inherit}
+@media (max-width:600px){.name-btns button{grid-template-columns:1fr;gap:0;padding:8px 16px}}
+.name-card .who{margin-top:4px;color:var(--muted)}
+.name-card .txt{margin-top:12px}
+
+/* 3. 古地圖 */
+.maptabs{margin-bottom:16px}
+.mapview[hidden]{display:none}
+.mapview{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.mapview{grid-template-columns:minmax(0,1fr)}}
+.oldmap{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}
+.oldmap .frame{display:block;position:relative;background:var(--surface-2);border-radius:10px;overflow:hidden}
+.oldmap img{display:block;width:100%;height:auto}
+.oldmap .frame.tall img{max-height:620px;width:auto;margin:0 auto}
+.oldmap .img-err{padding:24px;color:var(--muted)}
+.oldmap figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.oldmap .zoom{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:var(--ink)}
+.oldmap figcaption .zoom{margin-left:4px}
+.map-info .orig{font-style:italic;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.map-info h4{font-size:17px;margin:16px 0 4px}
+.map-info ul{margin:0;padding-left:1.4em}
+.map-info li+li{margin-top:4px}
+
+/* 4. 站在哪一邊 */
+.sides{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.sides{grid-template-columns:minmax(0,1fr)}}
+.sides li{padding:16px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.sides .y{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;color:var(--muted)}
+.sides .who{display:flex;align-items:center;gap:8px;margin-top:4px;font-weight:700}
+.sides .who svg{width:22px;height:22px;flex:none}
+.sides p{margin-top:6px}
+.sides .s{font-size:13px;color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 16px;font-size:15px;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key svg{width:20px;height:20px}
+.mk-es{color:#a84a00}.mk-nl{color:#00639b}.mk-both{color:var(--muted)}
+@media (prefers-color-scheme:dark){.mk-es{color:#f08a4b}.mk-nl{color:#56B4E9}}
+
+/* 5. 數字不一樣 */
+.nums{width:100%;max-width:46em;border-collapse:collapse;margin-top:8px;font-size:16px}
+.nums th,.nums td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.nums th{font-size:14px;color:var(--muted);font-weight:700}
+.nums td.n{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;white-space:nowrap}
+.tbl{overflow-x:auto}
+
+/* 6. 1642 投降 */
+.days{list-style:none;margin:0;padding:0;display:grid;gap:0;max-width:46em}
+.days li{display:grid;grid-template-columns:5.5em 1fr;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.days li:first-child{border-top:0}
+.days .y{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;color:var(--muted);padding-top:3px}
+.vote{margin-top:24px}
+.vote .pills button{min-height:56px;font-size:18px;padding:6px 24px}
+.vote-out{margin-top:16px;max-width:46em}
+.vote-out p+p{margin-top:8px}
+
+/* 點開來看 */
+.qa{display:grid;gap:12px;max-width:46em}
+.qa details{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.qa summary{min-height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;font-size:20px;font-family:var(--f-display);cursor:pointer;list-style:none;border-radius:10px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"";flex:none;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.qa details[open] summary::before{transform:rotate(45deg)}
+.qa summary:hover{background:var(--surface-2)}
+.qa details>p,.qa details>div{padding:0 20px;max-width:40em}
+.qa details>p+p,.qa details>div+p,.qa details>p+div{margin-top:8px}
+.qa details>:last-child{padding-bottom:16px}
+.qa .think{margin:8px 20px 0;padding:14px 18px}
+.qa details>.think:last-child{margin-bottom:16px;padding-bottom:14px}
+
+/* 投影模式：固定高度，不用 vh（見 CLAUDE.md） */
+.pz-on .name-card{max-height:460px;overflow:auto}
+/* 古地圖：分頁按鈕、圖、說明要在同一頁，所以投影時圖和說明都限制高度 */
+.pz-on .map-info{max-height:420px;overflow:auto;font-size:16px}
+.pz-on .oldmap img,.pz-on .oldmap .frame.tall img{max-height:360px;width:auto;margin:0 auto}
+.pz-on .maptabs{margin-bottom:8px}
+.pz-on .days li{padding:6px 0}
+.pz-on .sub{margin-bottom:16px}
+
+footer{padding-block:32px 48px;color:var(--muted);font-size:15px}
+footer p{max-width:46em}
+footer p+p{margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
