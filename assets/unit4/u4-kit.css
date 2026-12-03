@@ -1,0 +1,94 @@
+/* 第四單元互動元件的共用外觀（2026-12-03）。
+   各章原本各自做按鈕，有 20 多種高度、圓角、字級。這個檔放在各章樣式後面載入，統一成三種按鈕＋兩種選項：
+   1. 主要按鈕（往下走）：深色實心膠囊，56px，一個區塊一顆。
+   2. 次要按鈕（上一步、重來）：白底框線膠囊，48px。
+   3. 分頁：一排膠囊，選中的深色實心。
+   4. 選項膠囊（按下去會保持選中，aria-pressed）：44px。
+   5. 選項卡（答案、分類，字比較多）：圓角 12、2px 框線，選中時框線變深。
+   只改外觀（顏色、框線、大小、字），不改各元件的排版。 */
+.chap{--k-r:12px;--k-line:color-mix(in srgb,var(--ink) 22%,var(--surface))}
+
+/* ---------- 1. 主要按鈕 ---------- */
+.chap :is(.bigbtn:not(.alt),.tr-go:not(.alt),.pw-nav .go,.hs-nav .hs-next,.trt-next,.k-go){
+  min-height:56px;padding:0 28px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);
+  font:700 18px/1.3 var(--f-body);letter-spacing:.02em;box-shadow:none;filter:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;
+  transition:background-color .15s ease-out,transform .1s ease-out}
+.chap :is(.bigbtn:not(.alt),.tr-go:not(.alt),.pw-nav .go,.hs-nav .hs-next,.trt-next,.k-go):hover:not(:disabled){background:color-mix(in srgb,var(--ink) 84%,var(--paper));filter:none}
+.chap :is(.bigbtn,.tr-go,.pw-nav button,.hs-nav button,.trt-next,.k-go,.k-btn,.seen-prev,.sb-again):active:not(:disabled){transform:translateY(1px)}
+.chap :is(.bigbtn,.tr-go,.pw-nav button,.hs-nav button,.trt-next,.k-go,.k-btn,.seen-prev,.sb-again):disabled{
+  background:var(--surface-2);color:var(--muted);border:1.5px dashed var(--line);opacity:1;cursor:default}
+
+/* ---------- 2. 次要按鈕 ---------- */
+.chap :is(.bigbtn.alt,.tr-go.alt,.pw-nav button:not(.go),.hs-nav button:not(.hs-next),.seen-prev,.sb-again,.k-btn){
+  min-height:48px;padding:0 22px;border:1.5px solid var(--k-line);border-radius:999px;background:var(--surface);color:var(--ink);
+  font:700 17px/1.3 var(--f-body);box-shadow:none;filter:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  transition:border-color .15s ease-out,background-color .15s ease-out}
+.chap :is(.bigbtn.alt,.tr-go.alt,.pw-nav button:not(.go),.hs-nav button:not(.hs-next),.seen-prev,.sb-again,.k-btn):hover:not(:disabled){border-color:var(--ink);background:var(--surface)}
+/* 上一步／下一步並排時，主要按鈕要比較大 */
+.chap :is(.pw-nav,.hs-nav,.sg-nav,.seen-nav,.kuo-nav){display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.chap :is(.pw-nav,.hs-nav) button{flex:1 1 auto}
+.chap :is(.pw-nav,.hs-nav) :is(.go,.hs-next){flex:2 1 auto}
+
+/* ---------- 3. 分頁 ---------- */
+.chap :is(.tabs,.season-toggle){display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--k-line);border-radius:999px;background:var(--surface)}
+.chap :is(.tabs,.season-toggle) button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:700 17px/1.3 var(--f-body);cursor:pointer;transition:background-color .15s ease-out}
+.chap :is(.tabs,.season-toggle) button:hover:not([aria-selected="true"]):not([aria-pressed="true"]){background:var(--surface-2)}
+.chap :is(.tabs,.season-toggle) button:is([aria-selected="true"],[aria-pressed="true"]){background:var(--ink);color:var(--paper)}
+@media (max-width:600px){
+  .chap .tabs{display:flex;border-radius:16px}
+  .chap .tabs button{flex:1 1 auto;border-radius:12px;padding:0 12px;font-size:16px}
+}
+
+/* ---------- 4. 選項膠囊 ---------- */
+.chap :is(.mc-list,.mc-opts,.sg-chips,.ty-guess,.nm-chips,.pop-guess,.wd-slot,.lg-btns,.k-chips) button{
+  min-height:44px;padding:0 18px;border:1.5px solid var(--k-line);border-radius:999px;background:var(--surface);color:var(--ink);
+  font:700 17px/1.3 var(--f-body);cursor:pointer;transition:border-color .15s ease-out,background-color .15s ease-out}
+.chap :is(.mc-list,.mc-opts,.sg-chips,.ty-guess,.nm-chips,.pop-guess,.wd-slot,.lg-btns,.k-chips) button:hover:not(:disabled){border-color:var(--ink)}
+.chap :is(.mc-list,.mc-opts,.sg-chips,.ty-guess,.nm-chips,.pop-guess,.wd-slot,.lg-btns,.k-chips) button:is([aria-pressed="true"],.on){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chap .nm-chips button{font-size:16px}
+
+/* ---------- 5. 選項卡 ---------- */
+.chap :is(.choice,.tr-q,.bf-voy,.wd-terms,.qopts) button{
+  border:2px solid var(--line);border-radius:var(--k-r);background:var(--surface);color:var(--ink);
+  min-height:52px;padding:10px 16px;font-size:17px;line-height:1.45;cursor:pointer;box-shadow:none;
+  transition:border-color .15s ease-out,background-color .15s ease-out}
+.chap :is(.choice,.tr-q,.bf-voy,.wd-terms,.qopts) button:hover:not(:disabled){border-color:var(--ink)}
+.chap :is(.choice,.tr-q,.bf-voy,.wd-terms,.qopts) button:is(.sel,[aria-pressed="true"]){border-color:var(--ink);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--ink)}
+.chap .sd-pick button{min-height:44px;border-radius:10px;font-size:16px}
+
+/* ---------- 面板、說明卡 ---------- */
+.chap .panel{border-radius:16px;border:1px solid var(--line);box-shadow:none}
+.chap .panel.pad{padding:24px 28px}
+.chap .card h3,.chap .pw-card h3{font-family:var(--f-display);font-weight:400;font-size:26px;line-height:1.35}
+.chap .card p,.chap .card li{font-size:17.5px;line-height:1.8}
+@media (max-width:600px){.chap .panel.pad{padding:18px 18px}.chap .card h3,.chap .pw-card h3{font-size:22px}}
+
+/* 想一想 */
+.chap .qbox{margin-top:20px;padding:16px 20px;border-radius:var(--k-r);border:0;background:color-mix(in srgb,var(--plate) 13%,var(--surface));font-size:17.5px;line-height:1.75}
+.chap .qbox>b:first-child{display:flex;align-items:center;gap:8px;margin-bottom:4px;font:400 19px/1.4 var(--f-display);color:var(--ink);letter-spacing:0}
+.chap .qbox>b:first-child::before{content:"";width:22px;height:22px;flex:none;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* 出處、補充說明 */
+.chap :is(.src-line,p.src,.ty-src){font-size:14px;line-height:1.7;color:var(--muted)}
+.chap .note{font-size:15px;line-height:1.7;color:var(--muted)}
+
+/* ---------- 地圖和說明卡並排：短的那一邊跟著捲（u4-kit.js 判斷哪一邊短） ---------- */
+@media (min-width:901px){
+  .chap .duo{align-items:start}
+  .chap .duo>.k-stick{position:sticky;top:var(--k-top,84px)}
+}
+
+/* ---------- 第一章「海上強權」說明卡：一次看一個問題 ---------- */
+.pw-qs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.pw-qs button{min-height:40px;padding:0 14px;border:1.5px solid var(--k-line);border-radius:999px;background:var(--surface);color:var(--ink);font:700 16px/1.3 var(--f-body);cursor:pointer}
+.pw-qs button:hover{border-color:var(--ink)}
+.pw-qs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pw-a{min-height:250px}
+.pw-a h4{margin-top:12px!important}
+.pw-a-ctl{display:flex;justify-content:flex-end;margin-top:8px}
+.pw-a-ctl button{min-height:44px;border:0;background:none;color:var(--ink);font:700 16px var(--f-body);text-decoration:underline;text-underline-offset:5px;cursor:pointer;padding:0 4px}
+
+@media (prefers-reduced-motion:reduce){.chap :is(button){transition:none!important}}

@@ -173,14 +173,18 @@ function show(i){
   p.pins.forEach(([n,lo,la,t,side])=>{mk.push(marker(pm,lo,la,{label:n,color:p.c,r:6,side,onClick:()=>{$('#pwPin').innerHTML=`<b style="color:${p.c}">${p.n}・${n}</b>：${t}`}}))});
   $('#pwPin').textContent='點地圖上的點，看看那個地方發生什麼事。';drawCol();
   const c=$('#pwCard');c.style.setProperty('--pc',p.c);
+  /* 2026-12-03 互動重做：五個問題一次看一個，說明卡不再比地圖長一大截 */
+  const QS=[['怎麼起家？',`<p>${p.rise}</p>`],['搶到哪些地方？',`<ul>${p.gains.map(([y,t])=>`<li><b>${y}</b>　${t}</li>`).join('')}</ul>`],['賺到什麼？',`<p>${p.got}</p>`],['跟臺灣的關係',`<p>${p.tw}</p>`],['為什麼被追過去？',`<ul>${p.fall.map(t=>`<li>${t}</li>`).join('')}</ul><div class="pw-next"><span class="pw-tag">後來</span><span>${p.next}</span></div>`]];
   c.innerHTML=`<h3><i style="background:${p.c}"></i>${p.n}</h3><p class="pw-era">${p.era}</p>
-   <h4>怎麼起家？</h4><p>${p.rise}</p>
-   <h4>搶到了哪些地方？</h4><ul>${p.gains.map(([y,t])=>`<li><b>${y}</b>　${t}</li>`).join('')}</ul>
-   <h4>賺到了什麼？</h4><p>${p.got}</p>
-   <h4>跟臺灣有什麼關係？</h4><p>${p.tw}</p>
-   <h4>為什麼被追過去？</h4><ul>${p.fall.map(t=>`<li>${t}</li>`).join('')}</ul>
-   <div class="pw-next"><span class="pw-tag">後來</span><span>${p.next}</span></div>
+   <div class="pw-qs" role="tablist" aria-label="${p.n}的五個問題">${QS.map((q,k)=>`<button type="button" role="tab" data-q="${k}" aria-selected="${k===0}">${q[0]}</button>`).join('')}</div>
+   <div class="pw-a" role="tabpanel" aria-live="polite"></div>
    <div class="pw-nav"><button data-d="-1" ${i?'':'disabled'}>← 上一個國家</button><button class="go" data-d="1">${i<PW.length-1?'下一個國家 →':'看整段歷史的前因後果 ↓'}</button></div>`;
+  const qa=c.querySelector('.pw-a');
+  const ask=k=>{c.querySelectorAll('.pw-qs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.q===k));
+    qa.innerHTML=`<h4>${QS[k][0]}</h4>${QS[k][1]}`+(k<QS.length-1?`<div class="pw-a-ctl"><button type="button" data-n="${k+1}">接著看：${QS[k+1][0]}</button></div>`:'');
+    const n=qa.querySelector('[data-n]');if(n)n.onclick=()=>ask(k+1);};
+  c.querySelector('.pw-qs').onclick=e=>{const b=e.target.closest('[data-q]');if(b)ask(+b.dataset.q)};
+  ask(0);
   c.querySelectorAll('.pw-nav button').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(i+d>=PW.length){$('#pwEnd').scrollIntoView({behavior:'smooth',block:'start'});return}show(i+d)});
 }
 $$('#pwTl .pw-row[data-i]').forEach(r=>{const go=()=>show(+r.dataset.i);r.querySelector('button').onclick=go;r.querySelector('.pw-track').onclick=go});
