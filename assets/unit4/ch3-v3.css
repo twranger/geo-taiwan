@@ -1,0 +1,171 @@
+/* 第三章（方案丁 v3）：全島縮時攝影機 & 臺南平原權力場 */
+
+.c3-regime-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.c3-reg-cell {
+  background: var(--surface-2);
+  border-radius: var(--r1);
+  padding: 5px 7px;
+  min-width: 0;
+}
+
+.c3-reg-k {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.c3-reg-v {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.c3-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+  display: inline-block;
+}
+
+.c3-swatch.tri {
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+.c3-swatch.dia {
+  border-radius: 0;
+  transform: rotate(45deg) scale(0.82);
+}
+
+.c3-pop-hud {
+  max-width: 310px;
+}
+
+.c3-pop-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.c3-pop-bar {
+  height: 10px;
+  border-radius: var(--rp);
+  background: var(--surface-2);
+  overflow: hidden;
+  position: relative;
+}
+
+.c3-pop-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--rp);
+  transition: width 0.2s ease-out;
+}
+
+.c3-pop-val {
+  font-family: var(--f-num);
+  font-size: 12px;
+  color: var(--muted);
+  grid-column: 2;
+  margin-top: -4px;
+}
+
+.c3-pop-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.c3-pin-tip {
+  position: absolute;
+  z-index: 16;
+  max-width: 260px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--r2);
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.c3-pin-tip b {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.c3-pin-tip[hidden] {
+  display: none;
+}
+
+/* 3-B 臺南平原權力場 */
+.c3p-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.c3p-meter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.c3p-kuo-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.c3p-kuo-grid i {
+  display: block;
+  height: 10px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-zh) 30%, var(--surface-2));
+  transition: background-color 0.2s ease-out;
+}
+
+.c3p-kuo-grid i.rebel {
+  background: var(--c-es-fill);
+}
+
+.c3p-kuo-grid i.lost {
+  background: var(--typhoon);
+}
+
+.c3p-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+@media (max-width: 720px) {
+  .c3-pop-hud {
+    display: none;
+  }
+  .c3-regime-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}

@@ -1,0 +1,349 @@
+/* 第五章（方案丁 v3）：台江潮汐領航＋285天圍城動畫 & 1662 條約談判海港桌 */
+
+/* 5-A 潮汐與圍城 */
+.c5a-tide-hud {
+  max-width: 310px;
+}
+
+.c5a-moon-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.c5a-moon-row button {
+  min-height: 38px;
+  padding: 2px 4px;
+  border-radius: var(--r1);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.c5a-moon-row button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.c5a-clock-wrap {
+  margin-top: 8px;
+}
+
+.c5a-clock-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.c5a-depth-bar {
+  height: 12px;
+  border-radius: var(--rp);
+  background: var(--surface-2);
+  position: relative;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.c5a-depth-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--rp);
+  transition: width 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+.c5a-depth-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 72%;
+  width: 2px;
+  background: var(--ink);
+}
+
+.c5a-army-hud {
+  max-width: 295px;
+}
+
+.c5a-army-row {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.c5a-army-bar {
+  height: 10px;
+  border-radius: var(--rp);
+  background: var(--surface-2);
+  display: flex;
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+/* 5-B 1662 條約談判海港桌與時間裂縫 */
+.c5b-stage {
+  background: linear-gradient(90deg, #e7dec7 0%, #e7dec7 36%, #b6d6e2 36%, #8dbbd0 100%);
+}
+
+.c5b-harbor {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 270px 1fr;
+  padding: 58px 16px 74px;
+  gap: 12px;
+  z-index: 4;
+}
+
+.c5b-zone {
+  position: relative;
+  border-radius: var(--r2);
+  border: 2px dashed rgba(16, 49, 59, 0.35);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+.c5b-zone.st-over {
+  border-color: var(--ink);
+  border-style: solid;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.c5b-zone-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--f-display);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.c5b-placed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+  flex: 1;
+}
+
+.c5b-placed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--r1);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.c5b-placed-chip small {
+  font-family: var(--f-num);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.c5b-desk {
+  background: #fbf6e8;
+  border: 1px solid #cbb98c;
+  border-radius: var(--r2);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.c5b-desk-title {
+  font-family: var(--f-display);
+  font-size: 16px;
+  color: #5c3d0c;
+  text-align: center;
+}
+
+.c5b-token {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--r1);
+  border: 1px solid #b89f68;
+  background: #ffffff;
+  color: #10313b;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: grab;
+  text-align: left;
+  touch-action: none;
+}
+
+.c5b-token:active {
+  cursor: grabbing;
+}
+
+.c5b-token.st-dragging {
+  position: fixed;
+  z-index: 9500;
+  width: 240px;
+  pointer-events: none;
+  border-color: #10313b;
+  border-width: 2px;
+}
+
+.c5b-empty-chair {
+  margin-top: auto;
+  padding: 6px 10px;
+  border-radius: var(--r1);
+  background: color-mix(in srgb, var(--c-na-fill) 14%, var(--surface));
+  font-size: 12px;
+  color: #0b5a42;
+  line-height: 1.45;
+}
+
+/* 掀開 1662→1683 歷史真相疊層（物理掀開簾幕，呈現 3 則違約與梅氏日記） */
+.c5b-truth {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #10202a;
+  color: #e9eef2;
+  padding: 60px 24px 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.06s linear;
+}
+
+.c5b-truth.st-open {
+  pointer-events: auto;
+}
+
+.c5b-truth-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+  align-items: stretch;
+}
+
+.c5b-tcard {
+  background: #172d3b;
+  border-radius: var(--r2);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.c5b-tcard h3 {
+  font-size: 17px;
+  color: #f2c14e;
+}
+
+.c5b-tbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--rp);
+  width: fit-content;
+}
+
+.c5b-tbadge.no {
+  background: #5a221c;
+  color: #ffb4a6;
+}
+
+.c5b-tbadge.doc {
+  background: #144639;
+  color: #8ce8ca;
+}
+
+.c5b-lanterns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.c5b-lanterns i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #334a58;
+}
+
+.c5b-lanterns i.alive {
+  background: #f2c14e;
+}
+
+.c5b-peel-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  z-index: 15;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.c5b-peel-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #f2c14e;
+}
+
+.c5b-peel-knob {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: var(--rp);
+  background: #f2c14e;
+  color: #10202a;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 2px solid #10202a;
+}
+
+@media (max-width: 900px) {
+  .c5b-harbor {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .c5b-desk {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-height: 150px;
+  }
+  .c5b-truth-grid {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .c5a-army-hud {
+    display: none;
+  }
+}

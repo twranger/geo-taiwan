@@ -1,0 +1,396 @@
+/* 第六章（方案丁 v3）：歷史立場稜鏡＆傳說雷達、史料光譜檢視桌、17世紀古圖暗房轉盤 */
+
+/* 6-A 立場稜鏡與傳說探照燈 */
+.c6a-prism {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 14;
+  max-width: min(560px, calc(100% - 24px));
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--r2);
+  padding: 10px 14px;
+}
+
+.c6a-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--f-display);
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.c6a-dial {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: var(--rp);
+  border: 2px solid var(--wind);
+  background: color-mix(in srgb, var(--wind) 12%, var(--surface));
+  color: var(--ink);
+  font-family: var(--f-display);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.c6a-dial.d-who {
+  border-color: var(--c-nl);
+  background: color-mix(in srgb, var(--c-nl-fill) 16%, var(--surface));
+}
+
+.c6a-dial.d-act {
+  border-color: var(--c-es);
+  background: color-mix(in srgb, var(--c-es-fill) 14%, var(--surface));
+}
+
+.c6a-dial-sub {
+  font-family: var(--f-body);
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+.c6a-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.c6a-presets button {
+  min-height: 36px;
+  padding: 2px 10px;
+  border-radius: var(--rp);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.c6a-presets button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.c6a-word-info {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.c6a-word-info small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.c6a-radar-hud {
+  max-width: 310px;
+}
+
+/* 6-B 史料光譜檢視桌（深色暗房） */
+.c6b-desk {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 14px 16px;
+}
+
+.c6b-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #132531;
+  border: 1px solid #2b4758;
+  border-radius: var(--r2);
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.c6b-case-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: var(--r1);
+  border: 1px solid #304e61;
+  background: #0f1e29;
+  color: #e9eef2;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.c6b-case-btn small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #9fb4c4;
+}
+
+.c6b-case-btn[aria-pressed="true"] {
+  background: #f2c14e;
+  color: #0c1822;
+  border-color: #f2c14e;
+}
+
+.c6b-case-btn[aria-pressed="true"] small {
+  color: #362806;
+}
+
+.c6b-three-q {
+  margin-top: auto;
+  padding: 8px 10px;
+  border-radius: var(--r1);
+  background: #0c1822;
+  font-size: 12px;
+  color: #b7ccd9;
+  line-height: 1.5;
+}
+
+.c6b-table {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.c6b-claim {
+  background: #172e3d;
+  border: 1px solid #35586e;
+  border-radius: var(--r2);
+  padding: 10px 14px;
+  font-size: 15px;
+  color: #f4f8fa;
+}
+
+.c6b-claim strong {
+  color: #f2c14e;
+}
+
+.c6b-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1;
+}
+
+.c6b-lane {
+  background: #12232f;
+  border: 1px dashed #395c72;
+  border-radius: var(--r2);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.c6b-lane h4 {
+  font-size: 14px;
+  color: #f2c14e;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #264254;
+}
+
+.c6b-slide {
+  background: #1b3444;
+  border: 1px solid #446d86;
+  border-radius: var(--r1);
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #eaf2f6;
+  line-height: 1.48;
+  text-align: left;
+  cursor: pointer;
+}
+
+.c6b-slide b {
+  display: block;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.c6b-slide.st-lit {
+  border-color: #f2c14e;
+  background: #234256;
+}
+
+.c6b-slide .c6b-judge {
+  display: block;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #35586e;
+  color: #b9dce8;
+  font-size: 12px;
+}
+
+.c6b-verdict {
+  background: #14362f;
+  border: 1px solid #2b7a64;
+  border-radius: var(--r2);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #ddf7ee;
+  line-height: 1.5;
+}
+
+.c6b-verdict b {
+  color: #7ee3be;
+}
+
+/* 6-C 古地圖暗房轉盤與顯影放大鏡 */
+.c6c-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0c1822;
+}
+
+.c6c-rotator {
+  position: relative;
+  width: 78%;
+  max-width: 820px;
+  height: 470px;
+  transition: transform 0.25s ease-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c6c-map-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--r1);
+  display: block;
+  pointer-events: none;
+}
+
+.c6c-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.c6c-hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.c6c-spot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #f2c14e;
+  background: rgba(242, 193, 78, 0.28);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.c6c-spot.st-near {
+  background: #f2c14e;
+  transform: translate(-50%, -50%) scale(1.35);
+}
+
+.c6c-loupe {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3px solid #f2c14e;
+  background: rgba(242, 193, 78, 0.12);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  z-index: 13;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f2c14e;
+  font-size: 12px;
+  font-weight: 700;
+  touch-action: none;
+}
+
+.c6c-loupe:active {
+  cursor: grabbing;
+}
+
+.c6c-film {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  flex: 1 1 320px;
+}
+
+.c6c-film button {
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: var(--r1);
+  border: 1px solid #35586e;
+  background: #132531;
+  color: #e9eef2;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.c6c-film button[aria-pressed="true"] {
+  background: #f2c14e;
+  color: #0c1822;
+  border-color: #f2c14e;
+}
+
+.c6c-spot-hud {
+  max-width: 340px;
+}
+
+.c6c-orig {
+  display: block;
+  font-family: var(--f-num);
+  font-size: 12px;
+  color: #f2c14e;
+  margin: 4px 0;
+}
+
+@media (max-width: 900px) {
+  .c6b-desk {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .c6b-rail {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .c6b-three-q {
+    display: none;
+  }
+  .c6b-lanes {
+    grid-template-columns: 1fr;
+  }
+  .c6a-radar-hud {
+    display: none;
+  }
+}
