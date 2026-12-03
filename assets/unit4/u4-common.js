@@ -14,14 +14,15 @@ function reliefMap(svgSel,opts={}){
   const c=opts.crop||[R.lon0,R.lon1,R.lat0,R.lat1];const a=P(c[0],c[3]),b=P(c[1],c[2]);
   const VW=b[0]-a[0],VH=b[1]-a[1];
   const svg=d3.select(svgSel).attr('viewBox',`0 0 ${VW} ${VH}`);
-  svg.append('rect').attr('width',VW).attr('height',VH).attr('fill','var(--sea)');
+  svg.classed('atlas relief',true);svg.append('rect').attr('class','m-sea').attr('width',VW).attr('height',VH).attr('fill','var(--sea)');
   const g=svg.append('g'),inner=g.append('g').attr('transform',`translate(${-a[0]},${-a[1]})`);
-  const img=inner.append('image').attr('href',opts.src||R.src).attr('x',0).attr('y',0).attr('width',R.w*kx).attr('height',R.h).attr('preserveAspectRatio','none');
+  const img=inner.append('image').attr('class','m-relief').attr('href',opts.src||R.src).attr('x',0).attr('y',0).attr('width',R.w*kx).attr('height',R.h).attr('preserveAspectRatio','none');
   let K=1,S=1;const upd=()=>svg.selectAll('.zs').attr('transform',function(){const p=this.dataset.p.split(',');return `translate(${p[0]},${p[1]}) scale(${Math.min(1,Math.max(S,0.72))/(K*S)})`;});
   const z=d3.zoom().scaleExtent([1,opts.maxZoom||8]).translateExtent([[0,0],[VW,VH]]).extent([[0,0],[VW,VH]])
-    .on('zoom',e=>{K=e.transform.k;g.attr('transform',e.transform);upd();opts.onZoom&&opts.onZoom(K);});
+    .on('zoom',e=>{K=e.transform.k;g.attr('transform',e.transform);upd();key.setK(K);opts.onZoom&&opts.onZoom(K);});
+  const key=mapKey(svg,VW,VH,cell*111.2);
   svg.call(z).on('dblclick.zoom',null);
-  new ResizeObserver(()=>{const r=svg.node().getBoundingClientRect();if(r.width){S=Math.min(r.width/VW,r.height/VH);upd();opts.onZoom&&opts.onZoom(K);}}).observe(svg.node());
+  new ResizeObserver(()=>{const r=svg.node().getBoundingClientRect();if(r.width){S=Math.min(r.width/VW,r.height/VH);upd();key.setS(S);opts.onZoom&&opts.onZoom(K);}}).observe(svg.node());
   const api={svg,g:inner,P,k:()=>K,s:()=>S,VW,VH,img,
     zoomIn:()=>svg.transition().duration(300).call(z.scaleBy,1.6),zoomOut:()=>svg.transition().duration(300).call(z.scaleBy,1/1.6),
     home:()=>svg.transition().duration(500).call(z.transform,d3.zoomIdentity),
@@ -29,21 +30,46 @@ function reliefMap(svgSel,opts={}){
     // a group that stays the same size on screen while zooming
     pin:(lon,lat)=>{const p=P(lon,lat);return inner.append('g').attr('class','zs').attr('data-p',p.join(',')).attr('transform',`translate(${p[0]},${p[1]}) scale(${Math.min(1,Math.max(S,0.72))/(K*S)})`);}};
   return api;}
+/* 地圖上的北方箭頭和比例尺（固定在地圖右下角，大小以螢幕像素計）。kmPerUnit 不給就只畫北方箭頭。 */
+function mapKey(svg,VW,VH,kmPerUnit){
+  const k=svg.append('g').attr('class','m-key').attr('aria-hidden','true');
+  const n=k.append('g').attr('class','m-north');
+  n.append('path').attr('d','M0,-15 L6,5 L0,1 L-6,5 Z');
+  n.append('text').attr('y',-20).attr('text-anchor','middle').text('北');
+  const sb=k.append('g').attr('class','m-scale');const bar=sb.append('path');const lab=sb.append('text').attr('text-anchor','end');
+  let S=1,K=1;
+  const upd=()=>{const nice=[5,10,20,25,50,100,200,500,1000,2000];
+    k.attr('transform',`translate(${VW},${VH}) scale(${1/S})`);
+    if(!kmPerUnit){sb.attr('display','none');n.attr('transform','translate(-28,-26)');return;}
+    const pxPerKm=S*K/kmPerUnit;let km=nice[0];for(const v of nice)if(v*pxPerKm<=110)km=v;
+    const L=km*pxPerKm;sb.attr('transform',`translate(-16,-16)`);
+    bar.attr('d',`M${-L},-6 V0 H0 V-6`);lab.attr('x',0).attr('y',-12).text(`${km} 公里`);
+    n.attr('transform',`translate(${-L-30},-14)`);};
+  return {setS:v=>{S=v;upd();},setK:v=>{K=v;upd();}};}
 function zoomButtons(box,api){const z=document.createElement('div');z.className='zoomer';
-  z.innerHTML='<button aria-label="放大">＋</button><button aria-label="縮小">－</button><button aria-label="回到整張地圖">⤢</button>';
+  const I=d=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
+  z.innerHTML=`<button type="button" aria-label="放大" title="放大">${I('M10 4.5v11M4.5 10h11')}</button><button type="button" aria-label="縮小" title="縮小">${I('M4.5 10h11')}</button><button type="button" aria-label="回到整張地圖" title="回到整張地圖">${I('M4 8V4h4M16 8V4h-4M4 12v4h4M16 12v4h-4')}</button>`;
   const [i,o,h]=z.querySelectorAll('button');i.onclick=api.zoomIn;o.onclick=api.zoomOut;h.onclick=api.home;box.appendChild(z);}
 
 /* flat map (world or East Asia) with land shapes from LANDS */
 function flatMap(svgSel,feats,proj,opts={}){
   const svg=d3.select(svgSel);const W=+svg.attr('data-w'),H=+svg.attr('data-h');svg.attr('viewBox',`0 0 ${W} ${H}`);
-  svg.append('rect').attr('width',W).attr('height',H).attr('fill','var(--sea)');
+  svg.classed('atlas',true);
+  svg.append('rect').attr('class','m-sea').attr('width',W).attr('height',H).attr('fill','var(--sea)');
   const g=svg.append('g');const path=d3.geoPath(proj);
+  /* 海圖風格（2026-12-03）：經緯線、海岸外的淺水帶、陸地加海岸線 */
+  g.append('path').attr('class','m-grat').attr('d',path(d3.geoGraticule().step([10,10])()));
+  g.append('g').attr('class','m-shelf').selectAll('path').data(feats).join('path').attr('d',path);
   g.append('g').selectAll('path').data(feats).join('path').attr('class','land plain').attr('d',path);
   let K=1,S=1;const upd=()=>svg.selectAll('.zs').attr('transform',function(){const p=this.dataset.p.split(',');return `translate(${p[0]},${p[1]}) scale(${Math.min(1,Math.max(S,0.72))/(K*S)})`;});
   const z=d3.zoom().scaleExtent([1,opts.maxZoom||6]).translateExtent([[0,0],[W,H]]).extent([[0,0],[W,H]])
-    .on('zoom',e=>{K=e.transform.k;g.attr('transform',e.transform);upd();});
+    .on('zoom',e=>{K=e.transform.k;g.attr('transform',e.transform);upd();key.setK(K);});
+  /* 東亞地圖（麥卡托）用臺灣附近的比例尺；世界地圖只畫北方箭頭 */
+  const c=proj.invert([W/2,H/2]),q=proj.invert([W/2+100,H/2]);
+  const km=(c&&q&&Math.abs(q[0]-c[0])<15)?d3.geoDistance(proj.invert([W/2,proj([0,23.5])[1]]),proj.invert([W/2+100,proj([0,23.5])[1]]))*6371/100:0;
+  const key=mapKey(svg,W,H,km);
   svg.call(z).on('dblclick.zoom',null);
-  new ResizeObserver(()=>{const r=svg.node().getBoundingClientRect();if(r.width){S=Math.min(r.width/W,r.height/H);upd();}}).observe(svg.node());
+  new ResizeObserver(()=>{const r=svg.node().getBoundingClientRect();if(r.width){S=Math.min(r.width/W,r.height/H);upd();key.setS(S);}}).observe(svg.node());
   return {svg,g,path,proj,W,H,k:()=>K,
     zoomIn:()=>svg.transition().duration(300).call(z.scaleBy,1.6),zoomOut:()=>svg.transition().duration(300).call(z.scaleBy,1/1.6),home:()=>svg.transition().duration(500).call(z.transform,d3.zoomIdentity),
     pin:(lon,lat)=>{const p=proj([lon,lat]);return g.append('g').attr('class','zs').attr('data-p',p.join(',')).attr('transform',`translate(${p[0]},${p[1]}) scale(${Math.min(1,Math.max(S,0.72))/(K*S)})`);},sc:()=>K*S/Math.min(1,Math.max(S,0.72))};}
