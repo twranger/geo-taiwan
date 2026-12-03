@@ -1,0 +1,93 @@
+/* 第四單元：海圖的樣子（方案己）。搭配 u4-common.js 的 flatMap、reliefMap、marker、u4Route。
+   海圖在淺色、深色模式都用同一組顏色（像一張印好的海圖），標籤一律深字白邊。 */
+:root{
+  --chart-sea-1:#dcedf0;--chart-sea-2:#c3dde5;--chart-sea-3:#a3c8d6;
+  --chart-land:#f2ebd6;--chart-coast:#77876f;--chart-ink:#10313b;--chart-sea-ink:#2f6f8c;
+}
+.mapbox{position:relative;border-radius:var(--r3);overflow:hidden;border:1px solid var(--line);background:var(--chart-sea-2);isolation:isolate;touch-action:auto}
+.mapbox svg{display:block;width:100%;height:auto;max-height:none;cursor:grab}
+.mapbox svg:active{cursor:grabbing}
+/* 圖框：海圖裡面那一圈細線 */
+.mapbox::before{content:"";position:absolute;inset:6px;border:1px solid rgba(16,49,59,.28);border-radius:11px;pointer-events:none;z-index:2}
+.u4box::after{content:"拖曳可以移動地圖，放大用右上角的按鈕";position:absolute;right:16px;bottom:12px;z-index:2;font-size:13px;line-height:1.4;color:#10313b;background:rgba(255,255,255,.86);border-radius:var(--r1);padding:2px 8px;pointer-events:none}
+@media (max-width:600px){.u4box::after{display:none}}
+
+.u4chart .sea-a{stop-color:var(--chart-sea-1)}.u4chart .sea-b{stop-color:var(--chart-sea-2)}.u4chart .sea-c{stop-color:var(--chart-sea-3)}
+.u4chart .grat{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1px;vector-effect:non-scaling-stroke}
+.u4chart .grat.tropic{stroke:#7a3f8f;stroke-opacity:.55;stroke-dasharray:7 5}
+.u4chart .grat-t{font:500 11px var(--f-num);fill:var(--chart-sea-ink);pointer-events:none}
+.u4chart .grat-t.tr{fill:#7a3f8f;font-family:var(--f-body);font-size:12px}
+.u4chart .coast{fill:none;stroke:#fff;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.u4chart .coast.c2{stroke-width:15px;stroke-opacity:.26}
+.u4chart .coast.c1{stroke-width:6px;stroke-opacity:.5}
+.u4chart .land,.u4chart .land.plain{fill:var(--chart-land);stroke:var(--chart-coast);stroke-width:.9px;vector-effect:non-scaling-stroke}
+.u4chart .halo{pointer-events:none}
+.u4chart .scalebar{pointer-events:none}
+.u4chart .scalebar path{fill:none;stroke:var(--chart-ink)}
+.u4chart .scalebar text{fill:var(--chart-ink);text-anchor:middle;font-family:var(--f-num);font-weight:500;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+
+/* 縮放按鈕：一組三顆 */
+.mapbox .zoomer{position:absolute;right:12px;top:12px;bottom:auto;z-index:3;display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--surface)}
+#rulBox .zoomer{top:12px;bottom:auto}
+.mapbox .zoomer button{width:44px;height:44px;border:0;border-radius:0;background:var(--surface);color:var(--ink);display:grid;place-items:center;box-shadow:none;padding:0}
+.mapbox .zoomer button+button{border-top:1px solid var(--line)}
+.mapbox .zoomer button:hover{background:var(--surface-2)}
+.mapbox .zoomer svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;cursor:inherit;display:block}
+
+/* 圖釘 */
+.mk{cursor:default;outline:none}
+.mk.tap{cursor:pointer}
+.mk .hit{fill:transparent}
+.mk circle.dot{stroke:#fff;stroke-width:2.5}
+.mk .pip{fill:#fff;fill-opacity:.92;pointer-events:none}
+.mk .ring{fill:none;stroke:var(--chart-ink);stroke-width:2.5;opacity:0}
+.mk.sel .ring,.mk.cur .ring{opacity:1}
+.mk.tap:hover circle.dot,.mk:focus-visible circle.dot{stroke:var(--chart-ink);stroke-width:3}
+.mk.sel circle.dot{stroke:var(--chart-ink);stroke-width:3}
+.mk text,.mlabel{font-size:15px;font-weight:700;fill:var(--chart-ink);paint-order:stroke;stroke:#fff;stroke-opacity:.94;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.mlabel.soft{font-family:var(--f-display);font-weight:400;font-size:18px;fill:#6b6247;stroke-opacity:.6;letter-spacing:.3em}
+.mlabel.sea{font-family:var(--f-display);font-weight:400;font-style:normal;font-size:17px;fill:var(--chart-sea-ink);stroke:none;letter-spacing:.35em}
+.mlabel.trade{font-size:14px}
+@media (prefers-reduced-motion:no-preference){
+  .mk.sel .ring,.mk.cur .ring{animation:u4ring .5s ease-out 1}
+  @keyframes u4ring{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+}
+
+/* 航線 */
+.rt{pointer-events:none}
+.rt-case{fill:none;stroke:#fff;stroke-opacity:.88;stroke-linecap:round;stroke-linejoin:round;stroke-width:calc((var(--rw,3.2) + 3.2) * 1px * var(--u4inv,1))}
+.rt-line{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:calc(var(--rw,3.2) * 1px * var(--u4inv,1))}
+.rt-line.dash{stroke-dasharray:calc(9px * var(--u4inv,1)) calc(8px * var(--u4inv,1));stroke-linecap:butt}
+.rt-hs{transform:scale(var(--u4inv,1))}
+.rt-hull,.rt-arrow{stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.rt-sail{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
+.rt.dim{opacity:.32}
+/* 舊寫法的航線（還沒換成 api.route 的地方）也加粗一點、收圓角 */
+.route{stroke-width:calc(3.2px * var(--u4inv,1))}
+
+/* 圖例列（地圖下面那一行） */
+.maplegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);margin:0;min-height:24px}
+.maplegend span{display:inline-flex;align-items:center;gap:8px}
+.maplegend i{width:24px;height:4px;border-radius:2px;display:inline-block}
+
+/* 全螢幕時滾輪不要搶，地圖高度由 --map-h 決定（u4-shell.css） */
+
+/* 圖說（cartouche）：放在地圖框裡左下角的說明牌。裡面固定用淺色紙的顏色。 */
+.cartouche{--ink:#10313b;--muted:#4a646d;--surface:#fff;--line:#cad8d8;position:absolute;left:16px;bottom:16px;z-index:2;max-width:min(64%,560px);margin:0;background:rgba(255,255,255,.94);border:1px solid rgba(16,49,59,.25);border-radius:var(--r2);padding:8px 12px;font-size:14px;line-height:1.6;color:var(--ink)}
+.cartouche:empty{display:none}
+.cartouche.full{right:16px;max-width:none}
+.cartouche .pw-colkey{font-size:14px;line-height:1.6;margin:0}
+.cartouche .pw-pin{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:4px 0 0;margin:4px 0 0;min-height:0;font-size:15px;line-height:1.6}
+.u4box::after{right:68px;top:14px;bottom:auto}
+@media (max-width:980px){.cartouche,.cartouche.full{position:static;max-width:none;border:0;border-top:1px solid var(--line);border-radius:0}}
+/* 勢力範圍（第三章時間軸） */
+.zgrad{transition:color .45s ease-out}
+.zone{transition:opacity .45s ease-out}
+.zring{fill:none;stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round;opacity:.75;vector-effect:non-scaling-stroke;transition:stroke .45s ease-out;pointer-events:none}
+/* 第五章、第七章自己畫的示意圖：同一種圖框，標籤改成海圖的顏色 */
+.lmbox,.sg-map,.cmpbox{position:relative;border-radius:var(--r3);border:1px solid var(--line);isolation:isolate}
+.lmbox::before,.sg-map::before,.cmpbox::before{content:"";position:absolute;inset:6px;border:1px solid rgba(16,49,59,.28);border-radius:11px;pointer-events:none;z-index:2}
+.lm-lab.sea,.sg-lab.sea,.lm-lab.sea2,.sg-lab.sea2{fill:var(--chart-sea-ink);font-family:var(--f-display);font-style:normal;font-weight:400;letter-spacing:.2em}
+.lm-lab.land,.sg-lab.land{fill:#6b6247;font-family:var(--f-display);font-weight:400;letter-spacing:.2em}
+/* 手機：用兩指縮放就好，按鈕收起來，不要蓋住小地圖 */
+@media (max-width:600px){.mapbox .zoomer{display:none}}

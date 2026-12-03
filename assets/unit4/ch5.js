@@ -8,19 +8,19 @@
 (function(){
 const svg=d3.select('#lmSvg');const defs=svg.append('defs');
 const sg=defs.append('linearGradient').attr('id','lmSea').attr('x1',0).attr('x2',1);
-sg.append('stop').attr('offset',0).attr('stop-color','#4f9ec2');sg.append('stop').attr('offset',1).attr('stop-color','#79bad6');
+sg.append('stop').attr('offset',0).attr('stop-color','#9cc4d3');sg.append('stop').attr('offset',1).attr('stop-color','#b9d8e1');
 const wp=defs.append('pattern').attr('id','lmWave').attr('width',44).attr('height',24).attr('patternUnits','userSpaceOnUse');
-wp.append('path').attr('d','M2 13q9-7 18 0t18 0').attr('fill','none').attr('stroke','#ffffff50').attr('stroke-width',1.6);
+wp.append('path').attr('d','M2 13q9-7 18 0t18 0').attr('fill','none').attr('stroke','#ffffff8c').attr('stroke-width',1.6);
 svg.append('rect').attr('width',720).attr('height',480).attr('fill','url(#lmSea)');
 svg.append('rect').attr('width',720).attr('height',480).attr('fill','url(#lmWave)');
 // inner sea
-svg.append('path').attr('fill','#a8d8e8').attr('d','M150 0 L566 0 Q600 80 586 150 Q608 210 590 262 Q602 330 556 382 Q520 440 476 480 L392 480 Q350 410 334 330 Q326 290 304 262 L296 230 Q250 180 205 140 Z');
+svg.append('path').attr('fill','#dcedf0').attr('d','M150 0 L566 0 Q600 80 586 150 Q608 210 590 262 Q602 330 556 382 Q520 440 476 480 L392 480 Q350 410 334 330 Q326 290 304 262 L296 230 Q250 180 205 140 Z');
 // shallow shoals near Luermen (underwater)
 [[205,132,26,12],[232,150,22,9],[180,118,16,8],[262,168,20,8],[218,112,14,7]].forEach(([x,y,rx,ry])=>svg.append('ellipse').attr('cx',x).attr('cy',y).attr('rx',rx).attr('ry',ry).attr('fill','#d9e8c9').attr('opacity',.75));
 // east land
-svg.append('path').attr('fill','#cfe3b0').attr('stroke','#9fbf82').attr('d','M566 0 L720 0 L720 480 L476 480 Q520 440 556 382 Q602 330 590 262 Q608 210 586 150 Q600 80 566 0 Z');
+svg.append('path').attr('fill','#f2ebd6').attr('stroke','#77876f').attr('d','M566 0 L720 0 L720 480 L476 480 Q520 440 556 382 Q602 330 590 262 Q608 210 586 150 Q600 80 566 0 Z');
 // fields and villages on land
-[[640,90],[660,170],[628,330],[668,400],[690,250]].forEach(([x,y])=>{const g=svg.append('g').attr('transform',`translate(${x},${y})`);for(let i=0;i<3;i++)for(let j=0;j<2;j++)g.append('rect').attr('x',i*13).attr('y',j*10).attr('width',12).attr('height',9).attr('fill',(i+j)%2?'#b8d88a':'#c6e09b');});
+[[640,90],[660,170],[628,330],[668,400],[690,250]].forEach(([x,y])=>{const g=svg.append('g').attr('transform',`translate(${x},${y})`);for(let i=0;i<3;i++)for(let j=0;j<2;j++)g.append('rect').attr('x',i*13).attr('y',j*10).attr('width',12).attr('height',9).attr('fill',(i+j)%2?'#e4dcbf':'#ebe4ca');});
 // sand barrier islands
 const SAND='#ecdca8',SANDL='#cdb877';
 svg.append('path').attr('fill',SAND).attr('stroke',SANDL).attr('d','M112 0 L146 0 Q174 58 192 108 Q188 118 180 114 Q156 58 112 0 Z');
@@ -208,9 +208,9 @@ const day=s=>Date.UTC(...s.split('-').map((v,i)=>i===1?v-1:+v))/864e5;
 const D0=day(EV[0].d),DN=day(EV[EV.length-1].d);
 // 示意地圖
 const svg=d3.select('#sgMap');
-svg.append('rect').attr('width',640).attr('height',400).attr('fill','#5aa7c9');
-svg.append('path').attr('fill','#a8d8e8').attr('d','M170 0 L500 0 Q530 120 515 200 Q530 300 470 400 L330 400 Q300 330 290 280 L270 250 Q230 170 190 110 Z');
-svg.append('path').attr('fill','#cfe3b0').attr('stroke','#9fbf82').attr('d','M500 0 L640 0 L640 400 L470 400 Q530 300 515 200 Q530 120 500 0 Z');
+svg.append('rect').attr('width',640).attr('height',400).attr('fill','#a3c8d6');
+svg.append('path').attr('fill','#dcedf0').attr('d','M170 0 L500 0 Q530 120 515 200 Q530 300 470 400 L330 400 Q300 330 290 280 L270 250 Q230 170 190 110 Z');
+svg.append('path').attr('fill','#f2ebd6').attr('stroke','#77876f').attr('d','M500 0 L640 0 L640 400 L470 400 Q530 300 515 200 Q530 120 500 0 Z');
 const SAND='#ecdca8',SANDL='#cdb877';
 [['M120 0 L160 0 Q180 50 196 92 Q188 100 180 96 Q160 50 120 0Z'],['M204 124 Q236 154 264 198 Q260 206 252 204 Q224 168 197 132Z'],
  ['M262 222 Q290 216 302 240 Q314 290 324 330 Q338 370 352 400 L332 400 Q314 360 302 322 Q292 282 272 252 Q258 236 262 222Z']].forEach(([d])=>svg.append('path').attr('d',d).attr('fill',SAND).attr('stroke',SANDL));

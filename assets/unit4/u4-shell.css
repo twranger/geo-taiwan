@@ -1,10 +1,117 @@
-/* 第四單元七章的外殼：章節標題。色票照 DESIGN.md，用 unit4.html 已經定義的變數。 */
+/* 第四單元外殼（方案己，2026-12-03）：整個單元共用的設計語言。
+   載入順序在 u4-legacy.css、chN.css、site.css 後面，所以這裡說了算。
+   字級 13·14·16·18·20·24·32·44；圓角 6·10·16·999；間距 4·8·12·16·24·32·48·72（DESIGN.md §4–5）。 */
+:root{
+  --r1:6px;--r2:10px;--r3:16px;--rp:999px;
+  --focus:#0072B2;
+  --tint:color-mix(in srgb,var(--plate) 12%,var(--surface));
+  --map-h:600px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--focus:#56B4E9}}
+:root[data-theme="dark"]{--focus:#56B4E9}
+[hidden]{display:none!important}
+::selection{background:color-mix(in srgb,var(--focus) 30%,transparent)}
+body{font-size:18px;line-height:1.7;margin:0}
+.wrap{max-width:1560px;padding-left:max(16px,env(safe-area-inset-left,0px),3vw);padding-right:max(16px,env(safe-area-inset-right,0px),3vw)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:var(--r1)}
+a{color:var(--focus);text-underline-offset:3px}
+button:not(:disabled):active{transform:translateY(1px)}
+
+/* 頁首：標題＋一段導言 */
+header.top{padding-block:40px 24px}
+header.top .wrap{display:block}
+h1{font-size:44px;margin:0}
+.lede{font-size:18px;max-width:40em;margin-top:12px}
+@media (max-width:600px){h1{font-size:32px}}
+
+/* 段落列 */
+nav.rail{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+.rail .wrap{gap:8px;padding-block:8px}
+.rail a{font-size:16px;min-height:44px;padding:0 16px;border-radius:var(--rp);transition:background-color .2s ease-out,border-color .2s ease-out,color .2s ease-out}
+.rail a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* 章 */
 .chap{scroll-margin-top:64px}
-.chap-head{padding-block:72px 8px;border-top:1px solid var(--line)}
-.chap:first-child .chap-head{border-top:0;padding-top:40px}
-.chap-t{font-family:var(--f-display,"Huninn",sans-serif);font-weight:400;font-size:36px;line-height:1.3;margin:0;text-wrap:balance}
+.chap-head{padding-block:72px 0;border-top:1px solid var(--line)}
+.chap:first-child .chap-head{border-top:0;padding-top:48px}
+.chap-t{font-family:var(--f-display);font-weight:400;font-size:32px;line-height:1.3;margin:0;text-wrap:balance}
 .chap-lede{color:var(--muted);font-size:18px;max-width:40em;margin:8px 0 0}
-@media (max-width:600px){.chap-t{font-size:28px}.chap-head{padding-top:48px}}
-/* 章裡面的小單元，標題比章標題小一級 */
-.chap section.unit h2{font-size:28px}
-@media (max-width:600px){.chap section.unit h2{font-size:22px}}
+@media (max-width:600px){.chap-t{font-size:24px}.chap-head{padding-top:48px}}
+
+/* 小單元 */
+section.unit{padding-block:48px 32px;border-bottom:0;scroll-margin-top:64px}
+.chap section.unit h2{font-size:24px}
+.unit-head{gap:4px 16px;margin-bottom:24px;align-items:center}
+.unit-head .sub{font-size:16px;max-width:40em;grid-column:2}
+.badge{width:56px;height:56px;border-radius:var(--r3);font-size:24px}
+.page-ref{font-size:13px;border-radius:var(--r1)}
+@media (max-width:600px){.chap section.unit h2{font-size:20px}.badge{width:44px;height:44px;font-size:20px;border-radius:var(--r2)}}
+
+/* 面板：只用框線，不加陰影；面板裡的小方塊只用底色 */
+.panel,.pw-tl{border-radius:var(--r3);border:1px solid var(--line);box-shadow:none;background:var(--surface)}
+.panel.pad{padding:24px}
+.card h3,.tr-panel h3,#hubCard h3{font-size:24px;line-height:1.35}
+.card p,.card li{font-size:16px;line-height:1.7}
+.card .meta,.note,.src,.src-line,.hint-line{font-size:14px}
+.qbox{border-radius:var(--r2);background:var(--tint);padding:12px 16px;font-size:16px}
+.qbox>b:first-child{font-size:14px;letter-spacing:0;color:var(--muted)}
+.pill{font-size:14px;padding:2px 12px}
+
+/* 版面：地圖是主角。
+   .duo         一般左右兩欄
+   .duo.stage   地圖撐滿整列的高度（右邊卡片多高，地圖就多高），不會在地圖下面留白
+   .duo.tall    直的地圖（整個臺灣）：左右各半
+   .duo.wide    自己畫的示意圖：左欄比較寬，高度照圖的比例 */
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.duo.stage,.duo.wide{grid-template-columns:minmax(0,1fr) clamp(340px,31%,480px)}
+.duo.stage{align-items:stretch}
+.duo.stage.tall{grid-template-columns:minmax(0,1fr) minmax(0,1fr);--map-h:700px}
+.mapcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.duo.stage .mapbox{flex:1 1 auto;min-height:var(--map-h)}
+.duo.stage .mapbox>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.duo.stage>.panel,.duo.stage>.sidecol{align-self:stretch}
+.sidecol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sidecol>.panel{flex:1 1 auto}
+@media (max-width:980px){
+  .duo,.duo.stage,.duo.wide,.duo.stage.tall{grid-template-columns:minmax(0,1fr)}
+  .duo.stage .mapbox{min-height:0;flex:none}
+  .duo.stage .mapbox>svg{position:static;height:auto;max-height:none}
+}
+
+/* 分頁、按鈕：全單元兩種長相（實心＝往下走，白底框線＝其他） */
+.tabs{border-radius:var(--rp);padding:4px;gap:4px;max-width:100%}
+.tabs button{font-size:16px;min-height:44px;padding:0 16px;border-radius:var(--rp);transition:background-color .2s ease-out,color .2s ease-out}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]:hover,.tabs button[aria-pressed="true"]:hover{color:var(--paper)}
+.bigbtn,.tr-go,.hs-nav .hs-next,.pw-nav button.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid var(--ink);border-radius:var(--rp);background:var(--ink);color:var(--paper);font:700 16px var(--f-body);transition:background-color .15s ease-out,border-color .15s ease-out}
+.bigbtn:hover:not(:disabled),.tr-go:hover:not(:disabled),.hs-nav .hs-next:hover,.pw-nav button.go:hover{background:color-mix(in srgb,var(--ink) 86%,var(--paper))}
+.bigbtn.alt,.tr-go.alt,.hs-nav .hs-prev,.pw-nav button:not(.go),.seen-prev,.sb-again{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:var(--rp);background:var(--surface);color:var(--ink);font:700 16px var(--f-body);transition:border-color .15s ease-out}
+.bigbtn.alt:hover:not(:disabled),.tr-go.alt:hover:not(:disabled),.hs-nav .hs-prev:hover:not(:disabled),.pw-nav button:not(.go):hover:not(:disabled),.seen-prev:hover:not(:disabled),.sb-again:hover{border-color:var(--ink);filter:none}
+.bigbtn:disabled,.tr-go:disabled,.hs-nav button:disabled,.pw-nav button:disabled,.seen-prev:disabled{opacity:.4;cursor:default}
+.tr-go{width:100%;margin-top:16px}
+.hs-nav,.pw-nav{gap:8px}
+.yearbar .bigbtn{width:56px;height:56px;min-height:56px;padding:0}
+
+/* 小測驗、頁尾 */
+.qo{border-radius:var(--r2);font-size:16px;min-height:44px}
+.qcard h3{font-size:20px}
+footer{font-size:14px;padding-block:48px}
+footer .wrap{border-top:1px solid var(--line);padding-top:24px}
+
+/* 全螢幕（present.js）：不用 vh，高度寫死 */
+.pz-on{--map-h:520px}
+.pz-on .duo.stage.tall{--map-h:600px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* 橫的地圖（世界、東亞）：整列固定高度，地圖撐滿；右邊卡片內容太長就在卡片裡捲，往下走的按鈕釘在卡片底 */
+.duo.stage:not(.tall){--map-h:640px;grid-template-rows:var(--map-h)}
+.duo.stage:not(.tall)>.mapcol,.duo.stage:not(.tall)>.sidecol{min-height:0}
+.duo.stage:not(.tall)>.panel,.duo.stage:not(.tall)>.sidecol>.panel{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.pz-on .duo.stage:not(.tall){--map-h:560px}
+.panel>.pw-nav,.panel>.hs-nav{position:sticky;bottom:-24px;margin:16px -24px -24px;padding:12px 24px;background:var(--surface);border-top:1px solid var(--line)}
+@media (max-width:980px){.duo.stage:not(.tall){grid-template-rows:none}.duo.stage:not(.tall)>.panel,.duo.stage:not(.tall)>.sidecol>.panel{overflow:visible}.panel>.pw-nav,.panel>.hs-nav{position:static;margin:16px 0 0;padding:0;border:0}}
+/* 「交給下一站」是這張卡片往下走的按鈕：卡片要捲的時候把它釘在看得到的地方 */
+.duo.stage #bfCard>.tr-go{position:sticky;bottom:0;box-shadow:0 0 0 12px var(--surface)}
+@media (max-width:980px){.duo.stage #bfCard>.tr-go{position:static;box-shadow:none}}
+.hs-why b{display:inline;color:inherit}.hs-why>b:first-child{display:block;color:#8a5a00}

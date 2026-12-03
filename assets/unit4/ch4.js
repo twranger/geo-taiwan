@@ -47,14 +47,14 @@
    大員商館的一年 — trade game
    ========================================================= */
 (()=>{
-const tproj=d3.geoMercator().fitExtent([[14,14],[626,586]],{type:'MultiPoint',coordinates:[[103,-8],[133,35]]});
+const tproj=d3.geoMercator().fitExtent([[30,24],[870,616]],{type:'MultiPoint',coordinates:[[103,-8],[133,35]]});
 const tm=flatMap('#trSvg',LANDS.ea,tproj);zoomButtons($('#trBox'),tm);
 [['中國',112,29],['日本',137.5,36],['菲律賓',122.6,12.5],['東南亞',104,9]].forEach(([t,lo,la])=>{const p=tm.pin(lo,la);p.append('text').attr('class','mlabel soft').attr('text-anchor','middle').text(t);});
 const TP={an:[120.16,23.0],nag:[129.87,32.75],bat:[106.8,-6.2],fuj:[118.1,24.47]};
 const tl=tm.g.append('g');const td=tm.svg.append('defs');
 [['tr-a1','#0072B2'],['tr-a2','#D55E00'],['tr-a3','#009E73']].forEach(([id,c])=>td.append('marker').attr('id',id).attr('viewBox','0 0 10 10').attr('refX',8).attr('refY',5).attr('markerWidth',5).attr('markerHeight',5).attr('orient','auto').append('path').attr('d','M0,0L10,5L0,10z').attr('fill',c));
 const crv=(a,b,bend=0.15)=>{const p=tproj(a),q=tproj(b),mx=(p[0]+q[0])/2+(q[1]-p[1])*bend,my=(p[1]+q[1])/2-(q[0]-p[0])*bend;return `M${p[0]},${p[1]}Q${mx},${my} ${q[0]},${q[1]}`;};
-const route=(a,b,c,id,bend)=>{const p=tl.append('path').attr('class','route').attr('stroke',c).attr('d',crv(a,b,bend)).attr('marker-end',`url(#${id})`);const L=p.node().getTotalLength();p.attr('stroke-dasharray',`${L} ${L}`).attr('stroke-dashoffset',L).transition().duration(900).attr('stroke-dashoffset',0);};
+const route=(a,b,c,id,bend)=>tm.route(crv(a,b,bend),{layer:tl,color:c,head:'ship',dur:1300});
 [['大員',TP.an,'b','#0072B2'],['長崎（日本）',TP.nag,'r','#D55E00'],['巴達維亞',TP.bat,'r','#009E73'],['中國商人（福建）',TP.fuj,'l','#5E5E5E']].forEach(([n,p,s,c])=>marker(tm,p[0],p[1],{label:n,color:c,r:7,side:s}));
 route(TP.fuj,TP.an,'#5E5E5E','tr-a1',0.2);
 
@@ -64,7 +64,7 @@ const G=[
  {k:'sugar',n:'蔗糖',ic:'糖',from:'赤崁附近的蔗農',buy:3,jp:6,bt:8},
  {k:'hide',n:'鹿皮',ic:'皮',from:'部落和收購商',buy:2,jp:6,bt:2}];
 const PEP={buy:4,sell:8},CAP=10,START=100;
-let S;const reset=()=>{S={step:0,silver:START,inv:{silk:0,china:0,sugar:0,hide:0},jp:{silk:0,china:0,sugar:0,hide:0},bt:{silk:0,china:0,sugar:0,hide:0},pep:0,bought:{silk:0,china:0,sugar:0,hide:0},earn:{},jpRev:0,btRev:0,pepRev:0};tl.selectAll('path').filter((d,i)=>i>0).remove();};
+let S;const reset=()=>{S={step:0,silver:START,inv:{silk:0,china:0,sugar:0,hide:0},jp:{silk:0,china:0,sugar:0,hide:0},bt:{silk:0,china:0,sugar:0,hide:0},pep:0,bought:{silk:0,china:0,sugar:0,hide:0},earn:{},jpRev:0,btRev:0,pepRev:0};tl.selectAll('g.rt').filter((d,i)=>i>0).remove();};
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const bank=()=>{$('#trSilver').textContent=S.silver;$('#trStock').textContent=sum(S.inv);$$('#trSteps li').forEach((li,i)=>{li.classList.toggle('on',i===S.step-1);li.classList.toggle('done',i<S.step-1);});};
 const season=t=>$('#trSeason').textContent=t;

@@ -8,12 +8,12 @@
    0. 前情提要：大航海時代以前與以後
    ========================================================= */
 (()=>{
-const bproj=d3.geoNaturalEarth1().rotate([-30,0]).fitExtent([[6,6],[754,414]],{type:'MultiPoint',coordinates:[[-150,62],[205,62],[-150,-52],[205,-52]]});
+const bproj=d3.geoNaturalEarth1().rotate([-30,0]).fitExtent([[14,14],[946,560]],{type:'MultiPoint',coordinates:[[-150,62],[205,62],[-150,-52],[205,-52]]});
 const bm=flatMap('#bfSvg',LANDS.world,bproj);zoomButtons($('#bfBox'),bm);
-const bl=bm.g.append('g');const bd=bm.svg.append('defs');
+const bl=bm.g.append('g'),legL=bm.g.append('g');
 const COL={silk:'#E69F00',sea:'#0072B2',dias:'#CC79A7',col:'#D55E00',gama:'#009E73',mag:'#7a3f8f',am:'#D55E00',eu:'#0072B2',af:'#5E5E5E',ag:'#8a8a8a'};
-Object.entries(COL).forEach(([k,c])=>bd.append('marker').attr('id','bf-'+k).attr('viewBox','0 0 10 10').attr('refX',8).attr('refY',5).attr('markerWidth',4.5).attr('markerHeight',4.5).attr('orient','auto').append('path').attr('d','M0,0L10,5L0,10z').attr('fill',c));
-const line=(pts,k,dash,delay=0)=>{const p=bl.append('path').attr('class','route'+(dash?' dash':'')).attr('stroke',COL[k]).attr('d',bm.path({type:'LineString',coordinates:pts})).attr('marker-end',`url(#bf-${k})`);const L=p.node().getTotalLength();if(!dash){p.attr('stroke-dasharray',`${L} ${L}`).attr('stroke-dashoffset',L).transition().delay(delay).duration(1400).attr('stroke-dashoffset',0);}return p;};
+/* 航線用共用的 api.route：一段一段畫出來，船（陸路用箭頭）跟著走 */
+const line=(pts,k,dash,delay=0,head='ship')=>bm.route(pts,{layer:bl,color:COL[k],dash,delay,head,dur:1700});
 const pin=(lon,lat,label,c,side)=>marker(bm,lon,lat,{label,color:c,r:5,side}).classed('bfmk',true);
 const P={xian:[108.9,34.3],dun:[94.7,40.1],sam:[66.97,39.65],bag:[44.4,33.3],con:[28.98,41.0],ven:[12.3,45.4],mol:[127.5,-0.8],mal:[102.25,2.2],cal:[75.8,11.25],aden:[45.0,12.8],alex:[29.9,31.2],lis:[-9.14,38.7],cape:[18.5,-34.4],sev:[-6,37.4],bah:[-74.5,24.1],man:[120.98,14.6],aca:[-99.9,16.85],potosi:[-65.75,-19.6]};
 const ROUTE={
@@ -23,12 +23,12 @@ const ROUTE={
  gama:[P.lis,[-18,28],[-24,8],[-22,-18],[10,-38],[30,-36],[40.6,-15.1],[40.1,-3.2],[58,6],P.cal],
  col:[[-6.9,37.2],[-15.5,28.1],[-40,26],P.bah],
  mag:[P.sev,[-20,10],[-35,-10],[-43,-23],[-58,-40],[-68,-53],[-78,-45],[-100,-25],[-140,-10],[175,8],[144.8,13.4],[123.9,10.3],P.mol,[110,-10],[80,-25],[40,-36],P.cape,[-5,-10],[-20,10],P.sev]};
-const clear=()=>{bl.selectAll('*').remove();bm.svg.selectAll('.bfmk').remove();};
+const clear=()=>{bl.selectAll('*').remove();legL.selectAll('*').remove();bm.svg.selectAll('.bfmk').remove();};
 
 const CHAIN=[['摩鹿加群島的農民',P.mol,'採下丁香，曬乾。'],['麻六甲的商人',P.mal,'用船運到麻六甲海峽的大港口。'],['印度的商人',P.cal,'在印度西岸轉手。'],['阿拉伯商人',P.aden,'渡過阿拉伯海，進入紅海。'],['埃及的商人',P.alex,'用駱駝運到地中海邊的亞歷山卓。'],['威尼斯商人',P.ven,'運過地中海，賣給歐洲各地。']];
 let ci=0;
 const T={
- old:{draw(){line(ROUTE.silk,'silk',false);line(ROUTE.sea,'sea',false,300);
+ old:{draw(){line(ROUTE.silk,'silk',false,0,'arrow');line(ROUTE.sea,'sea',false,300);
    [['長安',P.xian,'r'],['撒馬爾罕',P.sam,'t'],['君士坦丁堡',P.con,'t'],['威尼斯',P.ven,'l']].forEach(([n,p,s])=>pin(p[0],p[1],n,COL.silk,s));
    [['摩鹿加群島',P.mol,'r'],['麻六甲',P.mal,'b'],['卡利卡特',P.cal,'b'],['亞丁',P.aden,'b'],['亞歷山卓',P.alex,'l']].forEach(([n,p,s])=>pin(p[0],p[1],n,COL.sea,s));
    $('#bfSub').innerHTML=`<span class="bf-k"><i style="background:${COL.silk}"></i>絲路（陸路）</span><span class="bf-k"><i style="background:${COL.sea}"></i>香料之路（海路）</span>`;},
@@ -36,9 +36,12 @@ const T={
    <p>500 多年前，歐洲人想要亞洲的<b>香料</b>（胡椒、丁香、肉豆蔻）、<b>絲綢</b>和<b>瓷器</b>。這些東西要靠陸上的<b>絲路</b>，或海上的<b>香料之路</b>，一站一站轉手運到歐洲。</p>
    <ol class="bf-chain">${CHAIN.map((c,i)=>`<li class="${i<ci?'done':i===ci?'on':''}"><b>${c[0]}</b>${i<=ci?`<span>${c[2]}</span>`:''}</li>`).join('')}</ol>
    <div class="bf-price"><span>同一包丁香，到這一站的價錢大約是一開始的</span><b>${[1,2,4,8,16,30][ci]} 倍</b><small>（每轉手一次，就要多付運費、稅金和商人的利潤）</small></div>
-   <button class="tr-go" id="bfNext" type="button">${ci<CHAIN.length-1?'交給下一站 →':'再看一次'}</button>
+   <button class="tr-go" id="bfNext" type="button">${ci<CHAIN.length-1?'交給下一站':'再看一次'}</button>
    ${ci===CHAIN.length-1?`<div class="qbox"><b>想一想</b>如果你是歐洲的商人，不想讓這麼多人賺走價差，你會怎麼做？按上面的「② 為什麼要出海」看看答案。</div>`:''}`;},
-  after(){bm.svg.selectAll('.bf-cur').remove();const p=CHAIN[ci][1];const m=bm.pin(p[0],p[1]).attr('class','zs bf-cur bfmk');m.append('circle').attr('r',13).attr('fill','none').attr('stroke','#D55E00').attr('stroke-width',3);
+  after(){bm.svg.selectAll('.bf-cur').remove();legL.selectAll('*').remove();const p=CHAIN[ci][1];
+   /* 這一包丁香剛走完的那一段：橘色的船從上一站開到這一站 */
+   if(ci>0){const a=ROUTE.sea.indexOf(CHAIN[ci-1][1]),b=ROUTE.sea.indexOf(p);bm.route(ROUTE.sea.slice(a,b+1),{layer:legL,color:'#D55E00',head:'ship',width:4.6,dur:1000});}
+   const m=bm.pin(p[0],p[1]).attr('class','zs bf-cur bfmk');m.append('circle').attr('class','bf-halo').attr('r',15);m.append('text').attr('class','bf-x').attr('y',-24).attr('text-anchor','middle').text([1,2,4,8,16,30][ci]+' 倍');
    $('#bfNext').onclick=()=>{ci=ci<CHAIN.length-1?ci+1:0;$('#bfCard').innerHTML=T.old.card();T.old.after();};}},
  why:{draw(){pin(P.con[0],P.con[1],'君士坦丁堡（1453）','#5E5E5E','t');pin(P.lis[0],P.lis[1],'里斯本（葡萄牙）','#5E5E5E','l');pin(P.sev[0],P.sev[1],'塞維亞（西班牙）','#5E5E5E','b');$('#bfSub').innerHTML='';},
   card(){return `<h3>為什麼要冒險出海？</h3>
@@ -152,7 +155,7 @@ tl.innerHTML=PW.map((p,i)=>`<div class="pw-row" data-i="${i}"><button aria-label
  <div class="pw-axis"><b></b><div>${[1500,1600,1700,1800,1900].map(y=>`<span style="left:${X(y)}">${y}</span>`).join('')}<i class="pw-tw" style="left:${X(1624)};width:calc(${X(1662)} - ${X(1624)})"></i></div></div>
  <p class="pw-legend">深色＝最風光的時期，淺色＝從起家到退場（大約的年代）。這些國家其實常常<b>同時</b>在海上做生意、互相競爭、打仗。這裡說的「被追過去」，是指別的國家變得更強，不是前一個國家消失了才換下一個。<b>橘色框</b>是荷蘭在臺灣的 1624–1662 年。</p>`;
 /* ---- map ---- */
-const proj=d3.geoNaturalEarth1().rotate([-30,0]).fitExtent([[6,6],[754,414]],{type:'MultiPoint',coordinates:[[-150,62],[205,62],[-150,-52],[205,-52]]});
+const proj=d3.geoNaturalEarth1().rotate([-30,0]).fitExtent([[14,14],[946,560]],{type:'MultiPoint',coordinates:[[-150,62],[205,62],[-150,-52],[205,-52]]});
 const pm=flatMap('#pwSvg',LANDS.world,proj);zoomButtons($('#pwBox'),pm);
 const colG=pm.g.append('g').attr('class','pw-col');let COL=null;
 fetch('assets/pw-colonies.json?v=1').then(r=>r.json()).then(d=>{COL=d;drawCol()}).catch(()=>{});
@@ -163,6 +166,7 @@ function drawCol(){
   const add=(names,op)=>names.forEach(n=>{const g=COL.shapes[n];if(!g)return;colG.append('path').attr('d',pm.path(g)).attr('fill',p.c).attr('fill-opacity',op).attr('stroke','#fff').attr('stroke-width',.5).attr('vector-effect','non-scaling-stroke');
     if(pm.path.area(g)<10){const c=pm.path.centroid(g);colG.append('circle').attr('cx',c[0]).attr('cy',c[1]).attr('r',2.6).attr('fill',p.c).attr('stroke','#fff').attr('stroke-width',.8).attr('vector-effect','non-scaling-stroke')}});
   add(L.col,.78);add(L.home,1);
+  if(!U4RM.matches)colG.style('opacity',0).transition().duration(350).style('opacity',1);
 }
 let mk=[];
 let cur=0;
@@ -206,11 +210,40 @@ const S=[
  ['歐洲人來的時候，這片海早就很熱鬧了','所以荷蘭人來到東亞時，遇到的不是一片空空的海，而是很多海商、海盜，還有不准百姓出海的大明。']
 ];
 let n=0;
+/* ---- 地圖場景（方案己）：每按一步，地圖上就多一樣東西。位置是示意，只表示「哪一帶」。 ---- */
+const scene=(()=>{
+  if(typeof d3==='undefined'||!$('#sbSvg'))return ()=>{};
+  const proj=d3.geoMercator().fitExtent([[30,24],[870,616]],{type:'MultiPoint',coordinates:[[108.5,18.5],[133,35.5]]});
+  const sm=flatMap('#sbSvg',LANDS.ea,proj,{maxZoom:4});zoomButtons($('#sbBox'),sm);
+  [['大明',113.5,28.6,'soft','middle'],['日本',131.3,33.4,'soft','middle'],['臺灣',122.2,23.6,'','start'],['福建',117.6,26.2,'soft','middle']].forEach(([t,lo,la,c,a])=>sm.pin(lo,la).append('text').attr('class','mlabel '+c).attr('text-anchor',a).text(t));
+  const L=sm.routes,X=sm.g.append('g');
+  const ln=d3.line().curve(d3.curveCatmullRom.alpha(.5));
+  const BAN=ln([[122.6,31.6],[122.9,30.2],[122.3,28.6],[121.2,27.2],[120.3,25.9],[119.3,24.6],[117.9,23.2],[115.6,22.2],[112.6,21.2],[110.9,20.4]].map(p=>proj(p)));
+  const A=[[123.4,31.2],[124.3,30.5],[123.2,30.0],[124.6,29.4],[123.6,29.0],[125.2,30.2],[122.9,28.3],[124.2,28.2]],
+        Bq=[[119.9,25.2],[120.6,24.4],[119.4,24.0],[120.0,23.3],[118.9,23.0],[120.9,25.4],[119.6,22.5],[118.6,23.9]];
+  const tag=(lo,la,t,c)=>sm.pin(lo,la).classed('sbx',true).append('text').attr('class','mlabel sb-tag').attr('text-anchor','middle').style('fill',c||null).text(t);
+  let boats=null;
+  const mv=(sel,pts,anim)=>{const f=d=>{const p=proj(pts[d]);return `translate(${p[0]},${p[1]})`;};(anim&&!U4RM.matches?sel.transition().duration(1800).ease(d3.easeCubicInOut):sel).attr('transform',f);};
+  return k=>{
+    L.selectAll('*').remove();sm.svg.selectAll('.sbx').remove();X.selectAll('*').remove();boats=null;
+    if(k>=1){sm.route(BAN,{color:'#D55E00',dash:true,head:false,width:4,instant:k>1,dur:900});tag(126.4,29.2,'海禁：百姓不准出海','#8a3c00');}
+    if(k>=2){[[[127.6,25.6],[120.4,26.3]],[[112.2,17.6],[113.7,21.9]]].forEach(([a,b],i)=>sm.route(sm.arc(a,b,.12),{color:'#9c6b00',head:'arrow',instant:k>2,delay:i*300,dur:1000}));tag(126.6,24.3,'外國：用「朝貢」的名義才能來','#6b4a00');}
+    if(k>=3){boats=X.selectAll('g').data(d3.range(A.length)).join('g').attr('class','sb-boat');
+      boats.append('g').attr('class','rt-hs').append('path').attr('class','rt-hull').attr('d','M-9,-4.4C-2,-6.2 5,-4.2 10,0C5,4.2 -2,6.2 -9,4.4Z').attr('transform',d=>`rotate(${[-20,35,160,-70,100,15,-140,60][d]})`);
+      mv(boats,k>=4?(k>4?Bq:A):A,false);
+      if(k===3&&!U4RM.matches)boats.style('opacity',0).transition().delay(d=>d*90).duration(300).style('opacity',1);
+      if(k>=4){if(k===4)mv(boats,Bq,true);const tw=sm.pin(121,23.7).classed('sbx',true);tw.append('circle').attr('class','sb-tw').attr('r',34);tag(121.6,21.6,'海盜和走私的船往南移，靠近臺灣');}
+      else tag(126.2,31.6,'偷偷做生意的人、海盜變多了');}
+    if(k>=5){[[[109.2,18.8],[113.4,21.6]],[[110.6,18.6],[118.4,22.6]]].forEach(([a,b],i)=>sm.route(sm.arc(a,b,-.14),{color:'#0072B2',head:'ship',delay:i*400,dur:1500}));tag(116.6,20.3,'歐洲人的船來了','#00507d');}
+  };
+})();
 function draw(){
+  scene(n);
   box.innerHTML=S.slice(0,n).map(([t,p],i)=>`<li class="sb-step${i===n-1?' new':''}"><b>${t}</b><span>${p}</span></li>`).join('');
   go.hidden=n>=S.length;again.hidden=n<S.length;
   go.textContent=n===0?'從 1433 年開始看':'然後呢？';
   $('#sbN').textContent=n?`看到第 ${n} 步，共 ${S.length} 步`:'';
+  const pn=box.closest('.panel');if(pn)pn.scrollTop=pn.scrollHeight;
 }
 go.addEventListener('click',()=>{if(n<S.length){n++;draw();}});
 again.addEventListener('click',()=>{n=0;draw();go.focus();});

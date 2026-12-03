@@ -28,10 +28,10 @@ const EV=[
  {y:'1624',w:'nl',t:'荷蘭人改到大員',p:[120.16,23.0],from:[119.58,23.57],
   x:'荷蘭人接受明國官員先前的建議，改去占領臺灣的大員。澳門不成、澎湖不成，大員是第三個選擇。那時候他們還以為臺灣是三個島。'}
 ];
-const proj=d3.geoMercator().fitExtent([[12,12],[628,548]],{type:'MultiPoint',coordinates:[[112.6,20.6],[131.2,34.2]]});
+const proj=d3.geoMercator().fitExtent([[60,40],[840,580]],{type:'MultiPoint',coordinates:[[114.2,20.4],[133.4,34.6]]});
 const m=flatMap('#seenSvg',LANDS.ea,proj,{maxZoom:6});zoomButtons($('#seenBox'),m);
 [['明國',115.2,26.4],['日本',131.2,32.0],['臺灣',121.2,23.2],['菲律賓',121.2,17.6]].forEach(([t,lo,la])=>{if(lo<0)return;const p=m.pin(lo,la);p.append('text').attr('class','mlabel soft').attr('text-anchor','middle').text(t);});
-const lines=m.g.append('g');
+const lines=m.routes;
 const pins=EV.map((e,i)=>marker(m,e.p[0],e.p[1],{label:e.y,color:C[e.w],r:7,side:i%2?'l':'r',onClick:()=>show(i)}).classed('seen-mk',true));
 const card=$('#seenCard'),prev=$('#seenPrev'),next=$('#seenNext');
 let cur=0;
@@ -40,7 +40,8 @@ function show(i){
   pins.forEach((p,k)=>{p.classed('past',k<cur).classed('cur',k===cur).classed('later',k>cur);});
   lines.selectAll('*').remove();
   if(e.from){const a=proj(e.from),b=proj(e.p);
-    lines.append('path').attr('class','seen-line').attr('stroke',C[e.w]).attr('d',`M${a[0]},${a[1]} Q${(a[0]+b[0])/2+(b[1]-a[1])*.15},${(a[1]+b[1])/2-(b[0]-a[0])*.15} ${b[0]},${b[1]}`);}
+    /* 這一件事的人從哪裡來：船沿著航線開過來 */
+    m.route(m.arc(e.from,e.p,.15),{layer:lines,color:C[e.w],head:'ship',dur:1300});}
   card.innerHTML=`<p class="seen-y">${e.y}</p><h3>${e.t}</h3><p class="seen-who"><i style="background:${C[e.w]}"></i>${WHO[e.w]}</p><p>${e.x}</p>`;
   prev.disabled=cur===0;next.disabled=cur===EV.length-1;
   $('#seenStep').textContent=`第 ${cur+1} 件，共 ${EV.length} 件`;

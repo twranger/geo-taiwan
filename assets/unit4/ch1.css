@@ -12,3 +12,12 @@
 .sb-again{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:16px}
 .sb-again:hover,.sb-go:hover{filter:brightness(1.1)}
 @media (prefers-reduced-motion:no-preference){.sb-step.new{animation:sbIn .3s ease-out}@keyframes sbIn{from{opacity:0}to{opacity:1}}}
+/* 方案己：一包丁香走到哪一站（地圖上的橘色圈和「幾倍」） */
+.bf-halo{fill:rgba(213,94,0,.16);stroke:#D55E00;stroke-width:3}
+.bf-x{font:700 16px var(--f-num);fill:#8a3c00;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+/* 方案己：海禁的地圖場景 */
+.sb-wrap{margin-top:0;max-width:none}
+.sb-tag{font-size:15px}
+.sb-boat .rt-hull{fill:#4a3a2c}
+.sb-tw{fill:none;stroke:#D55E00;stroke-width:3;stroke-dasharray:5 6}
+.sb-step b{font-size:18px}.sb-step span{font-size:16px}

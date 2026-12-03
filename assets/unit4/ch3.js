@@ -85,8 +85,15 @@ const who=(y,part)=>part==='s'?(y<1624?null:y<1662?'nl':y<1684?'zh':'qg'):(y<162
 const WHO={nl:['荷蘭人',NL],es:['西班牙人',ES],zh:['鄭氏政權',ZH],qg:['清國',QG]};
 const TXT={nl:'#8A5A00',es:'#A33F00',zh:'#0072B2',qg:'#8F3F73',na:'#00684B'},ONC={nl:'#1b1b1b',es:'#fff',zh:'#fff',qg:'#1b1b1b',na:'#1b1b1b'};
 const rm=reliefMap('#rulSvg',{crop:[119.3,122.2,21.85,25.4],maxZoom:5});zoomButtons($('#rulBox'),rm);
-const zone=(lon,lat,r)=>{const p=rm.P(lon,lat);return rm.g.insert('circle','.zs').attr('cx',p[0]).attr('cy',p[1]).attr('r',r).attr('class','zone');};
-const zS=zone(120.25,23.05,150),zN=zone(121.6,25.08,95);
+/* 勢力範圍：顏色只塗在陸地上（用地形圖當遮罩），中間濃、外面淡；海上再畫一圈虛線。換人管的時候顏色慢慢變。 */
+const zl=rm.landLayer();let zi=0;
+const zone=(lon,lat,r)=>{const p=rm.P(lon,lat),id='rulz'+(zi++);
+  const gd=rm.svg.select('defs').append('radialGradient').attr('id',id).attr('class','zgrad');
+  [[0,.78],[.55,.6],[.85,.25],[1,0]].forEach(([o,a])=>gd.append('stop').attr('offset',o).attr('stop-color','currentColor').attr('stop-opacity',a));
+  const c=zl.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',r).attr('fill',`url(#${id})`).attr('class','zone');
+  const ring=rm.g.insert('circle','.zs').attr('cx',p[0]).attr('cy',p[1]).attr('r',r*.8).attr('class','zring');
+  return {set(col,on){gd.style('color',col);ring.style('stroke',col);c.style('opacity',on?1:.6);}};};
+const zS=zone(120.25,23.05,185),zN=zone(121.6,25.08,120);
 const tagS=rm.pin(119.95,22.35),tagN=rm.pin(120.2,25.2);
 [tagS,tagN].forEach(t=>{t.append('rect').attr('class','ztag-bg').attr('rx',10).attr('height',32).attr('y',-22);t.append('text').attr('class','ztag').attr('y',0);});
 const FORTS=[['熱蘭遮城',120.1603,23.0016,1624,'l'],['普羅文西城',120.2025,22.9975,1653,'r'],['聖薩爾瓦多城',121.765,25.16,1626,'t'],['聖多明哥城',121.433,25.175,1628,'l'],['承天府',120.205,22.99,1662,'b']];
@@ -98,7 +105,7 @@ $('#rulEras').innerHTML=['s','n'].map(part=>{let out='',y0=1620,cur=who(1620,par
 $('#rulTicks').innerHTML=[1620,1630,1640,1650,1660,1670,1680,1690].map(y=>`<span style="left:${(y-1620)/70*100}%">${y}</span>`).join('')+EV.map(e=>`<b style="left:${(e[0]-1620)/70*100}%"></b>`).join('');
 let lastY=null;
 function drawYear(y){if(y===lastY)return;lastY=y;const s=who(y,'s'),n=who(y,'n');
-  zS.attr('fill',s?WHO[s][1]:NA).attr('opacity',s?.32:.18);zN.attr('fill',n?WHO[n][1]:NA).attr('opacity',n?.32:.18);
+  zS.set(s?WHO[s][1]:NA,!!s);zN.set(n?WHO[n][1]:NA,!!n);
   [[tagS,s,'南部'],[tagN,n,'北部']].forEach(([t,w,p])=>{const txt=w?`${p}港口：${WHO[w][0]}`:`${p}：原住民族`;t.select('text').text(txt).attr('fill',TXT[w||'na']);const bb=t.select('text').node().getBBox();t.select('rect').attr('x',bb.x-10).attr('width',bb.width+20);});
   fMk.forEach((m,i)=>m.style('display',y>=FORTS[i][3]&&!(FORTS[i][0]==='承天府'&&y>=1684)?null:'none'));
   lqk.style('opacity',y>=1645?.35:1);

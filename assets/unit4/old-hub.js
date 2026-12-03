@@ -3,15 +3,15 @@
 /* =========================================================
    2. East Asia hub
    ========================================================= */
-const hproj=d3.geoMercator().fitExtent([[10,10],[630,590]],{type:'MultiPoint',coordinates:[[101,-8],[137,36]]});
+const hproj=d3.geoMercator().fitExtent([[30,24],[870,616]],{type:'MultiPoint',coordinates:[[101,-8],[137,36]]});
 const hm=flatMap('#hubSvg',LANDS.ea,hproj);zoomButtons($('#hubBox'),hm);
 [['中國',112,30],['日本',134,34.5],['菲律賓',122.5,12],['東南亞',106,6],['朝鮮',127,38.5]].forEach(([t,lo,la])=>{if(la>36.2)return;const p=hm.pin(lo,la);p.append('text').attr('class','mlabel soft').attr('text-anchor','middle').text(t);});
 const seaL=[['太平洋',130,20]].map(([t,lo,la])=>{const p=hm.pin(lo,la);p.append('text').attr('class','mlabel sea').attr('text-anchor','middle').text(t);return p;});
 const hl=hm.g.append('g');
 const arrowDef=hm.svg.append('defs');[['a-nl',NL],['a-es',ES],['a-zh',ZH],['a-in','#2a86b8'],['a-out','#d9462b'],['a-k','#10313b']].forEach(([id,c])=>arrowDef.append('marker').attr('id',id).attr('viewBox','0 0 10 10').attr('refX',8).attr('refY',5).attr('markerWidth',5).attr('markerHeight',5).attr('orient','auto').append('path').attr('d','M0 0L10 5L0 10z').attr('fill',c));
 function curve(a,b,bend=0.18){const p=hproj(a),q=hproj(b),mx=(p[0]+q[0])/2+(q[1]-p[1])*bend,my=(p[1]+q[1])/2-(q[0]-p[0])*bend;return `M${p[0]},${p[1]} Q${mx},${my} ${q[0]},${q[1]}`;}
-function seg(pts,c,id,lab){for(let i=0;i<pts.length-1;i++){const d=curve(pts[i],pts[i+1],0.12);const p=hl.append('path').attr('class','route').attr('stroke',c).attr('d',d).attr('marker-end',i===pts.length-2?`url(#${id})`:null);const L=p.node().getTotalLength();
-  p.attr('stroke-dasharray',`${L} ${L}`).attr('stroke-dashoffset',L).transition().delay(i*500).duration(600).attr('stroke-dashoffset',0);}}
+/* 一趟航程接成一條線，船從頭開到尾 */
+function seg(pts,c){let d='';for(let i=0;i<pts.length-1;i++){const s=curve(pts[i],pts[i+1],0.12);d+=i?s.slice(s.indexOf(' Q')):s;}hm.route(d,{layer:hl,color:c,head:'ship',dur:700+500*(pts.length-1)});}
 const PT={bat:[106.8,-6.2],mac:[113.55,22.2],peng:[119.58,23.57],an:[120.16,23.0],kee:[121.77,25.15],tam:[121.43,25.17],mni:[120.98,14.6],fuj:[118.1,24.47],nag:[129.87,32.75],kh:[120.28,22.6]};
 const HUB={
  nl:{base(){[['巴達維亞',PT.bat,'r',NL],['澳門（葡萄牙人）',PT.mac,'l','#5E5E5E'],['澎湖',PT.peng,'l',NL],['大員（安平）',PT.an,'b',NL],['馬尼拉（西班牙人）',PT.mni,'l',ES],['雞籠（基隆）',PT.kee,'r',ES]].forEach(([n,p,s,c])=>marker(hm,p[0],p[1],{label:n,color:c,r:7,side:s}).classed('hubmk',true));},
@@ -64,14 +64,12 @@ const HUB={
             [TW,[113.5,27.5],'a-out','#d9462b','香料、銀',-0.18],[[114,26.6],[119.8,23.8],'a-in','#2a86b8','絲綢、瓷器、藥材',-0.18],
             [TW,[108,9],'a-out','#d9462b','蔗糖、瓷器、絲綢',0.15],[[109.5,8.2],[119.8,22.4],'a-in','#2a86b8','香料、布匹、軍需品',0.15]];
    const LP=[[127.5,31.6],[125.3,25.2],[114.8,26.7],[116.3,22.9],[110.2,16.8],[114.6,12.6]];
-   F.forEach(([a,b,id,c,t,bend],i)=>{const d=curve(a,b,bend);const p=hl.append('path').attr('class','route').attr('stroke',c).attr('d',d).attr('marker-end',`url(#${id})`);const L=p.node().getTotalLength();
-     p.attr('stroke-dasharray',`${L} ${L}`).attr('stroke-dashoffset',L).transition().delay(i*250).duration(700).attr('stroke-dashoffset',0);
+   F.forEach(([a,b,id,c,t,bend],i)=>{const d=curve(a,b,bend);hm.route(d,{layer:hl,color:c,head:'arrow',delay:i*250,dur:900});
      const m=hproj(LP[i]);hl.append('text').attr('class','mlabel trade').attr('x',m[0]).attr('y',m[1]).attr('text-anchor','middle').attr('fill',c).text(t);});
    marker(hm,TW[0],TW[1],{label:'臺灣',color:ZH,r:8,side:'r'}).classed('hubmk',true);},
   card:`<span class="pill" style="background:${ZH}">鄭氏政權</span><h3 style="margin-top:8px">臺灣是海上貿易的轉運站</h3><p>鄭經利用臺灣的位置，和日本、中國、東南亞做生意：把臺灣的<b>蔗糖、鹿皮</b>賣到日本，換回<b>銀和軍需品</b>；也把中國的<b>瓷器、絲綢</b>轉運到東南亞。</p><p class="leg2"><span style="color:#d9462b">紅色箭頭＝從臺灣輸出</span>　<span style="color:#2a86b8">藍色箭頭＝輸入臺灣</span></p><div class="qbox"><b>想一想</b>這樣的貿易方式，對鄭氏政權和人民有什麼好處和壞處？</div>`},
  today:{draw(){const K=PT.kh;const D=[['東北亞航線',[126.5,34.6]],['美洲航線',[137,24]],['兩岸航線',[116,30]],['東南亞航線',[104,4]],['紐澳航線',[133,-6]],['中東、歐洲、非洲航線',[101.5,10]]];
-   D.forEach(([t,b],i)=>{const d=curve(K,b,0.08);const p=hl.append('path').attr('class','route').attr('stroke','#10313b').attr('d',d).attr('marker-end','url(#a-k)');const L=p.node().getTotalLength();
-     p.attr('stroke-dasharray',`${L} ${L}`).attr('stroke-dashoffset',L).transition().delay(i*200).duration(700).attr('stroke-dashoffset',0);
+   D.forEach(([t,b],i)=>{const d=curve(K,b,0.08);hm.route(d,{layer:hl,color:'#10313b',head:'arrow',delay:i*200,dur:900});
      const q=hproj(b);hl.append('text').attr('class','mlabel trade').attr('x',q[0]).attr('y',q[1]+(q[1]<300?-10:20)).attr('text-anchor',q[0]>560?'end':q[0]<80?'start':'middle').text(t);});
    marker(hm,K[0],K[1],{label:'高雄港',color:'#10313b',r:8,side:'b'}).classed('hubmk',true);},
   card:`<span class="pill" style="background:#10313b">今天</span><h3 style="margin-top:8px">高雄港通往全世界</h3><p>今天臺灣西邊的臺灣海峽有大量貨櫃船通過，是全球繁忙的航道之一。高雄港有通往世界各國的航線，是全球重要的貨櫃港之一。</p><p>四百年前，臺灣因為位置重要登上世界舞臺；四百年後，這個位置一樣重要。</p><div class="qbox"><b>比一比</b>大航海時代和今天，經過臺灣的船載的貨物有什麼不同？</div>`}};
@@ -80,7 +78,7 @@ let hubStep=0;
 function hubStepView(){const H=HUB[hub],st=H.steps[hubStep],n=H.steps.length;hl.selectAll('*').remove();st.segs.forEach(([pts,c,id])=>seg(pts,c,id));
   $('#hubCard').innerHTML=`<div class="hs-top"><span class="hs-year">${st.y}</span><span class="hs-n">${hubStep+1} / ${n}</span></div><h3>${st.t}</h3><p>${st.p}</p><div class="hs-why"><b>為什麼？</b>${st.why}</div>
    <div class="hs-dots" aria-hidden="true">${H.steps.map((x,i)=>`<i class="${i===hubStep?'on':i<hubStep?'done':''}"></i>`).join('')}</div>
-   <div class="hs-nav"><button type="button" class="hs-prev" ${hubStep?'':'disabled'}>← 上一步</button><button type="button" class="hs-next">${hubStep<n-1?'下一步 →':'從頭再看'}</button></div>
+   <div class="hs-nav"><button type="button" class="hs-prev" ${hubStep?'':'disabled'}>上一步</button><button type="button" class="hs-next">${hubStep<n-1?'下一步':'從頭再看'}</button></div>
    ${hubStep===n-1?`<div class="qbox"><b>想一想</b>${H.q}</div>`:''}`;
   $('#hubCard .hs-prev').onclick=()=>{if(hubStep>0){hubStep--;hubStepView();}};$('#hubCard .hs-next').onclick=()=>{hubStep=hubStep<n-1?hubStep+1:0;hubStepView();};}
 function drawHub(){seaL.forEach(p=>p.style('display',hub==='trade'||hub==='today'?'none':null));hl.selectAll('*').remove();hm.svg.selectAll('.hubmk').remove();
