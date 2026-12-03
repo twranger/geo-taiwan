@@ -66,16 +66,32 @@ build();
   const got={};let cur=null;const C={f:'#2a6fb0',l:'#b5446e',q:'#8a969c'};
   const ms=LG.map((p,i)=>marker(lm,p.lo,p.la,{label:p.n,color:C.q,r:8,side:p.s,onClick:()=>show(i)}));
   const real=lm.g.insert('g','.zs').attr('class','lg-real').style('display','none');
+  /* 2026-12-03 互動重做：右邊先列出六個地方（文字標出判斷結果，不只靠顏色），點一個讀故事、按「歷史事實」或「傳說」，馬上看說明，再接著下一個。 */
+  const ICO={f:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h5a2 2 0 0 1 2 2v9a1.5 1.5 0 0 0-1.5-1.5H4zM16 4.5h-5a2 2 0 0 0-2 2v9a1.5 1.5 0 0 1 1.5-1.5H16z"/></svg>',
+    l:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 15h8.5a3 3 0 0 0 .4-6 4.5 4.5 0 0 0-8.7-1A3.5 3.5 0 0 0 6 15z"/></svg>',
+    ok:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8.5 14.5 15.5 6"/></svg>',no:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>'};
+  const NAME={f:'歷史事實',l:'傳說'},picks={};
+  const left=()=>LG.map((p,i)=>i).filter(i=>!(i in got));
   function prog(){const n=Object.keys(got).length,ok=Object.values(got).filter(Boolean).length;
-    $('#lgProg').innerHTML=LG.map((p,i)=>`<button data-i="${i}" class="${i===cur?'on ':''}${i in got?(LG[i].ans==='f'?'f':'l'):''}">${p.n.replace(/（.*）/,'')}</button>`).join('')+`<span>${n<LG.length?`已判斷 ${n} / ${LG.length}`:`判斷對了 ${ok} / ${LG.length}`}</span>`;}
+    $('#lgProg').innerHTML=`<p class="lg-count">${n<LG.length?`六個地方，已經判斷 ${n} 個`:`六個地方都判斷完了，對了 ${ok} 個`}</p>`;}
+  function list(){cur=null;ms.forEach(m=>m.classed('sel',false));
+    $('#lgCard').innerHTML=`<ol class="lg-list">${LG.map((p,i)=>{const d=i in got;return `<li><button type="button" data-i="${i}"><span class="lg-pn">${p.n}</span><span class="lg-st ${d?LG[i].ans:''}">${d?ICO[LG[i].ans]+NAME[LG[i].ans]:'還沒判斷'}</span></button></li>`}).join('')}</ol>`+(Object.keys(got).length===LG.length?END:'');prog();}
   function show(i){cur=i;const p=LG[i];ms.forEach((m,k)=>m.classed('sel',k===i));
-    $('#lgCard').innerHTML=`<h3>${p.n}</h3><p class="lg-story">「${p.story}」</p>`+(i in got?verdict(i):`<p style="margin-top:10px;font-weight:700">你覺得這是？</p><div class="lg-btns"><button class="bigbtn" data-a="f" style="background:${C.f}">歷史事實</button><button class="bigbtn" data-a="l" style="background:${C.l}">傳說</button></div>`);prog();}
-  function verdict(i){const p=LG[i],ok=got[i];return `<p class="lg-v" style="color:${ok?'var(--leaf)':'var(--typhoon)'}">${ok?'答對了！':'不對喔！'}</p><p>${p.why}</p>`+(Object.keys(got).length===LG.length?'':'<p class="hint-line">點地圖上灰色的地方，繼續判斷。</p>');}
-  $('#lgCard').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||cur==null||cur in got)return;got[cur]=b.dataset.a===LG[cur].ans;
-    ms[cur].select('circle.dot').attr('fill',C[LG[cur].ans]);show(cur);if(Object.keys(got).length===LG.length)setTimeout(finish,700);});
-  $('#lgProg').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i);});
+    const d=i in got,nx=left().find(k=>k!==i);
+    $('#lgCard').innerHTML=`<h3>${p.n}</h3><blockquote class="lg-story">${p.story}</blockquote>
+      <p class="lg-ask">你覺得這是？</p>
+      <div class="lg-ans" role="group" aria-label="你覺得這是歷史事實還是傳說">${['f','l'].map(k=>{const st=d?(k===p.ans?'right':k===picks[i]?'wrong':'dim'):'';return `<button type="button" data-a="${k}" class="${st}" ${d?'disabled':''}>${d&&k===p.ans?ICO.ok:d&&k===picks[i]?ICO.no:ICO[k]}<span>${NAME[k]}</span></button>`}).join('')}</div>
+      ${d?`<div class="lg-fb ${got[i]?'ok':'no'}"><b>${got[i]?'判斷對了！':'不對喔，這是'+NAME[p.ans]+'。'}</b>${p.why}</div>`:''}
+      <div class="lg-ctl">${d?(nx!=null?`<button type="button" class="k-go" data-i="${nx}">下一個地方：${LG[nx].n.replace(/（.*）/,'')}</button>`:`<button type="button" class="k-go" data-list>看鄭成功真正走過的地方</button>`):''}<button type="button" class="lg-back" data-list>回到六個地方</button></div>`;
+    prog();}
+  $('#lgCard').addEventListener('click',e=>{
+    if(e.target.closest('[data-list]')){list();return}
+    const g=e.target.closest('[data-i]');if(g){show(+g.dataset.i);return}
+    const b=e.target.closest('[data-a]');if(!b||cur==null||cur in got)return;picks[cur]=b.dataset.a;got[cur]=b.dataset.a===LG[cur].ans;
+    ms[cur].select('circle.dot').attr('fill',C[LG[cur].ans]);show(cur);if(Object.keys(got).length===LG.length)finish();});
+  let END='';
   function finish(){real.style('display',null);lm.home();
-    $('#lgCard').innerHTML+=`<div class="lg-end"><h3>鄭成功真正走過的地方</h3><p>鄭成功 1661 年 4 月來到臺灣，隔年 6 月就病逝了，在臺灣只待了一年多，大部分時間都在<b>臺南一帶</b>（地圖上藍色的範圍）。那為什麼北部、中部也有他的傳說呢？可能是因為：</p>
+    END=`<div class="lg-end"><h3>鄭成功真正走過的地方</h3><p>鄭成功 1661 年 4 月來到臺灣，隔年 6 月就病逝了，在臺灣只待了一年多，大部分時間都在<b>臺南一帶</b>（地圖上藍色的範圍）。那為什麼北部、中部也有他的傳說呢？可能是因為：</p>
       <ul><li>人們很敬佩他，後來還把他當作神明，稱他「開臺聖王」。</li><li>用英雄的故事，來解釋長得很特別的石頭、山和島嶼。</li><li>鄭氏的部隊和後來的移民到各地開墾，把他的故事也帶了過去。</li></ul>
       <div class="qbox"><b>想一想</b>傳說不是真的發生過，那它還有沒有價值？</div></div>`;}
   // the area Koxinga really went (drawn when finished)
@@ -83,7 +99,7 @@ build();
   real.append('path').attr('d',`M${a[0]},${a[1]} Q${(a[0]+b[0])/2+30},${(a[1]+b[1])/2} ${b[0]},${b[1]} Q${(b[0]+c[0])/2},${(b[1]+c[1])/2-20} ${c[0]},${c[1]}`).attr('class','lg-route');
   const t=lm.P(120.25,23.05);real.append('ellipse').attr('cx',t[0]).attr('cy',t[1]).attr('rx',34).attr('ry',46).attr('class','lg-area');
   const tl=lm.P(119.35,24.12);real.append('text').attr('x',tl[0]).attr('y',tl[1]).attr('class','lg-rt').text('從金門出發');
-  prog();$('#lgCard').innerHTML='<p class="hint-line" style="margin-top:0">先點地圖上任何一個灰色的地方開始。</p>';
+  list();
 })();
 
 })();

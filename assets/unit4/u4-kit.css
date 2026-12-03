@@ -143,3 +143,29 @@
 @media (max-width:600px){.kq-card{padding:20px 18px}.kq-card h3{font-size:22px}.kq-opts button{font-size:17px}.kq-dots{gap:6px}.kq-dots button{width:40px;height:40px}}
 .pz-on .kq-card h3{font-size:32px}
 .chap a:is(.bigbtn,.k-go,.k-btn){text-decoration:none}
+
+/* ---------- 第六章「鄭成功真的來過這裡嗎？」：六個地方的清單 → 讀故事 → 判斷 ---------- */
+#legend svg:not(#lgSvg){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#legend .lg-prog{display:block;margin:0 0 12px}
+.lg-count{font-size:15px;color:var(--muted);margin:0}
+.lg-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lg-list button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 16px;border:1.5px solid var(--k-line);border-radius:12px;background:var(--surface);color:var(--ink);font:400 20px/1.4 var(--f-display);text-align:left;cursor:pointer}
+.lg-list button:hover{border-color:var(--ink)}
+.lg-st{display:inline-flex;align-items:center;gap:6px;flex:none;font:700 15px var(--f-body);color:var(--muted)}
+.lg-st.f{color:#2a6fb0}.lg-st.l{color:#b5446e}
+.lg-story{margin:12px 0 0;padding:14px 18px;border-radius:12px;background:var(--surface-2);font-size:18px;line-height:1.8}
+.lg-ask{margin:18px 0 8px;font:400 19px var(--f-display)}
+.lg-ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lg-ans button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border:2px solid var(--k-line);border-radius:12px;background:var(--surface);color:var(--ink);font:700 19px var(--f-body);cursor:pointer}
+.lg-ans button:hover:not(:disabled){border-color:var(--ink)}
+.lg-ans button:disabled{cursor:default}
+.lg-ans button.right{border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 10%,var(--surface))}
+.lg-ans button.dim{color:var(--muted)}
+.lg-fb{margin-top:14px;padding:14px 18px;border-radius:12px;background:var(--surface-2);font-size:17.5px;line-height:1.75}
+.lg-fb b{display:block;font:400 19px/1.4 var(--f-display)}
+.lg-fb.ok b{color:color-mix(in srgb,var(--leaf) 75%,var(--ink))}.lg-fb.no b{color:color-mix(in srgb,var(--typhoon) 80%,var(--ink))}
+.lg-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:18px}
+.lg-back{min-height:44px;border:0;background:none;color:var(--ink);font:700 16px var(--f-body);text-decoration:underline;text-underline-offset:5px;cursor:pointer;padding:0 4px}
+.lg-end{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.lg-fb{color:var(--ink)}
+.lg-ans button.wrong{border-color:var(--typhoon);background:color-mix(in srgb,var(--typhoon) 8%,var(--surface))}
