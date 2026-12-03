@@ -88,3 +88,4 @@ await page.route(/d3\.min\.js/, r => r.fulfill({ body: fs.readFileSync('d3.min.j
 
 - 條約分類互動原本的 `assets/treaty.js` 搬到 `assets/unit4/ch5-treaty.js`，和「說好的事，做到了嗎？」放在同一個 `#treaty`。
 - 2026-12-03（版面方案乙「航海圖誌」，分支 `claude/project-thread-8ehu9g`）：外殼樣式和導覽放在 `assets/unit4/u4-voyage.css`、`u4-voyage.js`（載入順序：所有樣式最後、`u4-init.js` 前面）。一次只顯示一章（`body.vx-paged` 下非目前章 `display:none`），段落列、目錄和頁內 `#id` 連結會切到目標所在的章；各章開頭自動列出本章段落，章尾自動加「讀下一章」。各章 `chN.js` 不用改；新增小單元照舊用 `section.unit` 和 `.unit-head h2` 即可。
+- 2026-12-03（地圖重畫，方案乙那串負責全部地圖）：地圖共用樣式在 `assets/unit4/u4-maps.css`（海圖色票 `--m-*`、經緯線、海岸、地名、縮放鈕、北方箭頭和比例尺、說明卡很長時地圖固定在畫面上）。`u4-common.js` 改了 `flatMap`（加經緯線 `.m-grat`、淺水帶 `.m-shelf`、海岸線）、`reliefMap`（地形圖加 `.m-relief` 暈渲濾鏡）、`zoomButtons`（改 SVG 圖示），新增 `mapKey()`（北方箭頭、比例尺）。手繪示意圖（鹿耳門、圍城、台江今昔）的寫死顏色由 `u4-maps.js` 畫完後換成色票，各章程式不用改。新地圖照用 `flatMap`／`reliefMap`、`marker()`、`.mlabel` 就會是同一套樣子。
