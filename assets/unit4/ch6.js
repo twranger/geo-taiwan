@@ -144,14 +144,20 @@ const CASES={
 let cur='army';const st={};
 const draw=()=>{const C=CASES[cur];st[cur]=st[cur]||{};const s=st[cur];
  $('#sdClaim').innerHTML=`<span class="sd-tag">要查證的說法</span><p>${C.claim}</p>`;
- $('#sdCards').innerHTML=C.cards.map((c,i)=>{const pick=s[i];const done=pick!=null;return `<article class="sd-card ${done?(pick==c.t?'ok':'bad'):''}" data-i="${i}">
-  <header><b>${c.who}</b><span>${c.when}</span></header><p class="sd-txt">${c.txt}</p>
-  <div class="sd-pick" role="group" aria-label="這張資料是哪一種？">${[1,2,3].map(t=>`<button type="button" data-t="${t}" class="sd-b${t}${pick==t?' sel':''}" ${done?'disabled':''}>${T[t]}</button>`).join('')}</div>
-  ${done?`<p class="sd-why"><b>${pick==c.t?'分對了。':`這張是「${T[c.t]}」。`}</b>${c.why}</p>`:''}</article>`;}).join('');
+ /* 2026-12-03 互動重做：一次只拿一張資料卡，按三個分類之一放進去；分好的卡排在三欄底下，對錯用文字和圖示標出。 */
+ const OK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8.5 14.5 15.5 6"/></svg>',NO='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
+ const nx=C.cards.findIndex((c,i)=>s[i]==null),c0=C.cards[nx];
+ const tray=nx<0?'':`<div class="sd-now"><p class="sd-cnt">第 ${C.cards.filter((c,i)=>s[i]!=null).length+1} 張，共 ${C.cards.length} 張資料卡</p>
+   <article class="sd-card sd-big" data-i="${nx}"><header><b>${c0.who}</b><span>${c0.when}</span></header><p class="sd-txt">${c0.txt}</p></article>
+   <p class="sd-ask">這張資料是哪一種？</p>
+   <div class="sd-pick" role="group" aria-label="這張資料是哪一種？">${[1,2,3].map(t=>`<button type="button" data-t="${t}" data-i="${nx}"><i class="sd-t${t}" aria-hidden="true"></i>${T[t]}</button>`).join('')}</div></div>`;
+ const bins=`<div class="sd-bins">${[1,2,3].map(t=>`<section class="sd-bin"><h3><i class="sd-t${t}" aria-hidden="true"></i>${T[t]}</h3>${C.cards.map((c,i)=>s[i]===t?`<article class="sd-card sd-done ${t===c.t?'ok':'bad'}"><header><b>${c.who}</b><span>${c.when}</span></header>
+     <p class="sd-res">${t===c.t?OK+'分對了':NO+`應該是「${T[c.t]}」`}</p><p class="sd-why">${c.why}</p></article>`:'').join('')||'<p class="sd-empty">還沒有卡片</p>'}</section>`).join('')}</div>`;
+ $('#sdCards').innerHTML=tray+bins;
  const all=C.cards.every((c,i)=>s[i]!=null);
  $('#sdVerdict').innerHTML=all?`<div class="qbox sd-q"><b>判斷</b>${C.q}<div class="tr-q">${C.opts.map((o,j)=>`<button type="button" data-v="${j}" class="${s.v===j?'sel':''}" ${s.v!=null?'disabled':''}>${o}</button>`).join('')}</div>
   ${s.v!=null?`<p>${s.v===C.a?'<b class="ok">答對了！</b>':'<b class="no">再想想。</b>'} ${C.fb}</p><p class="note">資料來源：${C.src}</p><p class="sd-three">查證三問：<b>誰寫的？</b><b>什麼時候寫的？</b><b>他怎麼知道的？</b> 在<a href="explore.html#check">主題探究的「景點現況查證站」</a>也用得到。</p>`:''}</div>`:`<p class="note sd-left">還有 ${C.cards.filter((c,i)=>s[i]==null).length} 張卡沒分類。全部分完，就可以下判斷。</p>`;};
-$('#sdCards').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.closest('.sd-card').dataset.i;st[cur][i]=+b.dataset.t;draw();});
+$('#sdCards').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const i=+b.dataset.i;st[cur][i]=+b.dataset.t;draw();const n=$('#sdCards .sd-pick button');if(n)n.focus({preventScroll:true});});
 $('#sdVerdict').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;st[cur].v=+b.dataset.v;draw();});
 $('#sdTabs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cur=b.dataset.c;$$('#sdTabs [data-c]').forEach(x=>x.setAttribute('aria-selected',x===b));draw();});
 draw();
