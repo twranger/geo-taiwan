@@ -87,3 +87,9 @@ await page.route(/d3\.min\.js/, r => r.fulfill({ body: fs.readFileSync('d3.min.j
 - 第七章 `#ch7`：`#taijiang`（`old-taijiang.js` 沒有改）→ `#renames`（一個地方換了幾個名字）→ `#names`（拿掉和 `tuntian.html` 重複的「鄭氏軍隊屯墾」分頁，改成連到兵營頁）。程式 `ch7.js`。
 
 - 條約分類互動原本的 `assets/treaty.js` 搬到 `assets/unit4/ch5-treaty.js`，和「說好的事，做到了嗎？」放在同一個 `#treaty`。
+
+## 閱讀外殼（方案丙，分支 `claude/project-thread-0v86b3`，待老師選）
+
+- `unit4.html` 的 `header.top` 改成封面目錄 `#top`，`nav.rail` 換成章節列 `#u4bar`（`#rail` 變成章節列裡的 `ol`）。
+- `assets/unit4/u4-reader.js` 在 `u4-init.js` 之後執行：其他章加上 `hidden`，換章後送一次 `resize` 讓地圖重新量尺寸。各章程式不用改；新的章只要照樣放 `div.chap` 和 `section.unit`，目錄、段號、下一章都會自動產生。
+- 章的短名和年代範圍寫在 `u4-reader.js` 的 `META`。
