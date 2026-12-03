@@ -218,3 +218,5 @@ section.unit{padding-block:72px 56px;border-bottom:1px solid var(--line)}
 /* 深色模式：寫死淺底色的小框改用色票（第二章「臺灣，東亞海上的十字路口」的「為什麼？」等） */
 .hs-why,.tr-warn{background:var(--surface-2)!important;color:var(--ink)}
 .hs-why b{color:var(--seal)!important}
+.hs-why b:not(:first-child){display:inline!important;color:inherit!important}
+.cm-n{white-space:nowrap;flex:none}
