@@ -777,6 +777,8 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/site-nav.js?v=5" defer></script>
 <script src="assets/present.js?v=4" defer></script>
 <script src="assets/timewalk.js?v=11" defer></script>
+<script src="assets/deerskin.js?v=1" defer></script>
+<script src="assets/treaty.js?v=1" defer></script>
 <header class="top">
   <div class="wrap">
     <div>
@@ -796,8 +798,10 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
     <a href="#taijiang"><span class="dot" style="background:var(--rain)"></span>台江內海</a>
     <a href="#timewalk"><span class="dot" style="background:#8a5a12"></span>史料實境</a>
     <a href="#luermen"><span class="dot" style="background:#2a6fb0"></span>領航員挑戰</a>
+    <a href="#treaty"><span class="dot" style="background:#5b4a7a"></span>打開條約</a>
     <a href="#legend"><span class="dot" style="background:#b5446e"></span>鄭成功傳說</a>
     <a href="#deer"><span class="dot" style="background:var(--leaf)"></span>部落獵人</a>
+    <a href="#deerskin"><span class="dot" style="background:#8a4b00"></span>鹿皮去哪裡</a>
     <a href="#names"><span class="dot" style="background:#7a5cc0"></span>地名的祕密</a>
     <a href="#trade"><span class="dot" style="background:#0072B2"></span>大員商館</a>
     <a href="#sources"><span class="dot" style="background:#7a3f8f"></span>史料偵探</a>
@@ -967,6 +971,19 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
   </div>
 </section>
 
+<!-- 條約分類互動：程式在 assets/treaty.js -->
+<section class="unit" id="treaty">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#5b4a7a">約</div>
+      <h2>1662 年，打開真正的條約</h2>
+      <p class="sub">熱蘭遮城被圍了大約九個月。1662 年 2 月 1 日，鄭成功和荷蘭人簽下條約，荷蘭人交出城堡後離開。條約裡寫了哪些東西要交出去、哪些可以帶走？一張一張分分看。</p>
+    </div>
+    <div id="trtApp"></div>
+    <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
+  </div>
+</section>
+
 <section class="unit" id="legend">
   <div class="wrap">
     <div class="unit-head">
@@ -1003,6 +1020,19 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
         <div id="dgCard" aria-live="polite"></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- 鹿皮貿易：程式在 assets/deerskin.js -->
+<section class="unit" id="deerskin">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#8a4b00">皮</div>
+      <h2>一船一船的鹿皮去哪裡了？</h2>
+      <p class="sub">上面的獵人遊戲是模擬。這裡分成兩種：「史料紀錄」是當時留下來的數字，不能改；「試試看」是模型，可以拉拉看。也看看一張鹿皮經過哪些人的手。</p>
+    </div>
+    <div id="dsApp"></div>
+    <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
   </div>
 </section>
 
