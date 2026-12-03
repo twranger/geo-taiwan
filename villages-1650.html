@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>400 年前的臺灣村社｜海佃地圖</title>
+<meta name="description" content="1650 年荷蘭人留下的戶口表記了 315 個村落。看看臺南一帶的新港、麻豆、蕭壠、目加溜灣、大目降、哆囉嘓社，今天在哪裡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/villages/villages.css?v=1">
+<link rel="stylesheet" href="assets/site-nav.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=5">
+<nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
+<script src="assets/site-nav.js?v=7" defer></script>
+<script src="assets/present.js?v=4" defer></script>
+<script src="assets/villages/villages.js?v=1" defer></script>
+
+<header class="top">
+  <div class="wrap">
+    <h1>400 年前的臺灣村社</h1>
+    <p class="lede">荷蘭人來臺灣以前，這裡早就是很多人的家。荷蘭人來了以後，原住民族的村社也還在。我們用荷蘭人自己留下的紀錄，去找找這些村社。</p>
+  </div>
+</header>
+
+<nav class="rail" aria-label="段落">
+  <div class="wrap">
+    <a href="#guess">先猜一猜</a>
+    <a href="#map">村社在哪裡</a>
+    <a href="#count">數一數人</a>
+    <a href="#why">誰寫的紀錄</a>
+    <a href="#after">後來呢</a>
+  </div>
+</nav>
+
+<main>
+<section class="unit" id="guess">
+  <div class="wrap">
+    <h2>先猜一猜：荷蘭人記下多少個村落？</h2>
+    <p class="sub">1650 年 5 月 1 日，荷蘭東印度公司做了一份全臺灣的村落清單。你覺得上面寫了幾個村落？</p>
+    <div class="guess" id="guessBox" role="group" aria-label="猜村落數">
+      <button type="button" data-v="30">大約 30 個</button>
+      <button type="button" data-v="100">大約 100 個</button>
+      <button type="button" data-v="300">大約 300 個</button>
+      <button type="button" data-v="1000">大約 1,000 個</button>
+    </div>
+    <div class="reveal" id="guessOut" aria-live="polite" hidden></div>
+  </div>
+</section>
+
+<section class="unit" id="map">
+  <div class="wrap">
+    <h2>臺南一帶的村社，今天在哪裡？</h2>
+    <p class="sub">點地圖上的圓圈或下面的名字，看看史料記下了這個村社的哪些事。圓圈只表示「大致在這一帶」，不是精確的位置。</p>
+    <div class="duo">
+      <div>
+        <div class="v-tabs" role="group" aria-label="地圖上的名字">
+          <button type="button" data-mode="old" aria-pressed="true">400 年前的名字</button>
+          <button type="button" data-mode="now" aria-pressed="false">今天的地名</button>
+        </div>
+        <div class="mapbox" id="vMapBox"><p class="state" id="vMapState">地圖載入中…</p></div>
+        <p class="note">底圖是今天的地形。400 年前的海岸線比今天更往東，那時候還有臺江內海，可以到<a href="unit4.html#taijiang">「臺江內海」</a>比較。</p>
+      </div>
+      <div>
+        <div class="v-list" id="vList" role="group" aria-label="選一個村社"></div>
+        <article class="panel pad v-card" id="vCard" aria-live="polite"><p class="state">選一個村社，這裡會出現它的故事。</p></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="count">
+  <div class="wrap">
+    <h2>數一數：紀錄上有多少人？</h2>
+    <p class="sub">下面的數字都是「史料紀錄」，沒有查到的年份就留白，不自己補。</p>
+    <div class="duo">
+      <figure class="panel pad chart" id="armed">
+        <figcaption><b>1625 年：四個大社能拿武器的男子</b><span>不是全村的人數，只算能打仗的男人。</span></figcaption>
+        <p class="state">載入中…</p>
+      </figure>
+      <figure class="panel pad chart" id="totals">
+        <figcaption><b>1647–1656 年：戶口表上全臺灣的人數</b><span>灰色虛線框是沒有留下戶口表的年份。</span></figcaption>
+        <p class="state">載入中…</p>
+      </figure>
+    </div>
+    <div class="think" id="dropQ">
+      <p><b>想一想：</b>1650 年到 1656 年，戶口表上的人數少了一半以上。是因為很多人死掉了嗎？</p>
+      <button type="button" class="ghost" id="dropBtn" aria-expanded="false" aria-controls="dropA">看看研究者怎麼說</button>
+      <p id="dropA" hidden>不一定。1654 年以後，荷蘭人慢慢管不到北部和中央山脈南段的很多村子，<b>記到的村子變少，記到的人當然也變少</b>。紀錄上的數字變少，不等於真的人變少。<a class="src" href="https://mapstalk.blogspot.com/2010/08/blog-post.html" target="_blank" rel="noopener">出處：地圖會說話（整理自中村孝志 2001）</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="why">
+  <div class="wrap">
+    <h2>為什麼荷蘭人要記人口？</h2>
+    <p class="sub">這份清單是荷蘭人寫的。看任何一份紀錄，都可以先問三個問題。</p>
+    <div class="qa" id="qa">
+      <details>
+        <summary>誰寫的？</summary>
+        <p>荷蘭東印度公司。1647 年，荷蘭人第一次在他們管得到的地方做村落戶口調查，要等到他們壓下西南部村社的反抗、傳教士也進到村子裡、開始辦「地方會議」以後，才做得到。</p>
+      </details>
+      <details>
+        <summary>為了什麼寫？</summary>
+        <p>公司想知道這些村子有多少戶、多少人，好用來收鹿稅、漁稅，推廣種稻米和甘蔗，也看看自己在臺灣經營得好不好。對公司來說，這是一份「管理用」的清單。</p>
+      </details>
+      <details>
+        <summary>誰沒有被寫進去？</summary>
+        <p>清單原本的名字是：</p>
+        <p class="nl" lang="nl">Lijste aller dorpen, huysen ende Sielen staende onder 's Compagnie's gehoorsaemheyt op Formosa</p>
+        <p>意思大約是「福爾摩沙島上，服從公司的所有村落、房子和人口的清單」（本站翻譯）。所以<b>不服從公司的村子不在上面</b>。表上也只有村落、房子和人數，村民怎麼稱呼自己、怎麼過日子、在想什麼，都不是這份清單要記的。</p>
+      </details>
+    </div>
+    <p class="src-line">出處：<a href="https://collections.culture.tw/Object.aspx?SYSUID=13&amp;RNO=QUgwMDE2MDc%3D" target="_blank" rel="noopener">國立臺灣博物館典藏〈荷蘭時代（西元1650年）戶口調查書之照片〉</a>。原件在荷蘭海牙國家檔案館，臺博館的翻攝照片「僅限公開瀏覽」，所以這裡只放連結。</p>
+    <div class="think">
+      <p><b>換你寫寫看：</b>如果請麻豆社的人自己寫一份「我們的村子」，他們可能會記下哪些荷蘭人沒記的事？和同學討論看看。</p>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="after">
+  <div class="wrap">
+    <h2>後來呢？村社的人去了哪裡？</h2>
+    <p class="sub">荷蘭人離開以後，越來越多漢人來這裡開墾。很多西拉雅族的人往東邊的丘陵和山區搬家：新港社的人搬到今天的新化、左鎮、龍崎、關廟一帶，甚至到高雄的田寮、內門；蕭壠社的人有一部分搬到今天東山區的吉貝耍。今天佳里的北頭洋、東山的吉貝耍，還保有阿立祖的信仰。</p>
+    <p class="src-line">出處：<a href="https://zh.wikisource.org/zh-hant/%E5%8D%97%E7%80%9B%E6%8E%A2%E7%B4%A2/%E7%AC%AC%E5%9B%9B%E7%AB%A0/%E7%AC%AC%E4%B8%80%E7%AF%80" target="_blank" rel="noopener">《南瀛探索》第四章第一節</a>、<a href="https://zh.wikipedia.org/zh-tw/%E8%95%AD%E5%A3%A0%E7%A4%BE" target="_blank" rel="noopener">維基百科〈蕭壠社〉</a></p>
+    <a class="bigbtn" href="unit3.html#migration">去第三單元看平埔族群的遷徙路線</a>
+    <p class="back"><a href="unit4.html">回到「大航海時代的臺灣」</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>每個數字和事件的出處都寫在旁邊，或點村社後列在卡片下方。地形底圖依 FABDEM（Copernicus GLO-30）數值地表模型繪製。</p>
+    <p class="credit">海佃地圖 ｜ Haidian Hidden Library ｜ 2026</p>
+  </div>
+</footer>
