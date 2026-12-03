@@ -1,0 +1,79 @@
+/* 第四單元 第三章：誰住在臺灣、誰來了？ 色票照 DESIGN.md（Okabe–Ito），用 unit4.html 的變數。 */
+.src{font-size:14px;color:var(--muted);margin-top:10px}
+.card .src{margin-top:10px}
+
+/* 村社關係圖 */
+.sha-svg{display:block;width:100%;height:auto}
+.sha-v{fill:#00684B;stroke:var(--surface);stroke-width:3}
+.sha-v.hill{fill:#2f7d5f}
+.sha-vn{font-size:22px;font-weight:700;fill:var(--ink)}
+.sha-link{stroke:var(--muted);stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
+.sha-lt{font-size:20px;fill:var(--muted)}
+.sha-head{font-family:var(--f-display);font-size:28px;fill:var(--ink)}
+.sha-voc{fill:var(--surface-2);stroke:#8A5A00;stroke-width:3}
+.sha-jp{fill:var(--surface-2);stroke:var(--ink);stroke-width:2}
+.sha-vt{font-size:24px;font-weight:700;fill:var(--ink)}
+.sha-vs{font-size:18px;fill:var(--muted)}
+.sha-rule{stroke:#8A5A00;stroke-width:3}
+.sha-staff line{stroke:#8A5A00;stroke-width:4;stroke-linecap:round}
+.sha-staff circle{fill:#c0c4c8;stroke:#8A5A00;stroke-width:2}
+.sha-warn{font-size:20px;font-weight:700;fill:#A33F00}
+.sha-ring{fill:none;stroke:#A33F00;stroke-width:4;stroke-dasharray:8 6}
+.sha-arrow{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:7 6}
+.sha-arhead{fill:var(--ink)}
+.sha-svg .only0,.sha-svg .only12,.sha-svg .only1,.sha-svg .only2{transition:opacity .2s ease-out}
+.sha-svg:not([data-s="0"]) .only0,.sha-svg[data-s="0"] .only12,.sha-svg:not([data-s="1"]) .only1,.sha-svg:not([data-s="2"]) .only2{opacity:0}
+.sha-svg[data-s="2"] .sha-rule,.sha-svg[data-s="2"] .sha-staff,.sha-svg[data-s="2"] .sha-voc{opacity:.35}
+
+/* 人口大轉變 */
+.pop-g+.pop-g{margin-top:22px}
+.pop-g h3{font-size:20px;margin-bottom:8px}
+.pop-hide p{color:var(--muted);font-size:15px}
+.pop-row{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin-bottom:12px}
+.pop-n{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px}
+.pop-ico{width:16px;height:16px;flex:none}
+.pop-row .pop-ico path{fill:#00684B}.pop-row .pop-ico rect{fill:#B36B00}
+.pop-bar{position:relative;height:26px;background:var(--surface-2);border-radius:6px}
+.pop-bar i,.pop-key i,.pop-army i{position:absolute;top:0;bottom:0;display:block}
+.pop-bar i:first-child{border-radius:6px 0 0 6px}
+i.na{background:#009E73}
+i.han{background:#E69F00}
+i.han.army{background:#8A5A00}
+i.est{opacity:1;background:repeating-linear-gradient(135deg,currentColor 0 3px,transparent 3px 7px)}
+i.na.est{color:#009E73}i.han.est{color:#E69F00}
+i.unk{background:none;border:2px dashed #00684B;border-right:0}
+.pop-q{position:absolute;top:0;line-height:26px;font-weight:700;color:#00684B;margin-left:4px}
+.pop-v{font-size:15px;color:var(--muted)}
+.pop-ax{position:relative;height:22px;margin-top:4px;border-top:1px solid var(--line)}
+.pop-ax span{position:absolute;transform:translateX(-50%);font-family:var(--f-num);font-size:13px;color:var(--muted);white-space:nowrap}
+.pop-ax span:first-child{transform:none}
+.pop-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px;color:var(--muted)}
+.pop-key span,.pop-army{display:inline-flex;align-items:center;gap:6px}
+.pop-key i,.pop-army i{position:relative;width:22px;height:14px;border-radius:3px}
+.pop-army{font-size:14px;color:var(--muted);margin-top:-4px}
+.pop-guess{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pop-guess button{min-height:48px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 14px;font-size:17px;font-weight:700;transition:border-color .15s,background-color .15s}
+.pop-guess button:hover{border-color:var(--ink)}
+.pop-guess button:active{background:var(--surface-2)}
+.pop-guess button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* 郭懷一事件 */
+.kuo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:340px;margin:0 auto}
+.kuo-grid i,.kuo-key i{display:block;aspect-ratio:1;border-radius:6px;background:var(--surface-2);border:2px solid #B36B00;transition:background-color .25s ease-out}
+.kuo-grid i svg,.kuo-key i svg{width:100%;height:100%;display:block}
+.kuo-grid .x,.kuo-key .x{stroke:#fff;stroke-width:2.6;stroke-linecap:round;opacity:0}
+.kuo-grid i.j{background:#E69F00}
+.kuo-grid i.d{background:#5E5E5E;border-color:#5E5E5E}
+.kuo-grid i.d .x{opacity:1}
+.kuo-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:15px;color:var(--muted);justify-content:center}
+.kuo-key span{display:inline-flex;align-items:center;gap:6px}
+.kuo-key i{width:20px;height:20px;flex:none}
+.kuo-key i.k1{background:#E69F00}
+.kuo-key i.k2{background:#5E5E5E;border-color:#5E5E5E}.kuo-key i.k2 .x{opacity:1}
+.kuo-step{font-size:14px;font-weight:700;color:var(--muted)}
+.kuo-nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.kuo-nav .bigbtn{min-height:48px;justify-content:center;flex:1 1 8em}
+.kuo-more{margin-top:12px}
+.kuo-more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:600px){.sha-lt.mid{display:none}.sha-vn{font-size:28px}.sha-lt{font-size:25px}.sha-head{font-size:32px}.sha-vt{font-size:28px}.sha-vs{font-size:23px}.sha-warn{font-size:25px}}
+@media (prefers-reduced-motion:reduce){.sha-svg *,.kuo-grid i{transition:none!important}}

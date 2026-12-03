@@ -1,0 +1,35 @@
+/* 第四單元 第四章：貿易怎麼改變臺灣？ 色票照 DESIGN.md，用 unit4.html 的變數。 */
+/* 「史料紀錄」和「遊戲」標籤：形狀和文字都不一樣，不只靠顏色 */
+.tag-real,.tag-game{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border-radius:6px;padding:2px 10px;margin:0 0 12px}
+.tag-real svg,.tag-game svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.tag-game svg circle{fill:currentColor;stroke:none}
+.tag-real{background:#f6ecdc;color:#6b4500}
+.tag-game{background:var(--surface-2);color:var(--ink);border:1px dashed var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag-real{background:#3a2c14;color:#f2c879}}
+:root[data-theme="dark"] .tag-real{background:#3a2c14;color:#f2c879}
+
+/* 帳本長條圖 */
+.td-chart svg{display:block;max-width:100%;height:auto}
+.td-ax{font-family:var(--f-num);font-size:13px;fill:var(--muted)}
+.td-note{font-size:14px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.td-lead{stroke:var(--ink);stroke-width:1.2}
+.td-grid{stroke:var(--line);stroke-width:1}
+.td-base{stroke:var(--muted);stroke-width:1.5}
+.td-none{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3}
+.td-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin-top:8px}
+.td-key span{display:inline-flex;align-items:center;gap:6px}
+.td-key i{display:inline-block;width:16px;height:14px;border-radius:2px}
+.td-key i.none{border:1.5px dashed var(--muted)}
+.td-table{margin-top:10px}
+.td-table summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.td-table table{border-collapse:collapse;font-size:15px;margin-top:4px}
+.td-table th,.td-table td{border:1px solid var(--line);padding:2px 14px;text-align:right}
+.td-table td:first-child,.td-table th:first-child{text-align:left;font-family:var(--f-num)}
+.td-table td{font-variant-numeric:tabular-nums}
+
+/* 後來呢 */
+.af-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.af-steps li{display:grid;gap:2px}
+.af-steps b{font-size:17px}
+.af-steps span{color:var(--ink)}
+.src{font-size:14px;color:var(--muted);margin-top:10px}

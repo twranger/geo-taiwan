@@ -77,3 +77,5 @@ await page.route(/d3\.min\.js/, r => r.fulfill({ body: fs.readFileSync('d3.min.j
 ## 共用工具改動紀錄
 
 - 2026-12-03：`railSpy()` 改成照段落列連結找目標（原本只找 `section.unit`）。
+- 2026-12-03（第三、四章）：沒有改共用工具。保留舊的 `section` id `rulers`、`deer`、`trade`（`sinkan.html` 連到 `unit4.html#rulers`）。新增 `#c3-sha`、`#c3-pop`、`#c3-kuo`、`#c4-data`、`#c4-after`。出處那一行用 `p.src`（定義在 `ch3.css`、`ch4.css`，其他章要用可以照抄）。
+- 2026-12-03（合併 main 的鹿皮頁和條約）：`#deerskin` 放進第四章（在 `#deer` 後面），第四章的帳本 `#c4-data` 改成只放蔗糖；`#treaty` 先放在第五章 `#luermen` 後面，第五章那串可以再調整。`deerskin.js`、`treaty.js` 留在 `assets/`。
