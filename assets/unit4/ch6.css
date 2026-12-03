@@ -1,30 +1,110 @@
-/* 第四單元第六章：好多種叫法。色票用 unit4.html 定義的變數。 */
-.wd-duo{margin-top:16px}
-.wd-q{font-size:18px;font-weight:700;margin:0 0 12px}
-.wd-terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.wd-terms button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.wd-terms button b{font-size:18px}
-.wd-terms button span{font-size:14px;color:var(--muted)}
-.wd-terms button:hover{border-color:var(--ink)}
-.wd-terms button:active{transform:translateY(1px)}
-.wd-terms button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.wd-terms button[aria-pressed="true"] span{color:inherit;opacity:.85}
-.wd-card h3{font-size:24px;margin-bottom:8px}
-.wd-who{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 8px;font-weight:700}
-.wd-who span{font-size:14px;font-weight:500;color:var(--muted)}
-.wd-src{margin-top:12px}
-.wd-src a,.wd-build a{color:inherit;text-underline-offset:3px}
-.wd-build{margin-top:24px}
-.wd-build h3{font-size:22px;margin-bottom:4px}
-.wd-slots{display:grid;gap:10px;margin-top:12px}
-.wd-slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.wd-slot>span{width:5em;font-size:15px;color:var(--muted)}
-.wd-slot button{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
-.wd-slot button:hover{border-color:var(--ink)}
-.wd-slot button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.wd-sent{font-family:var(--f-display);font-size:26px;line-height:1.5;margin:18px 0 8px}
-.wd-sent b{font-weight:400;border-bottom:3px solid var(--plate);padding:0 2px}
-.wd-notes{margin:0;padding-left:1.2em;max-width:40em}
-.wd-notes li{margin:4px 0}
-.wd-notes li b{margin-right:8px}
-@media (max-width:600px){.wd-sent{font-size:22px}.wd-slot>span{width:100%}}
+/* 第四單元第六章：同一段歷史，不同的說法（ch6.js） */
+
+/* 6-1 好多種叫法 */
+.wd-q { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.wd-terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.wd-terms button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-height: 56px; padding: 8px 14px; border-radius: var(--r2);
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: left;
+  transition: border-color 0.15s ease-out, background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.wd-terms button b { font-size: 18px; }
+.wd-terms button span { font-size: 13px; color: var(--muted); }
+.wd-terms button:hover { border-color: var(--ink); }
+.wd-terms button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.wd-terms button[aria-pressed="true"] span { color: inherit; opacity: 0.85; }
+.wd-card h3 { font-size: 24px; margin-bottom: 8px; }
+.wd-who { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 10px; font-weight: 700; }
+.wd-who span { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--surface-2); padding: 2px 8px; border-radius: var(--r1); }
+
+.wd-build { margin-top: 24px; }
+.wd-build h3 { font-size: 20px; margin-bottom: 4px; }
+.wd-slots { display: grid; gap: 10px; margin-top: 14px; }
+.wd-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wd-slot > span { width: 5.5em; font-size: 14px; font-weight: 700; color: var(--muted); }
+.wd-slot button {
+  min-height: 44px; padding: 0 16px; border-radius: var(--rp); border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 700;
+}
+.wd-slot button:hover { border-color: var(--ink); }
+.wd-slot button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.wd-preview {
+  margin-top: 16px; padding: 16px 20px; border-radius: var(--r2); background: var(--surface-2);
+}
+.wd-sent { font-family: var(--f-display); font-size: 24px; line-height: 1.5; }
+.wd-sent b { font-weight: 400; border-bottom: 3px solid var(--plate); padding: 0 3px; }
+.wd-notes { margin: 10px 0 0; padding-left: 1.2em; font-size: 16px; display: grid; gap: 4px; }
+.wd-notes li b { margin-right: 6px; }
+
+/* 6-2 鄭成功傳說地圖 */
+.lg-dock { padding: 12px 16px; }
+.lg-prog { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lg-prog button {
+  min-height: 44px; border: 1px solid var(--line); background: var(--surface);
+  border-radius: var(--rp); padding: 0 12px; font-size: 14px; font-weight: 700; color: var(--ink);
+}
+.lg-prog button:hover { border-color: var(--ink); }
+.lg-prog button.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+.lg-prog button.f { background: #0072B2; color: #ffffff; border-color: #0072B2; }
+.lg-prog button.l { background: #a33862; color: #ffffff; border-color: #a33862; }
+.lg-prog span { font-size: 13px; color: var(--muted); margin-left: 4px; font-family: var(--f-num); font-weight: 600; }
+.lg-story { font-size: 16px; background: var(--surface-2); border-radius: var(--r2); padding: 12px 14px; line-height: 1.7; }
+.lg-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.lg-btns .bigbtn { flex: 1 1 8em; border: 0; }
+.lg-v { font-size: 18px; font-weight: 700; }
+.lg-end { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.lg-end ul { margin: 6px 0 0 1.2em; padding: 0; font-size: 16px; display: grid; gap: 4px; }
+.lg-route { fill: none; stroke: #0072B2; stroke-width: 4.5; stroke-dasharray: 9 7; stroke-linecap: round; }
+.lg-area { fill: #0072B2; fill-opacity: 0.22; stroke: #0072B2; stroke-width: 2.5; }
+.lg-rt { font-size: 18px; font-weight: 700; fill: #0072B2; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+
+/* 6-3 史料偵探（不用側邊粗框，改用淺色底圓角卡） */
+.sd-claim {
+  background: color-mix(in srgb, #7a3f8f 11%, var(--surface-2));
+  border-radius: var(--r2); padding: 14px 18px;
+}
+.sd-claim p { font-size: 18px; font-weight: 700; margin-top: 4px; line-height: 1.6; max-width: 40em; }
+.sd-tag { font-size: 13px; font-weight: 700; color: #6c3380; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sd-tag { color: #d3a6e6; }
+}
+:root[data-theme="dark"] .sd-tag { color: #d3a6e6; }
+
+.sd-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 10px; font-size: 14px; color: var(--muted); }
+.sd-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+.sd-t1, .sd-b1.sel { background: #0072B2; }
+.sd-t2, .sd-b2.sel { background: #007554; }
+.sd-t3, .sd-b3.sel { background: #c45100; }
+
+.sd-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.sd-card {
+  border: 1px solid var(--line); border-radius: var(--r2); padding: 14px 16px;
+  background: var(--surface); display: flex; flex-direction: column;
+}
+.sd-card.ok { border-color: var(--leaf); }
+.sd-card.bad { border-color: var(--typhoon); }
+.sd-card header { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.sd-card header b { font-size: 16px; }
+.sd-card header span { font: 600 13px var(--f-num); color: var(--muted); white-space: nowrap; }
+.sd-txt { margin: 8px 0 12px; font-size: 16px; line-height: 1.7; flex: 1; }
+.sd-pick { display: grid; gap: 6px; }
+.sd-pick button {
+  min-height: 44px; border: 1px solid var(--line); border-radius: var(--r1);
+  background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 700;
+  text-align: left; padding: 6px 12px;
+}
+.sd-pick button:hover:not(:disabled) { border-color: var(--ink); }
+.sd-pick button.sel { color: #ffffff; border-color: transparent; }
+.sd-pick button:disabled:not(.sel) { opacity: 0.45; cursor: default; }
+.sd-why { margin-top: 10px; font-size: 14px; line-height: 1.65; background: var(--surface-2); border-radius: var(--r1); padding: 8px 10px; }
+.sd-q { margin-top: 16px; }
+.sd-q p { margin-top: 8px; }
+.sd-three { margin-top: 10px; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sd-three b { display: inline-block; background: #6c3380; color: #ffffff; border-radius: var(--rp); padding: 2px 10px; font-size: 13px; }
+.sd-left { margin-top: 12px; }
+
+@media (max-width: 600px) {
+  .wd-sent { font-size: 20px; }
+  .wd-slot > span { width: 100%; }
+}

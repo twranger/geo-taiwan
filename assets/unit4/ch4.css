@@ -1,35 +1,119 @@
-/* 第四單元 第四章：貿易怎麼改變臺灣？ 色票照 DESIGN.md，用 unit4.html 的變數。 */
-/* 「史料紀錄」和「遊戲」標籤：形狀和文字都不一樣，不只靠顏色 */
-.tag-real,.tag-game{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border-radius:6px;padding:2px 10px;margin:0 0 12px}
-.tag-real svg,.tag-game svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
-.tag-game svg circle{fill:currentColor;stroke:none}
-.tag-real{background:#f6ecdc;color:#6b4500}
-.tag-game{background:var(--surface-2);color:var(--ink);border:1px dashed var(--muted)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag-real{background:#3a2c14;color:#f2c879}}
-:root[data-theme="dark"] .tag-real{background:#3a2c14;color:#f2c879}
+/* 第四單元 第四章：貿易怎麼改變臺灣？（ch4.js） */
 
-/* 帳本長條圖 */
-.td-chart svg{display:block;max-width:100%;height:auto}
-.td-ax{font-family:var(--f-num);font-size:13px;fill:var(--muted)}
-.td-note{font-size:14px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
-.td-lead{stroke:var(--ink);stroke-width:1.2}
-.td-grid{stroke:var(--line);stroke-width:1}
-.td-base{stroke:var(--muted);stroke-width:1.5}
-.td-none{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3}
-.td-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin-top:8px}
-.td-key span{display:inline-flex;align-items:center;gap:6px}
-.td-key i{display:inline-block;width:16px;height:14px;border-radius:2px}
-.td-key i.none{border:1.5px dashed var(--muted)}
-.td-table{margin-top:10px}
-.td-table summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
-.td-table table{border-collapse:collapse;font-size:15px;margin-top:4px}
-.td-table th,.td-table td{border:1px solid var(--line);padding:2px 14px;text-align:right}
-.td-table td:first-child,.td-table th:first-child{text-align:left;font-family:var(--f-num)}
-.td-table td{font-variant-numeric:tabular-nums}
+/* 4-1 蔗糖帳本 */
+.td-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.td-readout { font-family: var(--f-num); font-size: 14px; font-weight: 600; color: var(--ink); background: var(--surface-2); padding: 4px 12px; border-radius: var(--rp); }
+.td-chart svg { display: block; width: 100%; height: auto; }
+.td-ax { font-family: var(--f-num); font-size: 13px; fill: var(--muted); }
+.td-note { font-size: 13px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.td-lead { stroke: var(--ink); stroke-width: 1.2; }
+.td-grid { stroke: var(--line); stroke-width: 1; }
+.td-base { stroke: var(--muted); stroke-width: 1.5; }
+.td-none { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; cursor: pointer; }
+.td-bar { cursor: pointer; transition: opacity 0.15s ease-out; }
+.td-bar:hover { opacity: 0.82; }
+.td-bar.sel { stroke: var(--ink); stroke-width: 2.5; }
+.td-key { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; color: var(--muted); margin-top: 8px; }
+.td-key span { display: inline-flex; align-items: center; gap: 6px; }
+.td-key i { display: inline-block; width: 16px; height: 14px; border-radius: 3px; }
+.td-key i.none { border: 1.5px dashed var(--muted); }
+.td-table { margin-top: 12px; }
+.td-table summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+.td-table table { border-collapse: collapse; font-size: 14px; margin-top: 6px; width: 100%; }
+.td-table th, .td-table td { border: 1px solid var(--line); padding: 4px 12px; text-align: right; }
+.td-table td:first-child, .td-table th:first-child { text-align: left; font-family: var(--f-num); }
+.td-table td { font-variant-numeric: tabular-nums; }
 
-/* 後來呢 */
-.af-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.af-steps li{display:grid;gap:2px}
-.af-steps b{font-size:17px}
-.af-steps span{color:var(--ink)}
-.src{font-size:14px;color:var(--muted);margin-top:10px}
+/* 4-2 大員商館遊戲 */
+.tr-season {
+  position: absolute; left: 12px; top: 12px; z-index: 4;
+  background: color-mix(in srgb, var(--ink) 92%, transparent);
+  color: var(--paper); font-weight: 700; font-size: 14px;
+  border-radius: var(--r2); padding: 6px 12px; pointer-events: none;
+}
+.tr-dock { font-size: 14px; font-weight: 500; }
+.tr-bank { display: flex; gap: 8px; flex-wrap: wrap; }
+.tr-bank span {
+  flex: 1 1 120px; background: var(--surface-2); border-radius: var(--r2);
+  padding: 8px 12px; font-size: 14px; color: var(--muted);
+}
+.tr-bank b { font: 700 24px var(--f-num); color: var(--ink); margin: 0 2px; }
+.tr-steps { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.tr-steps li { flex: 1; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); border-bottom: 4px solid var(--line); padding: 2px 0 6px; }
+.tr-steps li.on { color: var(--ink); border-color: var(--c-zh); }
+.tr-steps li.done { border-color: var(--c-sky); }
+.tr-list { margin: 4px 0 8px; padding-left: 1.2em; display: grid; gap: 4px; }
+.tr-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.tr-g { flex: 1; min-width: 0; }
+.tr-g b { display: block; font-size: 16px; }
+.tr-g small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.tr-step { display: flex; align-items: center; gap: 6px; }
+.tr-step button {
+  width: 44px; height: 44px; border-radius: var(--r2); border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1;
+}
+.tr-step button:hover:not(:disabled) { border-color: var(--ink); }
+.tr-step button:disabled { opacity: 0.35; cursor: default; }
+.tr-step output { min-width: 30px; text-align: center; font: 700 20px var(--f-num); }
+.tr-price { margin-top: 10px; font-size: 13px; }
+.tr-price b { display: block; color: var(--muted); margin-bottom: 4px; }
+.tr-price table { width: 100%; border-collapse: collapse; text-align: center; }
+.tr-price th, .tr-price td { border: 1px solid var(--line); padding: 4px; }
+.tr-price td:first-child { font-weight: 700; text-align: left; padding-left: 8px; }
+.tr-go {
+  margin-top: 12px; width: 100%; min-height: 56px; border: 0; border-radius: var(--rp);
+  background: var(--ink); color: var(--paper); font-size: 16px; font-weight: 700;
+}
+.tr-go:disabled { opacity: 0.4; cursor: default; }
+.tr-go.alt { background: var(--surface); color: var(--ink); border: 1px solid var(--line); min-height: 48px; }
+.tr-sum { margin-top: 8px; font-size: 16px; }
+.tr-news { background: color-mix(in srgb, var(--c-zh) 12%, var(--surface)); border-radius: var(--r2); padding: 8px 12px; font-size: 16px; }
+.tr-pep { margin-top: 8px; background: color-mix(in srgb, var(--c-na-fill) 12%, var(--surface)); border-radius: var(--r2); padding: 0 10px; }
+.tr-big { font-size: 18px; margin: 4px 0 10px; }
+.tr-big b { font: 700 32px var(--f-num); }
+.tr-bars { display: grid; gap: 6px; margin: 6px 0 10px; }
+.tr-bars div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 3em; align-items: center; gap: 8px; font-size: 14px; }
+.tr-bars i { display: block; height: 14px; border-radius: var(--rp); }
+.tr-bars b { font-family: var(--f-num); text-align: right; }
+.tr-q { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tr-q button {
+  flex: 1 1 13em; min-height: 44px; border: 1px solid var(--line); border-radius: var(--r2);
+  background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 700; padding: 8px 12px; text-align: left;
+}
+.tr-q button.sel { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tr-warn { margin-top: 10px; background: color-mix(in srgb, var(--c-nl-fill) 14%, var(--surface-2)); border-radius: var(--r2); padding: 10px 12px; font-size: 14px; }
+
+/* 季風動畫流線 */
+.tr-wind { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 10 12; opacity: 0.65; pointer-events: none; }
+.tr-wind.summer { stroke: #D55E00; animation: trFlow 1.6s linear infinite; }
+.tr-wind.winter { stroke: #0072B2; animation: trFlow 1.6s linear infinite; }
+@keyframes trFlow { to { stroke-dashoffset: -22; } }
+
+/* 4-3 部落獵人遊戲 */
+.deer-col { background: var(--surface); }
+.deerbox { position: relative; background: #cde0c2; line-height: 0; }
+.deerbox canvas { display: block; width: 100%; height: auto; }
+.deer-hud { display: flex; flex-wrap: wrap; gap: 8px; }
+.deer-hud span { background: var(--surface); border: 1px solid var(--line); color: var(--ink); border-radius: var(--r1); padding: 2px 10px; font-weight: 700; font-size: 14px; }
+.deer-hud span:first-child { font-family: var(--f-num); color: var(--typhoon); font-size: 16px; }
+.deer-chart-dock { padding: 12px 16px; }
+.dg-dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.dg-dots i { font-style: normal; font-family: var(--f-num); font-size: 12px; padding: 2px 8px; border-radius: var(--rp); background: var(--surface-2); color: var(--muted); }
+.dg-dots i.done { background: color-mix(in srgb, var(--c-na-fill) 24%, var(--surface)); color: var(--ink); }
+.dg-dots i.on { background: var(--leaf); color: #ffffff; font-weight: 700; }
+.dg-res { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; background: var(--surface-2); border-radius: var(--r2); padding: 10px 12px; margin-bottom: 12px; font-size: 16px; }
+.dg-res > b { width: 100%; font-size: 13px; color: var(--muted); }
+.choice { display: grid; gap: 8px; margin-top: 10px; }
+.choice button {
+  min-height: 56px; text-align: left; border: 1px solid var(--line); background: var(--surface);
+  border-radius: var(--r2); padding: 10px 14px; display: flex; flex-direction: column; gap: 2px;
+  transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
+}
+.choice button b { font-size: 16px; color: var(--ink); }
+.choice button span { color: var(--muted); font-size: 14px; }
+.choice button:hover:not(:disabled) { border-color: var(--ink); background: var(--surface-2); }
+.choice button:disabled { opacity: 0.45; cursor: default; }
+
+/* 4-5 後來呢：鹿場變成田 */
+.af-zheng { padding-top: 14px; border-top: 1px solid var(--line); margin-top: 6px; }
+.af-zheng h3 { font-size: 18px; margin-bottom: 6px; }

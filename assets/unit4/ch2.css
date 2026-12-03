@@ -1,31 +1,124 @@
-/* 第二章：臺灣為什麼被看見？（ch2.js）只放本章新增的樣式。 */
-.seen-fact{margin-top:10px;font-size:16px;max-width:40em}
-.seen-card{min-height:240px}
-.seen-card h3{font-size:22px;margin:2px 0 8px;line-height:1.4}
-.seen-y{font-family:var(--f-num);font-size:15px;color:var(--muted);margin:0}
-.seen-who{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);margin:0 0 8px}
-.seen-who i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.seen-nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
-.seen-nav .bigbtn{min-height:56px;padding:0 26px}
-.seen-prev{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:16px}
-.seen-prev:disabled{opacity:.45}
-.seen-line{fill:none;stroke-width:2.5;stroke-dasharray:6 5;pointer-events:none}
-.seen-mk.later{opacity:.25}
-.seen-mk.past{opacity:.6}
-.seen-mk.cur circle{stroke:var(--ink);stroke-width:3}
-.mc-list{display:flex;flex-wrap:wrap;gap:10px}
-.mc-list button,.mc-opts button{min-height:48px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:18px;font-weight:700}
-.mc-list button:hover,.mc-opts button:hover{border-color:var(--ink)}
-.mc-list button[aria-pressed="true"],.mc-opts button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.mc-name{margin-top:22px}
-.mc-opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-.mc-fb{margin-top:10px;max-width:40em}
-.mc-card h3{font-size:22px;margin:0 0 8px}
-.mc-story{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--plate) 12%,var(--surface))}
-.mc-story p{margin:0}
-.seen-mk:not(.cur) text{display:none}
-.seen-mk.cur text{font-size:17px;font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
-.seen-mk.cur{opacity:1}
-/* 全螢幕：地圖用固定高度，整個小單元放進一頁（不用 vh） */
-.pz-on #seenSvg{height:430px;max-height:none}
-.pz-on #seen .seen-card{min-height:0}
+/* 第二章：臺灣為什麼被看見？（ch2.js） */
+
+/* 2-1 臺灣怎麼被看見 */
+.seen-dock { display: grid; gap: 10px; }
+.seen-scrub { display: flex; flex-wrap: wrap; gap: 6px; }
+.seen-scrub button {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--rp);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--f-num);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
+}
+.seen-scrub button:hover { border-color: var(--ink); }
+.seen-scrub button.past { background: var(--surface-2); color: var(--muted); }
+.seen-scrub button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.seen-fact { font-size: 14px; color: var(--ink); line-height: 1.6; }
+
+.seen-card { display: flex; flex-direction: column; gap: 8px; }
+.seen-y { font-family: var(--f-num); font-size: 24px; font-weight: 600; color: var(--typhoon); line-height: 1.1; }
+.seen-card h3 { font-size: 20px; }
+.seen-who { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.seen-who i { width: 12px; height: 12px; border-radius: var(--rp); display: inline-block; }
+
+.seen-mk.later { opacity: 0.32; }
+.seen-mk.past { opacity: 0.72; }
+.seen-mk.cur { opacity: 1; }
+
+/* 2-2 商人？海盜？還是官員？ */
+.mc-dock { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.mc-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc-list button, .mc-opts button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--rp);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
+}
+.mc-list button:hover, .mc-opts button:hover { border-color: var(--ink); }
+.mc-list button[aria-pressed="true"], .mc-opts button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.mc-card h3 { font-size: 24px; margin-bottom: 6px; }
+.mc-card p + p { margin-top: 8px; }
+.mc-story {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r2);
+  background: color-mix(in srgb, var(--c-nl-fill) 13%, var(--surface-2));
+  font-size: 16px;
+}
+.mc-name {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.mc-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mc-fb { margin-top: 10px; font-size: 16px; line-height: 1.65; }
+.mc-tri { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mc-tri span {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: var(--rp);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* 2-3 東亞海上十字路口（hub） */
+.hub-dock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.hs-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.hs-year {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--rp);
+  padding: 4px 12px;
+  font: 700 14px var(--f-num);
+}
+.hs-n { font: 600 14px var(--f-num); color: var(--muted); }
+.hs-why {
+  background: color-mix(in srgb, var(--c-nl-fill) 13%, var(--surface-2));
+  border-radius: var(--r2);
+  padding: 12px 14px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.hs-why b { display: block; font-size: 14px; color: var(--plate); margin-bottom: 2px; }
+.hs-dots { display: flex; gap: 6px; width: 100%; }
+.hs-dots button {
+  flex: 1;
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+}
+.hs-dots button i { display: block; width: 100%; height: 6px; border-radius: var(--rp); background: var(--line); transition: background-color 0.15s ease-out; }
+.hs-dots button.done i { background: var(--c-sky); }
+.hs-dots button.on i { background: var(--c-zh); }
+.hub-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.hub-filter button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--rp);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.hub-filter button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.leg2 { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; font-weight: 700; }

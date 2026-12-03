@@ -1,1390 +1,857 @@
 <!doctype html>
 <html lang="zh-Hant">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>大航海時代的臺灣｜海佃地圖</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<style>
-/* Layout: a field-survey notebook — sticky unit rail on top, each unit a full-width band with a map/instrument on one side and a reading card on the other */
-:root{
-  --paper:#e9f0ef; --surface:#ffffff; --surface-2:#f4f8f7;
-  --ink:#10313b; --muted:#557079; --line:#cad8d8;
-  --sea:#cfe4e7; --sea-deep:#0f3644; --land:#b8c79f; --land-ink:#7d9468;
-  --typhoon:#d9462b; --plate:#d8901a; --wind:#2a86b8; --rain:#3a9fb5; --leaf:#4f8a4a;
-  --cat1:#3B8EDB; --cat2:#E69F00; --cat3:#B2182B;
-  --conv:#D55E00; --div:#0098A6; --trans:#C79100;
-  --shadow:0 1px 2px rgba(16,49,59,.06),0 8px 24px rgba(16,49,59,.07);
-  --f-display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --f-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#0b191e; --surface:#11252c; --surface-2:#0e2026;
-  --ink:#e2eef0; --muted:#8ca6ad; --line:#24414a;
-  --sea:#123542; --sea-deep:#0a2630; --land:#3d5a45; --land-ink:#6f9174;
-  --typhoon:#ff7155; --plate:#f2b042; --wind:#5cb6e6; --rain:#5cc3d6; --leaf:#7cc070;
-  --cat1:#7CC0FF; --cat2:#F2B942; --cat3:#FF6B81;
-  --conv:#ff7155; --div:#3fd0c8; --trans:#f2b942;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
-  color-scheme:dark}}
-:root[data-theme="dark"]{
-  --paper:#0b191e; --surface:#11252c; --surface-2:#0e2026;
-  --ink:#e2eef0; --muted:#8ca6ad; --line:#24414a;
-  --sea:#123542; --sea-deep:#0a2630; --land:#3d5a45; --land-ink:#6f9174;
-  --typhoon:#ff7155; --plate:#f2b042; --wind:#5cb6e6; --rain:#5cc3d6; --leaf:#7cc070;
-  --cat1:#7CC0FF; --cat2:#F2B942; --cat3:#FF6B81;
-  --conv:#ff7155; --div:#3fd0c8; --trans:#f2b942;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
-  color-scheme:dark}
-*{box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17.5px;line-height:1.8;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0;line-height:1.3}
-p{margin:0}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--wind);outline-offset:2px;border-radius:6px}
-.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
-
-/* Header */
-header.top{padding-block:28px 18px;position:relative;overflow:hidden}
-.top .wrap{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end}
-.kicker{font-size:15.5px;letter-spacing:.12em;color:var(--muted);font-weight:500}
-h1{font-size:clamp(30px,5vw,48px);margin-top:4px}
-h1 .accent{color:var(--typhoon)}
-.lede{max-width:40em;color:var(--muted);margin-top:8px}
-.coord{font-family:var(--f-num);font-size:14.5px;color:var(--muted);text-align:right;line-height:1.6;white-space:nowrap}
-.contour{position:absolute;inset:0;pointer-events:none;opacity:.5}
-.contour path{fill:none;stroke:var(--line);stroke-width:1}
-
-/* Rail */
-nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.rail .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
-.rail .wrap::-webkit-scrollbar{display:none}
-.rail a{flex:none;text-decoration:none;color:var(--ink);font-size:17px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);display:flex;gap:6px;align-items:center;transition:background .2s,border-color .2s}
-.rail a:hover{border-color:var(--ink)}
-.rail a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.rail .dot{width:8px;height:8px;border-radius:50%}
-
-/* Sections */
-section.unit{padding-block:56px 36px;border-bottom:1px solid var(--line);scroll-margin-top:60px}
-.unit-head{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start;margin-bottom:24px}
-.badge{grid-row:span 2;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-family:var(--f-display);font-size:26px}
-.unit-head h2{font-size:clamp(24px,3.4vw,32px)}
-.unit-head .sub{color:var(--muted);max-width:46em}
-.page-ref{display:inline-block;font-family:var(--f-num);font-size:14.5px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:8px;color:var(--muted);vertical-align:middle;letter-spacing:.02em}
-.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
-.grid2.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
-@media (max-width:860px){.grid2,.grid2.rev{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);min-width:0}
-.panel.pad{padding:20px 22px}
-.stage{position:relative;min-width:0}
-.card h3{font-size:22px}
-.card .meta{font-size:15.5px;color:var(--muted);margin-top:2px}
-.card p+p{margin-top:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:17px;display:inline-flex;gap:6px;align-items:center;transition:all .15s}
-.chip:hover{border-color:var(--ink)}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.chip .sw{width:14px;height:4px;border-radius:2px;display:inline-block}
-.chip[data-l="div"] .sw{background:repeating-linear-gradient(90deg,var(--div) 0 6px,transparent 6px 9px) !important;width:22px}
-.chip[data-l="trans"] .sw{background:repeating-linear-gradient(90deg,var(--trans) 0 2px,transparent 2px 6px) !important;width:22px}
-.chip[data-l="conv"] .sw{width:22px;height:5px}
-.label{font-size:14.5px;letter-spacing:.1em;color:var(--muted);font-weight:700}
-.think{border-left:4px solid var(--plate);background:var(--surface-2);padding:12px 16px;border-radius:0 12px 12px 0;font-size:18px}
-.think b{font-family:var(--f-display);font-weight:400;color:var(--plate)}
-.note{font-size:15px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.stat{background:var(--surface-2);border-radius:12px;padding:10px 12px;min-width:0}
-.stat .k{font-size:14.5px;color:var(--muted)}
-.stat .v{font-weight:700;font-size:18px;line-height:1.45}
-.tag{display:inline-block;font-size:14.5px;font-weight:700;border-radius:6px;padding:1px 8px;color:#fff}
-
-/* Globe */
-.globe-box{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--sea-deep) 40%,var(--paper)) 0%,var(--paper) 70%);border-radius:24px;padding:8px;position:relative}
-#globe{width:100%;height:auto;display:block;touch-action:none;cursor:grab;max-width:640px;margin:0 auto}
-#globe:active{cursor:grabbing}
-.g-sea{fill:var(--sea-deep)}
-.g-grat{fill:none;stroke:#ffffff;stroke-opacity:.08;stroke-width:.6}
-.g-land{fill:#7fa27c;stroke:#c9dcc0;stroke-width:.5;stroke-opacity:.7}
-.g-lake{fill:#0f3644}
-.g-b{cursor:pointer}
-.g-tw{fill:#e7c66d;stroke:#fff;stroke-width:.6}
-.g-b{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.g-b.conv{stroke:#ff6a4d;stroke-width:2.6}
-.g-poly{fill-opacity:.34;stroke:#ffffff;stroke-opacity:.45;stroke-width:.8}
-.g-b.hand{opacity:.5}
-.g-b.div{stroke:#4fe0d6;stroke-width:2.2;stroke-dasharray:6 4}
-.g-b.trans{stroke:#ffc23d;stroke-width:2.2;stroke-dasharray:1 5}
-.g-b.hl{stroke-width:5}
-.g-plate{font-family:var(--f-display);font-size:18px;fill:#ffffff;fill-opacity:.85;paint-order:stroke;stroke:#0a2630;stroke-width:3px;cursor:pointer;text-anchor:middle}
-.g-plate:hover{fill:#ffd36b;fill-opacity:1}
-.g-eq{fill:#ff5a3c;fill-opacity:.75;stroke:#fff;stroke-width:1;cursor:pointer}
-.g-eq.sel{fill:#ffd23d;fill-opacity:1;stroke-width:2}
-.g-eq-pulse{fill:none;stroke:#ffd23d;stroke-width:2;pointer-events:none}
-.g-mt{fill:#ffd36b;stroke:#3b2a05;stroke-width:1;cursor:pointer}
-.g-mt.sel{fill:#fff}
-.g-halo{fill:url(#halo);pointer-events:none}
-.globe-tools{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px}
-.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:18px;line-height:1;box-shadow:var(--shadow)}
-.icon-btn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2}
-.globe-hint{position:absolute;left:16px;bottom:12px;font-size:14.5px;color:var(--muted);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:2px 10px;border-radius:999px}
-.legend-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.mag-scale{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--muted)}
-
-/* Profile */
-#profile{width:100%;height:auto;display:block}
-.pf-zone{cursor:pointer}
-.pf-zone .hit{fill:transparent}
-.pf-zone:hover .hit,.pf-zone.on .hit{fill:var(--ink);fill-opacity:.06}
-.pf-zone text{font-family:var(--f-display);font-size:18px;fill:var(--ink);text-anchor:middle}
-.pf-zone.on text{fill:var(--typhoon)}
-.pf-ground{fill:var(--land);stroke:var(--land-ink);stroke-width:1.5}
-.pf-sea{fill:var(--sea)}
-.pf-plate-eu{fill:color-mix(in srgb,var(--plate) 30%,var(--surface))}
-.pf-plate-ph{fill:color-mix(in srgb,var(--typhoon) 22%,var(--surface))}
-.pf-txt{font-size:15.5px;fill:var(--muted)}
-.pf-txt.b{fill:var(--ink);font-weight:700}
-
-/* Typhoon */
-.ty-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
-@media (max-width:960px){.ty-layout{grid-template-columns:minmax(0,1fr)}}
-.map-box{background:var(--sea);border-radius:18px;overflow:hidden;border:1px solid var(--line);position:relative}
-#tymap{width:100%;height:auto;display:block}
-.m-land{fill:var(--land);stroke:var(--land-ink);stroke-width:.5}
-.m-tw{fill:color-mix(in srgb,var(--land) 70%,var(--plate));stroke:var(--land-ink);stroke-width:.8}
-.m-grid{stroke:var(--ink);stroke-opacity:.08;fill:none}
-.m-grid-t{font-family:var(--f-num);font-size:14px;fill:var(--muted)}
-.m-trop{stroke:#9b59b6;stroke-dasharray:6 4;stroke-width:1.2;fill:none}
-.m-trop-t{font-size:14px;fill:#9b59b6}
-.trk{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;stroke-opacity:.55;transition:opacity .25s}
-.trk[data-c="1"]{stroke-width:1.1}.trk[data-c="2"]{stroke-width:2}.trk[data-c="3"]{stroke-width:3;stroke-opacity:.7}
-.trk-g{cursor:pointer;transition:opacity .25s}
-.trk-g.dim{opacity:.08}
-.trk-g.sel .trk{stroke-opacity:1;stroke-width:3.4}
-.trk-g .hit{stroke:transparent;stroke-width:12;fill:none}
-.tdt{font-family:var(--f-num);font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px}
-.tnm{font-size:15px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3.5px}
-.ty-legend{position:absolute;left:12px;top:12px;background:color-mix(in srgb,var(--surface) 88%,transparent);border-radius:12px;padding:8px 12px;font-size:14.5px;display:flex;flex-direction:column;gap:3px}
-.ty-legend span{display:flex;align-items:center;gap:6px}
-.ty-legend i{width:22px;height:3px;border-radius:2px;display:inline-block}
-.ty-legend span:nth-child(1) i{height:5px}.ty-legend span:nth-child(3) i{height:2px}
-.ty-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
-.ty-item{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;transition:all .15s;min-width:0}
-.ty-item:hover{border-color:var(--ink)}
-.ty-item[aria-pressed="true"]{border-color:var(--typhoon);box-shadow:0 0 0 2px color-mix(in srgb,var(--typhoon) 30%,transparent)}
-.ty-item .yr{font-family:var(--f-num);font-size:14.5px;color:var(--muted);grid-column:2}
-.ty-item .nm{font-weight:700;grid-column:2;line-height:1.3}
-.ty-item .cat{grid-row:1/3;width:10px;height:30px;border-radius:4px}
-.spiral{width:42px;height:42px;flex:none}
-.spiral.spin{animation:spin 2.4s linear infinite}
-@keyframes spin{to{transform:rotate(-360deg)}}
-.ty-card-head{display:flex;gap:12px;align-items:center}
-.res-bars{display:grid;gap:6px;margin-top:8px}
-.res-row{display:grid;grid-template-columns:56px 1fr 52px;gap:8px;align-items:center;font-size:15.5px}
-.res-bar{height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden}
-.res-bar i{display:block;height:100%;background:var(--rain);border-radius:5px}
-.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:7px 16px;border-radius:999px;font-size:17px;display:inline-flex;gap:6px;align-items:center}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn:disabled{opacity:.5;cursor:default}
-
-.ty-tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.ty-tools select,.ty-tools input{font:inherit;font-size:17px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-width:0}
-.ty-tools input{flex:1;min-width:180px}
-.g-cty{font-family:var(--f-body);font-size:14px;fill:#f2f7f4;fill-opacity:.9;paint-order:stroke;stroke:#0a2630;stroke-width:2.6px;text-anchor:middle;pointer-events:none}
-.g-ocn{font-family:var(--f-display);font-size:17px;fill:#bfe3ea;fill-opacity:.6;font-style:italic;text-anchor:middle;pointer-events:none}
-.m-cty{font-family:var(--f-body);font-size:14px;fill:var(--ink);fill-opacity:.7;text-anchor:middle;paint-order:stroke;stroke:var(--sea);stroke-width:2.5px}
-.m-ocn{font-family:var(--f-display);font-size:17px;fill:var(--muted);font-style:italic;text-anchor:middle}
-
-/* Monsoon */
-#monsoon{width:100%;height:auto;display:block}
-.ms-sea{fill:var(--sea)}
-.ms-tw{fill:var(--land);stroke:var(--land-ink);stroke-width:1.2}
-.ms-mt{fill:color-mix(in srgb,var(--plate) 65%,var(--land));stroke:var(--land-ink);stroke-width:.6}
-.ms-wind{fill:none;stroke:var(--wind);stroke-width:3;stroke-linecap:round;stroke-dasharray:14 12;animation:flow 1.2s linear infinite}
-.ms-wind.summer{stroke:var(--typhoon)}
-@keyframes flow{to{stroke-dashoffset:-26}}
-.ms-head{fill:var(--wind)}
-.ms-head.summer{fill:var(--typhoon)}
-.ms-cloud{fill:var(--surface);stroke:var(--muted);stroke-width:1}
-.ms-drop{stroke:var(--rain);stroke-width:2;stroke-linecap:round}
-.ms-txt{font-family:var(--f-display);font-size:16px;fill:var(--ink)}
-.ms-sm{font-size:14.5px;fill:var(--muted)}
-.season-toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
-.season-toggle button{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-size:18px}
-.season-toggle button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.turbine-card{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
-#compass{width:120px;height:120px}
-.cmp-ring{fill:var(--surface-2);stroke:var(--line)}
-.cmp-t{font-family:var(--f-num);font-size:14px;fill:var(--muted);text-anchor:middle}
-.quiz-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.qopt{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 14px;font-size:18px}
-.qopt.right{background:color-mix(in srgb,var(--leaf) 20%,var(--surface));border-color:var(--leaf)}
-.qopt.wrong{background:color-mix(in srgb,var(--typhoon) 15%,var(--surface));border-color:var(--typhoon)}
-.qopt.right::after{content:"　✓ 正確答案";font-weight:700;color:var(--leaf);white-space:nowrap}
-.qopt.wrong::after{content:"　✗ 你選的";font-weight:700;color:var(--typhoon);white-space:nowrap}
-.qopt.wrong{border-style:dashed}
-.qfb{margin-top:10px;font-size:18px;min-height:1.5em}
-@media (prefers-reduced-motion:reduce){.ms-wind,.spiral.spin{animation:none}}
-
-/* Charts */
-.chart{width:100%;height:auto;display:block}
-.ax text{font-family:var(--f-num);font-size:14px;fill:var(--muted)}
-.ax line,.ax path{stroke:var(--line)}
-.gridl{stroke:var(--line);stroke-dasharray:2 4}
-.bar-tw{fill:var(--rain);fill-opacity:.45}
-.bar-tn{fill:var(--typhoon)}
-.band{fill:var(--plate);fill-opacity:.13}
-.band-t{font-family:var(--f-display);font-size:15.5px;fill:var(--plate)}
-.val{font-family:var(--f-num);font-size:14px;fill:var(--ink);text-anchor:middle}
-.ln{fill:none;stroke-width:2.5}
-.ln-dot{stroke:var(--surface);stroke-width:1.5}
-.cmp-bars{display:grid;gap:8px;margin-top:6px}
-.cmp-row{display:grid;grid-template-columns:96px 1fr 80px;gap:10px;align-items:center;font-size:17px}
-.cmp-row .tr{height:16px;border-radius:8px;background:var(--surface-2);overflow:hidden}
-.cmp-row .tr i{display:block;height:100%;border-radius:8px}
-
-/* Elevation */
-#mtn{width:100%;height:auto;display:block}
-.mt-sky{fill:var(--surface-2)}
-.mt-body{fill:var(--land);stroke:var(--land-ink);stroke-width:1.5}
-.mt-snow{fill:var(--surface);opacity:.9}
-.mt-line{stroke:var(--typhoon);stroke-width:1.5;stroke-dasharray:5 4}
-.mt-pin{fill:var(--typhoon);stroke:var(--surface);stroke-width:2}
-.mt-ref{font-size:14.5px;fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--surface-2);stroke-width:3px}
-.mt-refdot{fill:var(--ink)}
-input[type=range]{width:100%;accent-color:var(--typhoon)}
-.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.big{font-family:var(--f-num);font-size:30px;font-weight:600;line-height:1.1}
-.crop{display:flex;gap:12px;align-items:center;margin-top:12px;background:var(--surface-2);border-radius:14px;padding:12px 14px}
-.crop-ico{width:46px;height:46px;flex:none;border-radius:12px;display:grid;place-items:center;font-family:var(--f-display);font-size:20px;color:#fff}
-
-/* Calendar */
-.cal{overflow-x:auto}
-.cal-grid{display:grid;grid-template-columns:110px repeat(12,minmax(44px,1fr));min-width:700px;gap:0}
-.cal-h{font-family:var(--f-num);font-size:14.5px;color:var(--muted);text-align:center;padding:4px 0}
-.cal-rain{grid-column:2/-1;display:grid;grid-template-columns:repeat(12,1fr);align-items:end;height:70px;gap:6px;padding:0 6px;border-bottom:1px solid var(--line)}
-.cal-rain i{display:block;background:var(--rain);opacity:.4;border-radius:4px 4px 0 0}
-.cal-row{display:contents}
-.cal-name{font-size:17px;font-weight:700;padding:8px 8px 8px 0;display:flex;align-items:center;border-bottom:1px dashed var(--line)}
-.cal-track{grid-column:2/-1;position:relative;border-bottom:1px dashed var(--line);height:44px}
-.cal-bar{position:absolute;top:9px;height:26px;border-radius:13px;border:0;color:#fff;font-size:15.5px;padding:0 10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal-bar[aria-pressed="true"]{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
-.cal-detail{margin-top:18px}
-
-/* Quiz */
-.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
-.qcard .qn{font-family:var(--f-num);font-size:14.5px;color:var(--muted)}
-.qcard h3{font-size:18px;margin-top:2px}
-.score{font-family:var(--f-display);font-size:20px}
-footer{padding-block:32px 48px;color:var(--muted);font-size:15.5px}
-footer p+p{margin-top:6px}
-.tooltip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:14.5px;padding:4px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .15s;z-index:5}
-.credit{margin-top:14px;text-align:right;font-size:12px;letter-spacing:.04em;opacity:.55}
-.ext-link{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
-.ext-link a{font-weight:700;color:var(--typhoon);text-decoration:none;border-bottom:2px solid currentColor;padding-bottom:2px}
-.ext-link a:hover{opacity:.8}
-.ext-link span{font-size:14px;color:var(--muted)}
-/* plate time machine */
-.g-tw-cr{fill:#f0a35e}
-.g-poly.sim{fill-opacity:0;stroke-opacity:.3;stroke-width:.7}
-.sim-badge{position:absolute;left:16px;top:12px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:15px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 90px);flex-wrap:wrap}
-.sim-badge[hidden]{display:none}
-.sim-badge button{border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:999px;padding:2px 12px;font-size:14.5px}
-.sim-box{margin-top:36px}
-.sim-head h3{font-size:clamp(21px,2.6vw,26px)}
-.sim-head .sub{color:var(--muted);margin-top:4px;max-width:46em}
-.sim-ctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 4px}
-.sim-ctl input{flex:1;min-width:200px}
-.sim-ctl output{font-weight:700;font-size:20px;min-width:6.5em}
-.sim-ticks{display:flex;justify-content:space-between;gap:2px 6px;flex-wrap:wrap;margin-bottom:16px}
-.sim-ticks button{border:0;background:none;color:var(--muted);font-size:14.5px;padding:2px 2px}
-.sim-ticks button:hover{color:var(--ink);text-decoration:underline}
-.sim-delta{font-size:14.5px;color:var(--muted);font-weight:400}
-.sim-faq{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
-.sim-faq summary{cursor:pointer;font-weight:700}
-.sim-faq p{margin-top:6px}
-#twsim{width:100%;height:auto;display:block}
-.ts-sea{fill:var(--sea)}
-.ts-ghost path{fill:none;stroke:var(--ink);stroke-opacity:.4;stroke-width:1;stroke-dasharray:3 3}
-.ts-cr{fill:var(--plate);stroke:var(--land-ink);stroke-width:.8}
-.ts-valley{fill:none;stroke:var(--typhoon);stroke-width:2.2;stroke-dasharray:6 4}
-.ts-valley.moved{stroke-opacity:.55}
-.tslab{font-size:15px;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3.5px;pointer-events:none}
-.tslab.big{font-size:20px;font-weight:700}
-.tslab.cr{font-weight:700}
-.tslab.sm{font-size:14px}
-.tslab.ts-sea-lab{font-family:var(--f-display);font-style:italic;fill:var(--muted);font-size:17px}
-.ts-arrow line,.ts-arrow path{stroke:var(--typhoon);stroke-width:3;fill:none;stroke-linecap:round}
-.ts-arrow text{font-size:14.5px;fill:var(--typhoon);font-weight:700;paint-order:stroke;stroke:var(--sea);stroke-width:3.5px}
-.ts-scale path{fill:none;stroke:var(--ink);stroke-width:1.5}
-.ts-scale text{font-size:14px;fill:var(--ink)}
-.ts-badge rect{fill:var(--surface);stroke:var(--line)}
-.ts-badge text{font-size:16px;font-weight:700;fill:var(--ink)}
-.sim-tabs{display:flex;gap:8px;margin-bottom:10px}
-.sim-tabs .chip[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-#worldsim{width:100%;height:auto;display:block}
-.ws-bg{fill:var(--surface-2)}
-.ws-sphere{fill:var(--sea);stroke:var(--line)}
-.wslab{font-size:14px;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;pointer-events:none}
-.wslab.ocn{font-family:var(--f-display);font-style:italic;fill:var(--muted);font-size:16px}
-@media (max-width:640px){.wslab{font-size:20px;stroke-width:4px}.wslab.ocn{font-size:22px}}
-@media (max-width:640px){
-  .tslab{font-size:22px;stroke-width:4px}.tslab.big{font-size:27px}.tslab.sm{font-size:20px}.tslab.ts-sea-lab{font-size:22px}
-  .ts-arrow text{font-size:21px}.ts-scale text{font-size:20px}.ts-badge text{font-size:22px}
-}
-.home-link{display:block;color:inherit;text-decoration:none;border-radius:12px}
-.home-link .kicker::before{content:"⌂ 海佃地圖首頁 › ";color:var(--ink);font-weight:700}
-.home-link:hover h1,.home-link:focus-visible h1{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-/* trade game */
-.tr-season{position:absolute;left:10px;top:10px;background:#10313be6;color:#fff;font-weight:700;font-size:15px;border-radius:10px;padding:4px 12px;pointer-events:none}
-.tr-panel h3{font-size:22px;margin-bottom:6px}
-.tr-bank{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.tr-bank span{flex:1 1 auto;background:var(--surface-2,#f4f8f7);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:15px;color:var(--muted)}
-.tr-bank b{font:700 24px "IBM Plex Mono",ui-monospace,monospace;color:var(--ink);margin:0 2px}
-.tr-steps{display:flex;gap:4px;list-style:none;margin:0 0 14px;padding:0;counter-reset:s}
-.tr-steps li{flex:1;text-align:center;font-size:14px;font-weight:700;color:var(--muted);border-bottom:4px solid var(--line);padding:2px 0 6px}
-.tr-steps li.on{color:var(--ink);border-color:#0072B2}.tr-steps li.done{border-color:#7fb8d9}
-.tr-list{margin:6px 0 8px;padding-left:1.2em}.tr-list li{margin:4px 0}
-.tr-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
-.tr-g{flex:1;min-width:0}.tr-g b{display:block;font-size:17px}.tr-g small{display:block;color:var(--muted);font-size:14px;line-height:1.45}
-.tr-step{display:flex;align-items:center;gap:6px}
-.tr-step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:22px;font-weight:700;line-height:1;cursor:pointer}
-.tr-step button:disabled{opacity:.35;cursor:default}
-.tr-step output{min-width:34px;text-align:center;font:700 22px "IBM Plex Mono",ui-monospace,monospace}
-.tr-price{margin-top:12px;font-size:14px}.tr-price b{display:block;color:var(--muted);margin-bottom:4px}
-.tr-price table{width:100%;border-collapse:collapse;text-align:center}.tr-price th,.tr-price td{border:1px solid var(--line);padding:4px 2px}.tr-price td:first-child{font-weight:700;text-align:left;padding-left:8px}
-.tr-go{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:700;cursor:pointer}
-.tr-go:disabled{opacity:.4;cursor:default}.tr-go.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-.tr-sum{margin-top:10px;font-size:15px}.tr-news{background:#e8f3fa;border-radius:10px;padding:6px 12px;margin-bottom:8px}
-.tr-pep{margin-top:10px;background:#eef7f2;border-radius:12px;padding:0 10px}
-.tr-big{font-size:20px;margin:4px 0 10px}.tr-big b{font:700 30px "IBM Plex Mono",ui-monospace,monospace}
-.tr-bars{display:grid;gap:6px;margin:6px 0 10px}
-.tr-bars div{display:grid;grid-template-columns:9.5em 1fr 3em;align-items:center;gap:8px;font-size:15px}
-.tr-bars i{display:block;height:14px;border-radius:7px}.tr-bars b{font-family:"IBM Plex Mono",ui-monospace,monospace;text-align:right}
-.tr-q{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.tr-q button{flex:1 1 14em;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;padding:6px 12px;cursor:pointer;text-align:left}
-.tr-q button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.tr-q button:disabled{cursor:default}
-.ok{color:var(--leaf)}.no{color:var(--typhoon)}
-.qbox #trQfb b,.qbox #trQfb strong,.sd-q p b{display:inline;font-size:inherit;color:inherit;letter-spacing:0}
-.qbox #trQfb b.ok,.sd-q p b.ok{color:var(--leaf)}.qbox #trQfb b.no,.sd-q p b.no{color:var(--typhoon)}
-.sd-q .sd-three b{color:#fff;font-size:14px}
-.tr-warn{margin-top:10px;background:#fbf1e3;border-radius:10px;padding:8px 12px}
-/* source detective */
-.sd-claim{border-left:5px solid #7a3f8f;background:color-mix(in srgb,#7a3f8f 8%,var(--surface));border-radius:0 12px 12px 0;padding:10px 16px}
-.sd-claim p{font-size:19px;font-weight:700;margin:4px 0 0;line-height:1.6}
-.sd-tag{font-size:14px;font-weight:700;color:#7a3f8f}
-.sd-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 8px;font-size:14px;color:var(--muted)}
-.sd-legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
-.sd-t1,.sd-b1.sel{background:#0072B2}.sd-t2,.sd-b2.sel{background:#009E73}.sd-t3,.sd-b3.sel{background:#D55E00}
-.sd-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.sd-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);display:flex;flex-direction:column}
-.sd-card.ok{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf)}.sd-card.bad{border-color:var(--typhoon)}
-.sd-card header{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.sd-card header b{font-size:16px}.sd-card header span{font:600 14px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted);white-space:nowrap}
-.sd-txt{margin:8px 0 10px;font-size:16px;line-height:1.7;flex:1}
-.sd-pick{display:grid;gap:6px}
-.sd-pick button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,#f4f8f7);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;text-align:left;padding:4px 10px}
-.sd-pick button.sel{color:#fff;border-color:transparent}
-.sd-pick button:disabled:not(.sel){opacity:.45;cursor:default}
-.sd-why{margin-top:8px;font-size:15px;line-height:1.65;background:var(--surface-2,#f4f8f7);border-radius:10px;padding:8px 10px}
-.sd-q{margin-top:16px}.sd-q p{margin-top:8px}
-.sd-three{margin-top:8px;font-size:15px}.sd-three b{display:inline-block;background:#7a3f8f;color:#fff;border-radius:999px;padding:0 10px;margin:2px 4px 2px 0}
-.sd-left{margin-top:12px}
-@media(max-width:560px){.tr-bars div{grid-template-columns:7.5em 1fr 2.6em;font-size:14px}.sd-claim p{font-size:17px}}
-
-/* before */
-.bf-sub{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;color:var(--muted)}
-.bf-k i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.bf-chain{list-style:none;margin:10px 0;padding:0;display:grid;gap:4px;counter-reset:c}
-.bf-chain li{position:relative;padding:4px 0 4px 34px;color:var(--muted);counter-increment:c}
-.bf-chain li::before{content:counter(c);position:absolute;left:0;top:4px;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink);font:700 13px/24px "IBM Plex Mono",ui-monospace,monospace;text-align:center}
-.bf-chain li.done{color:var(--ink)}.bf-chain li.done::before{background:#0072B2;color:#fff}
-.bf-chain li.on{color:var(--ink)}.bf-chain li.on::before{background:#D55E00;color:#fff}
-.bf-chain li b{display:block}.bf-chain li span{font-size:15px;color:var(--muted)}
-.bf-price{background:#fbf1e3;border-radius:12px;padding:8px 12px;margin-top:6px}
-/* 海上強權爭霸 */
-.pw-tl{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px 10px;box-shadow:var(--shadow)}
-.pw-row{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px;margin:6px 0}
-.pw-row>button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font:700 18px var(--f-body);color:var(--ink);padding:6px 8px;border-radius:10px}
-.pw-row>button:focus-visible{outline:3px solid var(--ink)}
-.pw-row>button i{width:14px;height:14px;border-radius:50%;flex:none}
-.pw-row.on>button{background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}
-.pw-track{position:relative;height:30px;border-radius:6px;cursor:pointer}
-.pw-track u{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
-.pw-bar{position:absolute;top:5px;height:20px;border-radius:99px;opacity:.35;transition:opacity .3s}
-.pw-bar.peak{opacity:1;top:3px;height:24px}
-.pw-y{position:absolute;top:5px;font:700 14px/20px var(--f-num);color:var(--ink);white-space:nowrap;background:var(--surface);padding:0 4px;border-radius:6px;pointer-events:none}
-.pw-y.l{transform:translateX(calc(-100% - 4px))}.pw-y.r{margin-left:4px}
-.pw-row:not(.on) .pw-bar.peak{opacity:.55}
-.pw-axis{display:grid;grid-template-columns:118px 1fr;gap:10px;font:600 14px var(--f-num);color:var(--muted)}
-.pw-axis div{position:relative;height:20px}.pw-axis span{position:absolute;transform:translateX(-50%)}
-.pw-tw{position:absolute;top:0;bottom:0;background:rgba(216,144,26,.25);border-left:2px solid var(--plate);border-right:2px solid var(--plate)}
-.pw-legend{font-size:15px;color:var(--muted);margin:6px 0 0 128px}
-.pw-legend b{color:var(--plate)}
-.pw-card h3{display:flex;align-items:center;gap:10px;margin:0 0 4px}
-.pw-card h3 i{width:18px;height:18px;border-radius:50%}
-.pw-card .pw-era{color:var(--muted);font-size:16px;margin:0 0 10px}
-.pw-card h4{font:700 18px var(--f-display);margin:14px 0 6px;padding-left:10px;border-left:5px solid var(--pc)}
-.pw-card p,.pw-card li{font-size:17px;line-height:1.75}
-.pw-card ul{margin:0;padding-left:1.2em}
-.pw-card li b{color:var(--pc)}
-.pw-card .pw-next{display:flex;align-items:flex-start;gap:10px;line-height:1.7;background:var(--surface-2);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:17px}
-.pw-card .pw-next strong{display:inline;color:var(--pc)}
-.pw-tag{flex:none;background:var(--pc);color:#fff;font:700 15px/1 var(--f-body);padding:6px 10px;border-radius:8px;margin-top:2px}
-.pw-nav{display:flex;gap:8px;margin-top:12px}
-.pw-nav button{flex:1;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px;font:700 16px var(--f-body);cursor:pointer}
-.pw-nav button.go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.pw-colkey{font-size:16px;line-height:1.7;margin:10px 0 0;color:var(--ink)}
-.pw-colkey .pw-colnote{display:block;font-size:14px;color:var(--muted)}
-#pwSvg .pw-col path{pointer-events:none}
-.pw-pin{font-size:17px;line-height:1.7;margin:10px 0 0;min-height:3.4em;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-.pw-pin b{color:var(--ink)}
-.pw-end{margin-top:16px}
-.pw-end h3{font:700 22px var(--f-display);margin:0 0 8px}
-.pw-end p{font-size:18px;line-height:1.75}
-.pw-law{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
-.pw-law div{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px}
-.pw-law b{display:block;font:700 18px var(--f-display);margin-bottom:4px}
-.pw-law span{font-size:16px;line-height:1.65;display:block}
-.pw-sort{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.pw-sort button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:700 17px var(--f-body);cursor:pointer}
-.pw-sort button[disabled]{opacity:.35;cursor:default}
-.pw-ans{font-size:18px;min-height:1.6em;margin:6px 0}
-.cb{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:7px;background:var(--cb,#10313b);color:#fff;font:700 .82em/1 var(--f-body);margin-right:.45em;vertical-align:.05em;flex:none}
-.pw-ans .ok{color:var(--leaf)}.pw-ans .no{color:var(--typhoon)}
-#pwSvg .mk.pwdim{opacity:.18}
-.pw-yr{display:none}
-@media (max-width:760px){.pw-row,.pw-axis{grid-template-columns:92px 1fr}.pw-row>button{font-size:15px;white-space:nowrap;padding:6px 4px}.pw-legend{margin-left:0}.pw-law{grid-template-columns:1fr 1fr}.pw-y{display:none}.pw-yr{display:block;font:600 12px var(--f-num);color:var(--muted)}.pw-row{margin:4px 0}}
-.bf-price span{display:block;font-size:15px}.bf-price b{font:700 28px "IBM Plex Mono",ui-monospace,monospace;color:#D55E00}.bf-price small{display:block;font-size:13px;color:var(--muted)}
-.bf-why{display:grid;gap:8px;margin:8px 0}.bf-why p{margin:0;background:var(--surface-2,#f4f8f7);border-radius:12px;padding:8px 12px;line-height:1.65}.bf-why b{display:block;font-size:17px}
-.bf-voy{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
-.bf-voy button{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;text-align:left;padding:4px 10px;display:flex;align-items:center;gap:6px}
-.bf-voy button i{width:14px;height:14px;border-radius:50%;flex:none}.bf-voy button b{font-family:"IBM Plex Mono",ui-monospace,monospace}
-.bf-voy button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.bf-voytxt{margin-top:10px;line-height:1.7}
-.bf-list{margin:8px 0;padding-left:1.2em}.bf-list li{margin:6px 0;line-height:1.65}
-.bf-food{display:grid;gap:6px;margin-top:8px}
-.bf-f{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
-.bf-f>b{font-size:17px;display:inline!important;color:var(--ink)!important;letter-spacing:0!important}
-.bf-f span{display:flex;gap:4px}.bf-f button{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2,#f4f8f7);color:var(--ink);font-size:14px;font-weight:700;padding:2px 8px;cursor:pointer}
-.bf-f.ok{border-color:var(--leaf)}.bf-f.ok button.sel{background:var(--leaf);color:#fff}.bf-f.bad{border-color:var(--typhoon)}.bf-f.bad button.sel{background:var(--typhoon);color:#fff}
-.bf-f button:disabled{cursor:default}
-.qbox strong{display:inline;font-weight:800}
-
-.hs-top{display:flex;justify-content:space-between;align-items:center}
-.hs-year{display:inline-block;background:#10313b;color:#fff;border-radius:999px;padding:2px 12px;font:700 15px "IBM Plex Mono",ui-monospace,monospace}
-.hs-n{font:600 14px "IBM Plex Mono",ui-monospace,monospace;color:var(--muted)}
-#hubCard h3{margin:10px 0 6px;font-size:22px}
-.hs-why{background:#fbf1e3;border-radius:12px;padding:8px 12px;margin-top:8px;line-height:1.7}.hs-why b{display:block;color:#8a5a00}
-.hs-dots{display:flex;gap:6px;margin:14px 0 8px}.hs-dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}.hs-dots i.done{background:#7fb8d9}.hs-dots i.on{background:#0072B2}
-.hs-nav{display:flex;gap:8px}.hs-nav button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
-.hs-nav .hs-next{background:var(--ink);color:var(--paper);border-color:var(--ink)}.hs-nav button:disabled{opacity:.35;cursor:default}
-
-</style>
-<style>
-.top .unit-link{font-weight:700;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:15.5px;white-space:nowrap}
-.top .unit-link:hover{border-color:var(--ink)}
-.top .links{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-@media (max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}.top .unit-link{white-space:normal}.top .links{justify-content:flex-start}}
-/* rail */
-nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.rail .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
-.rail .wrap::-webkit-scrollbar{display:none}
-.rail a{flex:none;text-decoration:none;color:var(--ink);font-size:16.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);display:flex;gap:6px;align-items:center}
-.rail a:hover{border-color:var(--ink)}
-.rail a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.rail .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-/* maps */
-.mapbox{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--sea);touch-action:none}
-.mapbox svg{display:block;width:100%;height:auto;max-height:80vh;cursor:grab}
-.mapbox svg:active{cursor:grabbing}
-.mapbox .zoomer{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
-.mapbox .zoomer button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:21px;font-weight:700;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.mapbox .zoomer button:hover{border-color:var(--ink)}
-.mapbox .mhint{position:absolute;left:10px;bottom:10px;font-size:13.5px;color:#10313b;background:#ffffffe0;border-radius:8px;padding:2px 8px;pointer-events:none}
-.mk{cursor:pointer;outline:none}
-.mk:focus-visible circle.dot{stroke:var(--ink);stroke-width:3.5}
-.mk circle.dot{stroke:#fff;stroke-width:2}
-.mk:hover circle.dot,.mk:focus-visible circle.dot{stroke:#10313b;stroke-width:3}
-.mk.sel circle.dot{stroke:#10313b;stroke-width:3.5}
-.mk .ring{fill:none;stroke:#ffd23f;stroke-width:4;opacity:0}
-.mk.sel .ring{opacity:1}
-.mk text,.mlabel{font-size:16px;font-weight:700;fill:#10313b;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
-.mlabel.soft{font-weight:500;fill:#3d5560;font-size:14px}
-.mlabel.sea{fill:#2a6f8f;font-style:italic;font-weight:500}
-.land{fill:var(--land);stroke:var(--land-ink);stroke-width:.6}
-.land.plain{stroke:none}
-.route{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.route.dash{stroke-dasharray:8 6}
-/* cards and layout */
-.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
-@media (max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
-.card h3{font-size:24px}
-.card .meta{font-size:15px;color:var(--muted);margin-top:2px}
-.card p{margin-top:8px}
-.card .k{display:block;font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-top:12px}
-.pill{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;padding:1px 10px;color:#fff}
-.qbox{margin-top:12px;border-radius:12px;background:color-mix(in srgb,var(--plate) 14%,var(--surface));padding:10px 14px}
-.qbox b{display:block;font-size:14px;color:var(--muted);letter-spacing:.06em}
-.tabs{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
-.tabs button{border:0;background:none;font-weight:700;font-size:16px;padding:6px 14px;border-radius:999px;color:var(--muted)}
-.tabs button[aria-selected="true"],.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.bigbtn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 18px;font-weight:700;font-size:16.5px;background:var(--ink);color:var(--paper)}
-.bigbtn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-.bigbtn:disabled{opacity:.45;cursor:default}
-.hint-line{font-size:15px;color:var(--muted);margin-top:8px}
-/* quiz */
-.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media (max-width:760px){.quiz{grid-template-columns:minmax(0,1fr)}}
-.qcard .qn{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.08em}
-.qcard h3{font-size:20px;margin-top:4px}
-.qopts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.qo{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;font-size:17px}
-.qo:hover:not(:disabled){border-color:var(--ink)}
-.qo.right{background:color-mix(in srgb,var(--leaf) 22%,var(--surface));border-color:var(--leaf)}
-.qo.wrong{background:color-mix(in srgb,var(--typhoon) 16%,var(--surface));border-color:var(--typhoon)}
-.qo.right::after{content:"　✓ 正確答案";font-weight:700;color:var(--leaf);white-space:nowrap}
-.qo.wrong::after{content:"　✗ 你選的";font-weight:700;color:var(--typhoon);white-space:nowrap}
-.qo.wrong{border-style:dashed}
-.qo:disabled{cursor:default}
-.qfb{margin-top:8px;font-size:16px}
-.qscore{font-family:var(--f-num);font-weight:600;margin-left:8px}
-/* timeline slider with visual */
-.tl{position:relative;margin-top:10px}
-.tl input[type=range]{width:100%;accent-color:var(--plate);height:30px}
-.sim-chart{width:100%;height:auto;display:block}
-.sim-chart .ax text{font-family:var(--f-num);font-size:13px;fill:var(--muted)}
-.sim-chart .ax line,.sim-chart .ax path{stroke:var(--line)}
-.toggles{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.toggles label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;cursor:pointer}
-.toggles input{width:20px;height:20px;margin-top:4px;flex:none}
-.toggles small{display:block;color:var(--muted);font-size:14px}
-.rangebox{margin-top:12px}
-.rangebox label{font-weight:700}
-.rangebox input{width:100%;height:30px}
-.rangebox .rv{font-family:var(--f-num);font-weight:600}
-.story{position:relative}
-.story-panel{min-height:9em}
-.story-nav{display:flex;gap:10px;align-items:center;margin-top:12px}
-.story-dots{display:flex;gap:6px}
-.story-dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
-.story-dots i.on{background:var(--ink)}
-</style>
-<style>
-.ship{pointer-events:none}
-.mlabel.trade{font-size:14px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px}
-.leg2{font-size:15px;font-weight:700}
-#rulBox .zoomer{top:auto;bottom:10px}
-.zone{transition:fill .3s,opacity .3s;pointer-events:none}
-.ztag{font-size:22px;font-weight:700;text-anchor:middle}
-.ztag-bg{fill:#ffffffe8;stroke:var(--line)}
-#rulSvg .vil-t{font-size:24px;font-weight:700;fill:#00684B;paint-order:stroke;stroke:#fff;stroke-width:3px}
-.yearbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
-.yearbar .bigbtn{width:46px;height:46px;justify-content:center;padding:0;font-size:18px}
-.yb-track{position:relative;padding:0 11px}
-.yb-track input{width:100%;margin:0;height:30px;accent-color:var(--typhoon);position:relative;z-index:2}
-.yb-eras{margin:4px 0 0}
-.yb-row{display:grid;grid-template-columns:2.6em 1fr;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-left:-2.6em}
-.yb-row>div{position:relative;height:18px;background:var(--surface-2);border-radius:6px;overflow:hidden}
-.yb-row i{position:absolute;top:0;bottom:0;font-style:normal;font-size:12px;font-weight:700;line-height:18px;text-align:center;overflow:hidden;white-space:nowrap}
-.yb-ticks{position:relative;height:24px;margin-top:4px}
-.yb-ticks span{position:absolute;transform:translateX(-50%);font-family:var(--f-num);font-size:12.5px;color:var(--muted);top:4px}
-.yb-ticks b{position:absolute;top:-54px;width:2px;height:6px;margin-left:-1px;background:var(--ink);opacity:.5}
-@media (max-width:640px){.yb-row{margin-left:0;grid-template-columns:2.4em 1fr}.yb-ticks span:nth-child(even){display:none}}
-.yr{font-family:var(--f-num);font-size:44px;font-weight:600;line-height:1;color:var(--typhoon)}
-.yr small{font-family:var(--f-body);font-size:18px;color:var(--muted);margin-left:4px}
-.who2{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.who2 span{color:#fff;font-weight:700;border-radius:999px;padding:3px 12px;font-size:15.5px}
-.cmpbox{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
-.cmpbox svg{display:block;width:100%;height:auto}
-.cmp-handle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 0 1px #10313b55;z-index:3}
-.cmp-handle span{position:absolute;top:88%;left:50%;transform:translate(-50%,-50%);background:#10313b;color:#fff;border-radius:999px;padding:6px 10px;font-size:13px;white-space:nowrap}
-.cmp-lab{position:absolute;top:10px;font-size:15px;font-weight:700;background:#ffffffe0;color:#10313b;border-radius:8px;padding:2px 10px;z-index:2;pointer-events:none}
-.cmp-lab.l{left:10px}.cmp-lab.r{right:10px}
-.tjm{cursor:pointer}
-.tjt{font-size:15px;font-weight:700;fill:#10313b;paint-order:stroke;stroke:#fff;stroke-width:3.5px;pointer-events:none}
-#fortSvg{width:100%;height:auto;display:block}
-.ft-axis{stroke:var(--ink);stroke-width:3}
-.ft-brk{stroke:var(--ink);stroke-width:2.5;fill:none}
-.ft-y{font-family:var(--f-num);font-size:16px;fill:var(--muted)}
-.ft-t{font-size:17px;font-weight:700;fill:var(--ink)}
-.ft-l{font-size:17px;font-weight:700;fill:#7a4a22}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
-.fcard{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.55;box-shadow:var(--shadow)}
-.fcard b{display:block;font-family:var(--f-num);color:#9a6b43;font-size:17px}
-.fcard:hover:not(:disabled){border-color:var(--ink)}
-.fcard.done{opacity:.4;box-shadow:none}
-.fcard.shake{animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.fort-msg{font-weight:700}
-.fort-msg.ok{color:var(--leaf)}.fort-msg.no{color:var(--typhoon)}
-.sim-leg{display:flex;gap:16px;font-size:15px;color:var(--muted)}
-.sim-leg span{display:inline-flex;align-items:center;gap:6px}
-.sim-leg i{width:22px;height:4px;border-radius:2px;display:inline-block}
-.big-say{font-size:18px;margin-top:8px;min-height:3.4em}
-.big-say b{font-family:var(--f-num);font-size:22px;color:var(--leaf)}
-.bring{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.bring div{background:var(--surface-2);border-radius:12px;padding:8px 10px}
-.bring b{display:block}
-.bring span{font-size:15px;color:var(--muted)}
-@media (max-width:520px){.bring{grid-template-columns:minmax(0,1fr)}}
-.ntags{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;min-height:56px}
-.ntag{position:relative;display:flex;flex-direction:column;gap:4px;align-items:flex-start;border:2px solid #9a6b43;background:#fff7ec;color:#5a3d22;border-radius:14px;padding:8px 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;max-width:260px;box-shadow:var(--shadow)}
-.ntag b{font-family:var(--f-display);font-weight:400;font-size:21px}
-.ntag.sel{outline:3px solid var(--ink);outline-offset:2px}
-.ntag.dragging{cursor:grabbing;z-index:50;opacity:.92;box-shadow:0 12px 28px rgba(0,0,0,.3)}
-.ntag .clue{border:0;background:none;padding:0;font-size:13.5px;font-weight:700;color:#9a6b43;text-decoration:underline}
-.ntag .cluetxt{font-size:14.5px;line-height:1.5;color:#5a3d22}
-.namers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}
-.namer{border:2px dashed var(--c);border-radius:16px;padding:10px 12px;min-height:96px;background:color-mix(in srgb,var(--c) 8%,var(--surface));transition:transform .15s,background .15s;cursor:pointer}
-.namer.over{background:color-mix(in srgb,var(--c) 22%,var(--surface));transform:scale(1.03)}
-.namer.shake{animation:shake .35s}
-.nm-h{font-weight:700;font-size:18px;color:var(--c)}
-.nm-got{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.nm-got span{background:var(--c);color:#fff;border-radius:999px;padding:2px 10px;font-size:15px;font-weight:700}
-.fort-msg{min-height:3em;margin-top:12px;font-size:17px}
-.deerbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.deerbox canvas{display:block;width:100%;height:auto}
-.deer-hud{position:absolute;left:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap}
-.deer-hud span{background:#ffffffe8;color:#10313b;border-radius:8px;padding:2px 10px;font-weight:700;font-size:15px}
-.deer-hud span:first-child{font-family:var(--f-num);color:var(--typhoon);font-size:18px}
-.evcards{display:grid;gap:8px}
-.evc{display:grid;grid-template-columns:3.4em 1fr;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;font-size:16px}
-.evc b{font-family:var(--f-num);color:var(--typhoon)}
-.evc.on{background:color-mix(in srgb,var(--leaf) 14%,var(--surface));border-color:var(--leaf)}
-.evc:disabled{cursor:default}
-.evc:hover:not(:disabled):not(.on){border-color:var(--ink)}
-.flist{display:none;list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:3px solid var(--ink)}
-.flist li{position:relative;padding:4px 0 10px 12px}
-.flist li::before{content:"";position:absolute;left:-23px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #fff}
-.flist b{font-family:var(--f-num);color:var(--c);margin-right:8px}
-.flist span{font-weight:700;font-size:18px}
-.flist small{display:block;color:var(--muted)}
-@media (max-width:640px){#fortSvg{display:none}.flist{display:block}}
-.tj-credit{position:absolute;right:10px;bottom:8px;font-size:12px;background:#ffffffd0;color:#10313b;border-radius:6px;padding:1px 6px;z-index:2;pointer-events:none}
-.dsurge2[hidden]{display:none}
-.dsurge2{display:inline-flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;cursor:pointer}
-.dsurge2 input{width:18px;height:18px}
-
-/* navigator game */
-.lmbox{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
-.lmbox svg{display:block;width:100%;height:auto}
-.lm-hud{position:absolute;left:10px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
-.lm-hud span{background:#ffffffe8;color:#10313b;border-radius:8px;padding:2px 10px;font-weight:700;font-size:15px}
-.lm-hud span:first-child{font-family:var(--f-num);color:#2a6fb0;font-size:17px}
-.lm-hud span:empty{display:none}
-.lm-lab{font-size:15px;font-weight:700;fill:#10313b;paint-order:stroke;stroke:#ffffffcc;stroke-width:3.5px;stroke-linejoin:round}
-.lm-lab.sea{fill:#e9f6fb;stroke:none;font-style:italic;font-size:18px;font-weight:500}
-.lm-lab.sea2{fill:#2a6f8f;stroke:none;font-style:italic;font-size:20px}
-.lm-lab.land{fill:#4d6b3a;stroke:none}
-.lm-lab.sand{fill:#7a5c22;font-size:13.5px;stroke:#ecdca8}
-.lm-lab.ch{fill:#0d4f72;font-size:14px}
-.lm-lab.fort{font-size:15.5px}
-.lm-lab.small{font-size:13px;font-weight:500}
-.lm-trail{fill:none;stroke-width:3;stroke-dasharray:6 6;opacity:.7}
-.lm-ring{fill:none;stroke:#2a6fb0;stroke-width:4;stroke-dasharray:4 8;animation:lmspin 6s linear infinite;transform-box:fill-box;transform-origin:center}
-@keyframes lmspin{to{transform:rotate(360deg)}}
-.lm-ship{pointer-events:none}
-.choice{display:grid;gap:8px;margin-top:10px}
-.choice button{text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;font-size:16px;line-height:1.5}
-.choice button b{font-size:18px;color:var(--ink)}
-.choice button span{color:var(--muted);font-size:15px}
-.choice button:hover:not(:disabled){border-color:var(--ink)}
-.choice button:disabled{opacity:.5;cursor:default}
-.hintd{margin-top:10px;background:var(--surface-2);border-radius:12px;padding:8px 12px}
-.hintd summary{font-weight:700;cursor:pointer;color:#2a6fb0}
-.hintd p{margin-top:6px;font-size:15.5px}
-.lm-msg{margin-top:10px;font-size:16px;min-height:1.5em}
-.lm-score{display:flex;flex-direction:column;margin-top:10px;border:2px solid #2a6fb0;border-radius:14px;padding:8px 14px;background:color-mix(in srgb,#2a6fb0 8%,var(--surface))}
-.lm-score b{font-size:20px;color:#2a6fb0}
-.tidebox{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--surface)}
-.tidebox[hidden]{display:none}
-.tidebox svg{display:block;width:100%;height:auto;margin-top:8px;border-radius:10px}
-.moons{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.moons button{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px 4px 6px;font-weight:700;font-size:15.5px}
-.moons button[aria-checked="true"]{border-color:#2a6fb0;background:color-mix(in srgb,#2a6fb0 12%,var(--surface))}
-.tide-ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;margin-top:10px}
-.tide-ctl label{font-weight:700}
-.tide-ctl input{width:100%;accent-color:#2a6fb0;height:30px}
-.tide-ctl b{font-family:var(--f-num);min-width:6.5em}
-@media (max-width:520px){.tide-ctl{grid-template-columns:auto minmax(0,1fr)}.tide-ctl b{grid-column:1/-1;order:3}.tide-ctl .bigbtn{grid-column:1/-1;order:4;justify-content:center}}
-.lm-dim{stroke:#10313b;stroke-width:2;marker-start:none}
-.lm-dimt{font-size:17px;font-weight:700}
-.lm-dimt.small{font-size:14px}
-.lm-need{stroke:#d9462b;stroke-width:2.5;stroke-dasharray:7 5}
-.lm-big{font-size:20px;font-weight:700}
-.lm-night{fill:#22314a;opacity:.12}
-.lm-ax{font-family:var(--f-num);font-size:13px;fill:var(--muted)}
-@media (max-width:640px){.lm-lab{font-size:24px;stroke-width:5px}.lm-lab.sea{font-size:26px}.lm-lab.sea2{font-size:28px}.lm-lab.sand{font-size:21px}.lm-lab.ch{font-size:22px}.lm-lab.fort{font-size:24px}.lm-lab.small{font-size:20px}
- .lm-dimt{font-size:26px}.lm-dimt.small{font-size:22px}.lm-big{font-size:28px}.lm-ax{font-size:21px}}
-/* legends */
-.lg-prog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
-.lg-prog button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:14.5px;font-weight:700;color:var(--muted)}
-.lg-prog button.on{outline:2px solid var(--ink)}
-.lg-prog button.f{background:#2a6fb0;color:#fff;border-color:#2a6fb0}
-.lg-prog button.l{background:#b5446e;color:#fff;border-color:#b5446e}
-.lg-prog span{font-size:14px;color:var(--muted);margin-left:4px}
-.lg-story{font-size:17px;background:var(--surface-2);border-radius:12px;padding:10px 12px;margin-top:8px}
-.lg-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-.lg-v{font-size:19px;font-weight:700;margin-top:10px}
-.lg-end{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.lg-end ul{margin:6px 0 0 1.2em;padding:0}
-.lg-end li{margin-top:4px}
-.lg-route{fill:none;stroke:#2a6fb0;stroke-width:5;stroke-dasharray:10 8}
-.lg-area{fill:#2a6fb0;opacity:.22;stroke:#2a6fb0;stroke-width:3}
-.lg-rt{font-size:22px;font-weight:700;fill:#2a6fb0;paint-order:stroke;stroke:#fff;stroke-width:4px}
-/* deer game */
-.dg-dots{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
-.dg-dots i{font-style:normal;font-family:var(--f-num);font-size:12.5px;padding:1px 6px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
-.dg-dots i.done{background:color-mix(in srgb,var(--leaf) 30%,var(--surface));color:var(--ink)}
-.dg-dots i.on{background:var(--leaf);color:#fff}
-.dg-res{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;background:var(--surface-2);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:15.5px}
-.dg-res>b{width:100%;font-size:14px;color:var(--muted)}
-#deerChart{margin-top:12px}
-.sim-leg[hidden],#deerChart[hidden]{display:none}
-.sim-leg{flex-wrap:wrap;margin-top:6px}
-/* names */
-.nm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
-.nm-chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 11px;font-size:15px;font-weight:700;color:var(--ink)}
-.nm-chips button:hover{border-color:var(--ink)}
-.nm-chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.nm-chips button.trap{border-style:dashed}
-.nm-chips button.ok{box-shadow:inset 0 -3px 0 var(--leaf)}
-.nm-chips button.bad{box-shadow:inset 0 -3px 0 var(--typhoon)}
-.nm-score{font-size:14px;color:var(--muted);font-weight:700;margin-left:4px}
-.nm-d{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.nm-guess{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.v{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px;color:#fff;border:0}
-.v.doc{background:#0072B2}.v.leg{background:#E69F00;color:#1b1b1b}.v.no{background:#6b7c85}
-.nm-guess .v{padding:7px 16px;font-size:16px}
-.nm-key{display:flex;gap:6px;flex-wrap:wrap}
-.nm-verdict{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.lm-tl{margin:6px 0 0 1.1em;padding:0}
-.lm-tl li{margin-top:2px}
-.lm-tl b{color:#0072B2;margin-right:6px}
-.tjsand{font-size:14px;font-weight:700;fill:#6b4f1d;paint-order:stroke;stroke:#fff8;stroke-width:3px;pointer-events:none}
-.tjsand.sea{fill:#2a6f8f;font-style:italic;font-size:17px;stroke:#ffffff66}
-.tjsand.out{fill:#e9f6fb;stroke:none}
-.tjl{pointer-events:none}
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<link rel="stylesheet" href="assets/site-nav.css?v=1">
-<link rel="stylesheet" href="assets/unit4/u4-shell.css?v=1">
-<link rel="stylesheet" href="assets/unit4/ch1.css?v=1">
-<link rel="stylesheet" href="assets/unit4/ch2.css?v=1">
-<link rel="stylesheet" href="assets/unit4/ch3.css?v=1">
-<link rel="stylesheet" href="assets/unit4/ch4.css?v=1">
-<link rel="stylesheet" href="assets/unit4/ch5.css?v=1">
-<link rel="stylesheet" href="assets/unit4/ch6.css?v=1">
-<link rel="stylesheet" href="assets/unit4/ch7.css?v=1">
-<link rel="stylesheet" href="assets/site.css?v=5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>大航海時代的臺灣｜海佃地圖</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <link rel="stylesheet" href="assets/site-nav.css?v=1">
+  <link rel="stylesheet" href="assets/unit4/u4-core.css?v=1">
+  <link rel="stylesheet" href="assets/unit4/u4-shell.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch1.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch2.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch3.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch4.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch5.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch6.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch7.css?v=2">
+  <link rel="stylesheet" href="assets/site.css?v=5">
+</head>
+<body>
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
 <script src="assets/site-nav.js?v=8" defer></script>
 <script src="assets/present.js?v=4" defer></script>
 <script src="assets/timewalk.js?v=11" defer></script>
 <script src="assets/deerskin.js?v=4" defer></script>
+
 <header class="top">
-  <div class="wrap">
+  <div class="wrap top-inner">
     <div>
       <h1>大航海時代的<span class="accent">臺灣</span></h1>
       <p class="lede">十七世紀，荷蘭人、西班牙人和鄭氏政權先後來到臺灣，臺灣成為世界貿易的據點。看看世界為什麼來到東亞、當一次鄭成功的領航員、做一次部落獵人的決定，再去找找地名裡藏著的故事。</p>
     </div>
+    <div class="top-meta" aria-hidden="true">
+      <svg class="top-compass" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="32" cy="32" r="24"/>
+        <circle cx="32" cy="32" r="18" stroke-dasharray="3 4"/>
+        <path d="M32 6 L37 32 L32 58 L27 32 Z" fill="currentColor" fill-opacity="0.18"/>
+        <path d="M32 8 L35.5 32 L32 28 L28.5 32 Z" fill="currentColor"/>
+        <path d="M6 32 H16 M48 32 H58"/>
+      </svg>
+      <span class="num">23.0°N · 120.2°E</span>
+    </div>
   </div>
 </header>
 
-<nav class="rail" aria-label="段落">
+<nav class="rail" aria-label="第四單元章節">
   <div class="wrap" id="rail">
-    <a href="#ch1">第一章 世界來到東亞</a>
-    <a href="#ch2">第二章 臺灣被看見</a>
-    <a href="#ch3">第三章 誰住在臺灣</a>
-    <a href="#ch4">第四章 貿易</a>
-    <a href="#ch5">第五章 鄭荷之戰</a>
-    <a href="#ch6">第六章 不同的說法</a>
-    <a href="#ch7">第七章 地名</a>
+    <a href="#ch1"><span class="r-num">一</span>世界來到東亞</a>
+    <a href="#ch2"><span class="r-num">二</span>臺灣被看見</a>
+    <a href="#ch3"><span class="r-num">三</span>誰住在臺灣</a>
+    <a href="#ch4"><span class="r-num">四</span>貿易與改變</a>
+    <a href="#ch5"><span class="r-num">五</span>鄭荷之戰</a>
+    <a href="#ch6"><span class="r-num">六</span>不同的說法</a>
+    <a href="#ch7"><span class="r-num">七</span>地名四百年</a>
     <a href="#end">小測驗</a>
   </div>
 </nav>
 
 <main>
+<!-- ==================== 第一章 ==================== -->
 <div class="chap" id="ch1">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第一章　世界為什麼來到東亞？</h2><p class="chap-lede">五百多年前，歐洲人為了香料和絲綢開船來到亞洲。他們來的時候，大明不准百姓出海，東亞的海上卻早就很熱鬧了。</p></div></header>
-<section class="unit" id="before">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#5E5E5E">前</div>
-      <h2>前情提要：大航海時代是怎麼開始的？</h2>
-      <p class="sub">荷蘭人為什麼會跑到臺灣來？要先知道 500 多年前，世界是怎麼做生意的。照著三個步驟看下去。</p>
+  <header class="chap-head">
+    <div class="wrap">
+      <h2 class="chap-t">第一章　世界為什麼來到東亞？</h2>
+      <p class="chap-lede">五百多年前，歐洲人為了香料和絲綢開船來到亞洲。他們來的時候，大明不准百姓出海，東亞的海上卻早就很熱鬧了。</p>
     </div>
-    <div class="tabs" id="bfTabs" role="tablist">
-      <button role="tab" data-b="old" aria-selected="true">① 以前怎麼做生意</button>
-      <button role="tab" data-b="why" aria-selected="false">② 為什麼要出海</button>
-      <button role="tab" data-b="change" aria-selected="false">③ 世界改變了什麼</button>
-    </div>
-    <div class="duo" style="margin-top:14px">
-      <div>
-        <div class="mapbox" id="bfBox"><svg id="bfSvg" data-w="760" data-h="420" role="img" aria-label="大航海時代以前與以後的世界貿易路線"></svg><div class="mhint">滾輪或兩指縮放 · 拖曳移動</div></div>
-        <div class="bf-sub" id="bfSub"></div>
-      </div>
-      <div class="panel pad card" id="bfCard" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-<section class="unit" id="powers">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#8c2f39">霸</div>
-      <h2>海上強權爭霸：誰拿到什麼？後來被誰追過去？</h2>
-      <p class="sub">1400 年代初，大明的鄭和船隊稱霸印度洋；後來大明不再出海，歐洲幾個靠海的國家互相競爭、搶生意，先後成為海上最強的國家。他們各自搶到了哪些地方、賺到了什麼？為什麼後來又被別人追過去？點下面的國家，一個一個看下去。</p>
-    </div>
-    <div class="pw-tl" id="pwTl" aria-label="海上強權時間軸"></div>
-    <div class="duo" style="margin-top:14px">
-      <div>
-        <div class="mapbox" id="pwBox"><svg id="pwSvg" data-w="760" data-h="420" role="img" aria-label="各海上強權的重要據點地圖"></svg><div class="mhint">滾輪或兩指縮放 · 拖曳移動 · 點地圖上的點看說明</div></div>
-        <p class="pw-colkey" id="pwCol"></p>
-        <p class="pw-pin" id="pwPin" aria-live="polite">點地圖上的點，看看那個地方發生什麼事。</p>
-      </div>
-      <div class="panel pad card pw-card" id="pwCard" aria-live="polite"></div>
-    </div>
-    <div class="panel pad pw-end" id="pwEnd"></div>
-  </div>
-</section>
+  </header>
 
-<section class="unit" id="seaban">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#9c6b00">禁</div>
-      <h2>同一個時候，大明關上了海門</h2>
-      <p class="sub">歐洲人一艘一艘開到亞洲的時候，大明在做什麼？一步一步看下去，想想看：不准出海，海上就會變安靜嗎？</p>
+  <section class="unit" id="before">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#5E5E5E">前</div>
+        <h2>前情提要：大航海時代是怎麼開始的？</h2>
+        <p class="sub">荷蘭人為什麼會跑到臺灣來？要先知道 500 多年前，世界是怎麼做生意的。照著三個步驟看下去。</p>
+      </div>
+      <div class="tabs" id="bfTabs" role="tablist" aria-label="大航海時代三個步驟">
+        <button type="button" role="tab" data-b="old" aria-selected="true">一、以前怎麼做生意</button>
+        <button type="button" role="tab" data-b="why" aria-selected="false">二、為什麼要出海</button>
+        <button type="button" role="tab" data-b="change" aria-selected="false">三、世界改變了什麼</button>
+      </div>
+      <div class="duo u4-atlas" style="margin-top:16px">
+        <div class="u4-map-col">
+          <div class="mapbox" id="bfBox">
+            <svg id="bfSvg" data-w="820" data-h="460" role="img" aria-label="大航海時代以前與以後的世界貿易路線"></svg>
+            <div class="mhint">滾輪或兩指縮放 · 拖曳移動</div>
+          </div>
+          <div class="u4-map-dock bf-sub" id="bfSub"></div>
+        </div>
+        <div class="u4-side card" id="bfCard" aria-live="polite"></div>
+      </div>
     </div>
-    <div class="sb-wrap">
-      <ol class="sb-steps" id="sbSteps" aria-live="polite"></ol>
-      <div class="sb-ctl"><button type="button" class="bigbtn sb-go" id="sbGo">從 1433 年開始看</button><button type="button" class="sb-again" id="sbAgain" hidden>從頭再看一次</button><span class="note" id="sbN"></span></div>
+  </section>
+
+  <section class="unit" id="powers">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#8c2f39">霸</div>
+        <h2>海上強權爭霸：誰拿到什麼？後來被誰追過去？</h2>
+        <p class="sub">1400 年代初，大明的鄭和船隊稱霸印度洋；後來大明不再出海，歐洲幾個靠海的國家互相競爭、搶生意，先後成為海上最強的國家。點下面的國家，或拖曳年代線看看同一個年代有哪些國家同時在海上競爭。</p>
+      </div>
+      <div class="pw-tl panel" id="pwTl" aria-label="海上強權時間軸"></div>
+      <div class="duo u4-atlas" style="margin-top:16px">
+        <div class="u4-map-col">
+          <div class="mapbox" id="pwBox">
+            <svg id="pwSvg" data-w="820" data-h="450" role="img" aria-label="各海上強權的重要據點與勢力範圍地圖"></svg>
+            <div class="mhint">點地圖上的據點看說明 · 滾輪縮放</div>
+          </div>
+          <div class="u4-map-dock pw-dock">
+            <p class="pw-pin" id="pwPin" aria-live="polite">點地圖上的據點，看看那個地方發生什麼事。</p>
+            <p class="pw-colkey" id="pwCol"></p>
+          </div>
+        </div>
+        <div class="u4-side card pw-card" id="pwCard" aria-live="polite"></div>
+      </div>
+      <div class="panel pad pw-end" id="pwEnd"></div>
     </div>
-    <div class="qbox"><b>想一想</b>大明不准百姓出海，是想讓海上安全一點。結果卻是偷偷做生意的人和海盜變多了。為什麼會這樣？</div>
-    <p class="src-line">出處：周婉窈《少年臺灣史》第二篇 1、3。</p>
-  </div>
-</section>
+  </section>
+
+  <section class="unit" id="seaban">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#8a5a00">禁</div>
+        <h2>同一個時候，大明關上了海門</h2>
+        <p class="sub">歐洲人一艘一艘開到亞洲的時候，大明在做什麼？一步一步看地圖和因果，想想看：不准出海，海上就會變安靜嗎？</p>
+      </div>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col">
+          <div class="mapbox" id="sbBox">
+            <svg id="sbSvg" data-w="760" data-h="500" role="img" aria-label="大明海禁與東亞海上走私、海盜南移示意地圖"></svg>
+            <div class="mhint">觀察海岸封鎖與海上活動路線的變化</div>
+          </div>
+          <div class="u4-map-dock sb-dock" id="sbLegend"></div>
+        </div>
+        <div class="u4-side card">
+          <ol class="sb-steps" id="sbSteps" aria-live="polite"></ol>
+          <div class="u4-nav-row sb-ctl">
+            <button type="button" class="bigbtn cta" id="sbGo">從 1433 年開始看</button>
+            <button type="button" class="bigbtn alt" id="sbAgain" hidden>從頭再看一次</button>
+          </div>
+          <p class="note" id="sbN"></p>
+        </div>
+      </div>
+      <div class="qbox"><b>想一想</b>大明不准百姓出海，是想讓海上安全一點。結果卻是偷偷做生意的人和海盜變多了。為什麼會這樣？</div>
+      <p class="src-line">出處：周婉窈《少年臺灣史》第二篇 1、3。</p>
+    </div>
+  </section>
 </div>
 
+<!-- ==================== 第二章 ==================== -->
 <div class="chap" id="ch2">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第二章　臺灣為什麼被看見？</h2><p class="chap-lede">臺灣本來不在大船的航線上。後來海商、海盜和荷蘭人一個一個來到附近，臺灣才被看見。</p></div></header>
-<section class="unit" id="seen">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#5E5E5E">見</div>
-      <h2>臺灣是怎麼被看見的？</h2>
-      <p class="sub">很長一段時間，中國的帆船往日本、往東南亞都不停臺灣，明國人還以為臺灣是兩三個小島。1500 年代後期開始，各方的人一個一個來到臺灣附近。按「下一件事」看下去。</p>
+  <header class="chap-head">
+    <div class="wrap">
+      <h2 class="chap-t">第二章　臺灣為什麼被看見？</h2>
+      <p class="chap-lede">臺灣本來不在大船的航線上。後來海商、海盜和荷蘭人一個一個來到附近，臺灣才被看見。</p>
     </div>
-    <div class="duo">
-      <div>
-        <div class="mapbox" id="seenBox"><svg id="seenSvg" data-w="640" data-h="560" role="img" aria-label="1582 到 1624 年，各方的人來到臺灣附近的地圖"></svg></div>
-        <p class="seen-fact"><b>那時候：</b>澎湖屬於明國，臺灣不屬於明國。臺灣上的村社各自管自己，沒有一個統一的王。</p>
-      </div>
-      <div>
-        <article class="panel pad card seen-card" id="seenCard" aria-live="polite"></article>
-        <div class="seen-nav"><button type="button" class="seen-prev" id="seenPrev">上一件事</button><button type="button" class="bigbtn" id="seenNext">下一件事</button><span class="note" id="seenStep"></span></div>
-      </div>
-    </div>
-    <div class="qbox"><b>想一想</b>這些人都說自己「發現」或「看見」了臺灣。可是在他們來以前，臺灣上一直都有人住。從誰的眼睛看，才叫「發現」？</div>
-    <p class="src-line">出處：周婉窈《少年臺灣史》第二篇 1、2。</p>
-  </div>
-</section>
+  </header>
 
-<section class="unit" id="merchants">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#0072B2">商</div>
-      <h2>商人？海盜？還是官員？</h2>
-      <p class="sub">大明不准百姓出海，出海做生意就是犯法。所以同一個人，可能今天被叫做商人、明天被叫做海盜，後來又當了官。看看這三個和臺灣有關的人。</p>
-    </div>
-    <div class="duo mc-duo">
-      <div>
-        <div class="mc-list" id="mcList" role="group" aria-label="選一個人">
-          <button type="button" data-k="lidan" aria-pressed="false">李旦</button>
-          <button type="button" data-k="zzl" aria-pressed="false">鄭芝龍</button>
-          <button type="button" data-k="yan" aria-pressed="false">顏思齊</button>
-        </div>
-        <div class="mc-name">
-          <p><b>你會怎麼叫鄭芝龍？</b></p>
-          <div class="mc-opts" id="mcName" role="group" aria-label="你會怎麼叫鄭芝龍">
-            <button type="button" data-v="shang" aria-pressed="false">商人</button>
-            <button type="button" data-v="dao" aria-pressed="false">海盜</button>
-            <button type="button" data-v="guan" aria-pressed="false">官員</button>
+  <section class="unit" id="seen">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#5E5E5E">見</div>
+        <h2>臺灣是怎麼被看見的？</h2>
+        <p class="sub">很長一段時間，中國的帆船往日本、往東南亞都不停臺灣，明國人還以為臺灣是兩三個小島。1500 年代後期開始，各方的人一個一個來到臺灣附近。點下方時間軸或按「下一件事」看下去。</p>
+      </div>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col">
+          <div class="mapbox" id="seenBox">
+            <svg id="seenSvg" data-w="760" data-h="520" role="img" aria-label="1582 到 1624 年，各方的人來到臺灣附近的地圖"></svg>
+            <div class="mhint">點事件點或下方年代條切換 · 滾輪縮放</div>
           </div>
-          <div class="mc-fb" id="mcNameFb" aria-live="polite"></div>
+          <div class="u4-map-dock seen-dock">
+            <div class="seen-scrub" id="seenScrub" role="group" aria-label="1582 到 1624 年事件年份"></div>
+            <p class="seen-fact"><b>那時候：</b>澎湖屬於明國，臺灣不屬於明國。臺灣上的村社各自管自己，沒有一個統一的王。</p>
+          </div>
+        </div>
+        <div class="u4-side card">
+          <article class="seen-card" id="seenCard" aria-live="polite"></article>
+          <div class="u4-nav-row seen-nav">
+            <button type="button" class="bigbtn alt" id="seenPrev">上一件事</button>
+            <button type="button" class="bigbtn alt" id="seenPlay" aria-label="自動播放">播放</button>
+            <button type="button" class="bigbtn cta" id="seenNext">下一件事</button>
+          </div>
+          <p class="note" id="seenStep"></p>
         </div>
       </div>
-      <article class="panel pad card mc-card" id="mcCard" aria-live="polite"><p class="note">選一個人。</p></article>
+      <div class="qbox"><b>想一想</b>這些人都說自己「發現」或「看見」了臺灣。可是在他們來以前，臺灣上一直都有人住。從誰的眼睛看，才叫「發現」？</div>
+      <p class="src-line">出處：周婉窈《少年臺灣史》第二篇 1、2。</p>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="unit" id="hub">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:var(--plate)">港</div>
-      <h2>臺灣，東亞海上的十字路口 <span class="page-ref">課本 p.86–89、93–94</span></h2>
-      <p class="sub">臺灣在日本和東南亞中間，又靠近中國，很適合當作貿易的轉運站。選一個主題，看看大家是怎麼來到臺灣、又在這裡做什麼生意。</p>
+  <section class="unit" id="merchants">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#0072B2">商</div>
+        <h2>商人？海盜？還是官員？</h2>
+        <p class="sub">大明不准百姓出海，出海做生意就是犯法。所以同一個人，可能今天被叫做商人、明天被叫做海盜，後來又當了官。看看這三個和臺灣有關的人在東亞海上的活動。</p>
+      </div>
+      <div class="duo u4-atlas wide-side">
+        <div class="u4-map-col">
+          <div class="mapbox" id="mcBox">
+            <svg id="mcSvg" data-w="700" data-h="480" role="img" aria-label="李旦、鄭芝龍與顏思齊在平戶、福建、澎湖與臺灣之間的海上活動地圖"></svg>
+          </div>
+          <div class="u4-map-dock mc-dock">
+            <div class="mc-list" id="mcList" role="group" aria-label="選一個人">
+              <button type="button" data-k="lidan" aria-pressed="false">李旦</button>
+              <button type="button" data-k="zzl" aria-pressed="false">鄭芝龍</button>
+              <button type="button" data-k="yan" aria-pressed="false">顏思齊</button>
+            </div>
+          </div>
+        </div>
+        <div class="u4-side card">
+          <article class="mc-card" id="mcCard" aria-live="polite"></article>
+          <div class="mc-name">
+            <p><b>換你從不同角度看：你會怎麼叫鄭芝龍？</b></p>
+            <div class="mc-opts" id="mcName" role="group" aria-label="你會怎麼叫鄭芝龍">
+              <button type="button" data-v="shang" aria-pressed="false">商人</button>
+              <button type="button" data-v="dao" aria-pressed="false">海盜</button>
+              <button type="button" data-v="guan" aria-pressed="false">官員</button>
+            </div>
+            <div class="mc-fb" id="mcNameFb" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="tabs" id="hubTabs" role="tablist">
-      <button role="tab" data-h="nl" aria-selected="true">荷蘭人、西班牙人來臺</button>
-      <button role="tab" data-h="zheng" aria-selected="false">鄭成功來臺</button>
-      <button role="tab" data-h="trade" aria-selected="false">鄭氏政權的貿易</button>
-      <button role="tab" data-h="today" aria-selected="false">今天的高雄港</button>
+  </section>
+
+  <section class="unit" id="hub">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#8a5a00">港</div>
+        <h2>臺灣，東亞海上的十字路口 <span class="page-ref">課本 p.86–89、93–94</span></h2>
+        <p class="sub">臺灣在日本和東南亞中間，又靠近中國，很適合當作貿易的轉運站。選一個主題，看看大家是怎麼來到臺灣、又在這裡做什麼生意。</p>
+      </div>
+      <div class="tabs" id="hubTabs" role="tablist" aria-label="東亞海上十字路口主題">
+        <button type="button" role="tab" data-h="nl" aria-selected="true">荷蘭人、西班牙人來臺</button>
+        <button type="button" role="tab" data-h="zheng" aria-selected="false">鄭成功來臺</button>
+        <button type="button" role="tab" data-h="trade" aria-selected="false">鄭氏政權的貿易</button>
+        <button type="button" role="tab" data-h="today" aria-selected="false">今天的高雄港</button>
+      </div>
+      <div class="duo u4-atlas" style="margin-top:16px">
+        <div class="u4-map-col">
+          <div class="mapbox" id="hubBox">
+            <svg id="hubSvg" data-w="760" data-h="560" role="img" aria-label="東亞海上航線圖"></svg>
+            <div class="mhint">滾輪或兩指縮放 · 拖曳移動</div>
+          </div>
+          <div class="u4-map-dock hub-dock" id="hubDock"></div>
+        </div>
+        <div class="u4-side card" id="hubCard" aria-live="polite"></div>
+      </div>
     </div>
-    <div class="duo" style="margin-top:14px">
-      <div><div class="mapbox" id="hubBox"><svg id="hubSvg" data-w="640" data-h="600" role="img" aria-label="東亞海上航線圖"></svg><div class="mhint">滾輪或兩指縮放 · 拖曳移動</div></div></div>
-      <div class="panel pad card" id="hubCard" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
+  </section>
 </div>
 
+<!-- ==================== 第三章 ==================== -->
 <div class="chap" id="ch3">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第三章　誰住在臺灣、誰來了？</h2><p class="chap-lede">荷蘭人來以前，原住民族的村社早就在這裡，荷蘭人、鄭氏政權來了以後也一直都在。改變的是：誰管港口、誰管村社，還有島上的人口。</p></div></header>
+  <header class="chap-head">
+    <div class="wrap">
+      <h2 class="chap-t">第三章　誰住在臺灣、誰來了？</h2>
+      <p class="chap-lede">荷蘭人來以前，原住民族的村社早就在這裡，荷蘭人、鄭氏政權來了以後也一直都在。改變的是：誰管港口、誰管村社，還有島上的人口。</p>
+    </div>
+  </header>
 
-<section class="unit" id="c3-sha">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#00684B">社</div>
-      <h2>村社是自己的家：荷蘭人來了改變什麼？</h2>
-      <p class="sub">原住民族以「社」為單位生活。點下面三個按鈕，比比看荷蘭人來以前、來以後，村社和村社之間的關係有什麼不一樣。</p>
+  <section class="unit" id="c3-sha">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#00684B">社</div>
+        <h2>村社是自己的家：荷蘭人來了改變什麼？</h2>
+        <p class="sub">原住民族以「社」為單位生活。點下面三個按鈕，也可以直接點圖上的村社，比比看荷蘭人來以前、來以後，村社之間的關係有什麼不一樣。</p>
+      </div>
+      <div class="tabs" id="shaTabs" role="tablist" aria-label="比較荷蘭人來以前和以後">
+        <button type="button" role="tab" id="shaT0" aria-controls="shaCard" data-s="0" aria-selected="true">荷蘭人來以前</button>
+        <button type="button" role="tab" id="shaT1" aria-controls="shaCard" data-s="1" aria-selected="false">荷蘭人來以後</button>
+        <button type="button" role="tab" id="shaT2" aria-controls="shaCard" data-s="2" aria-selected="false">村社也有自己的辦法</button>
+      </div>
+      <div class="duo u4-atlas" style="margin-top:16px">
+        <div class="u4-map-col sha-stage">
+          <div class="mapbox" style="background:var(--surface-2)">
+            <svg id="shaSvg" class="sha-svg" viewBox="0 0 680 440" role="img" aria-label="西拉雅五大社、山區村社與荷蘭東印度公司的關係圖"></svg>
+          </div>
+          <div class="u4-map-dock sha-tip" id="shaTip" aria-live="polite">點圖上的任何一個村社或圖示，看看它們各自的角色。</div>
+        </div>
+        <div class="u4-side card" id="shaCard" role="tabpanel" aria-live="polite"></div>
+      </div>
     </div>
-    <div class="tabs" id="shaTabs" role="tablist" aria-label="比較荷蘭人來以前和以後">
-      <button role="tab" id="shaT0" aria-controls="shaCard" data-s="0" aria-selected="true">荷蘭人來以前</button>
-      <button role="tab" id="shaT1" aria-controls="shaCard" data-s="1" aria-selected="false">荷蘭人來以後</button>
-      <button role="tab" id="shaT2" aria-controls="shaCard" data-s="2" aria-selected="false">村社也有自己的辦法</button>
-    </div>
-    <div class="duo" style="margin-top:14px">
-      <div class="panel pad"><svg id="shaSvg" class="sha-svg" viewBox="0 0 640 450" role="img" aria-label="村社和村社之間的關係圖"></svg></div>
-      <div class="panel pad card" id="shaCard" role="tabpanel" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="unit" id="rulers">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:var(--typhoon)">年</div>
-      <h2>拉動時間軸：誰占了港口？ <span class="page-ref">課本 p.90–95</span></h2>
-      <p class="sub">拖曳地圖下方的時間軸，或按「播放」，看看 1620 年到 1690 年之間，誰在臺灣南部和北部的港口建立據點。綠色三角形是原住民族的村社，他們從頭到尾都住在這裡。</p>
+  <section class="unit" id="rulers">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:var(--typhoon)">年</div>
+        <h2>拉動時間軸：誰占了港口？ <span class="page-ref">課本 p.90–95</span></h2>
+        <p class="sub">拖曳地圖下方的時間軸、點重要年份，或按「播放」，看看 1620 年到 1690 年之間，誰在臺灣南部和北部的港口建立據點。綠色三角形是原住民族的村社，他們從頭到尾都住在這裡。</p>
+      </div>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col">
+          <div class="mapbox" id="rulBox">
+            <svg id="rulSvg" role="img" aria-label="1620 到 1690 年臺灣港口與沿海勢力變化地圖"></svg>
+          </div>
+          <div class="u4-map-dock">
+            <div class="yearbar">
+              <button type="button" class="bigbtn" id="rulPlay" aria-label="播放時間軸"><i class="ic ic-play" aria-hidden="true"></i></button>
+              <div class="yb-track">
+                <input type="range" id="rulYear" min="1620" max="1690" step="1" value="1624" aria-label="年份">
+                <div class="yb-eras" id="rulEras" aria-hidden="true"></div>
+                <div class="yb-ticks" id="rulTicks" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="rul-jumps" id="rulJumps" role="group" aria-label="跳到重要年份"></div>
+          </div>
+        </div>
+        <div class="u4-side card" id="rulCard" aria-live="polite"></div>
+      </div>
+      <div class="u4-more">
+        <span>這些村社的人是誰？1650 年荷蘭人記下了多少個村落？去看<a href="villages-1650.html">「400 年前的臺灣村社」</a>。</span>
+        <span>荷蘭人走了 150 年，新港社的人還在用羅馬字寫土地契約。去看<a href="sinkan.html">「用羅馬字寫自己的話：新港文書」</a>。</span>
+      </div>
     </div>
-    <div class="duo">
-      <div class="panel pad">
-        <div class="mapbox" id="rulBox" style="border:0"><svg id="rulSvg" role="img" aria-label="1620 到 1690 年臺灣港口由誰占領的地圖"></svg></div>
-        <div class="yearbar">
-          <button class="bigbtn" id="rulPlay" aria-label="播放"><i class="ic ic-play" aria-hidden="true"></i></button>
-          <div class="yb-track">
-            <input type="range" id="rulYear" min="1620" max="1690" step="1" value="1624" aria-label="年份">
-            <div class="yb-eras" id="rulEras" aria-hidden="true"></div>
-            <div class="yb-ticks" id="rulTicks" aria-hidden="true"></div>
+  </section>
+
+  <section class="unit" id="c3-pop">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#8a5a00">人</div>
+        <h2>人口大轉變：誰比較多？</h2>
+        <p class="sub">荷蘭人只有幾百到一千多名士兵，卻要管幾萬人。鄭氏政權來了以後，一下子帶來好幾萬人。先猜猜看，再看歷史學家的估計。</p>
+      </div>
+      <div class="duo">
+        <div class="panel pad" id="popChart" aria-live="polite"></div>
+        <div class="panel pad card" id="popCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="unit" id="c3-kuo">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#5E5E5E">郭</div>
+        <h2>1652 年郭懷一事件：漢人為什麼起來反抗？</h2>
+        <p class="sub">荷蘭人招來很多漢人種甘蔗和稻米。到了 1652 年，大約有五千個漢人拿起鐮刀和竹矛反抗。按「下一步」或點步驟按鈕，一步一步看原因和結果。左邊每一格代表 1,000 個漢人。</p>
+      </div>
+      <div class="duo">
+        <div class="panel pad kuo-stage">
+          <div class="kuo-grid" id="kuoGrid" role="img" aria-label="當時約兩萬名漢人，每一格代表一千人"></div>
+          <div class="kuo-key" id="kuoKey"></div>
+        </div>
+        <div class="panel pad card" id="kuoCard" aria-live="polite"></div>
+      </div>
+      <div class="u4-more">
+        <span>荷蘭人離開以後，村社的人過得怎樣？漢人越來越多，平埔族群後來去了哪裡？去看<a href="pingpu.html">「平埔族群去哪裡了？」</a>。</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 第四章 ==================== -->
+<div class="chap" id="ch4">
+  <header class="chap-head">
+    <div class="wrap">
+      <h2 class="chap-t">第四章　貿易怎麼改變臺灣？</h2>
+      <p class="chap-lede">鹿皮和蔗糖，讓臺灣變成大貿易網裡的一站，也改變了島上的人怎麼過日子。先看荷蘭人帳本上的真實數字，再玩兩個遊戲，最後想想平原後來變成什麼樣子。</p>
+    </div>
+  </header>
+
+  <section class="unit" id="c4-data">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#8a5a00">糖</div>
+        <h2>荷蘭人的帳本：臺灣做了多少糖？</h2>
+        <p class="sub">這裡的數字都是<b>史料紀錄</b>：荷蘭東印度公司每年記下來的帳，再由歷史學家整理出來。點圖上任何一年的長條看詳細產量。鹿皮的紀錄在後面的「一船一船的鹿皮去哪裡了？」。</p>
+      </div>
+      <div class="duo">
+        <div class="panel pad">
+          <div class="td-top">
+            <p class="tag-real"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3z M10 2.5v3h3 M5.5 8.5h5 M5.5 11h5"/></svg>史料紀錄</p>
+            <p class="td-readout" id="tdReadout" aria-live="polite">點長條查看各年產量</p>
+          </div>
+          <div id="tdChart" class="td-chart"></div>
+          <details class="td-table"><summary>看完整數字表（1636–1659）</summary><div id="tdTable"></div></details>
+        </div>
+        <div class="panel pad card" id="tdCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="unit" id="trade">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#0072B2">商</div>
+        <h2>遊戲：當一次大員商館的商務員</h2>
+        <p class="sub">1640 年，你是荷蘭東印度公司在大員（今臺南安平）的商務員。中國商人帶來生絲和瓷器，附近的蔗農和部落送來蔗糖和鹿皮。帆船要等季風才能出發，決定買什麼、送去哪裡賣，一年後看看公司賺了多少。</p>
+      </div>
+      <div class="duo u4-atlas wide-side">
+        <div class="u4-map-col">
+          <div class="mapbox" id="trBox">
+            <svg id="trSvg" data-w="700" data-h="580" role="img" aria-label="大員商館的季風貿易航線圖"></svg>
+            <div class="tr-season" id="trSeason">1640 年 春</div>
+            <div class="mhint">觀察季風方向與航線 · 滾輪縮放</div>
+          </div>
+          <div class="u4-map-dock tr-dock" id="trWindNote">春天：中國商船從福建來到大員交易。</div>
+        </div>
+        <div class="u4-side tr-panel">
+          <p class="tag-game"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.5" cy="6" r="1"/><circle cx="10.5" cy="10" r="1"/><circle cx="8" cy="8" r="1"/></svg>遊戲：價錢是簡化的設定，貨物和航線是真的</p>
+          <div class="tr-bank" aria-live="polite">
+            <span>公司的白銀 <b id="trSilver">100</b> 兩</span>
+            <span>倉庫 <b id="trStock">0</b> 箱</span>
+          </div>
+          <ol class="tr-steps" id="trSteps" aria-label="年度進度">
+            <li>春 採購</li><li>夏 去日本</li><li>冬 去巴達維亞</li><li>結算</li>
+          </ol>
+          <div id="trCard" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="unit" id="deer">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:var(--leaf)">鹿</div>
+        <h2>遊戲：你是部落的獵人，梅花鹿還在嗎？ <span class="page-ref">課本 p.96、99</span></h2>
+        <p class="sub">你是西拉雅部落的獵人首領，族人一直照規矩只在冬天打鹿。1624 年荷蘭商人來了，想用鹽、布和鐵器換鹿皮。每一回合決定這幾年要打多少鹿，看看到了 1680 年，你的子孫還有沒有鹿可以打。</p>
+      </div>
+      <div class="duo u4-atlas wide-side">
+        <div class="u4-map-col deer-col">
+          <div class="u4-map-toolbar">
+            <p class="tag-game" style="margin:0"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.5" cy="6" r="1"/><circle cx="10.5" cy="10" r="1"/><circle cx="8" cy="8" r="1"/></svg>遊戲：鹿的數量和規則都是示意</p>
+            <div class="deer-hud"><span id="deerYear">1624 年</span><span id="deerN"></span><span id="deerG"></span></div>
+          </div>
+          <div class="deerbox">
+            <canvas id="deerCv" width="760" height="440" role="img" aria-label="西部平原上梅花鹿、獵人、陷阱與農田變化的動態畫面"></canvas>
+          </div>
+          <div class="u4-map-dock deer-chart-dock">
+            <svg id="deerChart" class="sim-chart" role="img" aria-label="梅花鹿數量的即時變化折線圖"></svg>
+            <div class="sim-leg" id="deerLeg"></div>
+          </div>
+        </div>
+        <div class="u4-side">
+          <div class="dg-dots" id="dgDots" aria-hidden="true"></div>
+          <div id="dgCard" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 鹿皮貿易：程式在 assets/deerskin.js（不修改共用檔） -->
+  <section class="unit" id="deerskin">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#8a4b00">皮</div>
+        <h2>一船一船的鹿皮去哪裡了？</h2>
+        <p class="sub">上面的獵人遊戲是模擬。這裡分成兩種：「史料紀錄」是當時留下來的數字，不能改；「試試看」是模型，可以拉拉看。也看看一張鹿皮經過哪些人的手。</p>
+      </div>
+      <div id="dsApp"></div>
+      <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
+    </div>
+  </section>
+
+  <section class="unit" id="c4-after">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#5E5E5E">田</div>
+        <h2>後來呢：鹿場變成了田</h2>
+        <p class="sub">切換三個時期，看看西部平原怎麼從梅花鹿的獵場一步步變成稻田和甘蔗田。</p>
+      </div>
+      <div class="tabs" id="afTabs" role="tablist" aria-label="平原變化的三個時期">
+        <button type="button" role="tab" data-a="0" aria-selected="true">荷蘭人來以前</button>
+        <button type="button" role="tab" data-a="1" aria-selected="false">荷蘭時期（1624–1662）</button>
+        <button type="button" role="tab" data-a="2" aria-selected="false">鄭氏時期（1661–1683）</button>
+      </div>
+      <div class="duo u4-atlas" style="margin-top:16px">
+        <div class="u4-map-col" style="background:var(--surface-2)">
+          <div class="mapbox" style="background:var(--surface-2);min-height:320px">
+            <svg id="afSvg" viewBox="0 0 720 320" role="img" aria-label="西部平原從草原鹿場變成蔗田與稻田的示意剖面"></svg>
+          </div>
+          <div class="u4-map-dock" id="afCap"></div>
+        </div>
+        <div class="u4-side card">
+          <div id="afEraCard" aria-live="polite"></div>
+          <div class="af-zheng">
+            <h3>鄭氏政權也做生意</h3>
+            <p>鄭家本來就是做海上貿易的家族。清國禁止人民出海，反而讓鄭氏政權幾乎獨占海上的生意：把砂糖、鹿皮、稻米、藥材運到日本，換回銅、白銀、武器；也和東南亞、英國東印度公司做生意。</p>
+            <p class="src">出處：周婉窈《少年臺灣史》第二篇 2、4；李文成《上癮臺灣史》16</p>
           </div>
         </div>
       </div>
-      <div class="panel pad card" id="rulCard" aria-live="polite"></div>
-    </div>
-    <p class="note" style="margin-top:16px">這些村社的人是誰？1650 年荷蘭人記下了多少個村落？去看<a href="villages-1650.html">「400 年前的臺灣村社」</a>。</p>
-    <p class="note" style="margin-top:8px">荷蘭人走了 150 年，新港社的人還在用羅馬字寫土地契約。去看<a href="sinkan.html">「用羅馬字寫自己的話：新港文書」</a>，打開一份 1756 年的雙語契約。</p>
-  </div>
-</section>
-
-<section class="unit" id="c3-pop">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#8A5A00">人</div>
-      <h2>人口大轉變：誰比較多？</h2>
-      <p class="sub">荷蘭人只有幾百到一千多名士兵，卻要管幾萬人。鄭氏政權來了以後，一下子帶來好幾萬人。先猜猜看，再看歷史學家的估計。</p>
-    </div>
-    <div class="duo">
-      <div class="panel pad" id="popChart" aria-live="polite"></div>
-      <div class="panel pad card" id="popCard"></div>
-    </div>
-  </div>
-</section>
-
-<section class="unit" id="c3-kuo">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#5E5E5E">郭</div>
-      <h2>1652 年郭懷一事件：漢人為什麼起來反抗？</h2>
-      <p class="sub">荷蘭人招來很多漢人種甘蔗和稻米。到了 1652 年，大約有五千個漢人拿起鐮刀和竹矛反抗。按「下一步」，一步一步看原因和結果。右邊每一個方塊代表 1,000 個漢人。</p>
-    </div>
-    <div class="duo">
-      <div class="panel pad">
-        <div class="kuo-grid" id="kuoGrid" role="img" aria-label="當時約兩萬名漢人，每一格代表一千人"></div>
-        <div class="kuo-key" id="kuoKey"></div>
+      <div class="qbox"><b>想一想</b>鹿場變成稻田、甘蔗田，對誰比較好？對靠打鹿生活的原住民族，又有什麼影響？</div>
+      <div class="u4-more">
+        <span>鄭氏的軍隊在哪裡屯田？很多地名到今天還留著。去看<a href="tuntian.html">「從地名找回鄭氏的兵營」</a>。</span>
       </div>
-      <div class="panel pad card" id="kuoCard" aria-live="polite"></div>
     </div>
-    <p class="note" style="margin-top:16px">荷蘭人離開以後，村社的人過得怎樣？漢人越來越多，平埔族群後來去了哪裡？去看<a href="pingpu.html">「平埔族群去哪裡了？」</a>。</p>
-  </div>
-</section>
+  </section>
 </div>
 
-<div class="chap" id="ch4">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第四章　貿易怎麼改變臺灣？</h2><p class="chap-lede">鹿皮和蔗糖，讓臺灣變成大貿易網裡的一站，也改變了島上的人怎麼過日子。先看荷蘭人帳本上的真實數字，再玩兩個遊戲，最後想想平原後來變成什麼樣子。</p></div></header>
-
-<section class="unit" id="c4-data">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#8A5A00">糖</div>
-      <h2>荷蘭人的帳本：臺灣做了多少糖？</h2>
-      <p class="sub">這裡的數字都是<b>史料紀錄</b>：荷蘭東印度公司每年記下來的帳，再由歷史學家整理出來。看看蔗糖一年一年怎麼變。鹿皮的紀錄在後面的「一船一船的鹿皮去哪裡了？」。</p>
-    </div>
-    <div class="duo" style="margin-top:14px">
-      <div class="panel pad">
-        <p class="tag-real"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3z M10 2.5v3h3 M5.5 8.5h5 M5.5 11h5"/></svg>史料紀錄</p>
-        <div id="tdChart" class="td-chart"></div>
-        <details class="td-table"><summary>看數字表</summary><div id="tdTable"></div></details>
-      </div>
-      <div class="panel pad card" id="tdCard"></div>
-    </div>
-  </div>
-</section>
-
-<section class="unit" id="trade">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#0072B2">商</div>
-      <h2>遊戲：當一次大員商館的商務員</h2>
-      <p class="sub">1640 年，你是荷蘭東印度公司在大員（今臺南安平）的商務員。中國商人帶來生絲和瓷器，附近的蔗農和部落送來蔗糖和鹿皮。帆船要等季風才能出發，你要決定買什麼、送去哪裡賣，一年後看看公司賺了多少。</p>
-    </div>
-    <div class="duo">
-      <div><div class="mapbox" id="trBox"><svg id="trSvg" data-w="640" data-h="600" role="img" aria-label="大員商館的貿易航線圖"></svg><div class="tr-season" id="trSeason">1640 年 春</div><div class="mhint">滾輪或兩指縮放 · 拖曳移動</div></div></div>
-      <div class="panel pad tr-panel">
-        <p class="tag-game"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.5" cy="6" r="1"/><circle cx="10.5" cy="10" r="1"/><circle cx="8" cy="8" r="1"/></svg>遊戲：價錢是簡化的設定，貨物和航線是真的</p>
-        <div class="tr-bank" aria-live="polite"><span>公司的白銀 <b id="trSilver">100</b> 兩</span><span>倉庫 <b id="trStock">0</b> 箱</span></div>
-        <ol class="tr-steps" id="trSteps" aria-label="進度"><li>春 採購</li><li>夏 去日本</li><li>冬 去巴達維亞</li><li>結算</li></ol>
-        <div id="trCard" aria-live="polite"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="unit" id="deer">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:var(--leaf)">鹿</div>
-      <h2>遊戲：你是部落的獵人，梅花鹿還在嗎？ <span class="page-ref">課本 p.96、99</span></h2>
-      <p class="sub">你是西拉雅部落的獵人首領，族人一直照規矩只在冬天打鹿。1624 年荷蘭商人來了，想用鹽、布和鐵器換鹿皮。每一回合決定這幾年要打多少鹿，看看到了 1680 年，你的子孫還有沒有鹿可以打。</p>
-    </div>
-    <div class="duo">
-      <div class="panel pad">
-        <p class="tag-game"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.5" cy="6" r="1"/><circle cx="10.5" cy="10" r="1"/><circle cx="8" cy="8" r="1"/></svg>遊戲：鹿的數量和規則都是示意</p>
-        <div class="deerbox"><canvas id="deerCv" width="720" height="420" role="img" aria-label="西部平原上梅花鹿、獵人和陷阱的動畫"></canvas>
-          <div class="deer-hud"><span id="deerYear">1624 年</span><span id="deerN"></span><span id="deerG"></span></div></div>
-        <svg id="deerChart" class="sim-chart" hidden role="img" aria-label="梅花鹿數量的變化"></svg>
-        <div class="sim-leg" id="deerLeg" hidden></div>
-      </div>
-      <div class="panel pad">
-        <div class="dg-dots" id="dgDots" aria-hidden="true"></div>
-        <div id="dgCard" aria-live="polite"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 鹿皮貿易：程式在 assets/deerskin.js -->
-<section class="unit" id="deerskin">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#8a4b00">皮</div>
-      <h2>一船一船的鹿皮去哪裡了？</h2>
-      <p class="sub">上面的獵人遊戲是模擬。這裡分成兩種：「史料紀錄」是當時留下來的數字，不能改；「試試看」是模型，可以拉拉看。也看看一張鹿皮經過哪些人的手。</p>
-    </div>
-    <div id="dsApp"></div>
-    <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
-  </div>
-</section>
-
-<section class="unit" id="c4-after">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#5E5E5E">田</div>
-      <h2>後來呢：鹿場變成了田</h2>
-      <p class="sub">鄭氏政權來了以後，平原上的樣子又變了一次。</p>
-    </div>
-    <div class="duo">
-      <div class="panel pad">
-        <ol class="af-steps" aria-label="平原上的變化">
-          <li><b>荷蘭人來以前</b><span>平原上有很多梅花鹿，原住民族在這裡打獵。</span></li>
-          <li><b>荷蘭時期（1624–1662）</b><span>鹿皮大量賣到日本；公司招漢人來種甘蔗和稻米。蔗糖是拿去賣的貨，稻米是給島上的人吃的。</span></li>
-          <li><b>鄭氏時期（1661–1683）</b><span>一下子來了好幾萬名士兵和家眷，糧食不夠，鄭成功命令軍隊「屯田」：一邊駐守，一邊開墾種田。鄭經的時候開墾得更多，臺灣慢慢變成以農業為主的地方。</span></li>
-        </ol>
-        <p class="src">出處：周婉窈《少年臺灣史》第二篇 2、4</p>
-      </div>
-      <div class="panel pad card">
-        <h3>鄭氏政權也做生意</h3>
-        <p>鄭家本來就是做海上貿易的家族。清國禁止人民出海，反而讓鄭氏政權幾乎獨占海上的生意：把砂糖、鹿皮、稻米、藥材運到日本，換回銅、白銀、武器；也和東南亞、英國東印度公司做生意。</p>
-        <p class="src">出處：周婉窈《少年臺灣史》第二篇 4；李文成《上癮臺灣史》16</p>
-        <div class="qbox"><b>想一想</b>鹿場變成稻田、甘蔗田，對誰比較好？對靠打鹿生活的原住民族，又有什麼影響？</div>
-        <p class="note" style="margin-top:12px">鄭氏的軍隊在哪裡屯田？很多地名到今天還留著。去看<a href="tuntian.html">「從地名找回鄭氏的兵營」</a>。</p>
-      </div>
-    </div>
-  </div>
-</section>
-</div>
-
+<!-- ==================== 第五章 ==================== -->
 <div class="chap" id="ch5">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第五章　1661–1662 鄭荷之戰</h2><p class="chap-lede">鄭成功的船隊怎麼開進台江內海？熱蘭遮城守了九個月，最後荷蘭人怎麼投降？談好的條件，後來都做到了嗎？</p></div></header>
-<section class="unit" id="luermen">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#2a6fb0">舵</div>
-      <h2>1661 年，你是鄭成功的領航員 <span class="page-ref">課本 p.90、93</span></h2>
-      <p class="sub">鄭成功的船隊要開進台江內海，包圍荷蘭人的城堡。走哪一條航道？什麼時候進去？先攻哪一座城？每一步都由你決定，選錯了會怎樣，試試看就知道。</p>
+  <header class="chap-head">
+    <div class="wrap">
+      <h2 class="chap-t">第五章　1661–1662 鄭荷之戰</h2>
+      <p class="chap-lede">鄭成功的船隊怎麼開進台江內海？熱蘭遮城守了九個月，最後荷蘭人怎麼投降？談好的條件，後來都做到了嗎？</p>
     </div>
-    <div class="duo">
-      <div>
-        <div class="lmbox" id="lmBox"><svg id="lmSvg" viewBox="0 0 720 480" role="img" aria-label="十七世紀台江內海示意圖與鄭成功船隊"></svg>
-          <div class="lm-hud"><span id="lmDate">1661 年 4 月</span><span id="lmTry"></span></div></div>
-        <div class="tidebox" id="lmTide" hidden>
-          <div class="label">選日子（農曆）</div>
-          <div class="moons" id="lmMoons" role="radiogroup" aria-label="農曆日期"></div>
-          <svg id="lmSec" viewBox="0 0 720 190" role="img" aria-label="鹿耳門水道的剖面：水深和船的吃水"></svg>
-          <svg id="lmCurve" viewBox="0 0 720 162" role="img" aria-label="這一天的潮汐變化"></svg>
-          <div class="tide-ctl"><label for="lmTime">時間</label><input type="range" id="lmTime" min="0" max="24" step="0.25" value="6"><b id="lmTimeV">06:00</b><button class="bigbtn" id="lmGo">出發！</button></div>
+  </header>
+
+  <section class="unit" id="luermen">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#0072B2">舵</div>
+        <h2>1661 年，你是鄭成功的領航員 <span class="page-ref">課本 p.90、93</span></h2>
+        <p class="sub">鄭成功的船隊要開進台江內海，包圍荷蘭人的城堡。走哪一條航道？什麼時候進去？先攻哪一座城？每一步都由你決定，選錯了會怎樣，試試看就知道。</p>
+      </div>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col">
+          <div class="mapbox lmbox" id="lmBox">
+            <svg id="lmSvg" viewBox="0 0 760 500" role="img" aria-label="十七世紀台江內海海圖與鄭成功船隊"></svg>
+            <div class="lm-hud"><span id="lmDate">1661 年 4 月</span><span id="lmTry"></span></div>
+          </div>
+          <div class="u4-map-dock tidebox" id="lmTide" hidden>
+            <div class="tide-head">
+              <span class="tide-lbl">選日子（農曆）</span>
+              <div class="moons" id="lmMoons" role="radiogroup" aria-label="農曆日期"></div>
+            </div>
+            <svg id="lmSec" viewBox="0 0 720 184" role="img" aria-label="鹿耳門水道的剖面：水深和船的吃水"></svg>
+            <svg id="lmCurve" viewBox="0 0 720 156" role="img" aria-label="這一天的潮汐變化"></svg>
+            <div class="tide-ctl">
+              <label for="lmTime">時間</label>
+              <input type="range" id="lmTime" min="0" max="24" step="0.25" value="6">
+              <b id="lmTimeV" class="num">06:00 白天</b>
+              <button type="button" class="bigbtn cta" id="lmGo">出發！</button>
+            </div>
+          </div>
+        </div>
+        <div class="u4-side card" id="lmCard" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="unit" id="siege">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#0072B2">圍</div>
+        <h2>圍城九個月：熱蘭遮城發生了什麼事？</h2>
+        <p class="sub">從 1661 年 4 月 30 日鄭軍開進台江內海，到 1662 年 2 月 9 日荷蘭人搭船離開，一共 285 天。拉動時間條、按「播放」，或點事件按鈕，一步一步看戰局怎麼逆轉。</p>
+      </div>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col">
+          <div class="mapbox sg-map">
+            <svg id="sgMap" viewBox="0 0 700 440" role="img" aria-label="熱蘭遮城、烏特勒支碉堡、普羅民遮城與台江內海戰局示意圖"></svg>
+          </div>
+          <div class="u4-map-dock sg-tl" id="sgTl" role="group" aria-label="圍城時間軸"></div>
+        </div>
+        <div class="u4-side card sg-card">
+          <div id="sgCard" aria-live="polite"></div>
+          <div class="u4-nav-row sg-nav">
+            <button class="bigbtn alt" id="sgPrev" type="button">上一件事</button>
+            <button class="bigbtn alt" id="sgPlay" type="button" aria-label="播放圍城經過">播放</button>
+            <button class="bigbtn cta" id="sgNext" type="button">下一件事</button>
+          </div>
         </div>
       </div>
-      <div class="panel pad card" id="lmCard" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-
-<section class="unit" id="siege">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#2a6fb0">圍</div>
-      <h2>圍城九個月：熱蘭遮城發生了什麼事？</h2>
-      <p class="sub">從 1661 年 4 月 30 日鄭軍開進台江內海，到 1662 年 2 月 9 日荷蘭人搭船離開，一共 285 天。點時間軸上的事件，或按「下一件事」，一件一件看下去。</p>
-    </div>
-    <div class="duo">
-      <div>
-        <div class="sg-map"><svg id="sgMap" viewBox="0 0 640 400" role="img" aria-label="熱蘭遮城、普羅民遮城和台江內海的位置示意圖"></svg></div>
-        <div class="sg-tl" id="sgTl" role="group" aria-label="圍城時間軸"></div>
-      </div>
-      <div class="panel pad card sg-card">
-        <div id="sgCard" aria-live="polite"></div>
-        <div class="sg-nav"><button class="bigbtn alt" id="sgPrev" type="button">上一件事</button><button class="bigbtn" id="sgNext" type="button">下一件事</button></div>
+      <div class="panel pad sg-count">
+        <h3>鄭軍到底有多少人？</h3>
+        <p>不同的書寫的人數不一樣，所以我們寫「<b>一萬多到兩萬多人</b>」。</p>
+        <div class="sg-army" id="sgArmy"></div>
+        <p class="note">為什麼會不一樣？有的只算士兵，有的連開船的水手也算；親眼看到的人也只能估計。第六章的<a href="#sources">「史料偵探」</a>有一個案件專門查這件事。</p>
       </div>
     </div>
-    <div class="panel pad sg-count">
-      <h3>鄭軍到底有多少人？</h3>
-      <p>不同的書寫的人數不一樣，所以我們寫「<b>一萬多到兩萬多人</b>」。</p>
-      <div class="sg-army" id="sgArmy"></div>
-      <p class="note">為什麼會不一樣？有的只算士兵，有的連開船的水手也算；親眼看到的人也只能估計。第六章的<a href="#sources">「史料偵探」</a>有一個案件專門查這件事。</p>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="unit" id="treaty">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#2a6fb0">約</div>
-      <h2>1662 年，打開真正的條約</h2>
-      <p class="sub">1662 年 2 月 1 日，國姓爺和荷蘭長官揆一簽下條約，荷蘭人交出城堡後離開。條約裡寫了哪些東西要交出去、哪些可以帶走？一張一張分分看。</p>
+  <section class="unit" id="treaty">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#0072B2">約</div>
+        <h2>1662 年，打開真正的條約</h2>
+        <p class="sub">1662 年 2 月 1 日，國姓爺和荷蘭長官揆一簽下條約，荷蘭人交出城堡後離開。條約裡寫了哪些東西要交出去、哪些可以帶走？一張一張分分看。</p>
+      </div>
+      <div id="trtApp"></div>
+      <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
+      <h3 class="ty-h">說好的事，做到了嗎？</h3>
+      <p class="ty-intro">普羅民遮城和熱蘭遮城，都是雙方先談好條件，荷蘭人才投降的。每一張卡片先猜一猜，再按「後來呢？」。</p>
+      <div class="ty-grid" id="tyGrid"></div>
+      <div class="qbox ty-end"><b>想一想</b>戰爭打贏的一方，為什麼可以不照約定做？如果你是被留下來的人，你會希望條約多寫什麼？</div>
+      <p class="src-line ty-src" id="tySrc"></p>
     </div>
-    <div id="trtApp"></div>
-    <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
-    <h3 class="ty-h">說好的事，做到了嗎？</h3>
-    <p class="ty-intro">普羅民遮城和熱蘭遮城，都是雙方先談好條件，荷蘭人才投降的。每一張卡片先猜一猜，再按「後來呢？」。</p>
-    <div class="ty-grid" id="tyGrid"></div>
-    <div class="qbox ty-end"><b>想一想</b>戰爭打贏的一方，為什麼可以不照約定做？如果你是被留下來的人，你會希望條約多寫什麼？</div>
-    <p class="note ty-src" id="tySrc"></p>
-  </div>
-</section>
+  </section>
 </div>
 
+<!-- ==================== 第六章 ==================== -->
 <div class="chap" id="ch6">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第六章　同一段歷史，不同的說法</h2><p class="chap-lede">明朝還是明國？鄭成功還是國姓爺？開臺、復臺還是來臺？說的人不同，用的詞也不同。</p></div></header>
-<section class="unit" id="words">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#7a3f8f">詞</div>
-      <h2>同一個人、同一件事，好多種叫法</h2>
-      <p class="sub">課本寫「明朝」「鄭成功」，可是 400 年前的人不一定這樣說。選一組詞，點每一個說法，看看是誰在說、站在什麼位置說。</p>
+  <header class="chap-head">
+    <div class="wrap">
+      <h2 class="chap-t">第六章　同一段歷史，不同的說法</h2>
+      <p class="chap-lede">明朝還是明國？鄭成功還是國姓爺？開臺、復臺還是來臺？說的人不同，用的詞也不同。</p>
     </div>
-    <div class="tabs" id="wdTabs" role="tablist">
-      <button role="tab" data-g="state" aria-selected="true">那個國家</button>
-      <button role="tab" data-g="man" aria-selected="false">那個人</button>
-      <button role="tab" data-g="act" aria-selected="false">那件事</button>
-    </div>
-    <div class="duo wd-duo">
-      <div>
-        <p class="wd-q" id="wdQ"></p>
-        <div class="wd-terms" id="wdTerms" role="group" aria-label="選一個說法"></div>
-      </div>
-      <article class="panel pad wd-card" id="wdCard" aria-live="polite"></article>
-    </div>
-    <div class="panel pad wd-build">
-      <h3>換你寫一句話</h3>
-      <p>每一格選一個詞，看看你寫出來的句子，是站在誰的位置說話。</p>
-      <div class="wd-slots" id="wdSlots"></div>
-      <p class="wd-sent" id="wdSent" aria-live="polite"></p>
-      <ul class="wd-notes" id="wdNotes"></ul>
-      <div class="qbox"><b>想一想</b>你寫的這一句，誰聽了會點頭？誰聽了可能不舒服？有沒有一句話，大家都能接受？</div>
-    </div>
-    <p class="note" style="margin-top:16px">「復臺、開臺、來臺」的祭典名稱怎麼換來換去，去看<a href="koxinga-faces.html#words">「好多個鄭成功」</a>。</p>
-  </div>
-</section>
-<section class="unit" id="legend">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#b5446e">傳</div>
-      <h2>鄭成功真的來過這裡嗎？ <span class="page-ref">課本 p.95</span></h2>
-      <p class="sub">臺灣各地流傳著很多鄭成功的故事。點地圖上的地方讀讀看，判斷它是「歷史事實」還是「傳說」。全部判斷完，地圖會告訴你鄭成功真正走過哪裡。</p>
-    </div>
-    <div class="duo">
-      <div><div class="mapbox" id="lgBox"><svg id="lgSvg" role="img" aria-label="鄭成功傳說地圖"></svg><div class="mhint">滾輪或兩指縮放 · 拖曳移動</div></div></div>
-      <div class="panel pad card">
-        <div class="lg-prog" id="lgProg"></div>
-        <div id="lgCard" aria-live="polite"></div>
-      </div>
-    </div>
-    <p class="note" style="margin-top:16px">清國、日本、國民黨、共產黨、荷蘭人、原住民族，各自說了一個不一樣的鄭成功。去看<a href="koxinga-faces.html">「好多個鄭成功」</a>，比比看誰挑了哪一段故事。</p>
-  </div>
-</section>
-<section class="unit" id="sources">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#7a3f8f">證</div>
-      <h2>史料偵探：這句話有證據嗎？</h2>
-      <p class="sub">課本、網路、老師講的故事，是從哪裡知道的？歷史學家會先問三件事：<b>誰寫的？什麼時候寫的？他怎麼知道的？</b>選一個案件，把每一張資料卡分類，再判斷那句話到底有沒有證據。</p>
-    </div>
-    <div class="tabs" id="sdTabs" role="tablist">
-      <button role="tab" data-c="army" aria-selected="true">鄭軍到底有幾個人？</button>
-      <button role="tab" data-c="formosa" aria-selected="false">「福爾摩沙」是誰取的？</button>
-      <button role="tab" data-c="kuo" aria-selected="false">郭懷一為什麼起事？</button>
-    </div>
-    <div class="panel pad sd-wrap" style="margin-top:14px">
-      <div class="sd-claim" id="sdClaim"></div>
-      <div class="sd-legend"><span><i class="sd-t1"></i>當時的人留下的紀錄</span><span><i class="sd-t2"></i>後來的人研究整理</span><span><i class="sd-t3"></i>沒寫出處的說法</span></div>
-      <div class="sd-cards" id="sdCards"></div>
-      <div id="sdVerdict" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-<section class="unit" id="timewalk">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#8a5a12">境</div>
-      <h2>史料實境：走進 400 年前的大員港</h2>
-      <p class="sub">下面不是電腦畫的想像圖，而是 400 年前的人<strong>真正畫下來</strong>的地圖和版畫。拖曳、放大，找到發光的點，完成每一站的任務，收集 4 個印章，領取你的探險家證書！</p>
-    </div>
-    <div id="twApp"></div>
-    <noscript><p class="note">這個探險需要開啟 JavaScript。</p></noscript>
-  </div>
-</section>
-</div>
+  </header>
 
-<div class="chap" id="ch7">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第七章　地名裡的四百年</h2><p class="chap-lede">台江內海變成了陸地，一個地方的名字也換了好幾次。每一次換名字，都告訴我們那時候是誰來了、誰說了算。</p></div></header>
-<section class="unit" id="taijiang">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:var(--rain)">海</div>
-      <h2>400 年前的臺南：台江內海 <span class="page-ref">課本 p.90</span></h2>
-      <p class="sub">荷蘭人在臺南安平一帶登陸時，安平和赤崁之間是一片內海，叫做「台江內海」。拖曳中間的分隔線，比較 400 年前和現在。我們學校海佃國小所在的安南區，那時候還在海裡呢！</p>
-    </div>
-    <div class="duo">
-      <div>
-        <div class="cmpbox" id="tjBox">
-          <svg id="tjSvg" role="img" aria-label="台江內海今昔比較"></svg>
-          <div class="cmp-handle" id="tjHandle" role="slider" tabindex="0" aria-label="拖曳比較 400 年前與現在" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span><i class="ic ic-left" aria-hidden="true"></i><i class="ic ic-right" aria-hidden="true"></i></span></div>
-          <div class="cmp-lab l">約 400 年前（示意）</div><div class="cmp-lab r">現在</div><div class="tj-credit" id="tjCredit" hidden>街道地圖：內政部國土測繪中心</div>
+  <section class="unit" id="words">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#7a3f8f">詞</div>
+        <h2>同一個人、同一件事，好多種叫法</h2>
+        <p class="sub">課本寫「明朝」「鄭成功」，可是 400 年前的人不一定這樣說。選一組詞，點每一個說法，看看是誰在說、站在什麼位置說。</p>
+      </div>
+      <div class="tabs" id="wdTabs" role="tablist" aria-label="三組不同的稱呼">
+        <button type="button" role="tab" data-g="state" aria-selected="true">那個國家</button>
+        <button type="button" role="tab" data-g="man" aria-selected="false">那個人</button>
+        <button type="button" role="tab" data-g="act" aria-selected="false">那件事</button>
+      </div>
+      <div class="duo wd-duo" style="margin-top:16px">
+        <div class="panel pad">
+          <p class="wd-q" id="wdQ"></p>
+          <div class="wd-terms" id="wdTerms" role="group" aria-label="選一個說法"></div>
         </div>
-        <label class="dsurge2" id="tjEmapLab" hidden><input type="checkbox" id="tjEmap"> 在「現在」那一邊疊上今天的街道地圖</label>
-        <p class="note" style="margin-top:8px">地形依每格約 30 公尺的地面高度資料繪製。400 年前的樣子是示意圖：依照十七世紀的古地圖和歷史研究，內海的東岸大約在府城西緣、赤崁、永康洲仔尾一線，西邊是一長串沙洲（北邊的加老灣、北線尾，南邊的七鯤身）。今天的安南區全部在內海裡。台江內海後來被河流帶來的泥沙慢慢填平，1823 年一場大風雨後，大片內海浮出成為陸地。</p>
+        <article class="panel pad wd-card" id="wdCard" aria-live="polite"></article>
       </div>
-      <div class="panel pad card" id="tjCard" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-<section class="unit" id="renames">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#7a5cc0">換</div>
-      <h2>一個地方，四百年換了幾個名字</h2>
-      <p class="sub">臺南、高雄、基隆，以前都不叫這個名字。選一個地方，看看它的名字是誰取的、什麼時候換掉的。</p>
-    </div>
-    <div class="tabs" id="rnTabs" role="tablist">
-      <button role="tab" data-p="anping" aria-selected="true">大員 → 安平</button>
-      <button role="tab" data-p="tainan" aria-selected="false">赤崁 → 臺南</button>
-      <button role="tab" data-p="takau" aria-selected="false">打狗 → 高雄</button>
-      <button role="tab" data-p="kelang" aria-selected="false">雞籠 → 基隆</button>
-    </div>
-    <div class="panel pad rn-panel">
-      <div class="rn-strip" id="rnStrip" role="img" aria-label="這個地方從 1600 年到今天用過的名字"></div>
-      <p class="rn-key" id="rnKey"></p>
-      <ol class="rn-steps" id="rnSteps" aria-live="polite"></ol>
-      <div class="qbox"><b>想一想</b>一個地方換名字的時候，原本住在那裡的人有沒有被問過？</div>
-    </div>
-  </div>
-</section>
-<section class="unit" id="names">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:#7a5cc0">名</div>
-      <h2>地名裡的大航海時代 <span class="page-ref">課本 p.96–98、101、104–107</span></h2>
-      <p class="sub">很多地名都藏著四百年前的故事。選一個主題，點地圖上的地名，或點地名按鈕，看看它是怎麼來的。</p>
-    </div>
-    <div class="tabs" id="nameTabs" role="tablist">
-      <button role="tab" data-n="red" aria-selected="true">「紅毛」真的是荷蘭人嗎？</button>
-      <button role="tab" data-n="nl" aria-selected="false">荷蘭人留下的</button>
-      <button role="tab" data-n="es" aria-selected="false">西班牙人留下的</button>
-    </div>
-    <div class="duo" style="margin-top:14px">
-      <div><div class="mapbox" id="nameBox"><svg id="nameSvg" role="img" aria-label="地名地圖"></svg><div class="mhint">滾輪或兩指縮放 · 拖曳移動</div></div></div>
-      <div class="panel pad card">
-        <div id="nmIntro"></div>
-        <div class="nm-chips" id="nmChips"></div>
-        <div id="nmDetail" aria-live="polite"></div>
+      <div class="panel pad wd-build">
+        <h3>換你寫一句話</h3>
+        <p>每一格選一個詞，看看你寫出來的句子，是站在誰的位置說話。</p>
+        <div class="wd-slots" id="wdSlots"></div>
+        <div class="wd-preview">
+          <p class="wd-sent" id="wdSent" aria-live="polite"></p>
+          <ul class="wd-notes" id="wdNotes"></ul>
+        </div>
+        <div class="qbox"><b>想一想</b>你寫的這一句，誰聽了會點頭？誰聽了可能不舒服？有沒有一句話，大家都能接受？</div>
+      </div>
+      <div class="u4-more">
+        <span>「復臺、開臺、來臺」的祭典名稱怎麼換來換去，去看<a href="koxinga-faces.html#words">「好多個鄭成功」</a>。</span>
       </div>
     </div>
-    <p class="nm-more">新營、林鳳營、左營、前鎮……鄭氏軍隊紮營的地方，很多變成了今天的地名。去<a href="tuntian.html">「從地名找回鄭氏的兵營」</a>，拿著史料在地圖上找營盤。</p>
-  </div>
-</section>
+  </section>
+
+  <section class="unit" id="legend">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#a33862">傳</div>
+        <h2>鄭成功真的來過這裡嗎？ <span class="page-ref">課本 p.95</span></h2>
+        <p class="sub">臺灣各地流傳著很多鄭成功的故事。點地圖上的地方讀讀看，判斷它是「歷史事實」還是「傳說」。全部判斷完，地圖會畫出鄭成功真正走過的地方。</p>
+      </div>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col">
+          <div class="mapbox" id="lgBox">
+            <svg id="lgSvg" role="img" aria-label="鄭成功歷史事實與傳說地點地圖"></svg>
+            <div class="mhint">點圓點判斷 · 滾輪縮放</div>
+          </div>
+          <div class="u4-map-dock lg-dock">
+            <div class="lg-prog" id="lgProg"></div>
+          </div>
+        </div>
+        <div class="u4-side card" id="lgCard" aria-live="polite"></div>
+      </div>
+      <div class="u4-more">
+        <span>清國、日本、國民黨、共產黨、荷蘭人、原住民族，各自說了一個不一樣的鄭成功。去看<a href="koxinga-faces.html">「好多個鄭成功」</a>。</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="unit" id="sources">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#7a3f8f">證</div>
+        <h2>史料偵探：這句話有證據嗎？</h2>
+        <p class="sub">課本、網路、老師講的故事，是從哪裡知道的？歷史學家會先問三件事：<b>誰寫的？什麼時候寫的？他怎麼知道的？</b>選一個案件，把每一張資料卡分類，再判斷那句話到底有沒有證據。</p>
+      </div>
+      <div class="tabs" id="sdTabs" role="tablist" aria-label="史料偵探案件">
+        <button type="button" role="tab" data-c="army" aria-selected="true">鄭軍到底有幾個人？</button>
+        <button type="button" role="tab" data-c="formosa" aria-selected="false">「福爾摩沙」是誰取的？</button>
+        <button type="button" role="tab" data-c="kuo" aria-selected="false">郭懷一為什麼起事？</button>
+      </div>
+      <div class="panel pad sd-wrap" style="margin-top:16px">
+        <div class="sd-claim" id="sdClaim"></div>
+        <div class="sd-legend">
+          <span><i class="sd-t1"></i>當時的人留下的紀錄</span>
+          <span><i class="sd-t2"></i>後來的人研究整理</span>
+          <span><i class="sd-t3"></i>沒寫出處的說法</span>
+        </div>
+        <div class="sd-cards" id="sdCards"></div>
+        <div id="sdVerdict" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 史料實境：程式在 assets/timewalk.js（不修改共用檔） -->
+  <section class="unit" id="timewalk">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#8a5a12">境</div>
+        <h2>史料實境：走進 400 年前的大員港</h2>
+        <p class="sub">下面不是電腦畫的想像圖，而是 400 年前的人<strong>真正畫下來</strong>的地圖和版畫。拖曳、放大，找到發光的點，完成每一站的任務，收集 4 個印章，領取你的探險家證書！</p>
+      </div>
+      <div id="twApp"></div>
+      <noscript><p class="note">這個探險需要開啟 JavaScript。</p></noscript>
+    </div>
+  </section>
 </div>
 
-<div class="chap" id="end">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">複習一下</h2></div></header>
-<section class="unit" id="quiz">
-  <div class="wrap">
-    <div class="unit-head">
-      <div class="badge" style="background:var(--ink)">考</div>
-      <h2>單元小測驗</h2>
-      <p class="sub">每題選一次就會看到解析。<span class="qscore" id="qScore"></span></p>
+<!-- ==================== 第七章 ==================== -->
+<div class="chap" id="ch7">
+  <header class="chap-head">
+    <div class="wrap">
+      <h2 class="chap-t">第七章　地名裡的四百年</h2>
+      <p class="chap-lede">台江內海變成了陸地，一個地方的名字也換了好幾次。每一次換名字，都告訴我們那時候是誰來了、誰說了算。</p>
     </div>
-    <div class="quiz" id="quizBox"></div>
-    <div style="margin-top:16px"><button class="bigbtn alt" id="qReset">重新作答</button></div>
-    <div class="panel pad" style="margin-top:24px"><b style="font-size:18px">做完小測驗，再挑戰一次？</b><p style="margin:6px 0 10px">臺史博常設展「斯土斯民」七個展區的複習遊戲。教室可以玩，校外教學去臺史博時也可以帶著玩。</p><a class="bigbtn" href="https://geo.twranger.com/nmth-quest.html">去玩「臺史博：閉館之後」</a></div>
-  </div>
-</section>
+  </header>
+
+  <section class="unit" id="taijiang">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:var(--rain)">海</div>
+        <h2>400 年前的臺南：台江內海 <span class="page-ref">課本 p.90</span></h2>
+        <p class="sub">荷蘭人在臺南安平一帶登陸時，安平和赤崁之間是一片內海，叫做「台江內海」。左右拖曳分隔線，比較 400 年前和現在。我們學校海佃國小所在的安南區，那時候還在海裡呢！</p>
+      </div>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col">
+          <div class="cmpbox" id="tjBox">
+            <svg id="tjSvg" role="img" aria-label="台江內海 400 年前與現在的對照地圖"></svg>
+            <div class="cmp-handle" id="tjHandle" role="slider" tabindex="0" aria-label="拖曳比較 400 年前與現在" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
+              <span><i class="ic ic-left" aria-hidden="true"></i><i class="ic ic-right" aria-hidden="true"></i></span>
+            </div>
+            <div class="cmp-lab l">約 400 年前（示意）</div>
+            <div class="cmp-lab r">現在</div>
+            <div class="tj-credit" id="tjCredit" hidden>街道地圖：內政部國土測繪中心</div>
+          </div>
+          <div class="u4-map-dock tj-dock">
+            <div class="tj-presets" id="tjPresets" role="group" aria-label="快速切換對比比例">
+              <button type="button" data-f="0.92">看 400 年前</button>
+              <button type="button" data-f="0.50" aria-pressed="true">對半比較</button>
+              <button type="button" data-f="0.08">看現在</button>
+            </div>
+            <label class="dsurge2" id="tjEmapLab" hidden><input type="checkbox" id="tjEmap"> 在「現在」疊上今天的街道地圖</label>
+          </div>
+        </div>
+        <div class="u4-side card">
+          <div class="tj-picks" id="tjPicks" role="group" aria-label="點選地標"></div>
+          <div id="tjCard" aria-live="polite"></div>
+          <p class="note tj-geo-note">地形依每格約 30 公尺的地面高度資料繪製。400 年前是依十七世紀古地圖與歷史研究繪製的示意圖：內海東岸在府城西緣、赤崁、永康洲仔尾一線，西邊是沙洲（加老灣、北線尾、七鯤身）。1823 年一場大風雨後，大片內海浮出成為陸地。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="unit" id="renames">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#6d4db8">換</div>
+        <h2>一個地方，四百年換了幾個名字</h2>
+        <p class="sub">臺南、高雄、基隆，以前都不叫這個名字。點地圖上的城市或上方按鈕，也可以點時間條上的不同時期，看看名字是誰取的、什麼時候換掉的。</p>
+      </div>
+      <div class="tabs" id="rnTabs" role="tablist" aria-label="四個換過名字的地方">
+        <button type="button" role="tab" data-p="anping" aria-selected="true">大員 → 安平</button>
+        <button type="button" role="tab" data-p="tainan" aria-selected="false">赤崁 → 臺南</button>
+        <button type="button" role="tab" data-p="takau" aria-selected="false">打狗 → 高雄</button>
+        <button type="button" role="tab" data-p="kelang" aria-selected="false">雞籠 → 基隆</button>
+      </div>
+      <div class="duo u4-atlas wide-side rn-atlas" style="margin-top:16px">
+        <div class="u4-map-col rn-map-col">
+          <div class="mapbox" id="rnMapBox">
+            <svg id="rnSvg" role="img" aria-label="安平、臺南、高雄、基隆在臺灣的位置地圖"></svg>
+          </div>
+          <div class="u4-map-dock">
+            <div class="rn-strip" id="rnStrip" role="group" aria-label="1600 年到今天的名字時間條"></div>
+            <p class="rn-key" id="rnKey"></p>
+          </div>
+        </div>
+        <div class="u4-side rn-side">
+          <ol class="rn-steps" id="rnSteps" aria-live="polite"></ol>
+          <div class="qbox"><b>想一想</b>一個地方換名字的時候，原本住在那裡的人有沒有被問過？</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="unit" id="names">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#6d4db8">名</div>
+        <h2>地名裡的大航海時代 <span class="page-ref">課本 p.96–98、101、104–107</span></h2>
+        <p class="sub">很多地名都藏著四百年前的故事。選一個主題，點地圖上的地名或右側按鈕，看看它是怎麼來的。</p>
+      </div>
+      <div class="tabs" id="nameTabs" role="tablist" aria-label="地名主題">
+        <button type="button" role="tab" data-n="red" aria-selected="true">「紅毛」真的是荷蘭人嗎？</button>
+        <button type="button" role="tab" data-n="nl" aria-selected="false">荷蘭人留下的</button>
+        <button type="button" role="tab" data-n="es" aria-selected="false">西班牙人留下的</button>
+      </div>
+      <div class="duo u4-atlas" style="margin-top:16px">
+        <div class="u4-map-col">
+          <div class="mapbox" id="nameBox">
+            <svg id="nameSvg" role="img" aria-label="大航海時代留下的臺灣地名地圖"></svg>
+            <div class="mhint">點地名標記看故事 · 滾輪縮放</div>
+          </div>
+        </div>
+        <div class="u4-side card">
+          <div id="nmIntro"></div>
+          <div class="nm-chips" id="nmChips"></div>
+          <div id="nmDetail" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="u4-more">
+        <span>新營、林鳳營、左營、前鎮……鄭氏軍隊紮營的地方，很多變成了今天的地名。去<a href="tuntian.html">「從地名找回鄭氏的兵營」</a>，拿著史料在地圖上找營盤。</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 小測驗 ==================== -->
+<div class="chap" id="end">
+  <header class="chap-head">
+    <div class="wrap">
+      <h2 class="chap-t">複習一下</h2>
+    </div>
+  </header>
+  <section class="unit" id="quiz">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:var(--ink)">考</div>
+        <h2>單元小測驗</h2>
+        <p class="sub">每題選一次就會看到解析。</p>
+      </div>
+      <div class="quiz-bar">
+        <div class="quiz-prog" aria-hidden="true"><i id="qProg"></i></div>
+        <span class="qscore" id="qScore" aria-live="polite"></span>
+      </div>
+      <div class="quiz" id="quizBox"></div>
+      <div style="margin-top:16px"><button type="button" class="bigbtn alt" id="qReset">重新作答</button></div>
+      <div class="panel pad nmth-cta">
+        <div>
+          <h3>做完小測驗，再挑戰一次？</h3>
+          <p style="margin-top:4px;max-width:40em">臺史博常設展「斯土斯民」七個展區的複習遊戲。教室可以玩，校外教學去臺史博時也可以帶著玩。</p>
+        </div>
+        <a class="bigbtn cta" href="https://geo.twranger.com/nmth-quest.html">去玩「臺史博：閉館之後」</a>
+      </div>
+    </div>
+  </section>
 </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>資料來源：康軒版五上社會第四單元課本；內政部地名資訊服務網；各地方政府與地方文史資料；臺灣地形底圖依歐洲太空總署 Copernicus GLO-30 數值地表模型繪製；世界地圖來自 Natural Earth。</p>
+    <p>資料來源：康軒版五上社會第四單元課本；周婉窈《少年臺灣史》（2019）；李文成《一歷百憂解 1：上癮臺灣史》（2023）；吳聰敏（2016）；內政部地名資訊服務網；各地方政府與地方文史資料；臺灣地形底圖依歐洲太空總署 Copernicus GLO-30 數值地表模型繪製；世界地圖來自 Natural Earth。</p>
     <p>航線、範圍與模擬都是教學用的簡化示意。</p>
     <p class="credit">海佃地圖 ｜ Haidian Hidden Library ｜ 2026</p>
   </div>
 </footer>
-<!-- 第四單元的程式：共用的放 u4-*.js；每一章一個檔（ch1.js…ch7.js）。old-*.js 是舊小單元，新的一章上線時刪掉對應的檔和 section。 -->
+
 <script src="assets/unit4/u4-data.js?v=1" defer></script>
-<script src="assets/unit4/u4-common.js?v=1" defer></script>
-<script src="assets/unit4/old-hub.js?v=1" defer></script>
-<script src="assets/unit4/old-taijiang.js?v=1" defer></script>
-<script src="assets/unit4/old-quiz.js?v=1" defer></script>
-<script src="assets/unit4/ch1.js?v=3" defer></script>
-<script src="assets/unit4/ch2.js?v=2" defer></script>
-<script src="assets/unit4/ch3.js?v=1" defer></script>
-<script src="assets/unit4/ch4.js?v=1" defer></script>
-<script src="assets/unit4/ch5.js?v=1" defer></script>
-<script src="assets/unit4/ch5-treaty.js?v=1" defer></script>
-<script src="assets/unit4/ch6.js?v=1" defer></script>
-<script src="assets/unit4/ch7.js?v=1" defer></script>
-<script src="assets/unit4/u4-init.js?v=1" defer></script>
+<script src="assets/unit4/u4-common.js?v=2" defer></script>
+<script src="assets/unit4/ch1.js?v=4" defer></script>
+<script src="assets/unit4/ch2.js?v=3" defer></script>
+<script src="assets/unit4/ch3.js?v=2" defer></script>
+<script src="assets/unit4/ch4.js?v=2" defer></script>
+<script src="assets/unit4/ch5.js?v=2" defer></script>
+<script src="assets/unit4/ch5-treaty.js?v=2" defer></script>
+<script src="assets/unit4/ch6.js?v=2" defer></script>
+<script src="assets/unit4/ch7.js?v=2" defer></script>
+<script src="assets/unit4/old-quiz.js?v=2" defer></script>
+<script src="assets/unit4/u4-init.js?v=2" defer></script>
+</body>
+</html>
