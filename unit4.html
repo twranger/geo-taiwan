@@ -773,6 +773,8 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <link rel="stylesheet" href="assets/site-nav.css?v=1">
 <link rel="stylesheet" href="assets/unit4/u4-shell.css?v=1">
+<link rel="stylesheet" href="assets/unit4/ch3.css?v=1">
+<link rel="stylesheet" href="assets/unit4/ch4.css?v=1">
 <link rel="stylesheet" href="assets/site.css?v=5">
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
 <script src="assets/site-nav.js?v=7" defer></script>
@@ -869,17 +871,37 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 </div>
 
 <div class="chap" id="ch3">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第三章　誰住在臺灣、誰來了？</h2><p class="chap-lede">原住民族的村社一直都在。荷蘭人和鄭氏政權來了以後，島上的人口一下子變了。</p></div></header>
+<header class="chap-head"><div class="wrap"><h2 class="chap-t">第三章　誰住在臺灣、誰來了？</h2><p class="chap-lede">荷蘭人來以前，原住民族的村社早就在這裡，荷蘭人、鄭氏政權來了以後也一直都在。改變的是：誰管港口、誰管村社，還有島上的人口。</p></div></header>
+
+<section class="unit" id="c3-sha">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#00684B">社</div>
+      <h2>村社是自己的家：荷蘭人來了改變什麼？</h2>
+      <p class="sub">原住民族以「社」為單位生活。點下面三個按鈕，比比看荷蘭人來以前、來以後，村社和村社之間的關係有什麼不一樣。</p>
+    </div>
+    <div class="tabs" id="shaTabs" role="tablist" aria-label="比較荷蘭人來以前和以後">
+      <button role="tab" id="shaT0" aria-controls="shaCard" data-s="0" aria-selected="true">荷蘭人來以前</button>
+      <button role="tab" id="shaT1" aria-controls="shaCard" data-s="1" aria-selected="false">荷蘭人來以後</button>
+      <button role="tab" id="shaT2" aria-controls="shaCard" data-s="2" aria-selected="false">村社也有自己的辦法</button>
+    </div>
+    <div class="duo" style="margin-top:14px">
+      <div class="panel pad"><svg id="shaSvg" class="sha-svg" viewBox="0 0 640 450" role="img" aria-label="村社和村社之間的關係圖"></svg></div>
+      <div class="panel pad card" id="shaCard" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
 <section class="unit" id="rulers">
   <div class="wrap">
     <div class="unit-head">
       <div class="badge" style="background:var(--typhoon)">年</div>
-      <h2>拉動時間軸：誰在經營臺灣？ <span class="page-ref">課本 p.90–95</span></h2>
-      <p class="sub">拖曳地圖下方的時間軸，或按「播放」，看看 1620 年到 1690 年之間，外來的人在臺灣南部和北部的港口建立據點的經過。綠色三角形是原住民族的村社，他們從頭到尾都住在這裡。</p>
+      <h2>拉動時間軸：誰占了港口？ <span class="page-ref">課本 p.90–95</span></h2>
+      <p class="sub">拖曳地圖下方的時間軸，或按「播放」，看看 1620 年到 1690 年之間，誰在臺灣南部和北部的港口建立據點。綠色三角形是原住民族的村社，他們從頭到尾都住在這裡。</p>
     </div>
     <div class="duo">
       <div class="panel pad">
-        <div class="mapbox" id="rulBox" style="border:0"><svg id="rulSvg" role="img" aria-label="臺灣經營者變化地圖"></svg></div>
+        <div class="mapbox" id="rulBox" style="border:0"><svg id="rulSvg" role="img" aria-label="1620 到 1690 年臺灣港口由誰占領的地圖"></svg></div>
         <div class="yearbar">
           <button class="bigbtn" id="rulPlay" aria-label="播放"><i class="ic ic-play" aria-hidden="true"></i></button>
           <div class="yb-track">
@@ -895,20 +917,95 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
     <p class="note" style="margin-top:8px">荷蘭人走了 150 年，新港社的人還在用羅馬字寫土地契約。去看<a href="sinkan.html">「用羅馬字寫自己的話：新港文書」</a>，打開一份 1756 年的雙語契約。</p>
   </div>
 </section>
+
+<section class="unit" id="c3-pop">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#8A5A00">人</div>
+      <h2>人口大轉變：誰比較多？</h2>
+      <p class="sub">荷蘭人只有幾百到一千多名士兵，卻要管幾萬人。鄭氏政權來了以後，一下子帶來好幾萬人。先猜猜看，再看歷史學家的估計。</p>
+    </div>
+    <div class="duo">
+      <div class="panel pad" id="popChart" aria-live="polite"></div>
+      <div class="panel pad card" id="popCard"></div>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="c3-kuo">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#5E5E5E">郭</div>
+      <h2>1652 年郭懷一事件：漢人為什麼起來反抗？</h2>
+      <p class="sub">荷蘭人招來很多漢人種甘蔗和稻米。到了 1652 年，大約有五千個漢人拿起鐮刀和竹矛反抗。按「下一步」，一步一步看原因和結果。右邊每一個方塊代表 1,000 個漢人。</p>
+    </div>
+    <div class="duo">
+      <div class="panel pad">
+        <div class="kuo-grid" id="kuoGrid" role="img" aria-label="當時約兩萬名漢人，每一格代表一千人"></div>
+        <div class="kuo-key" id="kuoKey"></div>
+      </div>
+      <div class="panel pad card" id="kuoCard" aria-live="polite"></div>
+    </div>
+    <p class="note" style="margin-top:16px">荷蘭人離開以後，村社的人過得怎樣？漢人越來越多，平埔族群後來去了哪裡？去看<a href="pingpu.html">「平埔族群去哪裡了？」</a>。</p>
+  </div>
+</section>
 </div>
 
 <div class="chap" id="ch4">
-<header class="chap-head"><div class="wrap"><h2 class="chap-t">第四章　貿易怎麼改變臺灣？</h2><p class="chap-lede">鹿皮和蔗糖，讓臺灣變成大貿易網裡的一站，也改變了島上的人怎麼過日子。</p></div></header>
+<header class="chap-head"><div class="wrap"><h2 class="chap-t">第四章　貿易怎麼改變臺灣？</h2><p class="chap-lede">鹿皮和蔗糖，讓臺灣變成大貿易網裡的一站，也改變了島上的人怎麼過日子。先看荷蘭人帳本上的真實數字，再玩兩個遊戲，最後想想平原後來變成什麼樣子。</p></div></header>
+
+<section class="unit" id="c4-data">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#8A5A00">帳</div>
+      <h2>荷蘭人的帳本：鹿皮和蔗糖有多少？</h2>
+      <p class="sub">這一頁的數字都是<b>史料紀錄</b>：荷蘭東印度公司每年記下來的帳，再由歷史學家整理出來。選一種貨，看看它一年一年怎麼變。</p>
+    </div>
+    <div class="tabs" id="tdTabs" role="tablist" aria-label="選一種貨">
+      <button role="tab" id="tdT0" aria-controls="tdCard" data-k="deer" aria-selected="true">鹿皮：每年運出幾張</button>
+      <button role="tab" id="tdT1" aria-controls="tdCard" data-k="sugar" aria-selected="false">蔗糖：每年做出幾擔</button>
+    </div>
+    <div class="duo" style="margin-top:14px">
+      <div class="panel pad">
+        <p class="tag-real"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3z M10 2.5v3h3 M5.5 8.5h5 M5.5 11h5"/></svg>史料紀錄</p>
+        <div id="tdChart" class="td-chart"></div>
+        <details class="td-table"><summary>看數字表</summary><div id="tdTable"></div></details>
+      </div>
+      <div class="panel pad card" id="tdCard" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="trade">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#0072B2">商</div>
+      <h2>遊戲：當一次大員商館的商務員</h2>
+      <p class="sub">1640 年，你是荷蘭東印度公司在大員（今臺南安平）的商務員。中國商人帶來生絲和瓷器，附近的蔗農和部落送來蔗糖和鹿皮。帆船要等季風才能出發，你要決定買什麼、送去哪裡賣，一年後看看公司賺了多少。</p>
+    </div>
+    <div class="duo">
+      <div><div class="mapbox" id="trBox"><svg id="trSvg" data-w="640" data-h="600" role="img" aria-label="大員商館的貿易航線圖"></svg><div class="tr-season" id="trSeason">1640 年 春</div><div class="mhint">滾輪或兩指縮放 · 拖曳移動</div></div></div>
+      <div class="panel pad tr-panel">
+        <p class="tag-game"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.5" cy="6" r="1"/><circle cx="10.5" cy="10" r="1"/><circle cx="8" cy="8" r="1"/></svg>遊戲：價錢是簡化的設定，貨物和航線是真的</p>
+        <div class="tr-bank" aria-live="polite"><span>公司的白銀 <b id="trSilver">100</b> 兩</span><span>倉庫 <b id="trStock">0</b> 箱</span></div>
+        <ol class="tr-steps" id="trSteps" aria-label="進度"><li>春 採購</li><li>夏 去日本</li><li>冬 去巴達維亞</li><li>結算</li></ol>
+        <div id="trCard" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="unit" id="deer">
   <div class="wrap">
     <div class="unit-head">
       <div class="badge" style="background:var(--leaf)">鹿</div>
-      <h2>你是部落的獵人：梅花鹿還在嗎？ <span class="page-ref">課本 p.96、99</span></h2>
+      <h2>遊戲：你是部落的獵人，梅花鹿還在嗎？ <span class="page-ref">課本 p.96、99</span></h2>
       <p class="sub">你是西拉雅部落的獵人首領，族人一直照規矩只在冬天打鹿。1624 年荷蘭商人來了，想用鹽、布和鐵器換鹿皮。每一回合決定這幾年要打多少鹿，看看到了 1680 年，你的子孫還有沒有鹿可以打。</p>
     </div>
     <div class="duo">
       <div class="panel pad">
-        <div class="deerbox"><canvas id="deerCv" width="720" height="420" aria-label="西部平原上梅花鹿的動畫"></canvas>
+        <p class="tag-game"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.5" cy="6" r="1"/><circle cx="10.5" cy="10" r="1"/><circle cx="8" cy="8" r="1"/></svg>遊戲：鹿的數量和規則都是示意</p>
+        <div class="deerbox"><canvas id="deerCv" width="720" height="420" role="img" aria-label="西部平原上梅花鹿、獵人和陷阱的動畫"></canvas>
           <div class="deer-hud"><span id="deerYear">1624 年</span><span id="deerN"></span><span id="deerG"></span></div></div>
         <svg id="deerChart" class="sim-chart" hidden role="img" aria-label="梅花鹿數量的變化"></svg>
         <div class="sim-leg" id="deerLeg" hidden></div>
@@ -920,19 +1017,29 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
     </div>
   </div>
 </section>
-<section class="unit" id="trade">
+
+<section class="unit" id="c4-after">
   <div class="wrap">
     <div class="unit-head">
-      <div class="badge" style="background:#0072B2">商</div>
-      <h2>大員商館的一年：當一次荷蘭商務員</h2>
-      <p class="sub">1640 年，你是荷蘭東印度公司在大員（今臺南安平）的商務員。中國商人帶來生絲和瓷器，附近的蔗農和部落送來蔗糖和鹿皮。帆船要等季風才能出發，你要決定買什麼、送去哪裡賣，一年後看看公司賺了多少。</p>
+      <div class="badge" style="background:#5E5E5E">田</div>
+      <h2>後來呢：鹿場變成了田</h2>
+      <p class="sub">鄭氏政權來了以後，平原上的樣子又變了一次。</p>
     </div>
     <div class="duo">
-      <div><div class="mapbox" id="trBox"><svg id="trSvg" data-w="640" data-h="600" role="img" aria-label="大員商館的貿易航線圖"></svg><div class="tr-season" id="trSeason">1640 年 春</div><div class="mhint">滾輪或兩指縮放 · 拖曳移動</div></div></div>
-      <div class="panel pad tr-panel">
-        <div class="tr-bank" aria-live="polite"><span>公司的白銀 <b id="trSilver">100</b> 兩</span><span>倉庫 <b id="trStock">0</b> 箱</span></div>
-        <ol class="tr-steps" id="trSteps" aria-label="進度"><li>春 採購</li><li>夏 去日本</li><li>冬 去巴達維亞</li><li>結算</li></ol>
-        <div id="trCard" aria-live="polite"></div>
+      <div class="panel pad">
+        <ol class="af-steps" aria-label="平原上的變化">
+          <li><b>荷蘭人來以前</b><span>平原上有很多梅花鹿，原住民族在這裡打獵。</span></li>
+          <li><b>荷蘭時期（1624–1662）</b><span>鹿皮大量賣到日本；公司招漢人來種甘蔗和稻米。蔗糖是拿去賣的貨，稻米是給島上的人吃的。</span></li>
+          <li><b>鄭氏時期（1661–1683）</b><span>一下子來了好幾萬名士兵和家眷，糧食不夠，鄭成功命令軍隊「屯田」：一邊駐守，一邊開墾種田。鄭經的時候開墾得更多，臺灣慢慢變成以農業為主的地方。</span></li>
+        </ol>
+        <p class="src">出處：周婉窈《少年臺灣史》第二篇 2、4</p>
+      </div>
+      <div class="panel pad card">
+        <h3>鄭氏政權也做生意</h3>
+        <p>鄭家本來就是做海上貿易的家族。清國禁止人民出海，反而讓鄭氏政權幾乎獨占海上的生意：把砂糖、鹿皮、稻米、藥材運到日本，換回銅、白銀、武器；也和東南亞、英國東印度公司做生意。</p>
+        <p class="src">出處：周婉窈《少年臺灣史》第二篇 4；李文成《上癮臺灣史》16</p>
+        <div class="qbox"><b>想一想</b>鹿場變成稻田、甘蔗田，對誰比較好？對靠打鹿生活的原住民族，又有什麼影響？</div>
+        <p class="note" style="margin-top:12px">鄭氏的軍隊在哪裡屯田？很多地名到今天還留著。去看<a href="tuntian.html">「從地名找回鄭氏的兵營」</a>。</p>
       </div>
     </div>
   </div>
@@ -1094,15 +1201,14 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/unit4/u4-data.js?v=1" defer></script>
 <script src="assets/unit4/u4-common.js?v=1" defer></script>
 <script src="assets/unit4/old-hub.js?v=1" defer></script>
-<script src="assets/unit4/old-rulers.js?v=1" defer></script>
 <script src="assets/unit4/old-taijiang.js?v=1" defer></script>
 <script src="assets/unit4/old-luermen.js?v=1" defer></script>
 <script src="assets/unit4/old-legend.js?v=1" defer></script>
-<script src="assets/unit4/old-deer.js?v=1" defer></script>
 <script src="assets/unit4/old-names.js?v=1" defer></script>
 <script src="assets/unit4/old-quiz.js?v=1" defer></script>
-<script src="assets/unit4/old-trade.js?v=1" defer></script>
 <script src="assets/unit4/old-sources.js?v=1" defer></script>
 <script src="assets/unit4/old-before.js?v=1" defer></script>
 <script src="assets/unit4/old-powers.js?v=1" defer></script>
+<script src="assets/unit4/ch3.js?v=1" defer></script>
+<script src="assets/unit4/ch4.js?v=1" defer></script>
 <script src="assets/unit4/u4-init.js?v=1" defer></script>

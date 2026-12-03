@@ -77,3 +77,4 @@ await page.route(/d3\.min\.js/, r => r.fulfill({ body: fs.readFileSync('d3.min.j
 ## 共用工具改動紀錄
 
 - 2026-12-03：`railSpy()` 改成照段落列連結找目標（原本只找 `section.unit`）。
+- 2026-12-03（第三、四章）：沒有改共用工具。保留舊的 `section` id `rulers`、`deer`、`trade`（`sinkan.html` 連到 `unit4.html#rulers`）。新增 `#c3-sha`、`#c3-pop`、`#c3-kuo`、`#c4-data`、`#c4-after`。出處那一行用 `p.src`（定義在 `ch3.css`、`ch4.css`，其他章要用可以照抄）。
