@@ -1,14 +1,14 @@
-/* 第四單元第七章：地名裡的四百年
-   7-1 台江內海（#taijiang，升級並整合原 old-taijiang.js）：今昔拉簾＋快速切換鈕＋地標按鈕
-   7-2 一個地方，四百年換了幾個名字（#renames）：臺灣位置地圖＋可點選時期條
-   7-3 地名裡的大航海時代（#names）：地形地圖＋自動避讓＋形狀與色彩編碼
-   史實與出處完全保留自 main。 */
+/* 第四單元第七章：地名裡的四百年（第二版全面重構）
+   7-1 台江內海（#taijiang）：拉簾左右對照＋「時光透視鏡」X 光透視 1624 年＋淤積三階段
+   7-2 一個地方，四百年換了幾個名字（#renames）：1600–2026 年份滑桿與播放，四城地圖名牌同時翻牌
+   7-3 地名裡的大航海時代（#names）：紅毛三類鑑識儀表＋荷蘭引進物產 SVG 圖卡＋西班牙北臺灣登陸航線
+   史實與出處完全保留。 */
 (function () {
   'use strict';
   if (typeof d3 === 'undefined') return;
 
   /* =========================================================
-     7-1 400 年前的臺南：台江內海（#taijiang）
+     7-1 400 年前的臺南：台江內海（#taijiang）— 拉簾＋時光透視鏡
      ========================================================= */
   (function () {
     if (!$('#tjSvg') || typeof RELIEF === 'undefined') return;
@@ -43,12 +43,15 @@
       });
     }
 
-    const cp = svg.append('defs').append('clipPath').attr('id', 'tjc').append('rect').attr('height', H).attr('width', W / 2);
-    const og = svg.append('g').attr('clip-path', 'url(#tjc)');
+    const defs = svg.append('defs');
+    const cpRect = defs.append('clipPath').attr('id', 'tjcRect').append('rect').attr('height', H).attr('width', W * 0.64);
+    const lensR = Math.min(W, H) * 0.21;
+    const cpLens = defs.append('clipPath').attr('id', 'tjcLens').append('circle').attr('cx', W * 0.55).attr('cy', H * 0.45).attr('r', lensR);
+
+    const og = svg.append('g').attr('clip-path', 'url(#tjcRect)');
     og.append('rect').attr('width', W).attr('height', H).attr('fill', '#9ccbdd');
     og.append('image').attr('href', Ro.src).attr('width', W).attr('height', H).attr('preserveAspectRatio', 'none');
 
-    /* 十七世紀沙洲名稱（僅在 400 年前那一側顯示） */
     [['加老灣', 120.092, 23.112], ['北線尾', 120.134, 23.031], ['一鯤身（大員）', 120.153, 22.996],
       ['二鯤身', 120.158, 22.988], ['三鯤身', 120.1615, 22.976], ['四鯤身', 120.165, 22.9645],
       ['五鯤身', 120.168, 22.953], ['六鯤身', 120.171, 22.942], ['七鯤身', 120.1745, 22.928]].forEach(([t, lo, la]) => {
@@ -63,6 +66,11 @@
     og.append('g').attr('class', 'tjl').attr('transform', `translate(${P(120.085, 22.945)})`)
       .append('text').attr('class', 'tjsand sea out').attr('text-anchor', 'middle').text('臺灣海峽');
 
+    /* 時光透視鏡外框 */
+    const lensRingG = svg.append('g').style('display', 'none').attr('pointer-events', 'none');
+    const lRing1 = lensRingG.append('circle').attr('class', 'tj-lens-ring').attr('r', lensR);
+    const lRing2 = lensRingG.append('circle').attr('class', 'tj-lens-ring-in').attr('r', lensR - 5);
+
     const PL = [
       ['熱蘭遮城', 120.1603, 23.0016, 't', '#E69F00', '今天的安平古堡。1624 年荷蘭人在這裡登陸，蓋了城堡。當時這裡是七鯤身最北邊的沙洲「一鯤身」，又叫「大員」，熱蘭遮城就面對著台江內海。'],
       ['普羅民遮城', 120.2025, 22.9975, 'r', '#E69F00', '今天的赤崁樓。1653 年荷蘭人在台江內海的東岸興建。當時城堡就在海邊！'],
@@ -70,6 +78,36 @@
       ['海佃國小', 120.2004, 23.0277, 't', '#c93b22', '我們學校所在的安南區，400 年前還是一片內海。後來河流帶來的泥沙慢慢堆積，1823 年一場大風雨後，大片內海浮出成為陸地，才有今天的安南區。'],
       ['臺南孔廟', 120.2045, 22.9905, 'b', '#6d4db8', '鄭經和陳永華興建，是臺灣最早的孔子廟。']
     ];
+
+    $('#tjStages').innerHTML = `
+      <div><b>1624 年</b>大員是沙洲島，安平到赤崁之間是一大片可停大船的內海。</div>
+      <div><b>1823 年</b>曾文溪大水帶來大量泥沙，一場大風雨後大片內海浮出成陸地。</div>
+      <div><b>今天</b>安平與本島連成一片，昔日內海變成安南區與海佃國小所在。</div>`;
+
+    let mode = 'curtain', f = 0.64, lensPt = P(120.2004, 23.0277);
+    const box = $('#tjBox'), hd = $('#tjHandle');
+
+    function updateLens(px, py) {
+      lensPt = [clamp(px, 0, W), clamp(py, 0, H)];
+      cpLens.attr('cx', lensPt[0]).attr('cy', lensPt[1]);
+      lRing1.attr('cx', lensPt[0]).attr('cy', lensPt[1]);
+      lRing2.attr('cx', lensPt[0]).attr('cy', lensPt[1]);
+    }
+
+    function setMode(m) {
+      mode = m;
+      $$('#tjModeBar [data-m]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === m)));
+      const isLens = m === 'lens';
+      box.classList.toggle('lens-mode', isLens);
+      hd.hidden = isLens;
+      lensRingG.style('display', isLens ? null : 'none');
+      og.attr('clip-path', isLens ? 'url(#tjcLens)' : 'url(#tjcRect)');
+      $('#tjPresets').style.display = isLens ? 'none' : '';
+      $('#tjLabL').textContent = isLens ? '移動游標／手指透視 400 年前' : '約 400 年前（示意）';
+      $('#tjLabR').textContent = isLens ? '底圖：現在' : '現在';
+      if (isLens) updateLens(lensPt[0], lensPt[1]);
+    }
+    $('#tjModeBar').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
 
     $('#tjPicks').innerHTML = PL.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="false">${p[0]}</button>`).join('');
     $('#tjPicks').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) card(+b.dataset.i); });
@@ -79,6 +117,7 @@
       $('#tjCard').innerHTML = `<h3>${p[0]}</h3><p>${p[5]}</p><div class="qbox"><b>想一想</b>如果現在的安南區在 400 年前是海，那時候的人要怎麼從安平到赤崁？</div>`;
       svg.selectAll('.tjm').classed('sel', (_, k) => k === i);
       $$('#tjPicks button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      if (mode === 'lens') updateLens(...P(p[1], p[2]));
     };
 
     PL.forEach((p, i) => {
@@ -111,39 +150,46 @@
     new ResizeObserver(fit).observe($('#tjSvg'));
     fit();
 
-    const box = $('#tjBox'), hd = $('#tjHandle');
-    let f = 0.64;
-    const set = v => {
+    const setCurtain = v => {
       f = clamp(v, 0.02, 0.98);
-      cp.attr('width', W * f);
+      cpRect.attr('width', W * f);
       hd.style.left = (f * 100) + '%';
       hd.setAttribute('aria-valuenow', Math.round(f * 100));
       $$('#tjPresets button').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.f - f) < 0.08)));
     };
+
     let on = false;
+    const handlePointer = e => {
+      const r = box.getBoundingClientRect();
+      if (mode === 'lens') {
+        updateLens((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
+      } else {
+        setCurtain((e.clientX - r.left) / r.width);
+      }
+    };
     box.addEventListener('pointerdown', e => {
       if (e.target.closest('.tjm')) return;
       on = true;
       box.setPointerCapture(e.pointerId);
-      const r = box.getBoundingClientRect();
-      set((e.clientX - r.left) / r.width);
+      handlePointer(e);
     });
-    box.addEventListener('pointermove', e => { if (!on) return; const r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width); });
+    box.addEventListener('pointermove', e => {
+      if (mode === 'lens' && e.pointerType === 'mouse') { handlePointer(e); return; }
+      if (on) handlePointer(e);
+    });
     box.addEventListener('pointerup', () => { on = false; });
     box.addEventListener('pointercancel', () => { on = false; });
     hd.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft') { set(f - 0.05); e.preventDefault(); }
-      if (e.key === 'ArrowRight') { set(f + 0.05); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { setCurtain(f - 0.05); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { setCurtain(f + 0.05); e.preventDefault(); }
     });
-    $('#tjPresets').addEventListener('click', e => {
-      const b = e.target.closest('[data-f]');
-      if (b) set(+b.dataset.f);
-    });
-    set(0.64);
+    $('#tjPresets').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setCurtain(+b.dataset.f); });
+    setCurtain(0.64);
+    setMode('curtain');
   })();
 
   /* =========================================================
-     7-2 一個地方，四百年換了幾個名字（#renames）
+     7-2 一個地方，四百年換了幾個名字（#renames）— 四城地圖名牌即時翻牌
      ========================================================= */
   (function () {
     if (!$('#rnTabs') || !$('#rnSvg')) return;
@@ -157,6 +203,7 @@
       anping: {
         n: '大員 → 安平', pos: [120.1603, 23.0016], side: 'l',
         seg: [[1600, 1624, '大員', 'na', 0], [1624, 1662, '大員・熱蘭遮城', 'nl', 1], [1662, 2026, '安平', 'zh', 2]],
+        nameAt: y => y < 1624 ? ['大員', 'na'] : y < 1662 ? ['熱蘭遮城', 'nl'] : ['安平鎮／安平', 'zh'],
         steps: [
           { y: '1624 年以前', w: '大員', who: 'na', x: '西拉雅人住在這一帶，這裡的名字唸起來像 Tayouan，漢人寫成「大員」。', src: S4 },
           { y: '1624 年', w: '大員、熱蘭遮城', who: 'nl', x: '荷蘭人在這裡蓋了熱蘭遮城，城外規劃了「大員市鎮」。他們照當地的發音，把這裡寫成 Taiouan。', src: S2 },
@@ -167,6 +214,7 @@
       tainan: {
         n: '赤崁 → 臺南', pos: [120.205, 22.996], side: 'r',
         seg: [[1600, 1653, '赤崁', 'na', 0], [1653, 1661, '普羅民遮城', 'nl', 1], [1661, 1684, '東都・東寧', 'zh', 2], [1684, 1887, '臺灣府', 'qg', 4], [1887, 2026, '臺南', 'qg', 5]],
+        nameAt: y => y < 1653 ? ['赤崁', 'na'] : y < 1661 ? ['普羅民遮城', 'nl'] : y < 1684 ? ['東都・東寧', 'zh'] : y < 1887 ? ['臺灣府（府城）', 'qg'] : ['臺南', 'qg'],
         steps: [
           { y: '1653 年以前', w: '赤崁', who: 'na', x: '大員對岸的赤崁，原本是西拉雅人的地方。荷蘭人招漢人來種田以後，這裡變成熱鬧的街市。', src: S2 },
           { y: '1653 年', w: '普羅民遮城', who: 'nl', x: '郭懷一事件後，荷蘭人在赤崁街北邊蓋了普羅民遮城，用來看管漢人，也是地方官辦公的地方。今天赤崁樓的位置就在這裡。', src: '周婉窈《少年臺灣史》第二篇 2、4' },
@@ -179,14 +227,16 @@
       takau: {
         n: '打狗 → 高雄', pos: [120.28, 22.62], side: 'r',
         seg: [[1600, 1920, '打狗', 'na', 0], [1920, 2026, '高雄', 'jp', 1]],
+        nameAt: y => y < 1920 ? ['打狗', 'na'] : ['高雄', 'jp'],
         steps: [
           { y: '很早以前', w: '打狗', who: 'na', x: '「打狗」和狗沒有關係。這是當地馬卡道族的地名，漢人照閩南語的聲音寫成「打狗」。', src: NP },
           { y: '1920 年', w: '高雄', who: 'jp', x: '日本統治時，臺灣總督府重新劃分行政區，把打狗改成「高雄」。「高雄」用日語唸是 Takao，和打狗的聲音很像；日本京都也有一座有名的高雄山。總督府沒有公開說為什麼選這兩個字。', src: NP }
         ]
       },
       kelang: {
-        n: '雞籠 → 基隆', pos: [121.742, 25.13], side: 'r',
-        seg: [[1600, 1875, '雞籠', 'un', 0], [1875, 2026, '基隆', 'qg', 3]],
+        n: '雞籠 → 基隆', pos: [121.742, 25.13], side: 'l',
+        seg: [[1600, 1626, '雞籠', 'un', 0], [1626, 1642, '至聖三位一體', 'es', 1], [1642, 1875, '雞籠', 'nl', 2], [1875, 2026, '基隆', 'qg', 3]],
+        nameAt: y => y < 1626 ? ['雞籠', 'un'] : y < 1642 ? ['至聖三位一體', 'es'] : y < 1875 ? ['雞籠', 'nl'] : ['基隆', 'qg'],
         steps: [
           { y: '很早以前', w: '雞籠', who: 'un', x: '「雞籠」怎麼來的，有好幾種說法：有人說附近的山長得像雞籠，也有人說是漢人照著原住民族「凱達格蘭」的聲音寫的。', src: KL },
           { y: '1626 年', w: '至聖三位一體', who: 'es', x: '西班牙人來到這裡，把港口取名「至聖三位一體」（Santísima Trinidad），在和平島蓋了聖薩爾瓦多城。這個名字沒有留下來。', src: KL },
@@ -198,42 +248,71 @@
 
     const rm = reliefMap('#rnSvg', { crop: [119.3, 122.15, 21.85, 25.4], maxZoom: 6, noScale: true });
     zoomButtons($('#rnMapBox'), rm);
-    const cityMks = {};
+
+    /* 在地圖上替四座城市建立「即時翻牌名牌」 */
+    const pills = {};
     Object.entries(PL).forEach(([k, p]) => {
-      cityMks[k] = marker(rm, p.pos[0], p.pos[1], {
-        label: p.n, color: '#6d4db8', r: 8, side: p.side, onClick: () => { cur = k; hlIdx = 0; draw(); }
-      });
+      const g = rm.pin(p.pos[0], p.pos[1]).attr('class', 'zs mk').attr('tabindex', 0).attr('role', 'button').attr('aria-label', p.n);
+      g.append('circle').attr('class', 'mk-hit').attr('r', 22);
+      const dot = g.append('circle').attr('class', 'mk-shape dot').attr('r', 7.5);
+      const leftSide = p.side === 'l';
+      const dy = k === 'anping' ? -18 : k === 'tainan' ? 16 : 0;
+      const pg = g.append('g').attr('transform', `translate(${leftSide ? -14 : 14},${dy})`);
+      const rect = pg.append('rect').attr('class', 'rn-pill-bg').attr('y', -13).attr('height', 26).attr('rx', 13);
+      const txt = pg.append('text').attr('class', 'rn-pill-txt').attr('y', 5).attr('text-anchor', leftSide ? 'end' : 'start');
+      g.on('click', () => { cur = k; draw(); });
+      g.on('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cur = k; draw(); } });
+      pills[k] = { g, dot, rect, txt, leftSide };
     });
 
-    let cur = 'anping', hlIdx = 0;
+    let cur = 'anping', curYear = 1626, playT = null;
+    const playBtn = $('#rnPlay');
+    function stopPlay() { if (playT) { clearInterval(playT); playT = null; } playBtn.innerHTML = U4_IC.play; }
+
     function draw() {
       const P = PL[cur];
+      $('#rnYearLbl').textContent = curYear + ' 年';
+      $('#rnYear').value = curYear;
       $$('#rnTabs [data-p]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === cur)));
-      Object.entries(cityMks).forEach(([k, m]) => {
-        m.classed('sel', k === cur);
-        m.select('.dot').attr('fill', k === cur ? '#c93b22' : '#6d4db8');
+
+      /* 更新地圖上四座城市的即時名稱與顏色 */
+      Object.entries(PL).forEach(([k, city]) => {
+        const [nm, whoKey] = city.nameAt(curYear);
+        const p = pills[k];
+        p.dot.attr('fill', WHO[whoKey][1]);
+        p.txt.text(nm);
+        const w = nm.length * 13 + 22;
+        p.rect.attr('width', w).attr('x', p.leftSide ? -w - 4 : -4).classed('sel', k === cur);
+        p.txt.attr('x', p.leftSide ? -14 : 8);
       });
 
       const X = y => (y - Y0) / (Y1 - Y0) * 100;
+      let hlIdx = 0;
+      P.seg.forEach(([a, b, , , si]) => { if (curYear >= a && curYear <= b) hlIdx = si; });
+
       $('#rnStrip').innerHTML = `<div class="rn-bar">${P.seg.map(([a, b, n, w, si]) =>
-        `<button type="button" class="rn-seg${si === hlIdx ? ' hl' : ''}" data-si="${si}" style="left:${X(a).toFixed(2)}%;width:${(X(b) - X(a)).toFixed(2)}%;--c:${WHO[w][1]}" title="${a}–${b}：${n}">${(X(b) - X(a)) >= 8 ? `<b>${n}</b>` : ''}</button>`).join('')}</div>
+        `<button type="button" class="rn-seg${si === hlIdx ? ' hl' : ''}" data-y="${a}" style="left:${X(a).toFixed(2)}%;width:${(X(b) - X(a)).toFixed(2)}%;--c:${WHO[w][1]}" title="${a}–${b}：${n}">${(X(b) - X(a)) >= 7 ? `<b>${n}</b>` : ''}</button>`).join('')}
+        <span class="rn-needle" style="left:${X(curYear).toFixed(2)}%"></span></div>
         <div class="rn-axis" aria-hidden="true">${[1600, 1700, 1800, 1900, 2000].map(y => `<span style="left:${X(y).toFixed(2)}%">${y}</span>`).join('')}</div>`;
       const used = [...new Set(P.steps.map(s => s.who))];
-      $('#rnKey').innerHTML = used.map(w => `<span><i style="background:${WHO[w][1]}"></i>${WHO[w][0]}取的名字</span>`).join('');
+      $('#rnKey').innerHTML = used.map(w => `<span><i style="background:${WHO[w][1]}"></i>${WHO[w][0]}</span>`).join('');
       $('#rnSteps').innerHTML = P.steps.map((s, idx) => `<li class="${idx === hlIdx ? 'hl' : ''}"><span class="rn-y">${s.y}</span><div><h3>${s.w}<span class="rn-who" style="--c:${WHO[s.who][1]}">${WHO[s.who][0]}</span></h3><p>${s.x}</p><p class="src">出處：${s.src}</p></div></li>`).join('');
     }
 
-    $('#rnStrip').addEventListener('click', e => {
-      const b = e.target.closest('[data-si]');
-      if (!b) return;
-      hlIdx = +b.dataset.si;
-      draw();
-    });
-    $('#rnTabs').addEventListener('click', e => {
-      const b = e.target.closest('[data-p]');
-      if (!b) return;
-      cur = b.dataset.p; hlIdx = 0; draw();
-    });
+    $('#rnYear').addEventListener('input', e => { stopPlay(); curYear = +e.target.value; draw(); });
+    $('#rnStrip').addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (b) { stopPlay(); curYear = +b.dataset.y; draw(); } });
+    $('#rnTabs').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { cur = b.dataset.p; draw(); } });
+    playBtn.onclick = () => {
+      if (playT) { stopPlay(); return; }
+      if (curYear >= 2020) curYear = 1600;
+      playBtn.innerHTML = U4_IC.pause;
+      playT = setInterval(() => {
+        curYear = Math.min(2026, curYear + (curYear < 1700 ? 4 : 12));
+        draw();
+        if (curYear >= 2026) stopPlay();
+      }, U4_RM() ? 450 : 220);
+    };
+    playBtn.innerHTML = U4_IC.play;
     draw();
   })();
 
@@ -248,6 +327,10 @@
       crop: [119.3, 122.1, 21.85, 25.4], maxZoom: 12,
       onZoom: () => { cancelAnimationFrame(declT); declT = requestAnimationFrame(declutter); }
     });
+    const routeG = nm.g.append('g');
+    const fxG = nm.g.append('g');
+    addArrowMarker(nm.svg.select('defs'), 'nm-es-ar', ES, 5.5);
+
     function declutter() {
       const idx = sel == null || !ms[sel] ? -1 : ms.slice(0, sel + 1).filter(Boolean).length - 1;
       declutterLabels(nm.svg.node(), ms.filter(Boolean), idx);
@@ -257,7 +340,7 @@
     const NM = {
       red: {
         col: '#a33862', fly: null, quiz: true,
-        intro: `<h3>「紅毛」真的是荷蘭人嗎？</h3><p>歐洲人的頭髮大多是紅褐色或金色，以前的漢人就叫他們「紅毛」。可是，名字裡有「紅毛」，就一定和荷蘭人有關嗎？每個地方先猜猜看：</p><p class="nm-key"><span class="v doc">有紀錄證明</span><span class="v leg">只是相傳</span><span class="v no">其實沒關係</span></p>`,
+        intro: `<h3>「紅毛」真的是荷蘭人嗎？</h3><p>歐洲人的頭髮大多是紅褐色或金色，以前的漢人就叫他們「紅毛」。可是，名字裡有「紅毛」，就一定和荷蘭人有關嗎？在地圖上逐一鑑定：</p>`,
         pts: [
           ['紅毛城', 121.433, 25.175, 'l', '新北市淡水區', '西班牙人 1628 年在這裡蓋了聖多明哥城。荷蘭人趕走西班牙人以後，1644 年重建，取名聖安東尼奧城，漢人就叫它紅毛城。1867 年起英國人租用這裡，旁邊的紅磚建築是英國人蓋的。', 'doc'],
           ['赤崁樓（紅毛樓）', 120.2025, 22.9975, 'r', '臺南市中西區', '赤崁樓的原址是荷蘭人 1653 年蓋的普羅民遮城，以前的人也叫它「紅毛樓」。現在還留著普羅民遮城的部分磚牆。', 'doc'],
@@ -272,7 +355,7 @@
       },
       nl: {
         col: NL, fly: null,
-        intro: `<h3>荷蘭人留下的</h3><p>荷蘭人在臺灣南部經營了 38 年，引進了動植物，也留下了城堡、文字和地名。</p><div class="bring"><div><b>黃牛</b><span>漢人用牛耕田、做粗重的工作。</span></div><div><b>豌豆（荷蘭豆）</b><span>荷蘭人引進，所以叫荷蘭豆。</span></div><div><b>蓮霧、芒果</b><span>也是荷蘭人引進的。</span></div><div><b>羅馬字</b><span>用羅馬字母拼寫原住民語言。</span></div></div>`,
+        intro: `<h3>荷蘭人留下的</h3><p>荷蘭人在臺灣南部經營了 38 年，引進了動植物，也留下了城堡、文字和地名。點地圖上的據點看詳細故事。</p>`,
         pts: [
           ['熱蘭遮城（安平古堡）', 120.1603, 23.0016, 'l', '臺南市安平區', '1624 年荷蘭人登陸後蓋的第一座城叫奧倫尼亞城，1627 年改名熱蘭遮城。1662 年鄭成功改稱安平鎮，現在叫安平古堡，城裡還留著荷蘭時代的磚牆。'],
           ['普羅民遮城（赤崁樓）', 120.2025, 22.9975, 'r', '臺南市中西區', '郭懷一事件後，荷蘭人在 1653 年蓋了普羅民遮城。荷蘭人招募漢人在赤崁一帶種稻米和甘蔗，還引進黃牛來耕田。'],
@@ -282,8 +365,8 @@
         ]
       },
       es: {
-        col: ES, fly: [121.62, 25.1, 4],
-        intro: `<h3>西班牙人留下的</h3><p>西班牙人 1626 年到 1642 年在臺灣北部，蓋城堡、做生意，也蓋教堂傳播天主教。他們用西班牙語取的名字，有些一直留到今天。</p>`,
+        col: ES, fly: [121.65, 25.1, 4.2],
+        intro: `<h3>西班牙人留下的</h3><p>西班牙人 1626 年到 1642 年在臺灣北部，沿著東北角三貂角、雞籠港到淡水蓋城堡、做生意、傳播天主教，留下了發音轉換過來的地名。</p>`,
         pts: [
           ['三貂角', 121.95, 25.01, 'b', '新北市貢寮區', '1626 年 5 月，西班牙艦隊第一次登陸臺灣就在這附近，取名「Santiago」（聖地牙哥）。漢人照著發音寫，就變成「三貂角」。'],
           ['雞籠港（基隆）', 121.742, 25.13, 'l', '基隆市', '西班牙人把雞籠港取名為「至聖三位一體」（Santísima Trinidad）。港灣又深又安全，他們就在這裡建立據點。'],
@@ -295,32 +378,71 @@
     };
     const VL = { doc: '有紀錄證明', leg: '只是相傳', no: '其實沒關係' };
 
-    function score() {
-      const T = NM[tab], k = T.pts.map((_, i) => ans[tab + i]).filter(Boolean);
-      return k.length ? `猜對 ${k.filter(x => x.ok).length} / ${T.pts.length}` : '';
+    function renderDock() {
+      const dock = $('#nmDock');
+      if (tab === 'red') {
+        const donePts = NM.red.pts.map((p, i) => ans['red' + i] ? p[6] : null).filter(Boolean);
+        const cnt = k => donePts.filter(x => x === k).length;
+        dock.innerHTML = `<div class="nm-tally">
+          <b>紅毛鑑識統計（已鑑定 ${donePts.length} / ${NM.red.pts.length}）：</b>
+          <div class="nm-tally-pills">
+            <span class="v doc">有紀錄 ${cnt('doc')}</span>
+            <span class="v leg">只是相傳 ${cnt('leg')}</span>
+            <span class="v no">沒關係 ${cnt('no')}</span>
+          </div>
+        </div>`;
+      } else if (tab === 'nl') {
+        dock.innerHTML = `<div class="bring">
+          <div><b><svg viewBox="0 0 20 20"><path d="M4 13c0-3 2-5 6-5s6 2 6 5M5 8c-1-2-2-3-2-4M15 8c1-2 2-3 2-4"/></svg>黃牛</b><span>漢人用牛耕田、做粗重工作。</span></div>
+          <div><b><svg viewBox="0 0 20 20"><path d="M4 13c4 2 9 0 12-6-5-1-10 1-12 6z"/><circle cx="9" cy="11" r="1.2"/><circle cx="12.5" cy="9" r="1.2"/></svg>荷蘭豆</b><span>荷蘭人引進的豌豆。</span></div>
+          <div><b><svg viewBox="0 0 20 20"><path d="M10 4c3 0 5 3 4 7-1 3-3 5-4 5s-3-2-4-5c-1-4 1-7 4-7z"/><path d="M10 4V2"/></svg>蓮霧、芒果</b><span>也是荷蘭人引進。</span></div>
+          <div><b><svg viewBox="0 0 20 20"><path d="M5 15L9 5l4 10M6.5 11.5h5M14 15v-6"/></svg>羅馬字</b><span>拼寫西拉雅語簽契約。</span></div>
+        </div>`;
+      } else {
+        dock.innerHTML = `<p class="note">橘紅虛線顯示 1626–1628 年西班牙船隊自<b>三貂角</b>北上登陸<b>雞籠</b>、再西進<b>淡水</b>的北海岸據點連線。</p>`;
+      }
     }
+
     function chips() {
       const T = NM[tab];
+      const done = T.pts.map((_, i) => ans[tab + i]).filter(Boolean);
+      const sc = done.length ? `猜對 ${done.filter(x => x.ok).length} / ${T.pts.length}` : '';
       $('#nmChips').innerHTML = T.pts.map((p, i) => {
         const a = ans[tab + i];
         return `<button type="button" data-i="${i}" class="${i === sel ? 'on ' : ''}${a ? (a.ok ? 'ok' : 'bad') : ''}">${p[0]}</button>`;
-      }).join('') + (T.quiz ? `<span class="nm-score">${score()}</span>` : '');
+      }).join('') + (T.quiz ? `<span class="nm-score">${sc}</span>` : '');
     }
+
     function draw() {
       ms.forEach(m => m && m.remove());
+      routeG.selectAll('*').remove();
       const T = NM[tab];
       sel = null;
-      ms = T.pts.map((p, i) => p[1] == null ? null : marker(nm, p[1], p[2], {
-        label: p[0], color: T.col, r: 7.5, side: p[3], onClick: () => pick(i, false)
-      }));
+
+      if (tab === 'es') {
+        const p1 = nm.P(121.95, 25.01), p2 = nm.P(121.75, 25.15), p3 = nm.P(121.433, 25.175);
+        animateRoute(routeG, pxCurve(p1, p2, -0.22), { color: ES, markerEnd: 'nm-es-ar', duration: 700, ship: true });
+        animateRoute(routeG, pxCurve(p2, p3, -0.25), { color: ES, markerEnd: 'nm-es-ar', duration: 750, delay: 450, ship: true });
+      }
+
+      ms = T.pts.map((p, i) => {
+        if (p[1] == null) return null;
+        const a = ans[tab + i];
+        const col = a ? { doc: '#0072B2', leg: '#E69F00', no: '#5E5E5E' }[p[6]] : T.col;
+        const shape = a ? { doc: 'square', leg: 'diamond', no: 'circle' }[p[6]] : (tab === 'nl' || tab === 'es' ? 'fort' : 'circle');
+        return marker(nm, p[1], p[2], { label: p[0], color: col, shape, r: 7.5, side: p[3], onClick: () => pick(i, false) });
+      });
+
       $('#nmIntro').innerHTML = T.intro;
+      renderDock();
       chips();
-      $('#nmDetail').innerHTML = '<p class="note">點地圖上的地名，或上面的按鈕開始看故事。</p>';
+      $('#nmDetail').innerHTML = '<p class="note">點地圖上的標記或上方按鈕開始探索。</p>';
       $$('#nameTabs [data-n]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.n === tab)));
       if (T.fly) nm.flyTo(...T.fly);
       else nm.home();
       setTimeout(declutter, 680);
     }
+
     function pick(i, fly) {
       sel = i;
       const T = NM[tab], p = T.pts[i];
@@ -340,7 +462,7 @@
       if (T.quiz && T.pts.every((_, k) => ans[tab + k])) {
         $('#nmDetail').innerHTML += '<div class="qbox"><b>想一想</b>用「紅毛」命名的東西，一定和荷蘭人有關嗎？為什麼「相傳」的說法也要查證？</div>';
       }
-      if (fly && p[1] != null) nm.flyTo(p[1], p[2], Math.max(nm.k(), tab === 'es' ? 6 : 4.5));
+      if (fly && p[1] != null) nm.flyTo(p[1], p[2], Math.max(nm.k(), tab === 'es' ? 5.5 : 4.2));
       setTimeout(declutter, fly ? 680 : 0);
     }
 
@@ -351,8 +473,19 @@
       ans[tab + sel] = { v: b.dataset.v, ok: b.dataset.v === p[6] };
       if (ms[sel]) {
         const col = { doc: '#0072B2', leg: '#E69F00', no: '#5E5E5E' }[p[6]];
-        ms[sel].select('.dot').attr('fill', col);
+        const dot = ms[sel].select('.dot');
+        if (p[6] === 'leg') {
+          dot.remove();
+          ms[sel].insert('path', 'text').attr('class', 'mk-shape dot').attr('d', 'M0,-9 L9,0 L0,9 L-9,0 Z').attr('fill', col);
+        } else if (p[6] === 'doc') {
+          dot.remove();
+          ms[sel].insert('rect', 'text').attr('class', 'mk-shape dot').attr('x', -7).attr('y', -7).attr('width', 14).attr('height', 14).attr('rx', 2.5).attr('fill', col);
+        } else {
+          dot.attr('fill', col);
+        }
+        mapRipple(fxG, ...nm.P(p[1], p[2]), col, 28);
       }
+      renderDock();
       pick(sel, false);
     });
     $('#nmChips').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i, true); });

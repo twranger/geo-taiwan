@@ -26,7 +26,18 @@ const U4_IC = {
   next: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l5 5-5 5"/></svg>',
   check: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>',
   cross: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>',
-  refresh: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 9a5.5 5.5 0 1 1-1.6-3.9L14.5 6.5M14.5 3.2v3.3h-3.3"/></svg>'
+  refresh: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 9a5.5 5.5 0 1 1-1.6-3.9L14.5 6.5M14.5 3.2v3.3h-3.3"/></svg>',
+  lens: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="M12 12l3.5 3.5"/></svg>',
+  curtain: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5v13M5.5 6L2.5 9l3 3M12.5 6l3 3-3 3"/></svg>',
+  fort: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V8l3-2.5L9 8l2-2.5L14 8l3-2.5V17z"/><path d="M8 17v-4h4v4"/></svg>',
+  ship: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13h15l-2.5 4h-10z"/><path d="M10 13V3.5l5.5 6H10"/></svg>',
+  sound: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3l4-3.5v11L6 11H3zM13 6.5a3.5 3.5 0 0 1 0 5"/></svg>',
+  wave: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 7c2-2 4-2 6 0s4 2 6 0M2 11.5c2-2 4-2 6 0s4 2 6 0"/></svg>',
+  tag: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3.5h5.5l6.5 6.5-5.5 5.5z"/><circle cx="6.2" cy="6.2" r="1"/></svg>',
+  timer: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="10" r="5.5"/><path d="M9 7.2V10l2 1.4M7 2.5h4"/></svg>',
+  rotL: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9a4.8 4.8 0 1 0 1.4-3.4L4 7.5M4 4v3.5h3.5"/></svg>',
+  rotR: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9a4.8 4.8 0 1 1-1.4-3.4L14 7.5M14 4v3.5h-3.5"/></svg>',
+  pin: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 16s5-4.6 5-8.8a5 5 0 1 0-10 0C4 11.4 9 16 9 16z"/><circle cx="9" cy="7.2" r="1.7"/></svg>'
 };
 
 let _u4DefSeq = 0;
@@ -439,12 +450,26 @@ function animateRoute(layer, pathD, opts = {}) {
   return { g, path: p, length: L };
 }
 
-/* 兩點間優雅弧線（二次貝茲曲線） */
+/* 兩點間優雅弧線（支援地理座標或像素座標） */
 function geoCurve(proj, a, b, bend = 0.16) {
   const p = proj(a), q = proj(b);
   const mx = (p[0] + q[0]) / 2 + (q[1] - p[1]) * bend;
   const my = (p[1] + q[1]) / 2 - (q[0] - p[0]) * bend;
   return `M${p[0]},${p[1]} Q${mx},${my} ${q[0]},${q[1]}`;
+}
+function pxCurve(p, q, bend = 0.16) {
+  const mx = (p[0] + q[0]) / 2 + (q[1] - p[1]) * bend;
+  const my = (p[1] + q[1]) / 2 - (q[0] - p[0]) * bend;
+  return `M${p[0]},${p[1]} Q${mx},${my} ${q[0]},${q[1]}`;
+}
+/* 一次性擴散波紋（事件發生時即時提示，播完即移除，閒置零耗能） */
+function mapRipple(layer, x, y, color = '#D55E00', maxR = 30) {
+  if (U4_RM()) return;
+  layer.append('circle').attr('cx', x).attr('cy', y).attr('r', 4)
+    .attr('fill', 'none').attr('stroke', color).attr('stroke-width', 3).attr('opacity', 0.9)
+    .attr('pointer-events', 'none')
+    .transition().duration(700).ease(d3.easeCubicOut)
+    .attr('r', maxR).attr('opacity', 0).remove();
 }
 
 /* 自動避讓重疊標籤 */

@@ -682,6 +682,9 @@ footer p + p { margin-top: 8px; }
 .pz-on #deerCv { max-height: 360px; width: 100%; height: auto; }
 .pz-on #tjBox { max-height: 460px; }
 .pz-on #tjSvg { max-height: 460px; }
+.pz-on .tw2-stage { height: 480px; min-height: 0; }
+.pz-on .af-stage svg { max-height: 340px; }
+.pz-on .pop-canvas { max-height: 320px; }
 
 /* 減少動態效果 */
 @media (prefers-reduced-motion: reduce) {

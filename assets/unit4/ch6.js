@@ -1,14 +1,14 @@
-/* 第四單元第六章：同一段歷史，不同的說法
-   6-1 同一個人、同一件事，好多種叫法（#words）
-   6-2 鄭成功真的來過這裡嗎？（#legend）：地形地圖＋形狀/色彩雙編碼＋實線走過範圍動畫
-   6-3 史料偵探（#sources）：三個查證案件
-   史料實境由 assets/timewalk.js 載入於 #twApp。
-   史實與出處完全保留自 main（周婉窈《少年臺灣史》、中研院臺史所翁佳音等）。 */
+/* 第四單元第六章：同一段歷史，不同的說法（第二版全面重構）
+   6-1 同一個人、同一件事，好多種叫法（#words）：5 種歷史立場「戴眼鏡」即時連動造句＋三組詞庫
+   6-2 鄭成功真的來過這裡嗎？（#legend）：地形地圖＋形狀雙編碼印章＋真實航線與傳說擴散弧線
+   6-3 史料偵探（#sources）：三層可信度歸檔桌＋查證三問進度表
+   （6-4 史料實境位於 assets/unit4/ch6-timewalk.js）
+   史實與出處完全保留（周婉窈《少年臺灣史》、中研院臺史所翁佳音等）。 */
 (function () {
   'use strict';
 
   /* =========================================================
-     6-1 同一個人、同一件事，好多種叫法（#words）
+     6-1 多視角語彙工作室（#words）
      ========================================================= */
   (function () {
     if (!$('#wdTabs')) return;
@@ -47,8 +47,53 @@
       }
     };
 
+    const SL = [
+      { k: 'A', lab: '哪一國', opts: [['明朝', 'state', 0], ['明國', 'state', 1], ['中國', 'state', 2]] },
+      { k: 'B', lab: '誰', opts: [['鄭成功', 'man', 5], ['朱成功', 'man', 2], ['國姓爺', 'man', 3], ['Koxinga', 'man', 4]] },
+      { k: 'C', lab: '做了什麼', opts: [['收復了', 'act', 0], ['開拓了', 'act', 1], ['來到了', 'act', 2], ['攻下了', 'act', 3]] }
+    ];
+    const PRESETS = [
+      { n: '1661 年大明軍民', A: 1, B: 2, C: 3 },
+      { n: '荷蘭東印度公司', A: 1, B: 3, C: 3 },
+      { n: '過去的紀念活動', A: 0, B: 0, C: 0 },
+      { n: '民間信仰角度', A: 0, B: 0, C: 1 },
+      { n: '2023–24 政府祭典', A: 0, B: 0, C: 2 }
+    ];
+
+    const pick = { A: 1, B: 2, C: 3 };
+    let activePreset = 0;
+
+    function buildStudio() {
+      $('#wdPresets').innerHTML = PRESETS.map((p, i) =>
+        `<button type="button" data-pr="${i}" aria-pressed="${i === activePreset}">${p.n}</button>`).join('');
+      $('#wdSlots').innerHTML = SL.map(s => `<div class="wd-slot" role="group" aria-label="${s.lab}"><span>${s.lab}</span>${s.opts.map((o, i) => `<button type="button" data-s="${s.k}" data-i="${i}" aria-pressed="${pick[s.k] === i}">${o[0]}</button>`).join('')}</div>`).join('');
+      const w = k => SL.find(s => s.k === k).opts[pick[k]];
+      $('#wdSent').innerHTML = `「1661 年，<b>${w('A')[0]}</b>的<b>${w('B')[0]}</b><b>${w('C')[0]}</b>臺灣。」`;
+      $('#wdNotes').innerHTML = ['A', 'B', 'C'].map(k => {
+        const [x, gg, i] = w(k), t = G[gg].terms[i];
+        return `<li><b>${x.replace(/了$/, '')}</b>${t.say}（${t.who}）</li>`;
+      }).join('');
+    }
+    $('#wdPresets').addEventListener('click', e => {
+      const b = e.target.closest('[data-pr]');
+      if (!b) return;
+      activePreset = +b.dataset.pr;
+      const p = PRESETS[activePreset];
+      pick.A = p.A; pick.B = p.B; pick.C = p.C;
+      buildStudio();
+    });
+    $('#wdSlots').addEventListener('click', e => {
+      const b = e.target.closest('[data-s]');
+      if (!b) return;
+      pick[b.dataset.s] = +b.dataset.i;
+      activePreset = PRESETS.findIndex(p => p.A === pick.A && p.B === pick.B && p.C === pick.C);
+      buildStudio();
+    });
+    buildStudio();
+
+    /* 下方三組詞庫深入查閱 */
     let g = 'state', sel = 0;
-    function draw() {
+    function drawDict() {
       const T = G[g];
       $('#wdQ').textContent = T.q;
       $('#wdTerms').innerHTML = T.terms.map((t, i) => `<button type="button" data-i="${i}" aria-pressed="${i === sel}"><b>${t.w}</b><span>${t.say}</span></button>`).join('');
@@ -60,28 +105,10 @@
       if (!b) return;
       g = b.dataset.g; sel = 0;
       $$('#wdTabs [data-g]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-      draw();
+      drawDict();
     });
-    $('#wdTerms').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { sel = +b.dataset.i; draw(); } });
-    draw();
-
-    const SL = [
-      { k: 'A', lab: '哪一國', opts: [['明朝', 'state', 0], ['明國', 'state', 1], ['中國', 'state', 2]] },
-      { k: 'B', lab: '誰', opts: [['鄭成功', 'man', 5], ['朱成功', 'man', 2], ['國姓爺', 'man', 3], ['Koxinga', 'man', 4]] },
-      { k: 'C', lab: '做了什麼', opts: [['收復了', 'act', 0], ['開拓了', 'act', 1], ['來到了', 'act', 2], ['攻下了', 'act', 3]] }
-    ];
-    const pick = { A: 0, B: 0, C: 0 };
-    function build() {
-      $('#wdSlots').innerHTML = SL.map(s => `<div class="wd-slot" role="group" aria-label="${s.lab}"><span>${s.lab}</span>${s.opts.map((o, i) => `<button type="button" data-s="${s.k}" data-i="${i}" aria-pressed="${pick[s.k] === i}">${o[0]}</button>`).join('')}</div>`).join('');
-      const w = k => SL.find(s => s.k === k).opts[pick[k]];
-      $('#wdSent').innerHTML = `1661 年，<b>${w('A')[0]}</b>的<b>${w('B')[0]}</b><b>${w('C')[0]}</b>臺灣。`;
-      $('#wdNotes').innerHTML = ['A', 'B', 'C'].map(k => {
-        const [x, gg, i] = w(k), t = G[gg].terms[i];
-        return `<li><b>${x.replace(/了$/, '')}</b>${t.say}（${t.who}）</li>`;
-      }).join('');
-    }
-    $('#wdSlots').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { pick[b.dataset.s] = +b.dataset.i; build(); } });
-    build();
+    $('#wdTerms').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { sel = +b.dataset.i; drawDict(); } });
+    drawDict();
   })();
 
   /* =========================================================
@@ -111,19 +138,21 @@
     const got = {};
     const C = { f: '#0072B2', l: '#a33862', q: '#75858c' };
     const real = lm.g.append('g').attr('class', 'lg-real').style('display', 'none');
+    const fxG = lm.g.append('g');
     ms = LG.map((p, i) => marker(lm, p.lo, p.la, {
-      label: p.n, color: C.q, r: 8.5, side: p.s, onClick: () => show(i, false)
+      label: p.n, color: C.q, r: 9, side: p.s, onClick: () => show(i, false)
     }));
 
     function prog() {
       const n = Object.keys(got).length, ok = Object.values(got).filter(Boolean).length;
       $('#lgProg').innerHTML = LG.map((p, i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on ' : ''}${i in got ? (LG[i].ans === 'f' ? 'f' : 'l') : ''}">${p.n.replace(/（.*）/, '')}</button>`).join('') +
-        `<span>${n < LG.length ? `已判斷 ${n} / ${LG.length}` : `答對 ${ok} / ${LG.length}`}</span>`;
+        `<span>${n < LG.length ? `已鑑定 ${n} / ${LG.length}` : `答對 ${ok} / ${LG.length}`}</span>`;
     }
     function verdict(i) {
       const p = LG[i], ok = got[i];
+      const nextIdx = LG.findIndex((_, k) => !(k in got));
       return `<p class="lg-v" style="color:${ok ? 'var(--leaf)' : 'var(--typhoon)'}">${ok ? '答對了！' : '不對喔！'}</p><p>${p.why}</p>` +
-        (Object.keys(got).length === LG.length ? '' : '<p class="note">點地圖上或下方灰色的地方，繼續判斷。</p>');
+        (nextIdx >= 0 ? `<div class="u4-nav-row"><button type="button" class="bigbtn alt" data-go="${nextIdx}">鑑定下一個：${LG[nextIdx].n.replace(/（.*）/, '')}${U4_IC.next}</button></div>` : '');
     }
     function show(i, fly) {
       cur = i;
@@ -131,27 +160,28 @@
       ms.forEach((m, k) => m.classed('sel', k === i));
       if (fly) lm.flyTo(p.lo, p.la, 3.2);
       $('#lgCard').innerHTML = `<h3>${p.n}</h3><p class="lg-story">「${p.story}」</p>` +
-        (i in got ? verdict(i) : `<p style="font-weight:700">你覺得這是？</p><div class="lg-btns"><button type="button" class="bigbtn cta" data-a="f" style="background:${C.f}">歷史事實</button><button type="button" class="bigbtn cta" data-a="l" style="background:${C.l}">傳說</button></div>`);
+        (i in got ? verdict(i) : `<p style="font-weight:700">幫這個故事蓋上鑑定章：</p><div class="lg-btns"><button type="button" class="bigbtn cta" data-a="f" style="background:${C.f}">歷史事實</button><button type="button" class="bigbtn cta" data-a="l" style="background:${C.l}">傳說</button></div>`);
       prog();
       requestAnimationFrame(() => declutterLabels(lm.svg.node(), ms, cur));
     }
 
     $('#lgCard').addEventListener('click', e => {
+      const g = e.target.closest('[data-go]');
+      if (g) { show(+g.dataset.go, true); return; }
       const b = e.target.closest('[data-a]');
       if (!b || cur == null || cur in got) return;
       const p = LG[cur];
       got[cur] = b.dataset.a === p.ans;
-      /* 形狀＋顏色雙重編碼：事實保留圓形（藍），傳說改為菱形（紫紅） */
       const dot = ms[cur].select('.dot');
       if (p.ans === 'l') {
         dot.remove();
-        ms[cur].insert('path', 'text').attr('class', 'mk-shape dot')
-          .attr('d', 'M0,-10 L10,0 L0,10 L-10,0 Z').attr('fill', C.l);
+        ms[cur].insert('path', 'text').attr('class', 'mk-shape dot').attr('d', 'M0,-10 L10,0 L0,10 L-10,0 Z').attr('fill', C.l);
       } else {
         dot.attr('fill', C.f);
       }
+      mapRipple(fxG, ...lm.P(p.lo, p.la), p.ans === 'f' ? C.f : C.l, 32);
       show(cur, false);
-      if (Object.keys(got).length === LG.length) setTimeout(finish, 600);
+      if (Object.keys(got).length === LG.length) setTimeout(finish, 500);
     });
     $('#lgProg').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i, true); });
 
@@ -161,29 +191,36 @@
       const a = lm.P(119.3, 24.2), b = lm.P(119.6, 23.57), c = lm.P(120.13, 23.05);
       real.selectAll('*').remove();
       const d = `M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2 + 28},${(a[1] + b[1]) / 2} ${b[0]},${b[1]} Q${(b[0] + c[0]) / 2},${(b[1] + c[1]) / 2 - 20} ${c[0]},${c[1]}`;
-      animateRoute(real, d, { color: '#0072B2', duration: 1100, width: 4.5, ship: true });
+      animateRoute(real, d, { color: '#0072B2', duration: 1000, width: 4.5, ship: true });
       const t = lm.P(120.25, 23.05);
       real.append('ellipse').attr('cx', t[0]).attr('cy', t[1]).attr('rx', 36).attr('ry', 48).attr('class', 'lg-area');
+      /* 從臺南向外輻射的虛線「傳說傳播線」 */
+      LG.filter(x => x.ans === 'l').forEach(p => {
+        real.append('path').attr('class', 'lg-spread').attr('d', pxCurve(t, lm.P(p.lo, p.la), -0.14));
+      });
       const tl = lm.P(119.36, 24.14);
-      real.append('text').attr('x', tl[0]).attr('y', tl[1]).attr('class', 'lg-rt').text('從金門出發');
+      real.append('text').attr('x', tl[0]).attr('y', tl[1]).attr('class', 'lg-rt').text('從金門出發（真實航線）');
 
       $('#lgCard').innerHTML += `<div class="lg-end"><h3>鄭成功真正走過的地方</h3>
-        <p>鄭成功 1661 年 4 月來到臺灣，隔年 6 月就病逝了，在臺灣只待了一年多，大部分時間都在<b>臺南一帶</b>（地圖上藍色的範圍）。那為什麼北部、中部也有他的傳說呢？可能是因為：</p>
+        <p>鄭成功 1661 年 4 月來到臺灣，隔年 6 月就病逝了，在臺灣只待了一年多，大部分時間都在<b>臺南一帶</b>（藍色範圍）。紫色虛線是後來傳說隨著移民往北流傳的樣子：</p>
         <ul><li>人們很敬佩他，後來還把他當作神明，稱他「開臺聖王」。</li><li>用英雄的故事，來解釋長得很特別的石頭、山和島嶼。</li><li>鄭氏的部隊和後來的移民到各地開墾，把他的故事也帶了過去。</li></ul>
         <div class="qbox"><b>想一想</b>傳說不是真的發生過，那它還有沒有價值？</div></div>`;
     }
 
     prog();
-    $('#lgCard').innerHTML = '<h3>先挑一個地方開始</h3><p class="note">點地圖上任何一個灰色的圓點，或點下方的地名按鈕，讀完故事後判斷它是「歷史事實」還是「傳說」。</p>';
-    requestAnimationFrame(() => declutterLabels(lm.svg.node(), ms, -1));
+    show(0, false);
   })();
 
   /* =========================================================
-     6-3 史料偵探（#sources）
+     6-3 史料偵探：三層可信度歸檔桌（#sources）
      ========================================================= */
   (function () {
     if (!$('#sdTabs')) return;
-    const T = { 1: '當時的人留下的紀錄', 2: '後來的人研究整理', 3: '沒寫出處的說法' };
+    const T = [
+      { id: 1, name: '當時的人留下的紀錄', col: '#0072B2' },
+      { id: 2, name: '後來的人研究整理', col: '#007554' },
+      { id: 3, name: '沒寫出處的說法', col: '#c45100' }
+    ];
     const CASES = {
       army: {
         claim: '「1661 年，鄭成功帶著兩萬五千名士兵來到臺灣。」',
@@ -228,31 +265,74 @@
         src: '<a href="https://zh.wikipedia.org/zh-tw/%E9%83%AD%E6%87%B7%E4%B8%80%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">維基百科〈郭懷一事件〉（整理自荷蘭東印度公司檔案與學者研究）</a>'
       }
     };
+
     let cur = 'army';
     const st = {};
-    const draw = () => {
+    function draw() {
       const C = CASES[cur];
       st[cur] = st[cur] || {};
       const s = st[cur];
+      const pending = C.cards.map((c, i) => ({ c, i })).filter(({ i }) => s[i] == null);
+
       $('#sdClaim').innerHTML = `<span class="sd-tag">要查證的說法</span><p>${C.claim}</p>`;
-      $('#sdCards').innerHTML = C.cards.map((c, i) => {
-        const pick = s[i], done = pick != null;
-        return `<article class="sd-card ${done ? (pick == c.t ? 'ok' : 'bad') : ''}" data-i="${i}">
-          <header><b>${c.who}</b><span>${c.when}</span></header>
-          <p class="sd-txt">${c.txt}</p>
-          <div class="sd-pick" role="group" aria-label="這張資料是哪一種？">${[1, 2, 3].map(t => `<button type="button" data-t="${t}" class="sd-b${t}${pick == t ? ' sel' : ''}" ${done ? 'disabled' : ''}>${T[t]}</button>`).join('')}</div>
-          ${done ? `<p class="sd-why"><b>${pick == c.t ? '分對了。' : `這張是「${T[c.t]}」。`}</b>${c.why}</p>` : ''}
-        </article>`;
-      }).join('');
-      const all = C.cards.every((_, i) => s[i] != null);
+      $('#sdMeter').innerHTML = `<div class="sd-qchips"><span>① 誰寫的？</span><span>② 什麼時候寫的？</span><span>③ 他怎麼知道的？</span></div>
+        <span class="num">已歸檔 ${C.cards.length - pending.length} / ${C.cards.length} 張線索</span>`;
+
+      const trayHTML = pending.length
+        ? `<div class="sd-tray">
+            <b style="font-size:15px">待歸檔線索（把線索分到下面三個證據層級）：</b>
+            ${pending.slice(0, 1).map(({ c, i }) => `
+              <article class="sd-slip" data-i="${i}">
+                <header><b>${c.who}</b><span>${c.when}</span></header>
+                <p>${c.txt}</p>
+                <div class="sd-file-btns" role="group" aria-label="歸檔這張線索卡">
+                  ${T.map(t => `<button type="button" data-t="${t.id}"><i style="background:${t.col}"></i>${t.name}</button>`).join('')}
+                </div>
+              </article>`).join('')}
+            ${pending.length > 1 ? `<span class="note">後面還有 ${pending.length - 1} 張線索等著歸檔。</span>` : ''}
+          </div>` : '';
+
+      const tiersHTML = `<div class="sd-tiers">${T.map(tier => {
+        const list = C.cards.map((c, i) => ({ c, i })).filter(({ c, i }) => s[i] != null && c.t === tier.id);
+        return `<div class="sd-tier">
+          <h4><i style="background:${tier.col}"></i>${tier.name}（${list.length}）</h4>
+          ${list.length ? list.map(({ c, i }) => {
+            const ok = s[i] === c.t;
+            return `<div class="sd-filed ${ok ? 'ok' : 'bad'}"><b>${c.who}（${c.when}）</b><p>${ok ? '<span class="ok">歸檔正確！</span>' : '<span class="no">已移到正確層級：</span>'} ${c.why}</p></div>`;
+          }).join('') : '<p class="note">尚未放入線索</p>'}
+        </div>`;
+      }).join('')}</div>`;
+
+      $('#sdDesk').innerHTML = trayHTML + tiersHTML;
+
+      const all = pending.length === 0;
       $('#sdVerdict').innerHTML = all
-        ? `<div class="qbox sd-q"><b>判斷</b>${C.q}<div class="tr-q">${C.opts.map((o, j) => `<button type="button" data-v="${j}" class="${s.v === j ? 'sel' : ''}" ${s.v != null ? 'disabled' : ''}>${o}</button>`).join('')}</div>
+        ? `<div class="qbox sd-q"><b>蓋下你的查證判斷</b>${C.q}<div class="tr-q">${C.opts.map((o, j) => `<button type="button" data-v="${j}" class="${s.v === j ? 'sel' : ''}" ${s.v != null ? 'disabled' : ''}>${o}</button>`).join('')}</div>
             ${s.v != null ? `<p>${s.v === C.a ? '<b class="ok">答對了！</b>' : '<b class="no">再想想。</b>'} ${C.fb}</p><p class="src">資料來源：${C.src}</p><p class="sd-three"><span>查證三問：</span><b>誰寫的？</b><b>什麼時候寫的？</b><b>他怎麼知道的？</b><span>在<a href="explore.html#check">主題探究的「景點現況查證站」</a>也用得到。</span></p>` : ''}</div>`
-        : `<p class="note sd-left">還有 ${C.cards.filter((_, i) => s[i] == null).length} 張卡沒分類。全部分完，就可以下判斷。</p>`;
-    };
-    $('#sdCards').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; const i = +b.closest('.sd-card').dataset.i; st[cur][i] = +b.dataset.t; draw(); });
-    $('#sdVerdict').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; st[cur].v = +b.dataset.v; draw(); });
-    $('#sdTabs').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cur = b.dataset.c; $$('#sdTabs [data-c]').forEach(x => x.setAttribute('aria-selected', String(x === b))); draw(); });
+        : '';
+    }
+
+    $('#sdDesk').addEventListener('click', e => {
+      const b = e.target.closest('[data-t]');
+      if (!b) return;
+      const slip = b.closest('.sd-slip');
+      if (!slip) return;
+      st[cur][+slip.dataset.i] = +b.dataset.t;
+      draw();
+    });
+    $('#sdVerdict').addEventListener('click', e => {
+      const b = e.target.closest('[data-v]');
+      if (!b) return;
+      st[cur].v = +b.dataset.v;
+      draw();
+    });
+    $('#sdTabs').addEventListener('click', e => {
+      const b = e.target.closest('[data-c]');
+      if (!b) return;
+      cur = b.dataset.c;
+      $$('#sdTabs [data-c]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+      draw();
+    });
     draw();
   })();
 })();

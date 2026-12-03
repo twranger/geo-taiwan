@@ -1,21 +1,18 @@
-/* 第四單元第七章：地名裡的四百年（ch7.js） */
+/* 第四單元第七章：地名裡的四百年（第二版全面重構：ch7.js） */
 
-/* 7-1 台江內海今昔對照 */
+/* 7-1 台江內海今昔對照：拉簾＋時光透視鏡 */
 .cmpbox {
-  position: relative;
-  overflow: hidden;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: ew-resize;
-  background: #bcdbe6;
-  flex: 1;
+  position: relative; overflow: hidden; touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  cursor: ew-resize; background: #bcdbe6; flex: 1;
 }
+.cmpbox.lens-mode { cursor: none; }
 .cmpbox svg { display: block; width: 100%; height: auto; }
 .cmp-handle {
   position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px;
   background: #ffffff; box-shadow: 0 0 0 1px rgba(16, 49, 59, 0.35); z-index: 4;
 }
+.cmp-handle[hidden] { display: none; }
 .cmp-handle span {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   width: 44px; height: 44px; border-radius: var(--rp);
@@ -23,8 +20,8 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 2px;
 }
 .cmp-lab {
-  position: absolute; top: 12px; font-size: 14px; font-weight: 700;
-  background: rgba(255, 255, 255, 0.92); color: #10313b;
+  position: absolute; top: 12px; font-size: 13px; font-weight: 700;
+  background: rgba(255, 255, 255, 0.94); color: #10313b;
   border: 1px solid var(--line); border-radius: var(--r1); padding: 4px 10px;
   z-index: 3; pointer-events: none;
 }
@@ -35,12 +32,14 @@
   background: rgba(255, 255, 255, 0.9); color: #10313b;
   border-radius: var(--r1); padding: 2px 8px; z-index: 3; pointer-events: none;
 }
-.tjsand { font-size: 14px; font-weight: 700; fill: #6b4f1d; paint-order: stroke; stroke: rgba(255, 255, 255, 0.78); stroke-width: 3px; pointer-events: none; }
+.tjsand { font-size: 14px; font-weight: 700; fill: #6b4f1d; paint-order: stroke; stroke: rgba(255, 255, 255, 0.8); stroke-width: 3px; pointer-events: none; }
 .tjsand.sea { fill: #1d5c78; font-style: italic; font-size: 16px; stroke: rgba(255, 255, 255, 0.45); }
 .tjsand.out { fill: #eef8fc; stroke: none; }
 .tjl { pointer-events: none; }
 .tjm { cursor: pointer; outline: none; }
 .tjt { font-size: 14px; font-weight: 700; fill: #10313b; paint-order: stroke; stroke: #ffffff; stroke-width: 3.5px; pointer-events: none; }
+.tj-lens-ring { fill: none; stroke: #10313b; stroke-width: 3.5; pointer-events: none; }
+.tj-lens-ring-in { fill: none; stroke: #ffffff; stroke-width: 2; stroke-dasharray: 6 4; pointer-events: none; }
 
 .tj-dock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .tj-presets { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -59,47 +58,67 @@
 }
 .tj-picks button:hover { border-color: var(--ink); }
 .tj-picks button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.tj-geo-note { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.tj-evo {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+  margin-top: 6px;
+}
+.tj-evo div { background: var(--surface-2); border-radius: var(--r1); padding: 8px 10px; font-size: 13px; line-height: 1.45; }
+.tj-evo b { display: block; font-family: var(--f-num); color: var(--rain); font-size: 13px; margin-bottom: 2px; }
+.tj-geo-note { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
 
-/* 7-2 一個地方換了幾個名字 */
-.rn-strip { padding-bottom: 4px; }
+/* 7-2 四座城市 400 年同時改名地圖 */
+.rn-dock { display: grid; gap: 10px; }
+.rn-scrub { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.rn-scrub .bigbtn { width: 48px; height: 48px; padding: 0; }
+.rn-scrub input { width: 100%; height: 32px; accent-color: #6d4db8; }
+.rn-yr-lbl { font-size: 20px; color: #6d4db8; min-width: 4.5em; text-align: right; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rn-yr-lbl { color: #c8b2f5; } }
+:root[data-theme="dark"] .rn-yr-lbl { color: #c8b2f5; }
+.rn-pill-bg { fill: color-mix(in srgb, var(--surface) 95%, transparent); stroke: var(--line); stroke-width: 1.5; }
+.rn-pill-bg.sel { stroke: #c93b22; stroke-width: 2.5; }
+.rn-pill-txt { font-size: 13px; font-weight: 700; fill: var(--ink); pointer-events: none; }
+.rn-strip { padding-bottom: 2px; }
 .rn-bar {
-  position: relative; height: 52px; border-radius: var(--r2);
+  position: relative; height: 48px; border-radius: var(--r2);
   overflow: hidden; background: var(--surface); border: 1px solid var(--line);
 }
 .rn-seg {
   position: absolute; top: 0; bottom: 0; border: 0; border-left: 4px solid var(--c);
   background: color-mix(in srgb, var(--c) 24%, var(--surface)); color: var(--ink);
   display: flex; align-items: center; padding: 0 8px; overflow: hidden; text-align: left;
-  transition: background-color 0.15s ease-out;
 }
-.rn-seg:hover, .rn-seg.hl { background: color-mix(in srgb, var(--c) 42%, var(--surface)); }
-.rn-seg b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rn-axis { position: relative; height: 22px; margin-top: 4px; font-family: var(--f-num); font-size: 13px; color: var(--muted); }
+.rn-seg:hover, .rn-seg.hl { background: color-mix(in srgb, var(--c) 44%, var(--surface)); }
+.rn-seg b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rn-needle { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--ink); pointer-events: none; z-index: 3; }
+.rn-axis { position: relative; height: 20px; margin-top: 4px; font-family: var(--f-num); font-size: 12px; color: var(--muted); }
 .rn-axis span { position: absolute; transform: translateX(-50%); }
 .rn-axis span:first-child { transform: none; }
-.rn-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.rn-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
 .rn-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-.rn-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rn-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .rn-steps li {
-  display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 4px 12px; align-items: start;
-  padding: 10px 12px; border-radius: var(--r2); background: var(--surface-2); border: 1px solid transparent;
-  transition: border-color 0.18s ease-out, background-color 0.18s ease-out;
+  display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 4px 12px; align-items: start;
+  padding: 10px 12px; border-radius: var(--r2); background: var(--surface-2); border: 1.5px solid transparent;
 }
 .rn-steps li.hl { background: var(--surface); border-color: var(--ink); }
-.rn-y { font-family: var(--f-num); font-size: 14px; font-weight: 600; color: var(--muted); padding-top: 2px; }
-.rn-steps h3 { font-size: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 4px; }
+.rn-y { font-family: var(--f-num); font-size: 13px; font-weight: 600; color: var(--muted); padding-top: 2px; }
+.rn-steps h3 { font-size: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 4px; }
 .rn-who {
-  font-family: var(--f-body); font-size: 13px; font-weight: 700; padding: 2px 10px;
+  font-family: var(--f-body); font-size: 12px; font-weight: 700; padding: 2px 10px;
   border-radius: var(--rp); background: color-mix(in srgb, var(--c) 24%, var(--surface)); color: var(--ink);
 }
-.rn-steps p { font-size: 16px; line-height: 1.65; }
+.rn-steps p { font-size: 15px; line-height: 1.65; }
 
 /* 7-3 地名裡的大航海時代 */
-.bring { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.bring div { background: var(--surface-2); border-radius: var(--r2); padding: 8px 12px; }
-.bring b { display: block; font-size: 16px; }
-.bring span { font-size: 14px; color: var(--muted); }
+.nm-dock { display: grid; gap: 8px; }
+.nm-tally { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.nm-tally-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.bring { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 700px) { .bring { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bring div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r2); padding: 8px 10px; font-size: 13px; line-height: 1.4; }
+.bring b { display: flex; align-items: center; gap: 6px; font-size: 14px; margin-bottom: 2px; }
+.bring svg { width: 18px; height: 18px; flex: none; stroke: var(--plate); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
 .nm-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .nm-chips button {
   min-height: 44px; border: 1px solid var(--line); background: var(--surface);
@@ -112,16 +131,14 @@
 .nm-score { font-family: var(--f-num); font-size: 13px; color: var(--muted); font-weight: 600; margin-left: 4px; }
 .nm-d { padding-top: 12px; border-top: 1px solid var(--line); }
 .nm-guess { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.v { display: inline-flex; align-items: center; border-radius: var(--rp); padding: 4px 12px; font-weight: 700; font-size: 14px; color: #ffffff; border: 0; }
+.v { display: inline-flex; align-items: center; border-radius: var(--rp); padding: 4px 12px; font-weight: 700; font-size: 13px; color: #ffffff; border: 0; }
 .v.doc { background: #0072B2; }
 .v.leg { background: #E69F00; color: #10313b; }
 .v.no { background: #5E5E5E; }
-.nm-guess .v { min-height: 44px; padding: 0 16px; font-size: 16px; }
-.nm-key { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.nm-guess .v { min-height: 44px; padding: 0 16px; font-size: 15px; }
 .nm-verdict { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 
 @media (max-width: 600px) {
   .rn-steps li { grid-template-columns: minmax(0, 1fr); }
-  .rn-seg b { font-size: 12px; }
-  .bring { grid-template-columns: minmax(0, 1fr); }
+  .tj-evo { grid-template-columns: 1fr; }
 }

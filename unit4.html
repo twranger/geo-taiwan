@@ -8,23 +8,21 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
   <link rel="stylesheet" href="assets/site-nav.css?v=1">
-  <link rel="stylesheet" href="assets/unit4/u4-core.css?v=1">
+  <link rel="stylesheet" href="assets/unit4/u4-core.css?v=2">
   <link rel="stylesheet" href="assets/unit4/u4-shell.css?v=2">
   <link rel="stylesheet" href="assets/unit4/ch1.css?v=2">
   <link rel="stylesheet" href="assets/unit4/ch2.css?v=2">
-  <link rel="stylesheet" href="assets/unit4/ch3.css?v=2">
-  <link rel="stylesheet" href="assets/unit4/ch4.css?v=2">
-  <link rel="stylesheet" href="assets/unit4/ch5.css?v=2">
-  <link rel="stylesheet" href="assets/unit4/ch6.css?v=2">
-  <link rel="stylesheet" href="assets/unit4/ch7.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch3.css?v=3">
+  <link rel="stylesheet" href="assets/unit4/ch4.css?v=3">
+  <link rel="stylesheet" href="assets/unit4/ch5.css?v=4">
+  <link rel="stylesheet" href="assets/unit4/ch6.css?v=4">
+  <link rel="stylesheet" href="assets/unit4/ch7.css?v=3">
   <link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 <body>
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
 <script src="assets/site-nav.js?v=8" defer></script>
 <script src="assets/present.js?v=4" defer></script>
-<script src="assets/timewalk.js?v=11" defer></script>
-<script src="assets/deerskin.js?v=4" defer></script>
 
 <header class="top">
   <div class="wrap top-inner">
@@ -267,7 +265,7 @@
       <div class="unit-head">
         <div class="badge" style="background:#00684B">社</div>
         <h2>村社是自己的家：荷蘭人來了改變什麼？</h2>
-        <p class="sub">原住民族以「社」為單位生活。點下面三個按鈕，也可以直接點圖上的村社，比比看荷蘭人來以前、來以後，村社之間的關係有什麼不一樣。</p>
+        <p class="sub">把西拉雅族五大社放回真實的臺南平原地形圖上。拖曳地圖下方的轉變滑桿、切換三個階段，或直接點地圖上的村社與城堡，看看原本平等往來的村社，怎麼多出一層外來的管理者。</p>
       </div>
       <div class="tabs" id="shaTabs" role="tablist" aria-label="比較荷蘭人來以前和以後">
         <button type="button" role="tab" id="shaT0" aria-controls="shaCard" data-s="0" aria-selected="true">荷蘭人來以前</button>
@@ -275,11 +273,19 @@
         <button type="button" role="tab" id="shaT2" aria-controls="shaCard" data-s="2" aria-selected="false">村社也有自己的辦法</button>
       </div>
       <div class="duo u4-atlas" style="margin-top:16px">
-        <div class="u4-map-col sha-stage">
-          <div class="mapbox" style="background:var(--surface-2)">
-            <svg id="shaSvg" class="sha-svg" viewBox="0 0 680 440" role="img" aria-label="西拉雅五大社、山區村社與荷蘭東印度公司的關係圖"></svg>
+        <div class="u4-map-col">
+          <div class="mapbox" id="shaBox">
+            <svg id="shaSvg" role="img" aria-label="臺南平原西拉雅五大社、山區村社與荷蘭東印度公司的空間關係地圖"></svg>
+            <div class="mhint">點地圖上的村社、大員或日本航向看故事 · 滾輪縮放</div>
           </div>
-          <div class="u4-map-dock sha-tip" id="shaTip" aria-live="polite">點圖上的任何一個村社或圖示，看看它們各自的角色。</div>
+          <div class="u4-map-dock sha-dock">
+            <div class="sha-scrub">
+              <label for="shaRange">轉變過程</label>
+              <input type="range" id="shaRange" min="0" max="200" step="1" value="0" aria-label="拖曳觀察荷蘭人來以前到來以後的關係變化">
+              <span class="sha-stage-lbl" id="shaStageLbl">荷蘭人來以前</span>
+            </div>
+            <p class="sha-tip" id="shaTip" aria-live="polite">點地圖上的任何一個村社或圖示，看看它們各自的角色。</p>
+          </div>
         </div>
         <div class="u4-side card" id="shaCard" role="tabpanel" aria-live="polite"></div>
       </div>
@@ -291,17 +297,21 @@
       <div class="unit-head">
         <div class="badge" style="background:var(--typhoon)">年</div>
         <h2>拉動時間軸：誰占了港口？ <span class="page-ref">課本 p.90–95</span></h2>
-        <p class="sub">拖曳地圖下方的時間軸、點重要年份，或按「播放」，看看 1620 年到 1690 年之間，誰在臺灣南部和北部的港口建立據點。綠色三角形是原住民族的村社，他們從頭到尾都住在這裡。</p>
+        <p class="sub">直接拖曳南北對照時間軸、點事件點，或按「播放」，看 1620 到 1690 年誰在南北港口築城。綠色三角形是原住民族村社，從頭到尾都住在這裡；點村社或城堡可看故事。</p>
       </div>
       <div class="duo u4-atlas">
         <div class="u4-map-col">
           <div class="mapbox" id="rulBox">
             <svg id="rulSvg" role="img" aria-label="1620 到 1690 年臺灣港口與沿海勢力變化地圖"></svg>
+            <div class="rul-hud" aria-hidden="true">
+              <span class="rul-hud-yr num" id="rulHudYr">1624</span>
+              <span class="rul-hud-ch" id="rulHudChina">中國：明國</span>
+            </div>
           </div>
           <div class="u4-map-dock">
             <div class="yearbar">
-              <button type="button" class="bigbtn" id="rulPlay" aria-label="播放時間軸"><i class="ic ic-play" aria-hidden="true"></i></button>
-              <div class="yb-track">
+              <button type="button" class="bigbtn" id="rulPlay" aria-label="播放時間軸"></button>
+              <div class="yb-track" id="rulTrack">
                 <input type="range" id="rulYear" min="1620" max="1690" step="1" value="1624" aria-label="年份">
                 <div class="yb-eras" id="rulEras" aria-hidden="true"></div>
                 <div class="yb-ticks" id="rulTicks" aria-hidden="true"></div>
@@ -324,11 +334,14 @@
       <div class="unit-head">
         <div class="badge" style="background:#8a5a00">人</div>
         <h2>人口大轉變：誰比較多？</h2>
-        <p class="sub">荷蘭人只有幾百到一千多名士兵，卻要管幾萬人。鄭氏政權來了以後，一下子帶來好幾萬人。先猜猜看，再看歷史學家的估計。</p>
+        <p class="sub">荷蘭人只有幾百到一千多名士兵，卻要管幾萬人；鄭氏政權來了以後，一下子帶來好幾萬人。每個圖示代表約 2,000 人——先自己拉滑桿猜猜 1680 年的漢人人數，再揭曉歷史學家的估計。</p>
       </div>
-      <div class="duo">
-        <div class="panel pad" id="popChart" aria-live="polite"></div>
-        <div class="panel pad card" id="popCard"></div>
+      <div class="duo u4-atlas wide-side">
+        <div class="u4-map-col pop-stage-col">
+          <div class="pop-stage" id="popStage" aria-live="polite"></div>
+          <div class="u4-map-dock pop-dock" id="popDock"></div>
+        </div>
+        <div class="u4-side card" id="popCard" aria-live="polite"></div>
       </div>
     </div>
   </section>
@@ -338,14 +351,23 @@
       <div class="unit-head">
         <div class="badge" style="background:#5E5E5E">郭</div>
         <h2>1652 年郭懷一事件：漢人為什麼起來反抗？</h2>
-        <p class="sub">荷蘭人招來很多漢人種甘蔗和稻米。到了 1652 年，大約有五千個漢人拿起鐮刀和竹矛反抗。按「下一步」或點步驟按鈕，一步一步看原因和結果。左邊每一格代表 1,000 個漢人。</p>
+        <p class="sub">荷蘭人招來很多漢人種甘蔗和稻米。1652 年，約五千名漢人從赤崁周邊起事反抗。用下方的步驟列或播放鍵，同時在地圖上和兩萬人比例尺上看事件怎麼發生與結束。</p>
       </div>
-      <div class="duo">
-        <div class="panel pad kuo-stage">
-          <div class="kuo-grid" id="kuoGrid" role="img" aria-label="當時約兩萬名漢人，每一格代表一千人"></div>
-          <div class="kuo-key" id="kuoKey"></div>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col">
+          <div class="mapbox kuo-map-box" id="kuoMapBox">
+            <svg id="kuoSvg" viewBox="0 0 720 430" role="img" aria-label="1652 年郭懷一事件在油村、赤崁與大員之間的過程示意地圖"></svg>
+          </div>
+          <div class="u4-map-dock kuo-dock">
+            <div class="kuo-meter-head">
+              <span>當時約 <b>20,000</b> 名漢人（每格約 1,000 人）</span>
+              <span class="num" id="kuoStat">起事前</span>
+            </div>
+            <div class="kuo-strip" id="kuoMeter" role="img" aria-label="兩萬名漢人比例尺，每格代表一千人"></div>
+            <div class="kuo-key" id="kuoKey"></div>
+          </div>
         </div>
-        <div class="panel pad card" id="kuoCard" aria-live="polite"></div>
+        <div class="u4-side card" id="kuoCard" aria-live="polite"></div>
       </div>
       <div class="u4-more">
         <span>荷蘭人離開以後，村社的人過得怎樣？漢人越來越多，平埔族群後來去了哪裡？去看<a href="pingpu.html">「平埔族群去哪裡了？」</a>。</span>
@@ -359,7 +381,7 @@
   <header class="chap-head">
     <div class="wrap">
       <h2 class="chap-t">第四章　貿易怎麼改變臺灣？</h2>
-      <p class="chap-lede">鹿皮和蔗糖，讓臺灣變成大貿易網裡的一站，也改變了島上的人怎麼過日子。先看荷蘭人帳本上的真實數字，再玩兩個遊戲，最後想想平原後來變成什麼樣子。</p>
+      <p class="chap-lede">鹿皮和蔗糖，讓臺灣變成大貿易網裡的一站，也改變了島上的人怎麼過日子。先看荷蘭人帳本上的真實數字，再操作即時季風貿易與生態模擬，最後拉動時間看平原怎麼變了樣。</p>
     </div>
   </header>
 
@@ -368,18 +390,21 @@
       <div class="unit-head">
         <div class="badge" style="background:#8a5a00">糖</div>
         <h2>荷蘭人的帳本：臺灣做了多少糖？</h2>
-        <p class="sub">這裡的數字都是<b>史料紀錄</b>：荷蘭東印度公司每年記下來的帳，再由歷史學家整理出來。點圖上任何一年的長條看詳細產量。鹿皮的紀錄在後面的「一船一船的鹿皮去哪裡了？」。</p>
+        <p class="sub">這裡的數字都是<b>史料紀錄</b>：荷蘭東印度公司每年記下來的帳，再由歷史學家整理出來。在圖上滑動或點選任一年，即時換算公噸與商船載貨量；鹿皮紀錄在後面的「一船一船的鹿皮去哪裡了？」。</p>
       </div>
-      <div class="duo">
-        <div class="panel pad">
-          <div class="td-top">
-            <p class="tag-real"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3z M10 2.5v3h3 M5.5 8.5h5 M5.5 11h5"/></svg>史料紀錄</p>
-            <p class="td-readout" id="tdReadout" aria-live="polite">點長條查看各年產量</p>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col td-col">
+          <div class="u4-map-toolbar">
+            <p class="tag-real" style="margin:0"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7l3 3v8H3z M10 2.5v3h3 M5.5 8.5h5 M5.5 11h5"/></svg>史料紀錄（1636–1659）</p>
+            <p class="td-readout" id="tdReadout" aria-live="polite">拖曳或點長條查看各年產量</p>
           </div>
           <div id="tdChart" class="td-chart"></div>
-          <details class="td-table"><summary>看完整數字表（1636–1659）</summary><div id="tdTable"></div></details>
+          <div class="u4-map-dock td-dock">
+            <div class="td-ships" id="tdShips" aria-live="polite"></div>
+            <details class="td-table"><summary>看完整數字表（1636–1659）</summary><div id="tdTable"></div></details>
+          </div>
         </div>
-        <div class="panel pad card" id="tdCard"></div>
+        <div class="u4-side card" id="tdCard"></div>
       </div>
     </div>
   </section>
@@ -388,17 +413,24 @@
     <div class="wrap">
       <div class="unit-head">
         <div class="badge" style="background:#0072B2">商</div>
-        <h2>遊戲：當一次大員商館的商務員</h2>
-        <p class="sub">1640 年，你是荷蘭東印度公司在大員（今臺南安平）的商務員。中國商人帶來生絲和瓷器，附近的蔗農和部落送來蔗糖和鹿皮。帆船要等季風才能出發，決定買什麼、送去哪裡賣，一年後看看公司賺了多少。</p>
+        <h2>即時季風港模擬：當一次大員商館的商務員</h2>
+        <p class="sub">1640 年，你是荷蘭東印度公司在大員（今臺南安平）的商務員。點選貨物裝進 10 箱貨艙，先觀察地圖上的西南與東北季風方向，再揚帆開船往返長崎與巴達維亞，即時看你的帳本盈虧。</p>
       </div>
       <div class="duo u4-atlas wide-side">
         <div class="u4-map-col">
           <div class="mapbox" id="trBox">
-            <svg id="trSvg" data-w="700" data-h="580" role="img" aria-label="大員商館的季風貿易航線圖"></svg>
+            <svg id="trSvg" data-w="720" data-h="560" role="img" aria-label="大員商館的季風貿易航線圖"></svg>
             <div class="tr-season" id="trSeason">1640 年 春</div>
-            <div class="mhint">觀察季風方向與航線 · 滾輪縮放</div>
+            <div class="mhint">觀察季風流向與帆船航線 · 滾輪縮放</div>
           </div>
-          <div class="u4-map-dock tr-dock" id="trWindNote">春天：中國商船從福建來到大員交易。</div>
+          <div class="u4-map-dock tr-dock-wrap">
+            <div class="tr-wind-btns" id="trWindBtns" role="group" aria-label="預覽季風方向">
+              <button type="button" data-w="spring" aria-pressed="true">春：福建商船來臺</button>
+              <button type="button" data-w="summer" aria-pressed="false">夏：西南季風往日本</button>
+              <button type="button" data-w="winter" aria-pressed="false">冬：東北季風往巴達維亞</button>
+            </div>
+            <p class="tr-dock" id="trWindNote">春天：中國商船從福建來到大員交易。</p>
+          </div>
         </div>
         <div class="u4-side tr-panel">
           <p class="tag-game"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.5" cy="6" r="1"/><circle cx="10.5" cy="10" r="1"/><circle cx="8" cy="8" r="1"/></svg>遊戲：價錢是簡化的設定，貨物和航線是真的</p>
@@ -409,6 +441,7 @@
           <ol class="tr-steps" id="trSteps" aria-label="年度進度">
             <li>春 採購</li><li>夏 去日本</li><li>冬 去巴達維亞</li><li>結算</li>
           </ol>
+          <div class="tr-hold" id="trHold" aria-live="polite"></div>
           <div id="trCard" aria-live="polite"></div>
         </div>
       </div>
@@ -419,38 +452,39 @@
     <div class="wrap">
       <div class="unit-head">
         <div class="badge" style="background:var(--leaf)">鹿</div>
-        <h2>遊戲：你是部落的獵人，梅花鹿還在嗎？ <span class="page-ref">課本 p.96、99</span></h2>
-        <p class="sub">你是西拉雅部落的獵人首領，族人一直照規矩只在冬天打鹿。1624 年荷蘭商人來了，想用鹽、布和鐵器換鹿皮。每一回合決定這幾年要打多少鹿，看看到了 1680 年，你的子孫還有沒有鹿可以打。</p>
+        <h2>即時生態模擬：你是部落的獵人，梅花鹿還在嗎？ <span class="page-ref">課本 p.96、99</span></h2>
+        <p class="sub">你是西拉雅部落的獵人首領。按下「開始模擬」，1624 年到 1680 年的時間會即時流動；你隨時可以拉動「打獵強度」把手應對外來的商人、陷阱與開墾，看看 1680 年子孫還有沒有鹿。</p>
       </div>
       <div class="duo u4-atlas wide-side">
         <div class="u4-map-col deer-col">
           <div class="u4-map-toolbar">
-            <p class="tag-game" style="margin:0"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.5" cy="6" r="1"/><circle cx="10.5" cy="10" r="1"/><circle cx="8" cy="8" r="1"/></svg>遊戲：鹿的數量和規則都是示意</p>
+            <p class="tag-game" style="margin:0"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><circle cx="5.5" cy="6" r="1"/><circle cx="10.5" cy="10" r="1"/><circle cx="8" cy="8" r="1"/></svg>即時模擬：鹿的數量和規則都是示意</p>
             <div class="deer-hud"><span id="deerYear">1624 年</span><span id="deerN"></span><span id="deerG"></span></div>
           </div>
           <div class="deerbox">
-            <canvas id="deerCv" width="760" height="440" role="img" aria-label="西部平原上梅花鹿、獵人、陷阱與農田變化的動態畫面"></canvas>
+            <canvas id="deerCv" width="760" height="440" role="img" aria-label="西部平原上梅花鹿、獵人、陷阱與農田變化的即時動態畫面"></canvas>
           </div>
           <div class="u4-map-dock deer-chart-dock">
             <svg id="deerChart" class="sim-chart" role="img" aria-label="梅花鹿數量的即時變化折線圖"></svg>
             <div class="sim-leg" id="deerLeg"></div>
           </div>
         </div>
-        <div class="u4-side">
-          <div class="dg-dots" id="dgDots" aria-hidden="true"></div>
-          <div id="dgCard" aria-live="polite"></div>
+        <div class="u4-side deer-side">
+          <div id="deerCtl"></div>
+          <div class="deer-log" id="deerLog" aria-live="polite"></div>
+          <div id="deerEnd" aria-live="polite"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 鹿皮貿易：程式在 assets/deerskin.js（不修改共用檔） -->
+  <!-- 鹿皮貿易：第二版重構為互動流向圖與桑基分帳圖（assets/unit4/ch4-deerskin.js） -->
   <section class="unit" id="deerskin">
     <div class="wrap">
       <div class="unit-head">
         <div class="badge" style="background:#8a4b00">皮</div>
         <h2>一船一船的鹿皮去哪裡了？</h2>
-        <p class="sub">上面的獵人遊戲是模擬。這裡分成兩種：「史料紀錄」是當時留下來的數字，不能改；「試試看」是模型，可以拉拉看。也看看一張鹿皮經過哪些人的手。</p>
+        <p class="sub">「史料紀錄」保留當時核對過的 24 年出口數字，並在地圖流向圖上看一張鹿皮經過哪四種人的手；切到「試試看」可即時拉動分帳模型，看賣到日本的錢怎麼被分掉。</p>
       </div>
       <div id="dsApp"></div>
       <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
@@ -462,7 +496,7 @@
       <div class="unit-head">
         <div class="badge" style="background:#5E5E5E">田</div>
         <h2>後來呢：鹿場變成了田</h2>
-        <p class="sub">切換三個時期，看看西部平原怎麼從梅花鹿的獵場一步步變成稻田和甘蔗田。</p>
+        <p class="sub">拖曳 1620 到 1683 年的時間滑桿，或點三個時期按鈕，親眼看著西部平原怎麼從梅花鹿奔跑的草原，一步步被甘蔗田、稻田和屯田軍營填滿。</p>
       </div>
       <div class="tabs" id="afTabs" role="tablist" aria-label="平原變化的三個時期">
         <button type="button" role="tab" data-a="0" aria-selected="true">荷蘭人來以前</button>
@@ -470,11 +504,19 @@
         <button type="button" role="tab" data-a="2" aria-selected="false">鄭氏時期（1661–1683）</button>
       </div>
       <div class="duo u4-atlas" style="margin-top:16px">
-        <div class="u4-map-col" style="background:var(--surface-2)">
-          <div class="mapbox" style="background:var(--surface-2);min-height:320px">
-            <svg id="afSvg" viewBox="0 0 720 320" role="img" aria-label="西部平原從草原鹿場變成蔗田與稻田的示意剖面"></svg>
+        <div class="u4-map-col af-stage">
+          <div class="mapbox" style="background:var(--surface-2);min-height:340px">
+            <svg id="afSvg" viewBox="0 0 720 340" role="img" aria-label="1620 到 1683 年西部平原從草原鹿場變成蔗田與稻田的動態剖面"></svg>
           </div>
-          <div class="u4-map-dock" id="afCap"></div>
+          <div class="u4-map-dock af-dock">
+            <div class="af-scrub">
+              <label for="afSlider">年份</label>
+              <input type="range" id="afSlider" min="1620" max="1683" step="1" value="1620" aria-label="拖曳年份看西部平原變化">
+              <b class="num" id="afYearVal">1620 年</b>
+            </div>
+            <div class="af-bar" id="afBar" aria-label="草原與農田面積變化示意"></div>
+            <p class="note" id="afCap"></p>
+          </div>
         </div>
         <div class="u4-side card">
           <div id="afEraCard" aria-live="polite"></div>
@@ -507,12 +549,12 @@
       <div class="unit-head">
         <div class="badge" style="background:#0072B2">舵</div>
         <h2>1661 年，你是鄭成功的領航員 <span class="page-ref">課本 p.90、93</span></h2>
-        <p class="sub">鄭成功的船隊要開進台江內海，包圍荷蘭人的城堡。走哪一條航道？什麼時候進去？先攻哪一座城？每一步都由你決定，選錯了會怎樣，試試看就知道。</p>
+        <p class="sub">直接點海圖上的航道或城堡下達指令，也可以用右邊的作戰按鈕。到了鹿耳門外，調整農曆日子與 24 小時潮汐，海圖的日夜與沙洲水深會即時變化！</p>
       </div>
       <div class="duo u4-atlas">
         <div class="u4-map-col">
           <div class="mapbox lmbox" id="lmBox">
-            <svg id="lmSvg" viewBox="0 0 760 500" role="img" aria-label="十七世紀台江內海海圖與鄭成功船隊"></svg>
+            <svg id="lmSvg" viewBox="0 0 760 500" role="img" aria-label="十七世紀台江內海互動海圖與鄭成功船隊"></svg>
             <div class="lm-hud"><span id="lmDate">1661 年 4 月</span><span id="lmTry"></span></div>
           </div>
           <div class="u4-map-dock tidebox" id="lmTide" hidden>
@@ -526,7 +568,7 @@
               <label for="lmTime">時間</label>
               <input type="range" id="lmTime" min="0" max="24" step="0.25" value="6">
               <b id="lmTimeV" class="num">06:00 白天</b>
-              <button type="button" class="bigbtn cta" id="lmGo">出發！</button>
+              <button type="button" class="bigbtn cta" id="lmGo">趁現在開船！</button>
             </div>
           </div>
         </div>
@@ -540,14 +582,25 @@
       <div class="unit-head">
         <div class="badge" style="background:#0072B2">圍</div>
         <h2>圍城九個月：熱蘭遮城發生了什麼事？</h2>
-        <p class="sub">從 1661 年 4 月 30 日鄭軍開進台江內海，到 1662 年 2 月 9 日荷蘭人搭船離開，一共 285 天。拉動時間條、按「播放」，或點事件按鈕，一步一步看戰局怎麼逆轉。</p>
+        <p class="sub">從 1661 年 4 月 30 日鄭軍開進台江內海，到 1662 年 2 月 9 日荷蘭人搭船離開，一共 285 天。拉動 285 天時間滑桿或按播放，看戰場形勢與守城處境怎麼一步步逆轉。</p>
       </div>
       <div class="duo u4-atlas">
         <div class="u4-map-col">
-          <div class="mapbox sg-map">
-            <svg id="sgMap" viewBox="0 0 700 440" role="img" aria-label="熱蘭遮城、烏特勒支碉堡、普羅民遮城與台江內海戰局示意圖"></svg>
+          <div class="mapbox sg-map" id="sgBox">
+            <svg id="sgMap" viewBox="0 0 720 450" role="img" aria-label="熱蘭遮城、烏特勒支碉堡、普羅民遮城與台江內海 285 天戰局動態海圖"></svg>
+            <div class="sg-hud">
+              <span class="num" id="sgDayBadge">第 1 / 285 天</span>
+              <span id="sgStatusTxt">荷蘭守住熱蘭遮城</span>
+            </div>
           </div>
-          <div class="u4-map-dock sg-tl" id="sgTl" role="group" aria-label="圍城時間軸"></div>
+          <div class="u4-map-dock sg-tl">
+            <div class="sg-scrub-row">
+              <label for="sgSlider" class="sr-only">拉動圍城天數（1 到 285 天）</label>
+              <input type="range" id="sgSlider" min="0" max="284" step="1" value="0">
+            </div>
+            <div class="sg-meter" id="sgMeterBar" aria-live="polite"></div>
+            <div id="sgTl" role="group" aria-label="圍城關鍵事件"></div>
+          </div>
         </div>
         <div class="u4-side card sg-card">
           <div id="sgCard" aria-live="polite"></div>
@@ -560,7 +613,7 @@
       </div>
       <div class="panel pad sg-count">
         <h3>鄭軍到底有多少人？</h3>
-        <p>不同的書寫的人數不一樣，所以我們寫「<b>一萬多到兩萬多人</b>」。</p>
+        <p>不同的書寫的人數不一樣，所以我們寫「<b>一萬多到兩萬多人</b>」。點下面兩種說法，比比看為什麼數字差了兩倍以上。</p>
         <div class="sg-army" id="sgArmy"></div>
         <p class="note">為什麼會不一樣？有的只算士兵，有的連開船的水手也算；親眼看到的人也只能估計。第六章的<a href="#sources">「史料偵探」</a>有一個案件專門查這件事。</p>
       </div>
@@ -572,12 +625,12 @@
       <div class="unit-head">
         <div class="badge" style="background:#0072B2">約</div>
         <h2>1662 年，打開真正的條約</h2>
-        <p class="sub">1662 年 2 月 1 日，國姓爺和荷蘭長官揆一簽下條約，荷蘭人交出城堡後離開。條約裡寫了哪些東西要交出去、哪些可以帶走？一張一張分分看。</p>
+        <p class="sub">1662 年 2 月 1 日，國姓爺和荷蘭長官揆一簽下 18 條條約。點選或拖曳桌上的 9 件物品，分分看哪些要留在熱蘭遮城交給鄭成功、哪些可以搬上荷蘭帆船帶走！</p>
       </div>
       <div id="trtApp"></div>
       <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
       <h3 class="ty-h">說好的事，做到了嗎？</h3>
-      <p class="ty-intro">普羅民遮城和熱蘭遮城，都是雙方先談好條件，荷蘭人才投降的。每一張卡片先猜一猜，再按「後來呢？」。</p>
+      <p class="ty-intro">普羅民遮城和熱蘭遮城，都是雙方先談好條件，荷蘭人才投降的。先在每一件約定上猜猜看，再翻開「後來真實發生了什麼」。</p>
       <div class="ty-grid" id="tyGrid"></div>
       <div class="qbox ty-end"><b>想一想</b>戰爭打贏的一方，為什麼可以不照約定做？如果你是被留下來的人，你會希望條約多寫什麼？</div>
       <p class="src-line ty-src" id="tySrc"></p>
@@ -599,12 +652,24 @@
       <div class="unit-head">
         <div class="badge" style="background:#7a3f8f">詞</div>
         <h2>同一個人、同一件事，好多種叫法</h2>
-        <p class="sub">課本寫「明朝」「鄭成功」，可是 400 年前的人不一定這樣說。選一組詞，點每一個說法，看看是誰在說、站在什麼位置說。</p>
+        <p class="sub">選一個角色「戴上他的眼鏡」，看看不同時代、不同立場的人怎麼寫 1661 年同一件事；也可以自己混搭詞彙，並點開下方三組詞庫查每個叫法的來歷。</p>
       </div>
-      <div class="tabs" id="wdTabs" role="tablist" aria-label="三組不同的稱呼">
-        <button type="button" role="tab" data-g="state" aria-selected="true">那個國家</button>
-        <button type="button" role="tab" data-g="man" aria-selected="false">那個人</button>
-        <button type="button" role="tab" data-g="act" aria-selected="false">那件事</button>
+      <div class="panel pad wd-studio">
+        <div class="wd-preset-bar">
+          <span class="wd-preset-lbl">先試試看不同立場會怎麼說：</span>
+          <div class="wd-presets" id="wdPresets" role="group" aria-label="切換歷史立場預設句"></div>
+        </div>
+        <div class="wd-preview">
+          <p class="wd-sent" id="wdSent" aria-live="polite"></p>
+          <div class="wd-slots" id="wdSlots"></div>
+          <ul class="wd-notes" id="wdNotes"></ul>
+        </div>
+        <div class="qbox"><b>想一想</b>你組出來的這一句，誰聽了會點頭？誰聽了可能不舒服？有沒有一句話，大家都能接受？</div>
+      </div>
+      <div class="tabs" id="wdTabs" role="tablist" aria-label="深入查三組不同的稱呼" style="margin-top:24px">
+        <button type="button" role="tab" data-g="state" aria-selected="true">那個國家（3 種）</button>
+        <button type="button" role="tab" data-g="man" aria-selected="false">那個人（7 種）</button>
+        <button type="button" role="tab" data-g="act" aria-selected="false">那件事（5 種）</button>
       </div>
       <div class="duo wd-duo" style="margin-top:16px">
         <div class="panel pad">
@@ -612,16 +677,6 @@
           <div class="wd-terms" id="wdTerms" role="group" aria-label="選一個說法"></div>
         </div>
         <article class="panel pad wd-card" id="wdCard" aria-live="polite"></article>
-      </div>
-      <div class="panel pad wd-build">
-        <h3>換你寫一句話</h3>
-        <p>每一格選一個詞，看看你寫出來的句子，是站在誰的位置說話。</p>
-        <div class="wd-slots" id="wdSlots"></div>
-        <div class="wd-preview">
-          <p class="wd-sent" id="wdSent" aria-live="polite"></p>
-          <ul class="wd-notes" id="wdNotes"></ul>
-        </div>
-        <div class="qbox"><b>想一想</b>你寫的這一句，誰聽了會點頭？誰聽了可能不舒服？有沒有一句話，大家都能接受？</div>
       </div>
       <div class="u4-more">
         <span>「復臺、開臺、來臺」的祭典名稱怎麼換來換去，去看<a href="koxinga-faces.html#words">「好多個鄭成功」</a>。</span>
@@ -634,13 +689,13 @@
       <div class="unit-head">
         <div class="badge" style="background:#a33862">傳</div>
         <h2>鄭成功真的來過這裡嗎？ <span class="page-ref">課本 p.95</span></h2>
-        <p class="sub">臺灣各地流傳著很多鄭成功的故事。點地圖上的地方讀讀看，判斷它是「歷史事實」還是「傳說」。全部判斷完，地圖會畫出鄭成功真正走過的地方。</p>
+        <p class="sub">臺灣從南到北流傳著許多鄭成功的故事。點地圖上的問號標記讀故事，蓋上「歷史事實」或「傳說」印章；全部鑑定完，地圖會畫出鄭成功真正走過的航線與傳說擴散路線。</p>
       </div>
       <div class="duo u4-atlas">
         <div class="u4-map-col">
           <div class="mapbox" id="lgBox">
             <svg id="lgSvg" role="img" aria-label="鄭成功歷史事實與傳說地點地圖"></svg>
-            <div class="mhint">點圓點判斷 · 滾輪縮放</div>
+            <div class="mhint">點地圖問號開始鑑定 · 滾輪縮放</div>
           </div>
           <div class="u4-map-dock lg-dock">
             <div class="lg-prog" id="lgProg"></div>
@@ -659,7 +714,7 @@
       <div class="unit-head">
         <div class="badge" style="background:#7a3f8f">證</div>
         <h2>史料偵探：這句話有證據嗎？</h2>
-        <p class="sub">課本、網路、老師講的故事，是從哪裡知道的？歷史學家會先問三件事：<b>誰寫的？什麼時候寫的？他怎麼知道的？</b>選一個案件，把每一張資料卡分類，再判斷那句話到底有沒有證據。</p>
+        <p class="sub">歷史學家查證時會先問三件事：<b>誰寫的？什麼時候寫的？他怎麼知道的？</b>選一個案件，把每張線索卡歸檔到三個可信度層級裡，再蓋下你的查證結論。</p>
       </div>
       <div class="tabs" id="sdTabs" role="tablist" aria-label="史料偵探案件">
         <button type="button" role="tab" data-c="army" aria-selected="true">鄭軍到底有幾個人？</button>
@@ -668,24 +723,20 @@
       </div>
       <div class="panel pad sd-wrap" style="margin-top:16px">
         <div class="sd-claim" id="sdClaim"></div>
-        <div class="sd-legend">
-          <span><i class="sd-t1"></i>當時的人留下的紀錄</span>
-          <span><i class="sd-t2"></i>後來的人研究整理</span>
-          <span><i class="sd-t3"></i>沒寫出處的說法</span>
-        </div>
-        <div class="sd-cards" id="sdCards"></div>
+        <div class="sd-meter" id="sdMeter" aria-live="polite"></div>
+        <div class="sd-desk" id="sdDesk"></div>
         <div id="sdVerdict" aria-live="polite"></div>
       </div>
     </div>
   </section>
 
-  <!-- 史料實境：程式在 assets/timewalk.js（不修改共用檔） -->
+  <!-- 史料實境：第二版全面重構為零 vh 編輯級古地圖檢視器（assets/unit4/ch6-timewalk.js） -->
   <section class="unit" id="timewalk">
     <div class="wrap">
       <div class="unit-head">
         <div class="badge" style="background:#8a5a12">境</div>
         <h2>史料實境：走進 400 年前的大員港</h2>
-        <p class="sub">下面不是電腦畫的想像圖，而是 400 年前的人<strong>真正畫下來</strong>的地圖和版畫。拖曳、放大，找到發光的點，完成每一站的任務，收集 4 個印章，領取你的探險家證書！</p>
+        <p class="sub">下面不是電腦畫的想像圖，而是 400 年前的人<strong>真正畫下來</strong>的地圖和版畫。拖曳、放大古圖，轉動羅盤把 1626 年地圖轉正，完成任務收集 4 個印章，領取你的探險家證書。</p>
       </div>
       <div id="twApp"></div>
       <noscript><p class="note">這個探險需要開啟 JavaScript。</p></noscript>
@@ -707,17 +758,21 @@
       <div class="unit-head">
         <div class="badge" style="background:var(--rain)">海</div>
         <h2>400 年前的臺南：台江內海 <span class="page-ref">課本 p.90</span></h2>
-        <p class="sub">荷蘭人在臺南安平一帶登陸時，安平和赤崁之間是一片內海，叫做「台江內海」。左右拖曳分隔線，比較 400 年前和現在。我們學校海佃國小所在的安南區，那時候還在海裡呢！</p>
+        <p class="sub">荷蘭人在臺南安平一帶登陸時，安平和赤崁之間是一片「台江內海」。試試「拉簾對照」或切到「時光透視鏡」，把鏡子移到海佃國小，看看我們學校 400 年前在水面下的樣子！</p>
       </div>
-      <div class="duo u4-atlas">
+      <div class="tabs" id="tjModeBar" role="tablist" aria-label="選擇比較方式">
+        <button type="button" role="tab" data-m="curtain" aria-selected="true">拉簾左右對照</button>
+        <button type="button" role="tab" data-m="lens" aria-selected="false">時光透視鏡（透視 1624 年）</button>
+      </div>
+      <div class="duo u4-atlas" style="margin-top:16px">
         <div class="u4-map-col">
           <div class="cmpbox" id="tjBox">
             <svg id="tjSvg" role="img" aria-label="台江內海 400 年前與現在的對照地圖"></svg>
             <div class="cmp-handle" id="tjHandle" role="slider" tabindex="0" aria-label="拖曳比較 400 年前與現在" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
               <span><i class="ic ic-left" aria-hidden="true"></i><i class="ic ic-right" aria-hidden="true"></i></span>
             </div>
-            <div class="cmp-lab l">約 400 年前（示意）</div>
-            <div class="cmp-lab r">現在</div>
+            <div class="cmp-lab l" id="tjLabL">約 400 年前（示意）</div>
+            <div class="cmp-lab r" id="tjLabR">現在</div>
             <div class="tj-credit" id="tjCredit" hidden>街道地圖：內政部國土測繪中心</div>
           </div>
           <div class="u4-map-dock tj-dock">
@@ -732,6 +787,7 @@
         <div class="u4-side card">
           <div class="tj-picks" id="tjPicks" role="group" aria-label="點選地標"></div>
           <div id="tjCard" aria-live="polite"></div>
+          <div class="tj-evo" id="tjStages" aria-label="台江內海淤積成陸三階段"></div>
           <p class="note tj-geo-note">地形依每格約 30 公尺的地面高度資料繪製。400 年前是依十七世紀古地圖與歷史研究繪製的示意圖：內海東岸在府城西緣、赤崁、永康洲仔尾一線，西邊是沙洲（加老灣、北線尾、七鯤身）。1823 年一場大風雨後，大片內海浮出成為陸地。</p>
         </div>
       </div>
@@ -743,7 +799,7 @@
       <div class="unit-head">
         <div class="badge" style="background:#6d4db8">換</div>
         <h2>一個地方，四百年換了幾個名字</h2>
-        <p class="sub">臺南、高雄、基隆，以前都不叫這個名字。點地圖上的城市或上方按鈕，也可以點時間條上的不同時期，看看名字是誰取的、什麼時候換掉的。</p>
+        <p class="sub">拉動 1600 到 2026 年的年份滑桿或按播放，看著地圖上四座城市的名字同時跟著時代翻牌！點任一座城市，右側展開它的完整改名履歷。</p>
       </div>
       <div class="tabs" id="rnTabs" role="tablist" aria-label="四個換過名字的地方">
         <button type="button" role="tab" data-p="anping" aria-selected="true">大員 → 安平</button>
@@ -754,9 +810,14 @@
       <div class="duo u4-atlas wide-side rn-atlas" style="margin-top:16px">
         <div class="u4-map-col rn-map-col">
           <div class="mapbox" id="rnMapBox">
-            <svg id="rnSvg" role="img" aria-label="安平、臺南、高雄、基隆在臺灣的位置地圖"></svg>
+            <svg id="rnSvg" role="img" aria-label="1600 到 2026 年安平、臺南、高雄、基隆地名即時變化地圖"></svg>
           </div>
-          <div class="u4-map-dock">
+          <div class="u4-map-dock rn-dock">
+            <div class="rn-scrub">
+              <button type="button" class="bigbtn" id="rnPlay" aria-label="播放 400 年地名變化"></button>
+              <input type="range" id="rnYear" min="1600" max="2026" step="1" value="1626" aria-label="選擇年份查看四座城市當時的名字">
+              <b class="num rn-yr-lbl" id="rnYearLbl">1626 年</b>
+            </div>
             <div class="rn-strip" id="rnStrip" role="group" aria-label="1600 年到今天的名字時間條"></div>
             <p class="rn-key" id="rnKey"></p>
           </div>
@@ -774,7 +835,7 @@
       <div class="unit-head">
         <div class="badge" style="background:#6d4db8">名</div>
         <h2>地名裡的大航海時代 <span class="page-ref">課本 p.96–98、101、104–107</span></h2>
-        <p class="sub">很多地名都藏著四百年前的故事。選一個主題，點地圖上的地名或右側按鈕，看看它是怎麼來的。</p>
+        <p class="sub">很多地名藏著四百年前的故事，但名字有「紅毛」就真的和荷蘭人有關嗎？在地圖上逐一鑑定真假、探索荷蘭人引進的動植物，或追蹤西班牙人的北臺灣登陸航跡。</p>
       </div>
       <div class="tabs" id="nameTabs" role="tablist" aria-label="地名主題">
         <button type="button" role="tab" data-n="red" aria-selected="true">「紅毛」真的是荷蘭人嗎？</button>
@@ -785,8 +846,9 @@
         <div class="u4-map-col">
           <div class="mapbox" id="nameBox">
             <svg id="nameSvg" role="img" aria-label="大航海時代留下的臺灣地名地圖"></svg>
-            <div class="mhint">點地名標記看故事 · 滾輪縮放</div>
+            <div class="mhint">點地名標記鑑定與探索 · 滾輪縮放</div>
           </div>
+          <div class="u4-map-dock nm-dock" id="nmDock"></div>
         </div>
         <div class="u4-side card">
           <div id="nmIntro"></div>
@@ -842,15 +904,17 @@
 </footer>
 
 <script src="assets/unit4/u4-data.js?v=1" defer></script>
-<script src="assets/unit4/u4-common.js?v=2" defer></script>
+<script src="assets/unit4/u4-common.js?v=3" defer></script>
 <script src="assets/unit4/ch1.js?v=4" defer></script>
 <script src="assets/unit4/ch2.js?v=3" defer></script>
-<script src="assets/unit4/ch3.js?v=2" defer></script>
-<script src="assets/unit4/ch4.js?v=2" defer></script>
-<script src="assets/unit4/ch5.js?v=2" defer></script>
-<script src="assets/unit4/ch5-treaty.js?v=2" defer></script>
-<script src="assets/unit4/ch6.js?v=2" defer></script>
-<script src="assets/unit4/ch7.js?v=2" defer></script>
+<script src="assets/unit4/ch3.js?v=3" defer></script>
+<script src="assets/unit4/ch4.js?v=3" defer></script>
+<script src="assets/unit4/ch4-deerskin.js?v=1" defer></script>
+<script src="assets/unit4/ch5.js?v=3" defer></script>
+<script src="assets/unit4/ch5-treaty.js?v=3" defer></script>
+<script src="assets/unit4/ch6.js?v=3" defer></script>
+<script src="assets/unit4/ch6-timewalk.js?v=1" defer></script>
+<script src="assets/unit4/ch7.js?v=3" defer></script>
 <script src="assets/unit4/old-quiz.js?v=2" defer></script>
 <script src="assets/unit4/u4-init.js?v=2" defer></script>
 </body>
