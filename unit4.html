@@ -780,6 +780,8 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/site-nav.js?v=7" defer></script>
 <script src="assets/present.js?v=4" defer></script>
 <script src="assets/timewalk.js?v=11" defer></script>
+<script src="assets/deerskin.js?v=4" defer></script>
+<script src="assets/treaty.js?v=1" defer></script>
 <header class="top">
   <div class="wrap">
     <div>
@@ -957,13 +959,9 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <section class="unit" id="c4-data">
   <div class="wrap">
     <div class="unit-head">
-      <div class="badge" style="background:#8A5A00">帳</div>
-      <h2>荷蘭人的帳本：鹿皮和蔗糖有多少？</h2>
-      <p class="sub">這一頁的數字都是<b>史料紀錄</b>：荷蘭東印度公司每年記下來的帳，再由歷史學家整理出來。選一種貨，看看它一年一年怎麼變。</p>
-    </div>
-    <div class="tabs" id="tdTabs" role="tablist" aria-label="選一種貨">
-      <button role="tab" id="tdT0" aria-controls="tdCard" data-k="deer" aria-selected="true">鹿皮：每年運出幾張</button>
-      <button role="tab" id="tdT1" aria-controls="tdCard" data-k="sugar" aria-selected="false">蔗糖：每年做出幾擔</button>
+      <div class="badge" style="background:#8A5A00">糖</div>
+      <h2>荷蘭人的帳本：臺灣做了多少糖？</h2>
+      <p class="sub">這裡的數字都是<b>史料紀錄</b>：荷蘭東印度公司每年記下來的帳，再由歷史學家整理出來。看看蔗糖一年一年怎麼變。鹿皮的紀錄在後面的「一船一船的鹿皮去哪裡了？」。</p>
     </div>
     <div class="duo" style="margin-top:14px">
       <div class="panel pad">
@@ -971,7 +969,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
         <div id="tdChart" class="td-chart"></div>
         <details class="td-table"><summary>看數字表</summary><div id="tdTable"></div></details>
       </div>
-      <div class="panel pad card" id="tdCard" role="tabpanel" aria-live="polite"></div>
+      <div class="panel pad card" id="tdCard"></div>
     </div>
   </div>
 </section>
@@ -1015,6 +1013,19 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
         <div id="dgCard" aria-live="polite"></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- 鹿皮貿易：程式在 assets/deerskin.js -->
+<section class="unit" id="deerskin">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#8a4b00">皮</div>
+      <h2>一船一船的鹿皮去哪裡了？</h2>
+      <p class="sub">上面的獵人遊戲是模擬。這裡分成兩種：「史料紀錄」是當時留下來的數字，不能改；「試試看」是模型，可以拉拉看。也看看一張鹿皮經過哪些人的手。</p>
+    </div>
+    <div id="dsApp"></div>
+    <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
   </div>
 </section>
 
@@ -1071,6 +1082,19 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
     </div>
   </div>
 </section>
+<!-- 條約分類互動：程式在 assets/treaty.js -->
+<section class="unit" id="treaty">
+  <div class="wrap">
+    <div class="unit-head">
+      <div class="badge" style="background:#5b4a7a">約</div>
+      <h2>1662 年，打開真正的條約</h2>
+      <p class="sub">熱蘭遮城被圍了大約九個月。1662 年 2 月 1 日，鄭成功和荷蘭人簽下條約，荷蘭人交出城堡後離開。條約裡寫了哪些東西要交出去、哪些可以帶走？一張一張分分看。</p>
+    </div>
+    <div id="trtApp"></div>
+    <noscript><p class="note">這個活動需要開啟 JavaScript。</p></noscript>
+  </div>
+</section>
+
 </div>
 
 <div class="chap" id="ch6">

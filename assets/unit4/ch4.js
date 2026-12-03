@@ -1,11 +1,11 @@
 /* 第四單元 第四章：貿易怎麼改變臺灣？（2026-12-03 重寫）
-   三個小單元：荷蘭人的帳本（#c4-data，史料紀錄）、大員商館遊戲（#trade）、部落獵人遊戲（#deer）。
+   小單元：荷蘭人的帳本・蔗糖（#c4-data，史料紀錄）、大員商館遊戲（#trade）、部落獵人遊戲（#deer）。
    兩個遊戲搬自原本的 old-trade.js、old-deer.js：標明是遊戲設定、真實數字改連到帳本；
    獵人遊戲的動畫改成只在看得到、而且最近有操作時才跑。
    用到 u4-common.js 的 $、$$、clamp、flatMap、LANDS、marker、zoomButtons、lineChart。 */
 (function(){
 /* =========================================================
-   1. 荷蘭人的帳本：鹿皮、蔗糖（史料紀錄）
+   1. 荷蘭人的帳本：蔗糖（史料紀錄）。鹿皮的紀錄在 assets/deerskin.js（#deerskin）
    資料：吳聰敏（2016）附錄表，整理自中村孝志的研究；年份是公司的會計年度。
    ========================================================= */
 (function(){
@@ -13,13 +13,6 @@
   const WU='吳聰敏（2016）〈從貿易與產業發展看荷治時期台灣殖民地經營之績效〉附錄，<a href="https://doi.org/10.6277/TER.2016.443.1">《經濟論文叢刊》44 卷 3 期</a>（整理自中村孝志的研究）';
   const Y0=1636,Y1=1659;
   const D={
-   deer:{n:'鹿皮',u:'張',c:'#8A5A00',max:200000,tick:50000,
-     v:{1636:71700,1637:151980,1638:143765,1639:15180,1640:88901,1641:20760,1642:62972,1643:38384,1644:51221,1645:35420,1646:55409,1647:54745,1648:64867,1649:83474,1650:84923,1651:99291,1652:56700,1653:32120,1654:113384,1655:73022,1656:59762,1657:105791,1658:134280,1659:69890},
-     note:{1637:['漢人獵人也來捕鹿',185000],1639:['一下子少了很多',128000]},
-     card:`<h3>鹿皮：一年最多 15 萬張</h3><p>1637、1638 年，公司讓漢人獵人也來捕鹿，一年就運出 14 萬到 15 萬張鹿皮。可是第二年一下子掉到大約 1 萬 5 千張：鹿被捕得太兇了。公司後來不准漢人獵人來捕鹿，也限制可以打鹿的期間。</p>
-      <p>鹿皮大多賣到日本，是公司很賺錢的貨。公司還把每個社的鹿產品交給一個漢人商人包辦，誰出的錢最多，誰就得標，這叫做「贌社」。</p>
-      <p class="src">出處：吳聰敏《台灣經濟四百年》講義〈鹿〉，<a href="https://homepage.ntu.edu.tw/~ntut019/te400/bm-T4A-Deer.pdf">臺大經濟系</a>；吳聰敏（2016）</p>
-      <div class="qbox"><b>想一想</b>一年 15 萬張鹿皮，就是 15 萬隻鹿。如果每年都捕這麼多，會發生什麼事？到下面的遊戲試試看。</div>`},
    sugar:{n:'蔗糖',u:'擔',c:'#0072B2',max:40000,tick:10000,
      v:{1636:3000,1640:5000,1642:2500,1643:3014,1644:15000,1646:8000,1647:9000,1648:5300,1649:12000,1650:35000,1651:8000,1652:9500,1653:18000,1654:4500,1655:26000,1656:22000,1657:1900,1658:17500,1659:15000},
      note:{1650:['最多',38500]},
@@ -28,7 +21,7 @@
       <p>臺灣的糖賣到日本，也賣到很遠的波斯（今天的伊朗），而且賣到波斯比賣到日本更賺錢。</p>
       <p class="src">出處：吳聰敏（2016）；周婉窈《少年臺灣史》第二篇 2〈郭懷一事件〉</p>`}};
   const fmt=v=>v>=10000?(v/10000)+' 萬':String(v);
-  let K='deer',lastW=0;
+  let K='sugar',lastW=0;
   function draw(){const d=D[K],W=Math.max(300,Math.min(720,box.clientWidth)),H=Math.round(Math.max(240,Math.min(320,W*0.62))),M={l:52,r:8,t:30,b:34};lastW=box.clientWidth;
     const n=Y1-Y0+1,bw=(W-M.l-M.r)/n,y=v=>H-M.b-(v/d.max)*(H-M.t-M.b);
     let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${Y0} 到 ${Y1} 年每年的${d.n}數量長條圖，單位：${d.u}。詳細數字在下面的數字表。">`;
@@ -42,11 +35,8 @@
     s+=`<line x1="${M.l}" x2="${W-M.r}" y1="${H-M.b}" y2="${H-M.b}" class="td-base"/></svg>`;
     box.innerHTML=s+`<p class="td-key"><span><i style="background:${d.c}"></i>有紀錄的年份</span><span><i class="none"></i>沒有留下紀錄</span></p><p class="src">資料：${WU}</p>`;
     $('#tdTable').innerHTML=`<table><thead><tr><th scope="col">年份</th><th scope="col">${d.n}（${d.u}）</th></tr></thead><tbody>${Array.from({length:n},(_,i)=>{const yr=Y0+i,v=d.v[yr];return `<tr><td>${yr}</td><td>${v==null?'沒有紀錄':v.toLocaleString()}</td></tr>`;}).join('')}</tbody></table>`;}
-  const tabs=$$('#tdTabs [role=tab]');
-  const show=i=>{K=tabs[i].dataset.k;tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;});$('#tdCard').setAttribute('aria-labelledby','tdT'+i);$('#tdCard').innerHTML=D[K].card;draw();};
-  tabs.forEach((t,i)=>{t.onclick=()=>show(i);t.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();const j=(i+d+tabs.length)%tabs.length;show(j);tabs[j].focus();}};});
   new ResizeObserver(()=>{if(Math.abs(box.clientWidth-lastW)>4)draw();}).observe(box);
-  show(0);
+  $('#tdCard').innerHTML=D[K].card;draw();
 })();
 
 /* =========================================================
@@ -172,7 +162,7 @@ reset();card();
     const v=N>=18?'1680 年，平原上還有一些梅花鹿，你的子孫還能打獵。不過你也發現了：就算你守規矩，陷阱和開墾還是讓鹿越來越少。':N>=5?'1680 年，平原上的梅花鹿已經很少了。族人很難再靠打鹿換東西，生活開始改變。':'1680 年，平原上幾乎看不到梅花鹿了。沒有鹿，就換不到東西，族人原本的生活方式也很難維持下去。';
     $('#dgCard').innerHTML=res+`<span class="pill" style="background:var(--leaf)">遊戲結束</span><h3 style="margin-top:8px">60 年後的獵場</h3><p>${v}</p>
       <p>你一共換到 <b>${G}</b> 件日常用品，平原上還有 <b>${Math.round(N)}</b> 隻鹿。如果一開始就拚命打，只能換到約 ${grd.g} 件，因為鹿很快就被打光了。</p>
-      <div class="qbox"><b>真實的歷史</b>荷蘭人的帳本上，1637、1638 年一年就運出 14 萬到 15 萬張鹿皮（見<a href="#c4-data">「荷蘭人的帳本」</a>）。加上陷阱捕鹿和開墾，西部平原的梅花鹿幾乎消失。後來臺灣野外的梅花鹿一度絕跡，墾丁國家公園從 1980 年代開始復育，再把梅花鹿放回野外。</div>
+      <div class="qbox"><b>真實的歷史</b>荷蘭人的帳本上，1637、1638 年一年就運出 14 萬到 15 萬張鹿皮（見<a href="#deerskin">「一船一船的鹿皮去哪裡了？」</a>）。加上陷阱捕鹿和開墾，西部平原的梅花鹿幾乎消失。後來臺灣野外的梅花鹿一度絕跡，墾丁國家公園從 1980 年代開始復育，再把梅花鹿放回野外。</div>
       <div class="qbox"><b>想一想</b>梅花鹿變少，對靠打鹿生活的原住民有什麼影響？</div>
       <button class="bigbtn alt" data-act="again" style="margin-top:12px">再玩一次，換個做法</button>`;
     const sv=$('#deerChart');sv.removeAttribute('hidden');lineChart('#deerChart',[{pts:all.pts,color:'#8a969c',dash:'6 5'},{pts:grd.pts,color:'#d9462b',dash:'2 4'},{pts:hist,color:'#1f7a3a'}],{x:[1624,1680],y:[0,160],w:640,h:230,ylab:'梅花鹿（示意）',xt:7});
