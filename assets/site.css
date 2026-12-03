@@ -104,3 +104,12 @@ summary{min-height:32px}
 
 /* Form placeholders readable on the tinted fields */
 textarea::placeholder,input::placeholder{color:var(--muted);opacity:1}
+
+/* 延伸閱讀（書目對照） */
+.rm-list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.rm-list li{display:grid;grid-template-columns:minmax(10em,1fr) 2fr;gap:6px 18px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.rm-list b{font-size:17px;color:var(--ink)}
+.rm-list .rm-for{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:2px}
+.rm-list p{margin:0;font-size:16px;line-height:1.7}
+.rm-book{font-size:16px;line-height:1.75;margin:0 0 14px}
+@media (max-width:640px){.rm-list li{grid-template-columns:1fr}}
