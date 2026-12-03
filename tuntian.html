@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從地名找回鄭氏的兵營｜海佃地圖</title>
+<meta name="description" content="新營、柳營、林鳳營、後勁、前鎮……照著史料的提示，在地圖上找出鄭氏軍隊屯田留下的地名，再看看屯田對原住民族村社、漢人移民、糖和米帶來什麼改變。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/tuntian/tuntian.css?v=1">
+<link rel="stylesheet" href="assets/site-nav.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=5">
+<nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
+<script src="assets/site-nav.js?v=6" defer></script>
+<script src="assets/present.js?v=4" defer></script>
+<script src="assets/tuntian/tuntian.js?v=1" defer></script>
+
+<header class="top">
+  <div class="wrap">
+    <h1>從地名找回鄭氏的兵營</h1>
+    <p class="lede">鄭氏軍隊來到臺灣以後，糧食不夠吃，就讓士兵分散到各地，一邊種田、一邊守地方，叫做「屯田」。350 年後，他們紮營的地方很多變成了今天的地名。地名留下來了，那時候的人過著什麼樣的日子？原本住在這裡的人又怎麼了？</p>
+  </div>
+</header>
+
+<nav class="rail" aria-label="段落">
+  <div class="wrap">
+    <a href="#find">地圖找營盤</a>
+    <a href="#land">三種田</a>
+    <a href="#rule">命令和結果</a>
+    <a href="#people">誰來到東寧</a>
+    <a href="#sugar">糖和米</a>
+    <a href="#talk">地名要改嗎</a>
+  </div>
+</nav>
+
+<main>
+<section class="unit" id="find">
+  <div class="wrap">
+    <h2>拿著史料，在地圖上找營盤</h2>
+    <p class="sub">地圖上都是今天的地名。照著任務的提示，點地名把答案找出來。答錯沒關係，可以一直試。</p>
+    <div class="duo find-duo">
+      <div>
+        <div class="seg" role="group" aria-label="地圖範圍">
+          <button type="button" data-view="all" aria-pressed="true">整張地圖</button>
+          <button type="button" data-view="north" aria-pressed="false">放大臺南北部</button>
+          <button type="button" data-view="south" aria-pressed="false">放大高雄</button>
+        </div>
+        <div class="mapbox" id="tMapBox"><p class="state" id="tMapState">地圖載入中…</p></div>
+        <p class="note">底圖是今天的地形。350 年前的海岸線比今天更往東，河流的線只畫出大概的位置。<span class="key"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>已經找到、和鄭氏軍隊有關</span><span class="key not"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11"/></svg>已經找到、和營盤無關</span></p>
+      </div>
+      <div>
+        <div class="panel pad mission" id="mission" aria-live="polite"><p class="state">任務載入中…</p></div>
+        <div class="chips" id="tChips" role="group" aria-label="地名清單"></div>
+        <article class="panel pad pcard" id="pCard" aria-live="polite" hidden></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="land">
+  <div class="wrap">
+    <h2>三種田：誰種、誰收、誰拿去？</h2>
+    <p class="sub">鄭氏時期的田，照「是誰的」分成三種。清朝接收臺灣後，第一任臺灣知府把鄭氏時期的田畝數字抄進了《臺灣府志》，我們可以拿來數一數。</p>
+    <div class="three" id="kinds">
+      <div class="kind"><h3>官田</h3><p>荷蘭時代的「王田」，鄭氏接手後改叫官田。種田的人叫「官佃」，要向政府交租。</p></div>
+      <div class="kind"><h3>文武官田</h3><p>鄭氏的親族和文武官員自己出錢，找人來開墾，開出來就是自己的田，也叫「私田」。</p></div>
+      <div class="kind"><h3>營盤田</h3><p>各鎮的士兵分到一塊地，自己開墾、自己吃。三年後再丈量、收稅。不打仗的時候，就在田邊練武。</p></div>
+    </div>
+    <p class="src-line">出處：<a href="https://zh.wikisource.org/zh-hant/%E8%87%BA%E7%81%A3%E9%80%9A%E5%8F%B2/%E5%8D%B78" target="_blank" rel="noopener">連橫《臺灣通史》卷八〈田賦志〉</a>。原文：「諸鎮之兵，各分其地，按地開墾，自耕自給，謂之營盤。」</p>
+    <div class="duo land-duo">
+      <figure class="panel pad chart" id="landChart">
+        <figcaption><b>三個縣的田，各有多少甲？</b><span>實心長條是官田，斜線長條是文武官田。《臺灣府志》沒有把營盤田分開列。</span></figcaption>
+        <div class="seg" role="group" aria-label="選擇年代">
+          <button type="button" data-era="old" aria-pressed="true">鄭氏時期的紀錄</button>
+          <button type="button" data-era="qing" aria-pressed="false">清朝重新登記</button>
+        </div>
+        <div id="landSvg"><p class="state">圖表載入中…</p></div>
+        <p class="note" id="landNote"></p>
+      </figure>
+      <div>
+        <div class="think">
+          <p><b>看圖找一找：</b>府城附近的臺灣縣，哪一種田比較多？府城以南、以北的鳳山縣和諸羅縣呢？想一想，這和上面地圖上營盤地名的位置有什麼關係？</p>
+          <button type="button" class="ghost" data-reveal="landA1" aria-expanded="false" aria-controls="landA1">看看我們的發現</button>
+          <p id="landA1" hidden>府城附近大多是官田，那是荷蘭時代就開好的田。離府城越遠，文武官田越多：官員和軍隊是往南、往北去開新的田，營盤地名也大多在這些地方。</p>
+        </div>
+        <div class="think">
+          <p><b>想一想：</b>鄭氏時期的紀錄加起來大約 30,055 甲，清朝重新登記只剩 18,454 甲。少掉的田去哪裡了？</p>
+          <button type="button" class="ghost" data-reveal="landA2" aria-expanded="false" aria-controls="landA2">看看史料裡的線索</button>
+          <div id="landA2" hidden>
+            <p>《臺灣府志》只列出兩個數字，<b>沒有寫為什麼</b>。我們在別的史料找到兩條線索，但都不是直接的答案：</p>
+            <ul>
+              <li>四十多年後（1727 年）一位清朝官員報告：臺灣很多人<b>少報</b>自己的田，因為稅太重；田也常被大水沖壞、被海水淹到，好幾年不能種。</li>
+              <li>鄭氏的田很多是官員和軍隊的。鄭氏投降以後，這些田的主人不在了。</li>
+            </ul>
+            <p class="src">線索出處：<a href="https://zh.wikisource.org/zh-hant/%E8%87%BA%E7%81%A3%E9%80%9A%E5%8F%B2/%E5%8D%B78" target="_blank" rel="noopener">《臺灣通史》卷八引巡臺御史尹秦奏摺</a>。第二條是我們的推想，史料沒有直接寫。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="rule">
+  <div class="wrap">
+    <h2>命令說「不許圈地」，後來呢？</h2>
+    <p class="sub">鄭成功剛到臺灣，就下令不可以占走原住民正在耕種的田。可是軍隊越開越遠，事情慢慢變了。照時間順序看看發生了什麼事。</p>
+    <ol class="tl" id="tl"><li class="state">載入中…</li></ol>
+    <div class="qa">
+      <details>
+        <summary>這些事是誰寫下來的？</summary>
+        <p><b>楊英</b>是鄭成功手下管錢糧的官員，1661 年跟著軍隊來臺灣，寫的是自己看到的事。<b>連橫</b>是 1920 年寫《臺灣通史》的人，離這些事已經 250 年，他是讀了很多舊書再整理出來的。</p>
+        <p>沙轆社、大肚社的人呢？他們<b>沒有留下自己寫的紀錄</b>。今天這些村社的後代是巴布拉族（也寫作拍瀑拉族），沙轆社就在今天臺中的沙鹿。<a class="src" href="https://zh.wikipedia.org/zh-tw/%E5%B7%B4%E5%B8%83%E6%8B%89%E6%97%8F" target="_blank" rel="noopener">出處：維基百科〈巴布拉族〉</a></p>
+      </details>
+      <details>
+        <summary>命令和結果，差在哪裡？</summary>
+        <p>1661 年的命令只說不可以圈走「現耕」的田，也就是正在種的田。原住民打獵的草原、樹林、休耕的地，算不算「現耕」？命令沒有說。</p>
+        <p>和同學討論：如果你是大肚社的獵人，看到軍隊在你們打鹿的草地上蓋房子、開田，你會怎麼想？</p>
+      </details>
+      <details>
+        <summary>課本和這一頁，說法一樣嗎？</summary>
+        <p>課本說鄭氏時期「開墾土地」「漢人移民增加」。這一頁讓你看到，開墾的土地原本是誰的、有人反抗、也有人因此失去家園。同一件事，從不同人的角度看，會長得不一樣。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="people">
+  <div class="wrap">
+    <h2>誰來到東寧？</h2>
+    <p class="sub">鄭氏時期，臺灣也被叫做「東寧」。那時候來了很多漢人，大多是士兵和他們的家人，也有從福建漳州、泉州和廣東惠州、潮州來種田的人。</p>
+    <div class="duo">
+      <div>
+        <div class="panel pad">
+          <p class="q">先猜一猜：清朝接收臺灣時，登記的漢人裡，男生多還是女生多？</p>
+          <div class="guess" id="sexGuess" role="group" aria-label="猜男女人數">
+            <button type="button" data-v="m" aria-pressed="false">男生比較多</button>
+            <button type="button" data-v="e" aria-pressed="false">差不多</button>
+            <button type="button" data-v="f" aria-pressed="false">女生比較多</button>
+          </div>
+          <div class="reveal" id="sexOut" aria-live="polite" hidden></div>
+        </div>
+        <p class="src-line">移民從哪裡來：<a href="https://zh.wikisource.org/zh-hant/%E8%87%BA%E7%81%A3%E9%80%9A%E5%8F%B2/%E5%8D%B727" target="_blank" rel="noopener">《臺灣通史》卷二十七</a>「漳、泉、惠、潮之民望風而至」。</p>
+      </div>
+      <div>
+        <ul class="nums" id="nums"><li class="state">載入中…</li></ul>
+        <div class="think">
+          <p><b>想一想：</b>鄭成功帶來三萬多人，鄭經又帶來六、七千人，可是鄭氏政府的戶口紀錄只有兩萬多人。差這麼多，可能是什麼原因？</p>
+          <button type="button" class="ghost" data-reveal="pplA" aria-expanded="false" aria-controls="pplA">看看可能的原因</button>
+          <div id="pplA" hidden>
+            <p>史料沒有直接回答，但可以找到線索：</p>
+            <ul>
+              <li>楊英寫，1661 年軍隊缺糧，很多人生病死掉；阮旻錫寫，生病的有十分之七八。</li>
+              <li>戶口紀錄是為了收稅和派工做的。軍隊的士兵可能不算在「民」裡面。</li>
+              <li>不同的人、不同的年代、為了不同的目的去數，數出來就不一樣。數字旁邊一定要寫是誰數的。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="sugar">
+  <div class="wrap">
+    <h2>糖和米：這塊地要種什麼？</h2>
+    <p class="sub">1661 年鄭軍剛登陸，就到荷蘭人的倉庫找糧食，找到稻穀 6,000 石、糖 3,000 多石。後來陳永華帶著各鎮開墾、種甘蔗、做糖、曬鹽，拿去做生意。</p>
+    <p class="src-line">出處：<a href="https://zh.wikisource.org/zh-hant/%E5%85%88%E7%8E%8B%E5%AF%A6%E9%8C%84" target="_blank" rel="noopener">楊英《先王實錄》</a>（「計粟六千石，糖三千餘石」）、<a href="https://zh.wikisource.org/zh-hant/%E8%87%BA%E7%81%A3%E9%80%9A%E5%8F%B2/%E5%8D%B72" target="_blank" rel="noopener">《臺灣通史》卷二</a>（「勸各鎮墾田，植蔗熬糖，煮海為鹽」）。</p>
+    <div class="duo">
+      <div class="panel pad">
+        <h3>你是農民：每塊地要種稻米還是甘蔗？</h3>
+        <p class="hint">以前的人把地分成兩種：引得到水的叫「田」，引不到水的叫「園」。</p>
+        <div class="plots" id="plots"><p class="state">載入中…</p></div>
+        <button type="button" class="bigbtn" id="plotCheck">看看以前的人怎麼種</button>
+        <div class="reveal" id="plotOut" aria-live="polite" hidden></div>
+      </div>
+      <div>
+        <figure class="panel pad chart" id="cars">
+          <figcaption><b>壓甘蔗的「蔗車」有幾張？</b><span>清朝接收後不久，三個縣登記要交稅的蔗車。一個圖示是一張蔗車。</span></figcaption>
+          <div id="carRows"><p class="state">載入中…</p></div>
+        </figure>
+        <details class="steps">
+          <summary>一塊糖是怎麼做出來的？（清代的記載）</summary>
+          <ol id="steps"></ol>
+          <p class="src">出處：<a href="https://zh.wikisource.org/zh-hant/%E8%87%BA%E7%81%A3%E9%80%9A%E5%8F%B2/%E5%8D%B727" target="_blank" rel="noopener">《臺灣通史》卷二十七〈農業志〉</a>，寫的是清代的做法。</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="talk">
+  <div class="wrap">
+    <h2>討論：地名要不要改？</h2>
+    <p class="sub">地名會被改掉，也會被留下來。每一次改或不改，都有人在做決定。選一題和同學討論，沒有標準答案。</p>
+    <div class="qa">
+      <details>
+        <summary>「查畝營」改成「柳營」</summary>
+        <p>1920 年，日本政府覺得「查畝營」不好聽（念起來像「查某營」），改成「柳營」。如果是你，會想改回原來的名字嗎？舊的名字裡藏著什麼故事？</p>
+        <p class="src">出處：<a href="https://zh.wikipedia.org/zh-tw/%E6%9F%B3%E7%87%9F%E5%8D%80" target="_blank" rel="noopener">維基百科〈柳營區〉</a></p>
+      </details>
+      <details>
+        <summary>「國姓鄉」的名字從哪裡來</summary>
+        <p>南投國姓鄉的舊名是「國姓埔」，和 1670 年劉國軒追趕大肚社的人、在那裡駐軍開墾有關。對鄭氏軍隊來說，這是打勝仗的紀念；對被追趕的人來說呢？同一個地名，不同的人看到會想起不一樣的事。</p>
+        <p class="src">出處：<a href="https://zh.wikisource.org/zh-hant/%E8%87%BA%E7%81%A3%E9%80%9A%E5%8F%B2/%E5%8D%B78" target="_blank" rel="noopener">《臺灣通史》卷八</a>（「追之至北港溪，駐軍以戍；則今之國姓莊也」）、<a href="https://zh.wikipedia.org/zh-tw/%E5%9C%8B%E5%A7%93%E9%84%89" target="_blank" rel="noopener">維基百科〈國姓鄉〉</a></p>
+      </details>
+      <details>
+        <summary>找找你家附近的地名</summary>
+        <p>你家附近有沒有「營」「鎮」「甲」「社」「番」這些字的地名？查查看它是怎麼來的：是軍隊紮營、開墾田地，還是原住民族村社的名字？查到的說法有幾種？有沒有出處？</p>
+      </details>
+    </div>
+    <a class="bigbtn" href="unit4.html#names">回第四單元看更多地名故事</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>每一個地名、數字和事件的出處都寫在旁邊或卡片下方。「史料」是當時或清朝初年留下的紀錄；「轉述」是後人整理的書或網頁。地形底圖依 FABDEM（Copernicus GLO-30）數值地表模型繪製。</p>
+    <p class="credit">海佃地圖 ｜ Haidian Hidden Library ｜ 2026</p>
+  </div>
+</footer>
