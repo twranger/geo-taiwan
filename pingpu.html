@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平埔族群去哪裡了？｜海佃地圖</title>
+<meta name="description" content="「有唐山公，無唐山媽」有證據嗎？用日治時代的戶口簿和 1956 年的人口普查，看平埔族群怎麼從統計表上消失，又為什麼到今天還在爭取原住民身分。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/pingpu/pingpu.css?v=1">
+<link rel="stylesheet" href="assets/site-nav.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=5">
+<nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
+<script src="assets/site-nav.js?v=7" defer></script>
+<script src="assets/present.js?v=4" defer></script>
+<script src="assets/pingpu/pingpu.js?v=1" defer></script>
+
+<header class="top">
+  <div class="wrap">
+    <h1>平埔族群去哪裡了？</h1>
+    <p class="lede">住在平地的原住民族，像西拉雅、馬卡道、道卡斯、巴宰、噶瑪蘭，常被合稱「平埔族群」。400 年前荷蘭人記下他們的村社，100 年前日本人的戶口簿也一個一個記下他們。後來，他們在統計表上漸漸看不見了。這一頁拿真的紀錄來查一查：他們去哪裡了？</p>
+  </div>
+</header>
+
+<nav class="rail" aria-label="段落">
+  <div class="wrap">
+    <a href="#saying">唐山媽</a>
+    <a href="#marry">戶口簿裡的婚禮</a>
+    <a href="#form">1956 年的普查表</a>
+    <a href="#map">地圖上的平埔族</a>
+    <a href="#path">身分的路</a>
+    <a href="#talk">想一想</a>
+  </div>
+</nav>
+
+<main>
+<section class="unit" id="saying">
+  <div class="wrap">
+    <h2>「有唐山公，無唐山媽」有證據嗎？</h2>
+    <p class="sub">這句話的意思是：從唐山（中國）來臺灣的都是男人，沒有女人，所以他們都娶了平埔族的女生。很多人聽過，也有人說「大部分臺灣人都有平埔族的血統」。先猜猜看，再去查。</p>
+    <div class="duo">
+      <div class="panel pad">
+        <h3>你覺得這句話是從哪裡來的？</h3>
+        <div class="opts" id="sayPoll" role="group" aria-label="猜猜看">
+          <button type="button" data-v="qing">清朝的文獻就寫了</button>
+          <button type="button" data-v="jp">日治時代的人常說</button>
+          <button type="button" data-v="new">最近幾十年才流行</button>
+        </div>
+        <p class="fb" id="sayFb" aria-live="polite"></p>
+      </div>
+      <div class="panel pad">
+        <h3>去三個資料庫找找看</h3>
+        <p class="hint">研究者葉高華在這三個地方找過「有唐山公，無唐山媽」或意思相近的句子。點「查查看」，看他找到什麼。</p>
+        <ul class="dbs" id="dbList"><li class="state">載入中…</li></ul>
+        <p class="fb" id="dbFb" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="src-line">出處：<span data-src="s-book"></span></p>
+  </div>
+</section>
+
+<section class="unit" id="marry">
+  <div class="wrap">
+    <h2>戶口簿裡的婚禮：誰和誰結婚？</h2>
+    <p class="sub">1905 年起，日本政府的戶口簿每一戶都記了「種族」：福建（今天說的福佬）、廣東（大多是客家）、熟（平埔族）。誰嫁給誰、誰入贅到誰家，都寫下來了。這是臺灣歷史上唯一能真的算出「漢人和平埔族通婚有多少」的年代。</p>
+
+    <div class="seg" role="group" aria-label="從哪一邊看">
+      <button type="button" data-side="pp" aria-pressed="true">從平埔族這邊看</button>
+      <button type="button" data-side="fu" aria-pressed="false">從福佬人這邊看</button>
+      <button type="button" data-side="ke" aria-pressed="false">從客家人這邊看</button>
+    </div>
+    <div class="duo dots-duo">
+      <div class="panel pad">
+        <div class="dots" id="dots" role="img" aria-label="通婚比例圖"></div>
+      </div>
+      <div class="dots-text">
+        <p class="big" id="dotsBig" aria-live="polite"></p>
+        <p id="dotsSay"></p>
+        <p class="note">1905–1938 年《臺灣人口動態統計》每一年的結婚對數。平埔族那邊：女性和漢人結婚的比例從不到 30% 升到大約 40%，男性從不到 20% 升到大約 30%，書裡說「三分之一左右」。漢人那邊：福佬人不到 0.5%、客家人不到 1%。圖上的點是照這些比例畫的，不是一個一個真的人。</p>
+      </div>
+    </div>
+
+    <h3 class="mt">為什麼兩邊差這麼多？用一個村子試試看</h3>
+    <p class="hint">假設一個村子有 100 個要結婚的人，大家不管對方是哪一群人，隨便配對。拉動滑桿，改變村子裡平埔族的人數。</p>
+    <div class="panel pad sim">
+      <label class="sim-lab" for="simR">村子裡的平埔族：<b id="simN">20</b> 人，漢人：<b id="simH">80</b> 人</label>
+      <input type="range" id="simR" min="5" max="95" step="5" value="20">
+      <div class="sim-bars" id="simBars" aria-live="polite"></div>
+      <p class="note">這是「如果隨便配對」的示意，不是真的資料。真實的人會挑對象，有的村子界線很清楚，有的村子不在意。</p>
+    </div>
+
+    <h3 class="mt">真的八個村子</h3>
+    <p class="hint">研究者一頁一頁整理了八個平埔族村落 1905–1945 年的戶口簿。左邊是村裡的平埔族人和漢人結婚的比例，右邊是同一個村裡的漢人和平埔族人結婚的比例。點村名看看它在哪裡。</p>
+    <div class="vil" id="vil"><p class="state">載入中…</p></div>
+    <p class="fb" id="vilFb" aria-live="polite"></p>
+    <p class="note">比例扣掉了「本身已經有平埔族長輩的漢人」。吉貝耍是蕭壠社的後代搬過去的村子，番仔田是麻豆社、頭社主要是目加溜灣社，這三個社都在<a href="villages-1650.html">400 年前的村社</a>裡出現過。</p>
+    <p class="src-line">出處：<span data-src="s-book"></span>，第 4 章圖 4-2、4-3，表 4-3、4-4。</p>
+  </div>
+</section>
+
+<section class="unit" id="form">
+  <div class="wrap">
+    <h2>1956 年的普查表：你會填哪一格？</h2>
+    <p class="sub">1956 年 9 月，政府在臺灣做第一次人口普查。表上有一欄「祖籍」：從福建來的填「福建」、從廣東來的填「廣東」；山地同胞填族名，發給普查員的手冊只列了九族：泰雅、賽夏、布農、曹、排灣、魯凱、雅美、阿美、卑南。沒有平埔。</p>
+    <div class="seg" role="group" aria-label="選一個鄉">
+      <button type="button" data-town="manzhou" aria-pressed="true">屏東縣滿州鄉</button>
+      <button type="button" data-town="yuchi" aria-pressed="false">南投縣魚池鄉</button>
+    </div>
+    <div class="duo">
+      <div class="panel pad form" id="formCard"><p class="state">載入中…</p></div>
+      <div class="panel pad" id="formRes" aria-live="polite">
+        <h3>先在左邊的普查表上選一格</h3>
+        <p class="hint">選好以後，這裡會出現 1956 年這個鄉真正的普查結果。</p>
+      </div>
+    </div>
+    <div class="twist panel pad">
+      <h3>「平埔」這一格，後來去哪了？</h3>
+      <p>普查前一個月，政府補充說明：平埔族的祖籍「填寫『平埔』」。所以 1956 年真的有人寫下了「平埔」。可是 1959 年印出來的統計表，族系只有九族和「未詳」十格，寫「平埔」的人全部被放進「族系未詳」。</p>
+    </div>
+    <p class="src-line">出處：<span data-src="s-book"></span>，第 5 章。原始資料為 1956 年《戶口普查人員手冊》、《中華民國戶口普查報告書》。</p>
+  </div>
+</section>
+
+<section class="unit" id="map">
+  <div class="wrap">
+    <h2>地圖上的平埔族：1935 年和 1956 年</h2>
+    <p class="sub">空心圈是 1935 年日本人做普查時的平埔族人數，實心圈是 1956 年說自己是「平埔」的人數（統計表上叫「族系未詳」）。點一個圈，比比看同一個地方前後差多少。</p>
+    <div class="duo map-duo">
+      <div>
+        <div class="seg" role="group" aria-label="地圖範圍">
+          <button type="button" data-view="all" aria-pressed="true">全臺灣</button>
+          <button type="button" data-view="south" aria-pressed="false">放大南部</button>
+          <button type="button" data-view="east" aria-pressed="false">放大東部</button>
+        </div>
+        <div class="mapbox" id="mapBox"><p class="state" id="mapState">地圖載入中…</p></div>
+        <p class="note legend">
+          <span class="key"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" class="k35"/></svg>1935 年平埔族</span>
+          <span class="key"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" class="k56"/></svg>1956 年「族系未詳」</span>
+          <span class="key"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" class="kmin"/></svg>1956 年超過 500 人，書裡沒有列出確切數字</span>
+        </p>
+      </div>
+      <div>
+        <article class="panel pad tcard" id="tCard" aria-live="polite">
+          <h3>點地圖上的圈</h3>
+          <p class="hint">也可以直接點下面這幾個：</p>
+        </article>
+        <div class="chips" id="tChips" role="group" aria-label="值得看的鄉鎮"></div>
+        <p class="note map-note">地圖只畫出書中表格列出數字的 38 個鄉鎮，加上內文提到 1956 年超過 500 人的 8 個鄉鎮。空白的地方不代表沒有平埔族，例如 1956 年臺南縣全縣還有六千多人說自己是平埔族。鄉鎮界是今天的。</p>
+        <div class="panel pad funnel">
+          <h3>全臺灣加起來：從 6 萬人到 1,300 人</h3>
+          <div id="funnel"></div>
+        </div>
+      </div>
+    </div>
+    <p class="src-line">出處：<span data-src="s-book"></span>，第 5 章表 5-1、5-2。原始資料為《昭和十年國勢調查結果表》、《中華民國戶口普查報告書》、《臺灣省戶籍統計要覽》。標「換算」的鄉鎮，1935 年數字是研究者用更小的地區資料換算成 1956 年的鄉鎮範圍。</p>
+  </div>
+</section>
+
+<section class="unit" id="path">
+  <div class="wrap">
+    <h2>為什麼到今天還在爭取「原住民」身分？</h2>
+    <p class="sub">2009 年，三千多位平埔族群的人走上凱達格蘭大道，要求政府還給他們原住民身分。問題要從「山胞」這兩個字說起。</p>
+    <ol class="tl" id="tl"><li class="state">載入中…</li></ol>
+    <h3 class="mt">兩種說法，你覺得哪個對？</h3>
+    <p class="hint">平埔族群為什麼沒有拿到原住民身分？常聽到兩種說法。先選一個，再看研究者查了 1945 年以後所有政府公報之後的發現。</p>
+    <div class="claims" id="claims"></div>
+    <p class="fb" id="claimFb" aria-live="polite"></p>
+    <p class="src-line">出處：<span data-src="s-book"></span>；<span data-src="s-court"></span>；<span data-src="s-cna"></span></p>
+  </div>
+</section>
+
+<section class="unit" id="talk">
+  <div class="wrap">
+    <h2>想一想，和同學討論</h2>
+    <ol class="talk">
+      <li>「找不到紀錄」等於「一定沒有」嗎？如果你想證明一句老話真的很老，要去哪裡找證據？</li>
+      <li>在岸裡大社，平埔族人七成和漢人結婚，同一個村的漢人卻只有 1%。同一個村子，為什麼兩邊的感覺會差這麼多？</li>
+      <li>1956 年的普查表如果多一格「平埔」，你覺得後來的事情會不一樣嗎？</li>
+      <li>「山胞」改名「原住民」的時候，沒有重新認定。如果是你，會怎麼決定誰是原住民？要看戶口簿、語言、祭典，還是自己的認同？</li>
+    </ol>
+    <p class="more">想知道 400 年前這些村社在哪裡，去看<a href="villages-1650.html">「400 年前的臺灣村社」</a>；想看西拉雅語怎麼被寫下來，去看<a href="sinkan.html">「新港文書」</a>；想看鄭氏軍隊屯田對村社的影響，去看<a href="tuntian.html">「從地名找回鄭氏的兵營」</a>。</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>這一頁的數字都來自研究者整理的戶口簿和普查，書名寫在每一段下面。地圖和圖表是海佃地圖自己畫的。</p>
+    <ul class="srcs" id="srcs"></ul>
+  </div>
+</footer>
