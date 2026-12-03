@@ -1,0 +1,222 @@
+/* 第四單元：方案甲「航海書」外觀（2026-12-03）
+   放在所有樣式最後面，只改外觀，不動各章的程式。規格見 DESIGN.md 附錄「第四單元：航海書」。 */
+
+/* ---------- 1. 色票：紙、墨、海、一個朱紅 ---------- */
+:root{
+  --paper:#f4efe4; --surface:#fffdf8; --surface-2:#ece5d6;
+  --ink:#1b2a33; --muted:#56636b; --line:#d8cfbd; --line-2:#b9ad95;
+  --sea:#cddfe0; --sea-deep:#16384a; --land:#dcd3b3; --land-ink:#9a8e66;
+  --typhoon:#b23a26; --seal:#b23a26; --seal-ink:#ffffff;
+  --shadow:none;
+  --f-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --r1:6px; --r2:10px; --r3:16px;
+  --night:#11303b; --night-ink:#f2efe8; --night-muted:#b4c6ca; --night-line:#2b4c58; --night-seal:#f0866c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#12181c; --surface:#1a2227; --surface-2:#161d22;
+  --ink:#ece5d6; --muted:#a6aca4; --line:#2e3940; --line-2:#46535b;
+  --sea:#1a3640; --sea-deep:#0c2530; --land:#3e4a3c; --land-ink:#73806a;
+  --typhoon:#f08a72; --seal:#e0705a; --seal-ink:#12181c;
+  --night:#08141a; --night-line:#20363f;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12181c; --surface:#1a2227; --surface-2:#161d22;
+  --ink:#ece5d6; --muted:#a6aca4; --line:#2e3940; --line-2:#46535b;
+  --sea:#1a3640; --sea-deep:#0c2530; --land:#3e4a3c; --land-ink:#73806a;
+  --typhoon:#f08a72; --seal:#e0705a; --seal-ink:#12181c;
+  --night:#08141a; --night-line:#20363f;
+  color-scheme:dark}
+
+body{font-size:17px;line-height:1.75;background:var(--paper)}
+::selection{background:color-mix(in srgb,var(--seal) 22%,var(--paper));color:var(--ink)}
+:focus-visible{outline:3px solid var(--wind,#0072B2);outline-offset:3px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
+input,textarea{caret-color:var(--seal)}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;letter-spacing:.01em}
+
+/* ---------- 2. 封面：書名＋目錄 ---------- */
+header.u4-cover{padding-block:56px 64px;overflow:visible}
+header.u4-cover .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"text chart" "toc chart";gap:0 56px;align-items:start}
+.cv-text{grid-area:text}
+.cv-toc{grid-area:toc;margin-top:48px!important}
+/* 封面港口圖（u4-hero-map.js） */
+.cv-chart{grid-area:chart;margin:0;position:sticky;top:16px}
+.cv-chart svg{display:block;width:100%;height:auto;max-height:640px;border:1px solid var(--ink);background:var(--paper)}
+.cv-chart figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.vx-grat{fill:none;stroke:var(--line);stroke-width:.8}
+.vx-land{fill:var(--surface-2);stroke:color-mix(in srgb,var(--ink) 45%,transparent);stroke-width:.8;stroke-linejoin:round}
+.vx-tw{fill:var(--seal);stroke:var(--seal);stroke-width:1.2}
+.vx-route{fill:none;stroke:var(--ink);stroke-opacity:.55;stroke-width:1.3;stroke-dasharray:4 5;stroke-linecap:round}
+.vx-port{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
+.vx-port.here{fill:var(--seal);stroke:var(--paper);stroke-width:2}
+.vx-pl{font-family:var(--f-body);font-size:16px;font-weight:500;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.vx-pl.here{font-family:var(--f-display);font-size:20px;font-weight:900;fill:var(--seal)}
+.vx-sea{font-family:var(--f-display);font-size:16px;fill:var(--muted);letter-spacing:.3em}
+.u4-cover h1{font-size:52px;line-height:1.2;font-weight:900;letter-spacing:.02em;margin:0}
+.u4-cover .lede{font-size:18px;line-height:1.8;color:var(--muted);margin-top:20px;max-width:22em}
+.cv-toc{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.cv-toc li{border-bottom:1px solid var(--line)}
+.cv-ch{display:grid;grid-template-columns:56px minmax(0,1fr) 32px;gap:0 16px;align-items:center;padding:16px 8px 16px 0;text-decoration:none;color:var(--ink);transition:background-color .15s ease-out}
+.cv-ch:hover{background:var(--surface)}
+.cv-ch:active{background:var(--surface-2)}
+.cv-n{font-family:var(--f-display);font-weight:900;font-size:36px;line-height:1;color:var(--seal);text-align:center}
+.cv-b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cv-t{font-family:var(--f-display);font-weight:600;font-size:22px;line-height:1.4;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:.25em}
+.cv-ch:hover .cv-t{text-decoration-color:var(--ink)}
+.cv-s{font-size:14px;line-height:1.6;color:var(--muted)}
+.cv-go svg,.chap-next svg,.rl-home svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cv-go{color:var(--muted)}
+.cv-ch:hover .cv-go{color:var(--ink)}
+/* 封面的主要按鈕和上課提示 */
+.cv-use{margin-top:32px;display:flex;flex-direction:column;gap:16px;max-width:24em}
+.cv-start{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 28px;border-radius:var(--r2);background:var(--ink);color:var(--paper);text-decoration:none;font-size:18px;font-weight:700;margin-bottom:16px;transition:background-color .15s ease-out}
+.cv-start:hover{background:color-mix(in srgb,var(--ink) 86%,var(--paper))}
+.cv-start:active{transform:translateY(1px)}
+.cv-start svg,.cv-tip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cv-tip{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.65;color:var(--muted)}
+.cv-tip svg{color:var(--ink);margin-top:1px}
+/* 讀章節的時候，封面縮成一行書名 */
+.u4-book:not(.u4-at-cover) header.u4-cover{padding-block:20px 12px}
+.u4-book:not(.u4-at-cover) .u4-cover h1{font-size:20px;font-weight:600;color:var(--muted)}
+.u4-book:not(.u4-at-cover) .u4-cover .lede,.u4-book:not(.u4-at-cover) .cv-use,.u4-book:not(.u4-at-cover) .cv-chart,.u4-book:not(.u4-at-cover) .cv-toc{display:none}
+.u4-book:not(.u4-at-cover) header.u4-cover .wrap{display:block}
+.u4-at-cover footer{margin-top:0}
+
+/* ---------- 3. 章節列 ---------- */
+nav.rail{background:var(--paper);backdrop-filter:none;border-bottom:1px solid var(--line)}
+.u4-at-cover nav.rail{display:none}
+.rail .wrap{gap:4px;padding-block:0;align-items:stretch}
+.rail a{position:relative;border:0;border-radius:0;background:none;padding:0 12px;min-height:52px;font-size:16px;color:var(--muted);gap:8px;transition:color .15s ease-out}
+.rail a:hover{color:var(--ink);border:0}
+.rail a.on{background:none;color:var(--ink);font-weight:700}
+.rail a::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--line);transform-origin:left;transform:scaleX(0)}
+.rail a.on::after{transform:scaleX(1)}
+.rail a.on::before{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;background:var(--seal);z-index:1;transform-origin:left;transform:scaleX(var(--rp,0))}
+.rl-n{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-family:var(--f-num);font-size:14px;font-weight:600;line-height:1;background:var(--paper)}
+.rail a.rl-past{color:var(--ink)}
+.rail a.rl-past .rl-n{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.rail a.on .rl-n{background:var(--seal);border-color:var(--seal);color:var(--seal-ink)}
+/* 航線：圓圈之間一條細線 */
+.rail .wrap{position:relative}
+.rail a:not(.rl-home)+a:not(.rl-home)>.rl-n::before{content:"";position:absolute;right:calc(100% + 1px);top:50%;width:14px;border-top:1.5px dashed var(--line-2);display:none}
+.rl-home{color:var(--ink)!important;font-weight:700;margin-right:8px}
+.rl-home::after{display:none}
+.rl-home svg{width:20px;height:20px}
+
+/* ---------- 4. 章首 ---------- */
+.chap{scroll-margin-top:56px}
+.u4-book .chap-head{border-top:0;padding-block:72px 56px;background:var(--night);color:var(--night-ink);border-bottom:0}
+.u4-book .chap-head :focus-visible{outline-color:#8fd0f0}
+.u4-book .chap:first-child .chap-head{padding-top:56px}
+.chap-head .wrap{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 24px}
+.chap-head .wrap>*{grid-column:2}
+.chap-head .wrap::before{content:attr(data-n);grid-column:1;grid-row:1/span 3;font-family:var(--f-display);font-weight:900;font-size:112px;line-height:.9;color:var(--night-seal);text-align:right}
+.chap-t{font-size:44px!important;font-weight:900!important;line-height:1.25!important}
+.chap-t:focus{outline:none}
+.chap-t .ct-k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.chap-t{color:var(--night-ink)}
+.chap-lede{font-size:19px!important;line-height:1.85;color:var(--night-ink)!important;max-width:34em!important;margin-top:16px!important}
+.chap-map{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 28px;max-width:56em}
+.chap-map a{display:inline-flex;align-items:baseline;gap:10px;min-height:44px;padding-block:8px;font-size:16px;color:var(--night-ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--night-ink) 35%,transparent)}
+.chap-map a:hover{text-decoration-color:currentColor}
+.cm-n{font-family:var(--f-num);font-size:14px;color:var(--night-seal);font-weight:600;text-decoration:none}
+
+/* ---------- 5. 小單元標題：左邊是編號，不放徽章 ---------- */
+section.unit{padding-block:72px 56px;border-bottom:1px solid var(--line)}
+.chap>section.unit:last-of-type{border-bottom:0}
+.u4-book .unit-head{grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:32px}
+.u4-book .unit-head .badge{display:none}
+.u4-book .unit-head>*:not(.badge){grid-column:1}
+.unit-head h2{position:relative}
+.un-no{position:absolute;right:100%;margin-right:20px;top:.32em;font-family:var(--f-num);font-weight:600;font-size:18px;line-height:1.4;color:var(--seal);white-space:nowrap}
+@media (max-width:1320px){.un-no{position:static;margin-right:.35em;vertical-align:.12em;font-size:.62em}}
+.chap section.unit h2{font-size:32px!important;line-height:1.35}
+.unit-head .sub{font-size:17px;color:var(--muted);max-width:40em;margin-top:8px}
+.page-ref{font-family:var(--f-body)!important;font-size:13px!important;font-weight:500;letter-spacing:0!important;border-color:var(--line-2)!important;border-radius:var(--r1)!important;padding:1px 8px!important;vertical-align:.35em!important;color:var(--muted)}
+
+/* ---------- 6. 共用元件，收成同一套 ---------- */
+.panel{border-radius:var(--r3);box-shadow:none!important;border:1px solid var(--line)}
+.panel.pad{padding:24px 28px}
+.mapbox,.lmbox,.cmpbox,.deerbox,.map-box{border-radius:var(--r3);border-color:var(--line)}
+.mapbox .zoomer button{border-radius:var(--r2);box-shadow:none;border-color:var(--line-2);width:44px;height:44px}
+.mapbox .mhint{font-size:13px;border-radius:var(--r1);background:#fffdf8e8;color:#1b2a33}
+.card h3{font-size:24px;line-height:1.4}
+.card .k{letter-spacing:0!important;font-size:14px!important;color:var(--muted)}
+/* 分頁、按鈕、選項、「想一想」的樣子歸 u4-kit.css（互動元件），這裡不再設定。 */
+/* 出處：像書的註腳 */
+.src-line,p.src{margin-top:24px!important;padding-top:10px;border-top:1px solid var(--line);font-size:14px!important;color:var(--muted)!important;max-width:46em}
+.note,.hint-line{color:var(--muted)}
+
+/* ---------- 7. 章尾：下一章 ---------- */
+.chap-next{padding-block:48px 72px;border-top:1px solid var(--line);background:var(--surface)}
+.chap-next .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px}
+.cn-main{display:inline-flex;align-items:center;gap:12px;min-height:64px;padding:12px 28px;border-radius:var(--r2);background:var(--ink);color:var(--paper);text-decoration:none;font-size:18px;transition:background-color .15s ease-out}
+.cn-main:hover{background:color-mix(in srgb,var(--ink) 86%,var(--paper))}
+.cn-main:active{transform:translateY(1px)}
+.cn-k{opacity:1;color:color-mix(in srgb,var(--paper) 78%,var(--ink))}
+.cn-t{font-family:var(--f-display);font-weight:600;font-size:22px}
+.cn-toc{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:16px}
+.cn-done{font-family:var(--f-display);font-size:22px}
+
+/* ---------- 8. 手機 ---------- */
+@media (max-width:900px){
+  header.u4-cover .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "chart" "toc";gap:0}
+  .cv-chart{position:static;margin-top:32px;max-width:420px}
+  .cv-toc{margin-top:32px!important}
+  .u4-cover .lede{max-width:none}
+}
+@media (max-width:600px){
+  header.u4-cover{padding-block:32px 40px}
+  .u4-cover h1{font-size:36px}
+  .cv-ch{grid-template-columns:40px minmax(0,1fr) 24px;gap:0 12px;padding-block:14px}
+  .cv-n{font-size:28px}
+  .cv-t{font-size:19px}
+  .cv-s{display:none}
+  .cv-chart{max-width:300px;margin-inline:auto}
+  .chap-head .wrap{grid-template-columns:minmax(0,1fr)}
+  .chap-head .wrap>*{grid-column:1}
+  .chap-head .wrap::before{display:none}
+  .u4-book .chap-head{padding-block:40px 28px}
+  .chap-t{font-size:30px!important}
+  .chap-t .ct-k{position:static;width:auto;height:auto;clip-path:none;color:var(--night-seal);margin-right:.4em}
+  .chap-lede{font-size:17px!important}
+  .chap-map{flex-direction:column;gap:0}
+  section.unit{padding-block:48px 40px}
+  .chap section.unit h2{font-size:24px!important}
+  .panel.pad{padding:18px 18px}
+  .rail a{padding:0 10px;font-size:15px}
+  .rl-home{margin-right:0}
+  .cn-main{width:100%;justify-content:space-between;flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.cv-ch,.rail a,.bigbtn,.cn-main{transition:none}}
+@media (max-width:600px){
+  .rl-home{position:sticky;left:0;z-index:2;background:var(--paper);padding-right:14px;box-shadow:8px 0 8px -6px var(--paper)}
+}
+}
+/* 投影模式：編號放回標題前面 */
+.pz-on .un-no,:fullscreen .un-no{position:static;margin-right:.35em;vertical-align:.12em;font-size:.62em}
+/* 史料偵探的那句話：不用單邊粗色條，改成整塊淡底 */
+.sd-claim{border-left:0!important;border-radius:var(--r2)!important;padding:14px 18px!important}
+.cmp-handle{box-shadow:none!important;outline:1px solid rgba(0,0,0,.35)}
+
+/* ---------- 9. 左右兩欄不留空白（u4-layout.js 決定加哪一個） ---------- */
+.u4-mapcol{position:sticky;top:var(--u4-top,72px);align-self:start;height:var(--u4-h);display:flex;flex-direction:column}
+.u4-mapcol>*{flex:none}
+.u4-mapcol>.mapbox{flex:1 1 0;min-height:0}
+.u4-mapcol>.mapbox>svg{height:100%!important;max-height:none!important}
+.u4-fill{align-self:stretch}
+.u4-fill>.panel:only-child{height:100%}
+:root{--k-top:var(--u4-top,72px)}
+.pz-on .u4-mapcol,:fullscreen .u4-mapcol{position:static;height:auto}
+.pz-on .u4-mapcol>.mapbox,:fullscreen .u4-mapcol>.mapbox{flex:none}
+.pz-on .u4-mapcol>.mapbox>svg,:fullscreen .u4-mapcol>.mapbox>svg{height:auto!important}
+
+/* 第一章「海上強權」卡片的小標題：不用左邊色條 */
+.pw-card h4{border-left:0!important;padding-left:0!important}
+/* 深色模式：寫死淺底色的小框改用色票（第二章「臺灣，東亞海上的十字路口」的「為什麼？」等） */
+.hs-why,.tr-warn{background:var(--surface-2)!important;color:var(--ink)}
+.hs-why b{color:var(--seal)!important}
+.hs-why b:not(:first-child){display:inline!important;color:inherit!important}
+.cm-n{white-space:nowrap;flex:none}

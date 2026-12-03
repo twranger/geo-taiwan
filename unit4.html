@@ -5,7 +5,7 @@
 <title>大航海時代的臺灣｜海佃地圖</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 /* Layout: a field-survey notebook — sticky unit rail on top, each unit a full-width band with a map/instrument on one side and a reading card on the other */
 :root{
@@ -781,8 +781,8 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <link rel="stylesheet" href="assets/unit4/ch6.css?v=1">
 <link rel="stylesheet" href="assets/unit4/ch7.css?v=1">
 <link rel="stylesheet" href="assets/site.css?v=5">
-<link rel="stylesheet" href="assets/unit4/u4-reader.css?v=1">
 <link rel="stylesheet" href="assets/unit4/u4-kit.css?v=4">
+<link rel="stylesheet" href="assets/unit4/u4-book.css?v=3">
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
 <script src="assets/site-nav.js?v=8" defer></script>
 <script src="assets/present.js?v=4" defer></script>
@@ -790,24 +790,29 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/deerskin.js?v=4" defer></script>
 <header class="top u4-cover" id="top">
   <div class="wrap">
-    <h1>大航海時代的<span class="accent">臺灣</span></h1>
-    <p class="lede">十七世紀，荷蘭人、西班牙人和鄭氏政權先後來到臺灣，臺灣成為世界貿易的據點。看看世界為什麼來到東亞、當一次鄭成功的領航員、做一次部落獵人的決定，再去找找地名裡藏著的故事。</p>
-    <p class="u4-start"><a class="u4-go" href="#ch1">從第一章開始看</a></p>
-    <h2 class="u4-toc-t" id="tocT">七章，從 1400 年代走到今天</h2>
-    <ol class="u4-toc" id="u4Toc" aria-labelledby="tocT"></ol>
-    <p class="u4-toc-note">橫條是每一章講的大約年代，點章名就能直接翻到那一章。</p>
+    <div class="cv-text">
+      <h1>大航海時代的臺灣</h1>
+      <p class="lede">十七世紀，荷蘭人、西班牙人和鄭氏政權先後來到臺灣，臺灣成為世界貿易的據點。這個單元分成七章，一章一章讀，每一章都有地圖、真實的史料和可以動手玩的活動。</p>
+    </div>
+    <ol class="cv-toc" id="u4Toc" aria-label="第四單元目錄"></ol>
+    <figure class="cv-chart">
+      <svg id="vxMap" viewBox="0 0 480 540" role="img" aria-label="十七世紀東亞海上的主要港口和航線，紅色的島是臺灣"></svg>
+      <figcaption>十七世紀東亞海上的港口。線是示意的航線，不是真正的航跡。</figcaption>
+    </figure>
   </div>
 </header>
 
-<nav class="u4bar" id="u4bar" aria-label="章節" hidden>
-  <div class="wrap u4bar-in">
-    <a class="u4bar-toc" href="#top"><span class="u4-lg">所有</span>章節</a>
-    <ol class="u4bar-steps" id="rail"></ol>
-    <p class="u4bar-now" id="u4Now" aria-live="polite"></p>
-    <a class="u4bar-arw" id="u4Prev" href="#"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg><span class="u4-sr">上一章</span></a>
-    <a class="u4bar-arw" id="u4Next" href="#"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg><span class="u4-sr">下一章</span></a>
+<nav class="rail" aria-label="章節">
+  <div class="wrap" id="rail">
+    <a href="#ch1">第一章 世界來到東亞</a>
+    <a href="#ch2">第二章 臺灣被看見</a>
+    <a href="#ch3">第三章 誰住在臺灣</a>
+    <a href="#ch4">第四章 貿易</a>
+    <a href="#ch5">第五章 鄭荷之戰</a>
+    <a href="#ch6">第六章 不同的說法</a>
+    <a href="#ch7">第七章 地名</a>
+    <a href="#end">小測驗</a>
   </div>
-  <div class="u4bar-prog" aria-hidden="true"><i id="u4Prog"></i></div>
 </nav>
 
 <main>
@@ -1391,5 +1396,7 @@ nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:
 <script src="assets/unit4/ch6.js?v=1" defer></script>
 <script src="assets/unit4/ch7.js?v=1" defer></script>
 <script src="assets/unit4/u4-init.js?v=1" defer></script>
-<script src="assets/unit4/u4-reader.js?v=1" defer></script>
+<script src="assets/unit4/u4-book.js?v=2" defer></script>
+<script src="assets/unit4/u4-layout.js?v=1" defer></script>
+<script src="assets/unit4/u4-hero-map.js?v=1" defer></script>
 <script src="assets/unit4/u4-kit.js?v=1" defer></script>
