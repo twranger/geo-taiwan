@@ -1,12 +1,15 @@
-/* 第七章（方案丁 v3）：台江 400 年泥沙淤積、四百年地名翻牌、紅毛真偽鑑定掃描鏡 */
+/* 第七章（v3.1）：台江 400 年泥沙淤積、四百年地名翻牌、紅毛真偽鑑定掃描鏡（無遮蔽面板版） */
 
 /* 7-A 台江內海淤積 */
 .c7a-probe-hud {
-  max-width: 300px;
+  width: 100%;
 }
 
 .c7a-street-btn {
-  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
 /* 7-B 四百年地名翻牌舞台 */
@@ -23,9 +26,9 @@
   background: color-mix(in srgb, var(--surface) 96%, transparent);
   border: 2px solid var(--ink);
   border-radius: var(--r2);
-  padding: 6px 10px;
-  min-width: 148px;
-  max-width: 210px;
+  padding: 5px 9px;
+  min-width: 132px;
+  max-width: 192px;
   pointer-events: auto;
   cursor: pointer;
   text-align: left;
@@ -40,7 +43,7 @@
 
 .c7b-plaque-now {
   font-family: var(--f-display);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.2;
   color: var(--ink);
   display: block;
@@ -61,12 +64,12 @@
 }
 
 .c7b-detail-hud {
-  max-width: 340px;
+  width: 100%;
 }
 
 /* 7-C 紅毛真偽鑑定掃描鏡 */
 .c7c-hud {
-  max-width: 340px;
+  width: 100%;
 }
 
 .c7c-stamp {
@@ -107,11 +110,11 @@
 
 .c7c-intro-strip {
   margin-top: 8px;
-  padding-top: 6px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .c7c-quick {
@@ -122,25 +125,30 @@
 }
 
 .c7c-quick button {
-  min-height: 36px;
-  padding: 2px 9px;
+  min-height: 38px;
+  padding: 2px 10px;
   border-radius: var(--rp);
   border: 1px solid var(--line);
-  background: var(--surface-2);
+  background: var(--surface);
   color: var(--ink);
   font-size: 12px;
   font-weight: 700;
 }
 
-@media (max-width: 820px) {
+.c7c-quick button:hover {
+  border-color: var(--ink);
+}
+
+@media (max-width: 600px) {
   .c7b-plaque {
-    min-width: 118px;
-    padding: 4px 7px;
+    min-width: 108px;
+    max-width: 146px;
+    padding: 4px 6px;
   }
   .c7b-plaque-now {
-    font-size: 15px;
+    font-size: 14px;
   }
-  .c7b-detail-hud {
-    max-width: 240px;
+  .c7b-plaque-root {
+    font-size: 10px;
   }
 }

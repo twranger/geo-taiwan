@@ -1,19 +1,48 @@
-/* 第四單元第三版（方案丁 v3）：全寬互動舞台共用系統
-   原則：每個 section.unit 為全寬固定高度舞台（600–680px，絕不用 vh）、
-   文字收斂為角落浮動 HUD 與事件即時浮標、所有 SVG 圖示顯式固定寬高、
-   高對比（Okabe-Ito 色弱友善）、尊重 prefers-reduced-motion、相容 present.js 全螢幕。 */
+/* 第四單元第三版（v3.1 盲測意見修正）：互動舞台無遮蔽共用系統
+   原則：
+   1. 說明與操作面板移至地圖右側邊緣或下方（.st-shell + .st-viewport + .st-bar + .st-panel），絕不遮蔽地圖與互動元件。
+   2. 窄螢幕與手機（≤ 960px，含 390px 寬）面板一律收在地圖下方，絕不隱藏重要資訊。
+   3. 全螢幕簡報模式（.pz-on）嚴格使用固定 px 高度，絕不用 vh。
+   4. 所有 SVG 圖示顯式固定寬高（.st-ic），高對比、尊重 prefers-reduced-motion。 */
 
-/* ===== 舞台容器 ===== */
 .st-unit .unit-head {
   margin-bottom: 16px;
 }
 
+/* ===== 舞台外殼（無遮蔽分區結構） ===== */
+.st-shell {
+  width: 100%;
+  border-radius: var(--r3);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.st-shell.st-dark {
+  background: #0c1822;
+  border-color: #24414a;
+  color: #e9eef2;
+}
+
+.st-shell.st-split-edge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: stretch;
+}
+
+.st-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 舞台視口（純粹給地圖、畫布與直接操作元件，不疊放說明面板） */
+.st-viewport,
 .st-stage {
   position: relative;
   width: 100%;
-  height: 640px;
-  border-radius: var(--r3);
-  border: 1px solid var(--line);
+  height: 490px;
   background: var(--sea);
   overflow: hidden;
   isolation: isolate;
@@ -22,29 +51,112 @@
   touch-action: none;
 }
 
+.st-viewport.st-vp-tall,
 .st-stage.st-tall {
-  height: 680px;
+  height: 520px;
 }
 
+.st-viewport.st-vp-mid,
 .st-stage.st-compact {
-  height: 600px;
+  height: 450px;
 }
 
+.st-viewport.st-vp-auto,
+.st-stage.st-auto {
+  height: auto;
+  min-height: 480px;
+  touch-action: auto;
+}
+
+.st-shell.st-dark .st-viewport,
 .st-stage.st-dark {
   background: #0c1822;
-  border-color: #24414a;
   color: #e9eef2;
 }
 
-.st-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+/* 邊緣／下方說明與操作面板（桌面在右側邊緣，≤ 960px 一律在地圖下方） */
+.st-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
 }
 
-.st-layer-svg {
+.st-shell.st-dark .st-panel {
+  background: #11222e;
+  border-left-color: #24414a;
+  color: #e9eef2;
+}
+
+/* 面板內分區（淺底無框線，避免卡片內再套卡片） */
+.st-block {
+  background: var(--surface-2);
+  border-radius: var(--r2);
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.st-shell.st-dark .st-block {
+  background: #172d3b;
+}
+
+/* 附掛於視口上方的非浮動標題／回饋橫條 */
+.st-strip {
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.st-strip strong {
+  color: var(--typhoon);
+}
+
+.st-shell.st-dark .st-strip {
+  background: #11222e;
+  border-bottom-color: #24414a;
+  color: #e9eef2;
+}
+
+.st-shell.st-dark .st-strip strong {
+  color: #f2c14e;
+}
+
+/* 視口角落極簡年份小膠囊（單行、不擋地圖、不攔截指標） */
+.st-year-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  padding: 4px 12px;
+  border-radius: var(--rp);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-family: var(--f-num);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.st-shell.st-dark .st-year-pill {
+  background: rgba(15, 30, 41, 0.92);
+  color: #f2c14e;
+  border-color: #2f4b5b;
+}
+
+.st-layer,
+.st-layer-svg,
+.st-layer-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -53,11 +165,6 @@
 }
 
 .st-layer-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
   pointer-events: none;
 }
 
@@ -102,38 +209,14 @@
   max-height: 24px;
 }
 
-.st-stage button svg.st-ic,
+.st-shell button svg.st-ic,
 .st-foot svg.st-ic {
   width: 18px;
   height: 18px;
   flex: none;
 }
 
-/* ===== 浮動 HUD（高對比不透明實底，無毛玻璃、無巢狀卡片） ===== */
-.st-hud {
-  position: absolute;
-  z-index: 12;
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--r2);
-  padding: 10px 14px;
-  font-size: 14px;
-  line-height: 1.5;
-  max-width: 340px;
-}
-
-.st-stage.st-dark .st-hud {
-  background: rgba(15, 30, 41, 0.94);
-  color: #e9eef2;
-  border-color: #2f4b5b;
-}
-
-.st-hud-tl { top: 12px; left: 12px; }
-.st-hud-tr { top: 12px; right: 12px; }
-.st-hud-bl { bottom: 12px; left: 12px; }
-.st-hud-br { bottom: 12px; right: 12px; }
-
+/* ===== 面板字級與語意標註 ===== */
 .st-hud-title {
   font-family: var(--f-display);
   font-size: 18px;
@@ -143,9 +226,9 @@
 
 .st-hud-year {
   font-family: var(--f-num);
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: inherit;
 }
@@ -153,39 +236,57 @@
 .st-hud-sub {
   font-size: 13px;
   color: var(--muted);
-  margin-top: 2px;
+  margin-top: 3px;
+  line-height: 1.5;
 }
 
-.st-stage.st-dark .st-hud-sub {
+.st-shell.st-dark .st-hud-sub {
   color: #a9c0cf;
 }
 
-/* ===== 底部浮動即時事件條 + 電影播放控制列 ===== */
+.st-note-box {
+  background: var(--surface-2);
+  border-radius: var(--r2);
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.st-note-box strong {
+  color: var(--typhoon);
+}
+
+.st-shell.st-dark .st-note-box {
+  background: #172d3b;
+  color: #e9eef2;
+}
+
+.st-shell.st-dark .st-note-box strong {
+  color: #f2c14e;
+}
+
+/* ===== 視口下方附掛控制列（正常排版流，絕不覆蓋地圖） ===== */
 .st-bar {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  z-index: 14;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  background: var(--surface-2);
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--r2);
-  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  padding: 10px 14px;
 }
 
-.st-stage.st-dark .st-bar {
-  background: rgba(15, 30, 41, 0.95);
+.st-shell.st-dark .st-bar {
+  background: #10202b;
   color: #e9eef2;
-  border-color: #2f4b5b;
+  border-top-color: #24414a;
 }
 
 .st-transport {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   flex: none;
@@ -209,7 +310,7 @@
   transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
 }
 
-.st-stage.st-dark .st-tbtn {
+.st-shell.st-dark .st-tbtn {
   background: #162a37;
   color: #e9eef2;
   border-color: #365668;
@@ -219,7 +320,7 @@
   border-color: var(--ink);
 }
 
-.st-stage.st-dark .st-tbtn:hover:not(:disabled) {
+.st-shell.st-dark .st-tbtn:hover:not(:disabled) {
   border-color: #f2c14e;
 }
 
@@ -230,8 +331,8 @@
   border-color: var(--ink);
 }
 
-.st-stage.st-dark .st-tbtn[aria-pressed="true"],
-.st-stage.st-dark .st-tbtn.st-on {
+.st-shell.st-dark .st-tbtn[aria-pressed="true"],
+.st-shell.st-dark .st-tbtn.st-on {
   background: #f2c14e;
   color: #0c1822;
   border-color: #f2c14e;
@@ -244,7 +345,7 @@
   padding: 0 16px;
 }
 
-.st-stage.st-dark .st-tbtn.st-primary {
+.st-shell.st-dark .st-tbtn.st-primary {
   background: #f2c14e;
   color: #0c1822;
   border-color: #f2c14e;
@@ -255,11 +356,11 @@
   cursor: default;
 }
 
-/* 可直接拖曳的電影膠捲時間軌道（取代生硬滑桿，含事件刻度與拖曳游標） */
+/* 可直接拖曳的電影膠捲時間軌道 */
 .st-ribbon {
   position: relative;
-  flex: 1 1 220px;
-  min-width: 180px;
+  flex: 1 1 200px;
+  min-width: 160px;
   height: 44px;
   display: flex;
   align-items: center;
@@ -277,7 +378,7 @@
   overflow: visible;
 }
 
-.st-stage.st-dark .st-ribbon-track {
+.st-shell.st-dark .st-ribbon-track {
   background: #274050;
 }
 
@@ -291,7 +392,7 @@
   pointer-events: none;
 }
 
-.st-stage.st-dark .st-ribbon-fill {
+.st-shell.st-dark .st-ribbon-fill {
   background: #f2c14e;
 }
 
@@ -324,7 +425,7 @@
   pointer-events: none;
 }
 
-.st-stage.st-dark .st-ribbon-head {
+.st-shell.st-dark .st-ribbon-head {
   background: #f2c14e;
   border-color: #0c1822;
 }
@@ -342,44 +443,11 @@
   pointer-events: none;
 }
 
-.st-stage.st-dark .st-ribbon-lbls {
+.st-shell.st-dark .st-ribbon-lbls {
   color: #9fb4c4;
 }
 
-/* ===== 場景浮動即時短句（事件發生時浮出） ===== */
-.st-toast {
-  position: absolute;
-  left: 50%;
-  top: 12px;
-  transform: translateX(-50%);
-  z-index: 15;
-  max-width: min(520px, calc(100% - 280px));
-  background: color-mix(in srgb, var(--surface) 97%, transparent);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--r2);
-  padding: 8px 14px;
-  font-size: 15px;
-  line-height: 1.55;
-  text-align: left;
-  transition: opacity 0.2s ease-out;
-}
-
-.st-stage.st-dark .st-toast {
-  background: rgba(15, 30, 41, 0.96);
-  color: #e9eef2;
-  border-color: #3a5d70;
-}
-
-.st-toast strong {
-  color: var(--typhoon);
-}
-
-.st-stage.st-dark .st-toast strong {
-  color: #f2c14e;
-}
-
-/* ===== 場景下方極簡思考題、出處與延伸閱讀 ===== */
+/* ===== 場景下方思考題、出處與延伸閱讀 ===== */
 .st-foot {
   margin-top: 12px;
   display: grid;
@@ -440,27 +508,31 @@
   color: #f2c879;
 }
 
-/* 操作提示膠囊（只在初次顯示，不擋畫面） */
+/* 初次操作提示膠囊（在視口最底部邊緣，首次操作即淡出） */
 .st-cue {
   position: absolute;
   left: 50%;
-  bottom: 78px;
+  bottom: 12px;
   transform: translateX(-50%);
-  z-index: 16;
+  z-index: 8;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 5px 14px;
   border-radius: var(--rp);
-  background: var(--ink);
+  background: color-mix(in srgb, var(--ink) 92%, transparent);
   color: var(--paper);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
   transition: opacity 0.25s ease-out;
 }
 
-.st-stage.st-dark .st-cue {
+.st-shell.st-dark .st-cue {
   background: #f2c14e;
   color: #0c1822;
 }
@@ -470,10 +542,13 @@
 }
 
 /* ===== 簡報全螢幕模式（present.js）：嚴格不用 vh ===== */
+.pz-on .st-viewport,
+.pz-on .st-viewport.st-vp-tall,
+.pz-on .st-viewport.st-vp-mid,
 .pz-on .st-stage,
 .pz-on .st-stage.st-tall,
 .pz-on .st-stage.st-compact {
-  height: 550px;
+  height: 440px;
 }
 
 .pz-on .st-foot {
@@ -490,38 +565,44 @@
   font-size: 13px;
 }
 
-/* ===== 響應式（手機與窄螢幕，固定 px 高度，零左右溢出） ===== */
-@media (max-width: 900px) {
-  .st-toast {
-    max-width: calc(100% - 24px);
-    top: auto;
-    bottom: 76px;
-    font-size: 14px;
+/* ===== 響應式：≤ 960px（含手機 390px 寬）面板一律移至地圖下方，零遮蔽 ===== */
+@media (max-width: 960px) {
+  .st-shell.st-split-edge {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .st-hud {
-    max-width: 240px;
-    padding: 8px 10px;
-    font-size: 13px;
+  .st-panel {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 14px;
   }
-  .st-hud-year {
-    font-size: 24px;
+  .st-shell.st-dark .st-panel {
+    border-left: 0;
+    border-top-color: #24414a;
   }
 }
 
 @media (max-width: 600px) {
+  .st-viewport,
+  .st-viewport.st-vp-tall,
+  .st-viewport.st-vp-mid,
   .st-stage,
   .st-stage.st-tall,
   .st-stage.st-compact {
-    height: 540px;
+    height: 340px;
+  }
+  .st-year-pill {
+    font-size: 16px;
+    padding: 3px 10px;
   }
   .st-bar {
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
-    padding: 6px 8px;
+    padding: 8px 10px;
+    gap: 6px 8px;
   }
   .st-tbtn {
     padding: 0 10px;
     font-size: 13px;
+  }
+  .st-hud-year {
+    font-size: 24px;
   }
 }

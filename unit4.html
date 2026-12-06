@@ -8,16 +8,16 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
   <link rel="stylesheet" href="assets/site-nav.css?v=1">
-  <link rel="stylesheet" href="assets/unit4/u4-core.css?v=2">
-  <link rel="stylesheet" href="assets/unit4/u4-shell.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/u4-core.css?v=3">
+  <link rel="stylesheet" href="assets/unit4/u4-shell.css?v=3">
   <link rel="stylesheet" href="assets/unit4/ch1.css?v=2">
   <link rel="stylesheet" href="assets/unit4/ch2.css?v=2">
-  <link rel="stylesheet" href="assets/unit4/u4-stage.css?v=1">
-  <link rel="stylesheet" href="assets/unit4/ch3-v3.css?v=1">
-  <link rel="stylesheet" href="assets/unit4/ch4-v3.css?v=1">
-  <link rel="stylesheet" href="assets/unit4/ch5-v3.css?v=1">
-  <link rel="stylesheet" href="assets/unit4/ch6-v3.css?v=1">
-  <link rel="stylesheet" href="assets/unit4/ch7-v3.css?v=1">
+  <link rel="stylesheet" href="assets/unit4/u4-stage.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch3-v3.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch4-v3.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch5-v3.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch6-v3.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/ch7-v3.css?v=2">
   <link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 <body>
@@ -29,10 +29,10 @@
   <div class="wrap top-inner">
     <div>
       <h1>大航海時代的<span class="accent">臺灣</span></h1>
-      <p class="lede">十七世紀，荷蘭人、西班牙人和鄭氏政權先後來到臺灣，臺灣成為世界貿易的據點。看看世界為什麼來到東亞、當一次鄭成功的領航員、做一次部落獵人的決定，再去找找地名裡藏著的故事。</p>
+      <p class="lede">十七世紀，荷蘭人、西班牙人和鄭氏政權先後來到臺灣，臺灣成為世界貿易的據點。看看世界為什麼來到東亞、追一船船鹿皮和蔗糖的故事、當一次鄭成功的領航員，再去找找地名裡藏著的線索。</p>
     </div>
     <div class="top-meta" aria-hidden="true">
-      <svg class="top-compass" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6">
+      <svg class="top-compass" width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6">
         <circle cx="32" cy="32" r="24"/>
         <circle cx="32" cy="32" r="18" stroke-dasharray="3 4"/>
         <path d="M32 6 L37 32 L32 58 L27 32 Z" fill="currentColor" fill-opacity="0.18"/>
@@ -257,68 +257,42 @@
   <header class="chap-head">
     <div class="wrap">
       <h2 class="chap-t">第三章　誰住在臺灣、誰來了？</h2>
-      <p class="chap-lede">荷蘭人來以前，原住民族的村社早就在這裡，荷蘭人、鄭氏政權來了以後也一直都在。改變的是：誰管港口、誰管村社，還有島上的人口。</p>
+      <p class="chap-lede">荷蘭人來以前，原住民族的村社早就在臺灣各自生活。荷蘭東印度公司進駐大員後，西拉雅五大社從平等往來變成被迫參加地方會議，而山區與東部的村社始終維持自己的生活。</p>
     </div>
   </header>
-
-  <section class="unit st-unit" id="rulers">
-    <div class="wrap">
-      <div class="unit-head">
-        <div class="badge" style="background:#0072B2">島</div>
-        <h2>1620–1690 全島縮時：誰占了港口？人口怎麼翻轉？ <span class="page-ref">課本 p.90–95</span></h2>
-        <p class="sub">按播放或直接在海面上左右拖動時間，看著南北港口易主、1664–1668 荷蘭重回雞籠、漢人移民與鄭軍大增，而山區與各處原住民村社從頭到尾都在。</p>
-      </div>
-      <div class="st-stage st-tall" id="c3aStage">
-        <canvas class="st-layer-canvas st-interactive" id="c3aCv" aria-label="1620 到 1690 年臺灣南北港口政權與人口縮時互動地圖"></canvas>
-        <div class="st-hud st-hud-tl">
-          <div class="st-hud-year" id="c3aYear">1620 年</div>
-          <div class="c3-regime-grid" id="c3aReg"></div>
-        </div>
-        <div class="st-hud st-hud-tr c3-pop-hud" id="c3aPop" aria-live="polite"></div>
-        <div class="st-toast" id="c3aToast" aria-live="polite"></div>
-        <div class="c3-pin-tip" id="c3aTip" hidden></div>
-        <div class="st-cue" id="c3aCue">左右拖曳海面或按播放看 70 年變化</div>
-        <div class="st-bar">
-          <div id="c3aTransport"></div>
-          <div id="c3aRibbon"></div>
-        </div>
-      </div>
-      <div class="st-foot">
-        <div class="qbox"><b>想一想</b>如果鄭成功沒有來，荷蘭人繼續統治臺灣，今天臺灣的人口可能會是什麼樣子？</div>
-        <p class="src-line">出處：課本 p.90–95；周婉窈《少年臺灣史》第二篇 1–4（人口皆為歷史學家估計，當時無全島普查）。</p>
-        <div class="u4-more">延伸閱讀：<a href="villages-1650.html">400 年前的臺灣村社（1650 年紀錄）</a> <a href="sinkan.html">用羅馬字寫自己的話：新港文書</a></div>
-      </div>
-    </div>
-  </section>
 
   <section class="unit st-unit" id="c3-power">
     <div class="wrap">
       <div class="unit-head">
         <div class="badge" style="background:#8a5a00">社</div>
-        <h2>臺南平原權力場：拉動「鑲銀藤杖」與重演 1652 郭懷一事件</h2>
-        <p class="sub">荷蘭東印度公司來了以後，西拉雅五大社從平等往來變成由上而下受管。親手把大員的「鑲銀藤杖」往內陸拖，或播放 1620–1653 看新港社赴日、麻豆社戰敗與郭懷一事件。</p>
+        <h2>西拉雅村社與荷蘭人的「鑲銀藤杖」</h2>
+        <p class="sub">荷蘭東印度公司來了以後，西拉雅五大社從平等往來變成由上而下受管。親手把大員的「鑲銀藤杖」往內陸拖，或切換三個關鍵年份，看看各村社和地方會議的變化。</p>
       </div>
-      <div class="st-stage st-tall" id="c3bStage">
-        <canvas class="st-layer-canvas st-interactive" id="c3bCv" aria-label="1620 到 1653 年臺南平原西拉雅五大社與郭懷一事件互動權力場"></canvas>
-        <div class="st-hud st-hud-tl">
-          <div class="st-hud-year" id="c3bYear">1620 年</div>
-          <div class="c3p-action-row">
-            <button type="button" class="st-tbtn" id="c3bJapan">看 1627 新港社赴日</button>
-            <button type="button" class="st-tbtn" id="c3bKuo">重演 1652 郭懷一事件</button>
+      <div class="st-shell st-split-edge" id="c3bStage">
+        <div class="st-main">
+          <div class="st-viewport">
+            <canvas class="st-layer-canvas st-interactive" id="c3bCv" aria-label="1620 到 1636 年臺南平原西拉雅五大社與荷蘭鑲銀藤杖互動地圖"></canvas>
+            <div class="st-year-pill" id="c3bYear">1624 年以前</div>
+            <div class="st-cue" id="c3bCue">拖曳地圖上的「鑲銀藤杖」往內陸拉，或點村社看紀錄</div>
+          </div>
+          <div class="st-bar">
+            <div class="c3p-stage-chips" id="c3bChips" role="group" aria-label="選擇關鍵年份">
+              <button type="button" class="st-tbtn" data-y="1620" aria-pressed="true">荷蘭來以前</button>
+              <button type="button" class="st-tbtn" data-y="1627" aria-pressed="false">1627 新港社赴日</button>
+              <button type="button" class="st-tbtn" data-y="1635" aria-pressed="false">1635 麻豆社與地方會議</button>
+            </div>
+            <div id="c3bRibbon"></div>
           </div>
         </div>
-        <div class="st-hud st-hud-tr" id="c3bHud" aria-live="polite"></div>
-        <div class="st-toast" id="c3bToast" aria-live="polite"></div>
-        <div class="st-cue" id="c3bCue">拖曳地圖上的「鑲銀藤杖」往內陸拉</div>
-        <div class="st-bar">
-          <div id="c3bTransport"></div>
-          <div id="c3bRibbon"></div>
-        </div>
+        <aside class="st-panel" aria-label="臺南平原村社紀錄說明">
+          <div class="st-note-box" id="c3bToast" aria-live="polite"></div>
+          <div class="st-block" id="c3bHud" aria-live="polite"></div>
+        </aside>
       </div>
       <div class="st-foot">
-        <div class="qbox"><b>想一想</b>如果你是麻豆社的頭目，會跟荷蘭人打還是合作？又為什麼 1652 年起事的漢人比荷蘭士兵多很多還是失敗了，荷蘭人為什麼要找原住民幫忙？</div>
-        <p class="src-line">出處：周婉窈《少年臺灣史》第二篇 2〈濱田彌兵衛事件〉〈郭懷一事件〉；李文成《上癮臺灣史》02。</p>
-        <div class="u4-more">延伸閱讀：<a href="pingpu.html">平埔族群去哪裡了？</a></div>
+        <div class="qbox"><b>想一想</b>如果你是麻豆社的頭目，你會跟荷蘭人打，還是跟他們合作？各有什麼好處和壞處？</div>
+        <p class="src-line">出處：周婉窈《少年臺灣史》第二篇 2〈濱田彌兵衛事件〉；李文成《上癮臺灣史》02。</p>
+        <div class="u4-more">延伸閱讀：<a href="villages-1650.html">400 年前的臺灣村社（1650 年紀錄）</a> <a href="sinkan.html">用羅馬字寫自己的話：新港文書</a> <a href="pingpu.html">平埔族群去哪裡了？</a></div>
       </div>
     </div>
   </section>
@@ -329,77 +303,85 @@
   <header class="chap-head">
     <div class="wrap">
       <h2 class="chap-t">第四章　貿易怎麼改變臺灣？</h2>
-      <p class="chap-lede">鹿皮和蔗糖，讓臺灣變成大貿易網裡的一站，也改變了島上的人怎麼過日子。直接在海上拉帆乘季風、拖動贌社分帳，再看梅花鹿與西部平原六十年來的劇變。</p>
+      <p class="chap-lede">鹿皮和蔗糖，讓臺灣成為東亞貿易的重要一站，也深深改變了島上人們的生活。先看看一船船鹿皮怎麼從村社流向日本，再對照荷蘭人的蔗糖帳本，看懂 1652 年郭懷一事件為什麼爆發。</p>
     </div>
   </header>
 
-  <section class="unit st-unit" id="trade">
+  <section class="unit st-unit" id="deerskin">
     <div class="wrap">
       <div class="unit-head">
-        <div class="badge" style="background:#8a5a00">風</div>
-        <h2>東亞季風航運沙盒 ＆ 1636–1659 蔗糖帳本航隊</h2>
-        <p class="sub">先裝貨上船，再切換冬夏季節風，直接拖動大帆船順風航向長崎或巴達維亞（逆風會被推回來！）。拖動底部 1636–1659 真實蔗糖帳本，看哪一年大豐收、哪一年驟減。</p>
+        <div class="badge" style="background:#007554">鹿</div>
+        <h2>一船一船的鹿皮去哪裡了？ <span class="page-ref">課本 p.96、99</span></h2>
+        <p class="sub">按播放，或直接點拖下方 1636–1659 年的長條圖：看一船船鹿皮如何從臺灣村社集中到大員、再運往日本長崎，流向粗細會跟著每年的真實數量變化。</p>
       </div>
-      <div class="st-stage st-tall" id="c4aStage">
-        <canvas class="st-layer-canvas st-interactive" id="c4aCv" aria-label="1640 年大員商館東亞季風即時航運與 1636 到 1659 年蔗糖外銷互動海圖"></canvas>
-        <div class="st-hud st-hud-tl c4a-dock">
-          <div id="c4aMoney"></div>
-          <div class="c4a-season-row" id="c4aSeason" role="group" aria-label="切換季風季節">
-            <button type="button" class="st-tbtn" data-s="spring" aria-pressed="false">春・福建船</button>
-            <button type="button" class="st-tbtn" data-s="summer" aria-pressed="true">夏・西南風</button>
-            <button type="button" class="st-tbtn" data-s="winter" aria-pressed="false">冬・東北風</button>
+      <div class="st-shell st-split-edge" id="c4dStage">
+        <div class="st-main">
+          <div class="st-viewport st-vp-mid">
+            <canvas class="st-layer-canvas" id="c4dCv" aria-label="1636 到 1659 年鹿皮從臺灣村社經大員運往日本長崎的流向與數量動態地圖"></canvas>
+            <div class="st-year-pill" id="c4dYear">1637 年</div>
+            <div class="st-cue" id="c4dCue">按播放或拖動下方年份長條，看每年鹿皮流向粗細變化</div>
           </div>
-          <div class="c4a-crates" id="c4aCrates"></div>
+          <div class="st-bar">
+            <div class="c4-bar-ctl">
+              <button type="button" class="st-tbtn st-primary" id="c4dPlay" aria-pressed="false">
+                <svg class="st-ic st-ic-sm" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.6v10.8l8.5-5.4z" fill="currentColor"/></svg>
+                <span>播放 1636–1659</span>
+              </button>
+              <span class="st-hud-sub" style="margin:0">點選或左右滑動長條切換年份（紅點標示 1637 最多、1639 最少、1644 贌社開始）</span>
+            </div>
+            <div class="c4-chart-wrap">
+              <div class="c4-bars" id="c4dBars" role="group" aria-label="1636 到 1659 年運往日本的鹿皮張數（吳聰敏 2016 核對表）"></div>
+              <div class="c4-axis"><span>1636</span><span>1644 贌社</span><span>1652</span><span>1659</span></div>
+            </div>
+          </div>
         </div>
-        <div class="st-hud st-hud-tr" id="c4aSplit" aria-live="polite"></div>
-        <div class="st-toast" id="c4aToast" aria-live="polite"></div>
-        <div class="st-cue" id="c4aCue">裝貨後，直接拖曳海上的帆船順風出航</div>
-        <div class="st-bar">
-          <div class="c4a-ledger-meta" id="c4aLedgerMeta" aria-live="polite"></div>
-          <div class="c4a-ledger" id="c4aLedger" aria-label="1636 到 1659 年荷蘭帳本真實蔗糖產量（虛線格為史料無紀錄）"></div>
-        </div>
+        <aside class="st-panel" id="c4dCard" aria-live="polite" aria-label="當年鹿皮出口紀錄與貿易流向說明"></aside>
       </div>
       <div class="st-foot">
-        <div class="qbox"><b>想一想</b>看右上角的利潤對照：大員商館最賺的錢，主要是賣臺灣自己生產的東西，還是把中國生絲等別地貨物買進來、再轉賣出去？這就是「轉運站」。</div>
-        <p class="src-line">出處：吳聰敏（2016）〈從貿易與產業發展看荷治時期台灣殖民地經營之績效〉附錄，《經濟論文叢刊》44 卷 3 期（<a href="https://doi.org/10.6277/TER.2016.443.1" target="_blank" rel="noopener">DOI</a>，整理自中村孝志研究）；周婉窈《少年臺灣史》第二篇 2〈郭懷一事件〉。貨物與航線為史實，白銀價目與每船 3,000 擔為教學示意。</p>
+        <div class="qbox"><b>想一想</b>最多的一年（1637 年）運走 151,980 張鹿皮，最少的一年（1639 年）只有 15,180 張。帳本只記下運走多少、沒記下山林裡還剩多少鹿——這樣大量出口，對靠打鹿生活的原住民族有什麼影響？</div>
+        <p class="src-line">出處：吳聰敏（2016）〈從貿易與產業發展看荷治時期台灣殖民地經營之績效〉，《經濟論文叢刊》44 卷 3 期，第 407 頁附錄表（數字原本由永積洋子 1999 和中村孝志 1997 整理，<a href="https://homepage.ntu.edu.tw/~ntut019/ltes/Dutch-trade-TER.pdf" target="_blank" rel="noopener">論文 PDF</a>）；吳聰敏〈贌社〉（臺灣大學經濟學系講義，2023，<a href="https://homepage.ntu.edu.tw/~ntut019/te400/bm-T4A-Pacht.pdf" target="_blank" rel="noopener">PDF</a>，贌社從 1644 年開始）；課本 p.96、99。</p>
       </div>
     </div>
   </section>
 
-  <section class="unit st-unit" id="deer">
+  <section class="unit st-unit" id="sugar-kuo">
     <div class="wrap">
       <div class="unit-head">
-        <div class="badge" style="background:#007554">鹿</div>
-        <h2>西部平原活生態：梅花鹿、贌社帳流與鹿場變農田 <span class="page-ref">課本 p.96、99</span></h2>
-        <p class="sub">按播放看 1620–1683 年梅花鹿群如何在陷阱與農田開墾下節節退守；隨時切換你的打獵強度，並拖動右上角「贌社 10 份帳流」看看誰決定價錢。</p>
+        <div class="badge" style="background:#8a5a00">糖</div>
+        <h2>從蔗糖帳本到 1652 郭懷一事件</h2>
+        <p class="sub">荷蘭人的蔗糖帳本和 1652 年郭懷一事件有什麼關係？按播放或點拖下方 1636–1659 年長條，對照臺南平原地圖，一次看懂「1650 最高 → 1651 暴跌與重稅苛擾 → 1652 郭懷一起事 → 1653 築普羅民遮城」。</p>
       </div>
-      <div class="st-stage st-tall" id="c4bStage">
-        <canvas class="st-layer-canvas" id="c4bCv" aria-label="1620 到 1683 年臺灣西部平原梅花鹿即時生態模擬與農田擴張地景"></canvas>
-        <div class="st-hud st-hud-tl">
-          <div class="st-hud-year" id="c4bYear">1620 年</div>
-          <div id="c4bHud" aria-live="polite"></div>
-          <div class="c4b-hunt-row" id="c4bHunt" role="group" aria-label="部落獵人打獵強度">
-            <button type="button" class="st-tbtn" aria-pressed="true">守規矩(冬1人)</button>
-            <button type="button" class="st-tbtn" aria-pressed="false">四季打(3人)</button>
-            <button type="button" class="st-tbtn" aria-pressed="false">全力打(5人)</button>
+      <div class="st-shell st-split-edge" id="c4sStage">
+        <div class="st-main">
+          <div class="st-viewport st-vp-mid">
+            <canvas class="st-layer-canvas" id="c4sCv" aria-label="1636 到 1659 年臺南平原蔗糖田消長與 1652 郭懷一事件同步互動地圖"></canvas>
+            <div class="st-year-pill" id="c4sYear">1650 年</div>
+            <div class="st-cue" id="c4sCue">按播放或點下方 1650–1653 關鍵年份，看帳本與地圖同步變化</div>
+          </div>
+          <div class="st-bar">
+            <div class="c4-bar-ctl">
+              <button type="button" class="st-tbtn st-primary" id="c4sPlay" aria-pressed="false">
+                <svg class="st-ic st-ic-sm" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.6v10.8l8.5-5.4z" fill="currentColor"/></svg>
+                <span>播放因果</span>
+              </button>
+              <div class="c4-chips" id="c4sJumps" role="group" aria-label="跳至郭懷一事件關鍵年份">
+                <button type="button" class="st-tbtn" data-y="1650" aria-pressed="true">1650 最高</button>
+                <button type="button" class="st-tbtn" data-y="1651" aria-pressed="false">1651 暴跌</button>
+                <button type="button" class="st-tbtn" data-y="1652" aria-pressed="false">1652 起事</button>
+                <button type="button" class="st-tbtn" data-y="1653" aria-pressed="false">1653 築城</button>
+              </div>
+            </div>
+            <div class="c4-chart-wrap">
+              <div class="c4-bars is-sugar" id="c4sBars" role="group" aria-label="1636 到 1659 年荷蘭帳本真實蔗糖產量（虛線格為史料無紀錄）"></div>
+              <div class="c4-axis"><span>1636</span><span>1644</span><span>1650–53 事件</span><span>1659（虛線＝無紀錄）</span></div>
+            </div>
           </div>
         </div>
-        <div class="st-hud st-hud-tr c4b-pacht">
-          <div class="st-hud-title">贌社分帳模型（日本賣 10 份・示意）</div>
-          <div class="c4b-split" id="c4bSplit"></div>
-          <div class="c4b-roles" id="c4bRoles"></div>
-        </div>
-        <div class="st-toast" id="c4bToast" aria-live="polite"></div>
-        <div class="st-cue" id="c4bCue">按播放看 60 年鹿群變化，或拖右上角贌社分帳</div>
-        <div class="st-bar">
-          <div id="c4bTransport"></div>
-          <div id="c4bRibbon"></div>
-        </div>
+        <aside class="st-panel" id="c4sCard" aria-live="polite" aria-label="蔗糖帳本與郭懷一事件因果說明"></aside>
       </div>
       <div class="st-foot">
-        <div class="qbox"><b>想一想</b>鹿場變成稻田、甘蔗田，對誰比較好？對靠打鹿生活的原住民族又有什麼影響？贌社制度裡，價錢由誰決定？獵人能不能自己把鹿皮賣給別人？</div>
-        <p class="src-line">出處：課本 p.96、99；吳聰敏（2016）第 407 頁附錄表（整理自永積洋子 1999、中村孝志 1997，<a href="https://homepage.ntu.edu.tw/~ntut019/ltes/Dutch-trade-TER.pdf" target="_blank" rel="noopener">PDF</a>）；吳聰敏〈贌社〉（臺大經濟系講義 2023，<a href="https://homepage.ntu.edu.tw/~ntut019/te400/bm-T4A-Pacht.pdf" target="_blank" rel="noopener">PDF</a>）；周婉窈《少年臺灣史》第二篇 2、4；李文成《上癮臺灣史》16。</p>
-        <div class="u4-more">延伸閱讀：<a href="tuntian.html">從地名找回鄭氏的兵營</a></div>
+        <div class="qbox"><b>想一想</b>看蔗糖帳本和地圖：為什麼 1651 年甘蔗田突然變少，隔年就爆發了郭懷一事件？起事的漢人比荷蘭士兵多很多，為什麼還是失敗了？荷蘭人為什麼要找原住民幫忙？</div>
+        <p class="src-line">出處：吳聰敏（2016）〈從貿易與產業發展看荷治時期台灣殖民地經營之績效〉附錄，《經濟論文叢刊》44 卷 3 期（<a href="https://doi.org/10.6277/TER.2016.443.1" target="_blank" rel="noopener">DOI</a>，整理自中村孝志研究）；周婉窈《少年臺灣史》第二篇 2〈郭懷一事件〉；李文成《上癮臺灣史》02；<a href="https://zh.wikipedia.org/zh-tw/%E9%83%AD%E6%87%B7%E4%B8%80%E4%BA%8B%E4%BB%B6" target="_blank" rel="noopener">維基百科〈郭懷一事件〉</a>（整理自荷蘭東印度公司檔案）。每船 3,000 擔與 20 格人數方格為教學示意。</p>
       </div>
     </div>
   </section>
@@ -421,34 +403,40 @@
         <h2>台江內海：調潮水闖鹿耳門，快轉熱蘭遮城 285 天圍城 <span class="page-ref">課本 p.90、93</span></h2>
         <p class="sub">先當領航員：調對農曆月相與白天滿潮，親手拖著鄭軍旗艦避開大員砲火、趁大潮闖進鹿耳門！登陸後按下方播放，看 1661/4/30 到 1662/2/9 圍城 285 天全經過。</p>
       </div>
-      <div class="st-stage st-tall" id="c5aStage">
-        <canvas class="st-layer-canvas st-interactive" id="c5aCv" aria-label="1661 年台江內海潮汐領航與熱蘭遮城 285 天圍城互動海圖"></canvas>
-        <div class="st-hud st-hud-tl c5a-tide-hud">
-          <div class="st-hud-title">潮汐與時間控制（吃水需 1.8m）</div>
-          <div class="c5a-moon-row" id="c5aMoons" role="group" aria-label="選擇農曆月相">
-            <button type="button" aria-pressed="false">初一朔</button>
-            <button type="button" aria-pressed="true">初八弦</button>
-            <button type="button" aria-pressed="false">十五望</button>
-            <button type="button" aria-pressed="false">廿三弦</button>
+      <div class="st-shell st-split-edge" id="c5aStage">
+        <div class="st-main">
+          <div class="st-viewport">
+            <canvas class="st-layer-canvas st-interactive" id="c5aCv" aria-label="1661 年台江內海潮汐領航與熱蘭遮城 285 天圍城互動海圖"></canvas>
+            <div class="st-cue" id="c5aCue">調好潮水後，直接拖曳藍帆旗艦闖進鹿耳門！</div>
           </div>
-          <div class="c5a-clock-wrap">
-            <div class="c5a-clock-top">
-              <label for="c5aClock">進港時間</label>
-              <span class="num" id="c5aClockLbl">08:00</span>
+          <div class="st-bar">
+            <div id="c5aTransport"></div>
+            <div id="c5aRibbon"></div>
+          </div>
+        </div>
+        <aside class="st-panel" aria-label="潮汐控制與圍城戰況面板">
+          <div class="st-note-box" id="c5aToast" aria-live="polite">先調整下方月相與時間，再拖曳海上的藍帆旗艦試試看！</div>
+          <div class="st-block c5a-tide-hud">
+            <div class="st-hud-title">潮汐與時間控制（吃水需 1.8m）</div>
+            <div class="c5a-moon-row" id="c5aMoons" role="group" aria-label="選擇農曆月相">
+              <button type="button" aria-pressed="false">初一朔</button>
+              <button type="button" aria-pressed="true">初八弦</button>
+              <button type="button" aria-pressed="false">十五望</button>
+              <button type="button" aria-pressed="false">廿三弦</button>
             </div>
-            <input type="range" id="c5aClock" min="0" max="23.5" step="0.5" value="8" style="width:100%" aria-label="進港時間（0 到 23.5 點）">
+            <div class="c5a-clock-wrap">
+              <div class="c5a-clock-top">
+                <label for="c5aClock">進港時間</label>
+                <span class="num" id="c5aClockLbl">08:00</span>
+              </div>
+              <input type="range" id="c5aClock" min="0" max="23.5" step="0.5" value="8" style="width:100%" aria-label="進港時間（0 到 23.5 點）">
+            </div>
+            <div class="c5a-depth-bar"><i id="c5aDepthBar" style="width:45%;background:#c93b22"></i><span class="c5a-depth-mark" title="吃水線 1.8m"></span></div>
+            <div class="st-hud-sub" id="c5aDepthTxt" aria-live="polite"></div>
+            <div style="margin-top:8px"><button type="button" class="st-tbtn" id="c5aResetShip">重回外海再闖一次</button></div>
           </div>
-          <div class="c5a-depth-bar"><i id="c5aDepthBar" style="width:45%;background:#c93b22"></i><span class="c5a-depth-mark" title="吃水線 1.8m"></span></div>
-          <div class="st-hud-sub" id="c5aDepthTxt" aria-live="polite"></div>
-          <div style="margin-top:6px"><button type="button" class="st-tbtn" id="c5aResetShip">重回外海再闖一次</button></div>
-        </div>
-        <div class="st-hud st-hud-tr c5a-army-hud" id="c5aSiegeHud" aria-live="polite"></div>
-        <div class="st-toast" id="c5aToast" aria-live="polite"></div>
-        <div class="st-cue" id="c5aCue">調好潮水後，直接拖曳藍帆旗艦闖進鹿耳門！</div>
-        <div class="st-bar">
-          <div id="c5aTransport"></div>
-          <div id="c5aRibbon"></div>
-        </div>
+          <div class="st-block c5a-army-hud" id="c5aSiegeHud" aria-live="polite"></div>
+        </aside>
       </div>
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>傳說鄭成功向媽祖祈禱海水就漲高了；從潮汐實驗來看，1661 年 4 月 30 日（農曆四月初一）海水為什麼特別高？如果你是荷蘭人，會怎麼守？</div>
@@ -464,49 +452,50 @@
         <h2>1662 條約談判桌：拖上條件，再掀開「20 年後的真相」</h2>
         <p class="sub">把中間 9 項條文拖到左邊「熱蘭遮城（交給鄭成功）」或右邊「荷蘭帆船（荷蘭帶走）」，再向左拉動右方金色拉把，看看條約裡說好的事後來有沒有做到。</p>
       </div>
-      <div class="st-stage c5b-stage" id="c5bStage">
-        <div class="st-toast" id="c5bToast" aria-live="polite"><strong>1662 年 2 月 1 日・18 條條約</strong>：荷蘭人交出的是城堡和公司的東西，帶走的是個人財物、回程糧食與士兵出城尊嚴。把中間條文拖到左或右邊試試看！</div>
-        <div class="c5b-harbor">
-          <div class="c5b-zone" id="c5bFort">
-            <div class="c5b-zone-head">留在熱蘭遮城・交給鄭成功（4 項）</div>
-            <div class="c5b-placed" id="c5bFortList"></div>
-          </div>
-          <div class="c5b-desk" id="c5bDesk"></div>
-          <div class="c5b-zone" id="c5bShip">
-            <div class="c5b-zone-head">搬上荷蘭帆船・荷蘭帶走（5 項）</div>
-            <div class="c5b-placed" id="c5bShipList"></div>
-          </div>
-        </div>
-
-        <div class="c5b-truth" id="c5bTruth" aria-label="1662 到 1683 年條約後續真實歷史">
-          <div class="c5b-truth-grid">
-            <div class="c5b-tcard">
-              <span class="c5b-tbadge no">沒有做到</span>
-              <h3>第 9 條：釋放被關人員（1662/2/1）</h3>
-              <p><b>條約約定</b>：被關在臺灣的公司人員，要在約定時間內放出來上船回去。</p>
-              <p><b>後來發生</b>：2 位牧師與家人、失去丈夫爸爸的婦女和孩子，一直被關在赤崁。20 多年後，直到 <b>1683 年</b>清國施琅攻下臺灣，還活著的人才被放出來。</p>
+      <div class="st-shell">
+        <div class="st-strip" id="c5bToast" aria-live="polite"><strong>1662 年 2 月 1 日・18 條條約</strong>：荷蘭人交出的是城堡和公司的東西，帶走的是個人財物、回程糧食與士兵出城尊嚴。把中間條文拖到左或右邊試試看！</div>
+        <div class="st-viewport c5b-stage" id="c5bStage">
+          <div class="c5b-harbor">
+            <div class="c5b-zone" id="c5bFort">
+              <div class="c5b-zone-head">留在熱蘭遮城・交給鄭成功（4 項）</div>
+              <div class="c5b-placed" id="c5bFortList"></div>
             </div>
-            <div class="c5b-tcard">
-              <span class="c5b-tbadge no">沒有做到</span>
-              <h3>普羅民遮城安全承諾（1661/5/4）</h3>
-              <p><b>約定</b>：荷蘭人交出城堡投降，投降的人應得到保護。</p>
-              <p><b>後來發生</b>：城裡和附近 <b>270 多人</b>成俘虜，遭遇非常悲慘，最後只有 <b>3 個人</b>活下來。</p>
-              <div class="c5b-lanterns" id="c5bLanterns" aria-label="270 多人中僅 3 人生還示意"></div>
-            </div>
-            <div class="c5b-tcard">
-              <span class="c5b-tbadge doc">留下了史料</span>
-              <h3>活下來的測量師：梅氏與《梅氏日記》</h3>
-              <p>活下來的 3 人裡有位土地測量師叫<b>梅氏</b>，在鄭軍待了 <b>9 個月</b>，見過國姓爺好幾次。</p>
-              <p><b>1662 年 2 月 9 日</b>他搭船離開臺灣，把親眼看到的事寫成報告交給公司，就是今天的《梅氏日記》——這場戰爭很多細節都靠他的紀錄。</p>
+            <div class="c5b-desk" id="c5bDesk"></div>
+            <div class="c5b-zone" id="c5bShip">
+              <div class="c5b-zone-head">搬上荷蘭帆船・荷蘭帶走（5 項）</div>
+              <div class="c5b-placed" id="c5bShipList"></div>
             </div>
           </div>
-        </div>
 
-        <div class="c5b-peel-bar" id="c5bPeel" role="slider" tabindex="0" aria-label="向左拉動掀開 1662 到 1683 年歷史真相" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="left:96%">
-          <div class="c5b-peel-line"></div>
-          <span class="c5b-peel-knob"><svg class="st-ic st-ic-sm" width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 4L6 9l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>掀開真相</span>
-        </div>
+          <div class="c5b-truth" id="c5bTruth" aria-label="1662 到 1683 年條約後續真實歷史">
+            <div class="c5b-truth-grid">
+              <div class="c5b-tcard">
+                <span class="c5b-tbadge no">沒有做到</span>
+                <h3>第 9 條：釋放被關人員（1662/2/1）</h3>
+                <p><b>條約約定</b>：被關在臺灣的公司人員，要在約定時間內放出來上船回去。</p>
+                <p><b>後來發生</b>：2 位牧師與家人、失去丈夫爸爸的婦女和孩子，一直被關在赤崁。20 多年後，直到 <b>1683 年</b>清國施琅攻下臺灣，還活著的人才被放出來。</p>
+              </div>
+              <div class="c5b-tcard">
+                <span class="c5b-tbadge no">沒有做到</span>
+                <h3>普羅民遮城安全承諾（1661/5/4）</h3>
+                <p><b>約定</b>：荷蘭人交出城堡投降，投降的人應得到保護。</p>
+                <p><b>後來發生</b>：城裡和附近 <b>270 多人</b>成俘虜，遭遇非常悲慘，最後只有 <b>3 個人</b>活下來。</p>
+                <div class="c5b-lanterns" id="c5bLanterns" aria-label="270 多人中僅 3 人生還示意"></div>
+              </div>
+              <div class="c5b-tcard">
+                <span class="c5b-tbadge doc">留下了史料</span>
+                <h3>活下來的測量師：梅氏與《梅氏日記》</h3>
+                <p>活下來的 3 人裡有位土地測量師叫<b>梅氏</b>，在鄭軍待了 <b>9 個月</b>，見過國姓爺好幾次。</p>
+                <p><b>1662 年 2 月 9 日</b>他搭船離開臺灣，把親眼看到的事寫成報告交給公司，就是今天的《梅氏日記》——這場戰爭很多細節都靠他的紀錄。</p>
+              </div>
+            </div>
+          </div>
 
+          <div class="c5b-peel-bar" id="c5bPeel" role="slider" tabindex="0" aria-label="向左拉動掀開 1662 到 1683 年歷史真相" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="left:96%">
+            <div class="c5b-peel-line"></div>
+            <span class="c5b-peel-knob"><svg class="st-ic st-ic-sm" width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 4L6 9l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>掀開真相</span>
+          </div>
+        </div>
         <div class="st-bar" style="justify-content:space-between">
           <span class="st-hud-sub" style="margin:0">原件藏荷蘭海牙國家檔案館，臺博館有翻攝照片（使用授權未確認，故不放圖）。</span>
           <button type="button" class="st-tbtn st-primary" id="c5bPeelBtn">掀開 20 年後真相</button>
@@ -536,22 +525,28 @@
         <h2>歷史立場稜鏡 ＆ 全臺鄭成功實跡／傳說探照燈 <span class="page-ref">課本 p.93、95</span></h2>
         <p class="sub">點上方三個詞輪，轉出 15 種歷史稱呼與 5 種立場句子；再把圓形「史料探照燈」拖到全臺 6 個地點，分清哪裡真的去過、哪裡是傳說！</p>
       </div>
-      <div class="st-stage st-tall" id="c6aStage">
-        <canvas class="st-layer-canvas st-interactive" id="c6aCv" aria-label="全臺鄭成功真實航線與民間傳說探照燈互動地圖"></canvas>
-        <div class="c6a-prism">
-          <div class="c6a-sentence">
-            <span>1661 年，</span>
-            <button type="button" class="c6a-dial" id="c6aDialC" aria-label="切換國家稱呼（共 3 種）">明國</button>
-            <span>的</span>
-            <button type="button" class="c6a-dial d-who" id="c6aDialN" aria-label="切換人物稱呼（共 7 種）">國姓爺</button>
-            <button type="button" class="c6a-dial d-act" id="c6aDialA" aria-label="切換事件說法（共 5 種）">攻下了</button>
-            <span>臺灣。</span>
+      <div class="st-shell st-split-edge" id="c6aStage">
+        <div class="st-main">
+          <div class="c6a-prism">
+            <div class="c6a-sentence">
+              <span>1661 年，</span>
+              <button type="button" class="c6a-dial" id="c6aDialC" aria-label="切換國家稱呼（共 3 種）">明國</button>
+              <span>的</span>
+              <button type="button" class="c6a-dial d-who" id="c6aDialN" aria-label="切換人物稱呼（共 7 種）">國姓爺</button>
+              <button type="button" class="c6a-dial d-act" id="c6aDialA" aria-label="切換事件說法（共 5 種）">攻下了</button>
+              <span>臺灣。</span>
+            </div>
+            <div class="c6a-presets" id="c6aPresets" role="group" aria-label="套用不同歷史立場造句"></div>
+            <div class="c6a-word-info" id="c6aWordInfo" aria-live="polite"></div>
           </div>
-          <div class="c6a-presets" id="c6aPresets" role="group" aria-label="套用不同歷史立場造句"></div>
-          <div class="c6a-word-info" id="c6aWordInfo" aria-live="polite"></div>
+          <div class="st-viewport st-vp-mid">
+            <canvas class="st-layer-canvas st-interactive" id="c6aCv" aria-label="全臺鄭成功真實航線與民間傳說探照燈互動地圖"></canvas>
+            <div class="st-cue" id="c6aCue">拖曳地圖上的圓形「史料探照燈」掃描各地</div>
+          </div>
         </div>
-        <div class="st-hud st-hud-br c6a-radar-hud" id="c6aRadar" aria-live="polite"></div>
-        <div class="st-cue" id="c6aCue">拖曳地圖上的圓形「史料探照燈」掃描各地</div>
+        <aside class="st-panel" aria-label="史料探照燈查證結果">
+          <div class="st-block c6a-radar-hud" id="c6aRadar" aria-live="polite"></div>
+        </aside>
       </div>
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>你組出來的這一句，誰聽了會點頭、誰可能不舒服？有沒有一句大家都接受的說法？又，傳說不是真的發生過，它還有沒有價值？</div>
@@ -568,7 +563,7 @@
         <h2>史料光譜檢視桌：這句話有證據嗎？</h2>
         <p class="sub">選一樁歷史懸案，把「當時的人留下的紀錄」「後來的人研究整理」「沒寫出處的說法」放上查證三問檢視燈，看看哪種寫法最誠實。</p>
       </div>
-      <div class="st-stage st-dark st-compact" id="c6bStage">
+      <div class="st-shell st-dark" id="c6bStage">
         <div class="c6b-desk">
           <div class="c6b-rail" id="c6bRail" role="group" aria-label="選擇史料查證案件"></div>
           <div class="c6b-table">
@@ -592,25 +587,31 @@
         <h2>17 世紀古地圖暗房轉盤：把「東方朝上」轉正、用放大鏡看破繪者立場</h2>
         <p class="sub">把金色「顯影放大鏡」拖過古圖，直讀西班牙文與荷蘭文原文；按「右轉 90°」把古圖轉成今天的北方朝上，並切換下方 6 張古圖看懂為什麼都畫東方朝上！</p>
       </div>
-      <div class="st-stage st-dark st-tall" id="c6cStage">
-        <div class="c6c-canvas-wrap">
-          <div class="c6c-rotator" id="c6cRotator">
-            <img class="c6c-map-img" id="c6cImg" alt="17 世紀古地圖">
-            <div class="c6c-fallback" id="c6cFallback" style="display:none">
-              <div style="padding:18px;border:1px dashed #4a6b7c;border-radius:10px;text-align:center;color:#b8ceda;max-width:420px">
-                目前離線或無法載入維基共享資源原圖，仍可拖曳放大鏡或點金色標點閱讀全部考據原文與偵探分析。
+      <div class="st-shell st-dark st-split-edge" id="c6cStage">
+        <div class="st-main">
+          <div class="st-viewport st-vp-tall">
+            <div class="c6c-canvas-wrap">
+              <div class="c6c-rotator" id="c6cRotator">
+                <img class="c6c-map-img" id="c6cImg" alt="17 世紀古地圖">
+                <div class="c6c-fallback" id="c6cFallback" style="display:none">
+                  <div style="padding:18px;border:1px dashed #4a6b7c;border-radius:10px;text-align:center;color:#b8ceda;max-width:420px">
+                    目前離線或無法載入維基共享資源原圖，仍可拖曳放大鏡或點金色標點閱讀全部考據原文與偵探分析。
+                  </div>
+                </div>
+                <div class="c6c-hotspots" id="c6cSpots"></div>
+                <div class="c6c-loupe" id="c6cLoupe" role="application" aria-label="拖曳顯影放大鏡掃描古圖">拖我掃描</div>
               </div>
             </div>
-            <div class="c6c-hotspots" id="c6cSpots"></div>
-            <div class="c6c-loupe" id="c6cLoupe" role="application" aria-label="拖曳顯影放大鏡掃描古圖">拖我掃描</div>
+          </div>
+          <div class="st-bar">
+            <button type="button" class="st-tbtn st-primary" id="c6cRotBtn">右轉 90° 對照北方朝上</button>
+            <div class="c6c-film" id="c6cFilm" role="group" aria-label="切換 17 至 18 世紀古地圖與版畫"></div>
           </div>
         </div>
-        <div class="st-hud st-hud-tl" id="c6cMeta"></div>
-        <div class="st-hud st-hud-tr c6c-spot-hud" id="c6cHud" aria-live="polite"></div>
-        <div class="st-bar">
-          <button type="button" class="st-tbtn st-primary" id="c6cRotBtn">右轉 90° 對照北方朝上</button>
-          <div class="c6c-film" id="c6cFilm" role="group" aria-label="切換 17 至 18 世紀古地圖與版畫"></div>
-        </div>
+        <aside class="st-panel" aria-label="古地圖資訊與放大鏡考據解讀">
+          <div class="st-block" id="c6cMeta"></div>
+          <div class="st-block c6c-spot-hud" id="c6cHud" aria-live="polite"></div>
+        </aside>
       </div>
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>1661 年如果你跟著鄭成功船隊從金門出發要開進鹿耳門，你會把地圖哪一邊畫在上面？為什麼？</div>
@@ -636,21 +637,25 @@
         <h2>台江內海 400 年泥沙淤積動畫：看著海佃國小浮出水面 <span class="page-ref">課本 p.90</span></h2>
         <p class="sub">按播放看 1624 年曾文溪泥沙一點點堆積、1823 年一場大風雨讓大片內海浮出成陸；把十字「時空探測浮標」拖到海佃國小、安平古堡或赤崁樓比對古今。</p>
       </div>
-      <div class="st-stage" id="c7aStage">
-        <canvas class="st-layer-canvas st-interactive" id="c7aCv" aria-label="1624 到 2026 年台江內海泥沙淤積成陸與海佃國小古今對照動畫"></canvas>
-        <div class="st-hud st-hud-tl">
-          <div class="st-hud-year" id="c7aYear">1624 年</div>
+      <div class="st-shell st-split-edge" id="c7aStage">
+        <div class="st-main">
+          <div class="st-viewport">
+            <canvas class="st-layer-canvas st-interactive" id="c7aCv" aria-label="1624 到 2026 年台江內海泥沙淤積成陸與海佃國小古今對照動畫"></canvas>
+            <div class="st-year-pill" id="c7aYear">1624 年</div>
+            <div class="st-cue" id="c7aCue">按播放看 1823 大水成陸，或拖十字浮標探測各地</div>
+          </div>
+          <div class="st-bar">
+            <div id="c7aTransport"></div>
+            <div id="c7aRibbon"></div>
+          </div>
+        </div>
+        <aside class="st-panel" aria-label="台江內海時代說明與探測點資訊">
           <div class="c7a-street-btn">
             <button type="button" class="st-tbtn" id="c7aStreet" aria-pressed="false">疊合今日街道地圖</button>
           </div>
-        </div>
-        <div class="st-hud st-hud-tr c7a-probe-hud" id="c7aProbe" aria-live="polite"></div>
-        <div class="st-toast" id="c7aToast" aria-live="polite"></div>
-        <div class="st-cue" id="c7aCue">按播放看 1823 大水成陸，或拖十字浮標探測各地</div>
-        <div class="st-bar">
-          <div id="c7aTransport"></div>
-          <div id="c7aRibbon"></div>
-        </div>
+          <div class="st-note-box" id="c7aToast" aria-live="polite"></div>
+          <div class="st-block c7a-probe-hud" id="c7aProbe" aria-live="polite"></div>
+        </aside>
       </div>
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>如果現在的安南區在 400 年前是一片海，那時候的人要怎麼從安平（大員）到赤崁？</div>
@@ -666,19 +671,23 @@
         <h2>一個地方，四百年換了幾個名字（1600–2026 翻牌地圖）</h2>
         <p class="sub">按播放或拖曳時間，看安平、臺南、高雄、基隆四座城市的地名牌跟著統治者一次次翻轉，而原住民族原本的稱呼一直留在牌子最底層。</p>
       </div>
-      <div class="st-stage st-compact" id="c7bStage">
-        <canvas class="st-layer-canvas" id="c7bCv" aria-label="1600 到 2026 年安平、臺南、高雄、基隆地名演變互動地圖"></canvas>
-        <div class="c7b-boards" id="c7bBoards"></div>
-        <div class="st-hud st-hud-tl">
-          <div class="st-hud-year" id="c7bYear">1600 年</div>
-          <div class="st-hud-sub">每一次換名，都反映誰說了算</div>
+      <div class="st-shell st-split-edge" id="c7bStage">
+        <div class="st-main">
+          <div class="st-viewport">
+            <canvas class="st-layer-canvas" id="c7bCv" aria-label="1600 到 2026 年安平、臺南、高雄、基隆地名演變互動地圖"></canvas>
+            <div class="c7b-boards" id="c7bBoards"></div>
+            <div class="st-year-pill" id="c7bYear">1600 年</div>
+            <div class="st-cue" id="c7bCue">按播放或拖時間軸看四座城市翻牌改名</div>
+          </div>
+          <div class="st-bar">
+            <div id="c7bTransport"></div>
+            <div id="c7bRibbon"></div>
+          </div>
         </div>
-        <div class="st-hud st-hud-tr c7b-detail-hud" id="c7bDetail" aria-live="polite"></div>
-        <div class="st-cue" id="c7bCue">按播放或拖時間軸看四座城市翻牌改名</div>
-        <div class="st-bar">
-          <div id="c7bTransport"></div>
-          <div id="c7bRibbon"></div>
-        </div>
+        <aside class="st-panel" aria-label="城市更名詳情">
+          <div class="st-note-box">每一次換名，都反映那時候是誰來了、誰說了算；點地圖上任一塊翻牌看詳細經過。</div>
+          <div class="st-block c7b-detail-hud" id="c7bDetail" aria-live="polite"></div>
+        </aside>
       </div>
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>一個地方換名字的時候，原本住在那裡的人有沒有被問過？</div>
@@ -692,16 +701,22 @@
       <div class="unit-head">
         <div class="badge" style="background:#c45100">鑑</div>
         <h2>「紅毛」真偽掃描鑑定鏡 ＆ 荷蘭、西班牙留下的印記 <span class="page-ref">課本 p.96–98、101、104–107</span></h2>
-        <p class="sub">把圓形「史料鑑定鏡」直接拖過臺灣與外海的 19 個印記，立刻驗出哪些「紅毛」有紀錄證明、哪些只是相傳、哪個其實和荷蘭人完全沒關係！</p>
+        <p class="sub">把圓形「史料鑑定鏡」直接拖過臺灣與外海的印記，立刻驗出哪些「紅毛」有紀錄證明、哪些只是相傳、哪個其實和荷蘭人完全沒關係！</p>
       </div>
-      <div class="st-stage st-tall" id="c7cStage">
-        <canvas class="st-layer-canvas st-interactive" id="c7cCv" aria-label="全臺紅毛地名真偽鑑定與荷蘭、西班牙歷史遺址掃描地圖"></canvas>
-        <div class="st-hud st-hud-tl">
-          <div class="st-hud-title">快速跳看重點樣本</div>
-          <div class="c7c-quick" id="c7cQuick"></div>
+      <div class="st-shell st-split-edge" id="c7cStage">
+        <div class="st-main">
+          <div class="st-viewport st-vp-tall">
+            <canvas class="st-layer-canvas st-interactive" id="c7cCv" aria-label="全臺紅毛地名真偽鑑定與荷蘭、西班牙歷史遺址掃描地圖"></canvas>
+            <div class="st-cue" id="c7cCue">拖曳地圖上的圓形「鑑定鏡」掃描全臺印記</div>
+          </div>
         </div>
-        <div class="st-hud st-hud-tr c7c-hud" id="c7cHud" aria-live="polite"></div>
-        <div class="st-cue" id="c7cCue">拖曳地圖上的圓形「鑑定鏡」掃描全臺印記</div>
+        <aside class="st-panel" aria-label="紅毛真偽鑑定結果與快速跳看">
+          <div class="st-block">
+            <div class="st-hud-title">快速跳看重點樣本</div>
+            <div class="c7c-quick" id="c7cQuick"></div>
+          </div>
+          <div class="st-block c7c-hud" id="c7cHud" aria-live="polite"></div>
+        </aside>
       </div>
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>用「紅毛」命名的東西，一定和荷蘭人有關嗎？為什麼「相傳」的說法也要查證？</div>
@@ -755,14 +770,14 @@
 <script src="assets/unit4/u4-data.js?v=1" defer></script>
 <script src="assets/unit4/u4-common.js?v=3" defer></script>
 <script src="assets/unit4/ch1.js?v=4" defer></script>
-<script src="assets/unit4/ch2.js?v=3" defer></script>
+<script src="assets/unit4/ch2.js?v=4" defer></script>
 <script src="assets/unit4/u4-stage.js?v=1" defer></script>
-<script src="assets/unit4/ch3-v3.js?v=1" defer></script>
-<script src="assets/unit4/ch4-v3.js?v=1" defer></script>
+<script src="assets/unit4/ch3-v3.js?v=2" defer></script>
+<script src="assets/unit4/ch4-v3.js?v=2" defer></script>
 <script src="assets/unit4/ch5-v3.js?v=1" defer></script>
-<script src="assets/unit4/ch6-v3.js?v=1" defer></script>
-<script src="assets/unit4/ch7-v3.js?v=1" defer></script>
-<script src="assets/unit4/old-quiz.js?v=2" defer></script>
+<script src="assets/unit4/ch6-v3.js?v=2" defer></script>
+<script src="assets/unit4/ch7-v3.js?v=2" defer></script>
+<script src="assets/unit4/old-quiz.js?v=3" defer></script>
 <script src="assets/unit4/u4-init.js?v=2" defer></script>
 </body>
 </html>

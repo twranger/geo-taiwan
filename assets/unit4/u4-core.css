@@ -113,7 +113,7 @@
 
 /* 基礎與瀏覽器預設樣式 */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scrollbar-color: var(--line) var(--paper); }
+html { scroll-behavior: smooth; scroll-padding-top: calc(80px + env(safe-area-inset-top, 0px)); scrollbar-color: var(--line) var(--paper); }
 ::selection { background: color-mix(in srgb, var(--wind) 28%, transparent); color: var(--ink); }
 body {
   margin: 0;
@@ -180,7 +180,7 @@ nav.rail {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding-block: 8px;
+  padding-block: 6px;
   scrollbar-width: none;
 }
 .rail .wrap::-webkit-scrollbar { display: none; }
@@ -210,9 +210,9 @@ nav.rail {
 
 /* 單元區塊與標題 */
 section.unit {
-  padding-block: 48px 32px;
+  padding-block: 64px 36px;
   border-bottom: 1px solid var(--line);
-  scroll-margin-top: 64px;
+  scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px));
 }
 .unit-head {
   display: grid;
@@ -220,6 +220,10 @@ section.unit {
   gap: 4px 16px;
   align-items: start;
   margin-bottom: 24px;
+  scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px));
+}
+@media (max-width: 760px) {
+  section.unit { padding-block: 58px 28px; }
 }
 .badge {
   grid-row: span 2;
@@ -679,7 +683,6 @@ footer p + p { margin-top: 8px; }
 .pz-on .u4-atlas .mapbox svg { height: 470px; max-height: none; }
 .pz-on .u4-side { padding: 16px 20px; }
 .pz-on .unit-head { margin-bottom: 16px; }
-.pz-on #deerCv { max-height: 360px; width: 100%; height: auto; }
 .pz-on #tjBox { max-height: 460px; }
 .pz-on #tjSvg { max-height: 460px; }
 .pz-on .tw2-stage { height: 480px; min-height: 0; }

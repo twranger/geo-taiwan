@@ -191,8 +191,8 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      /* 刻意將地圖稍微偏右中配置，讓左上角的立場稜鏡不擋到澎湖與臺南 */
-      proj = U4Stage.makeReliefProjector(RELIEF.tw, [118.4, 122.5, 21.85, 25.45], W, H, 0.04);
+      /* 立場稜鏡已移至上方附掛條，臺灣本島與澎湖可完整置中呈現 */
+      proj = U4Stage.makeReliefProjector(RELIEF.tw, [119.1, 122.3, 21.85, 25.45], W, H, 0.04);
       if (twImg.complete && twImg.naturalWidth) {
         const ir = proj.imgRect();
         ctx.drawImage(twImg, ir.x, ir.y, ir.w, ir.h);

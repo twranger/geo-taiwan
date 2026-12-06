@@ -449,14 +449,23 @@
       }
     });
 
+    function plaquePos(c) {
+      const p = proj.P(c.lon, c.lat);
+      const sx = W < 520 ? 0.56 : 0.88;
+      const sy = W < 520 ? 0.72 : 0.92;
+      const padX = W < 520 ? 74 : 96;
+      const padY = W < 520 ? 44 : 52;
+      const bx = clamp(p[0] + c.ox * sx, padX, Math.max(padX, W - padX));
+      const by = clamp(p[1] + c.oy * sy, padY, Math.max(padY, H - padY));
+      return [p, bx, by];
+    }
+
     function renderBoards() {
       if (elYear) elYear.textContent = `${Math.floor(year)} 年`;
       if (!proj) return;
       boards.innerHTML = CITIES.map(c => {
         const st = stageAt(c, year);
-        const p = proj.P(c.lon, c.lat);
-        const bx = clamp(p[0] + c.ox, 88, Math.max(88, W - 95));
-        const by = clamp(p[1] + c.oy, 74, Math.max(74, H - 105));
+        const [, bx, by] = plaquePos(c);
         return `<button type="button" class="c7b-plaque${focusCity === c.id ? ' st-focus' : ''}" data-c="${c.id}" style="left:${bx.toFixed(0)}px;top:${by.toFixed(0)}px;border-color:${st.col}">` +
           `<span class="c7b-plaque-now">${st.name}</span>` +
           `<span class="c7b-plaque-who" style="color:${st.col}">${st.who}</span>` +
@@ -500,9 +509,7 @@
 
       CITIES.forEach(c => {
         const st = stageAt(c, year);
-        const p = proj.P(c.lon, c.lat);
-        const bx = clamp(p[0] + c.ox, 88, Math.max(88, W - 95));
-        const by = clamp(p[1] + c.oy, 74, Math.max(74, H - 105));
+        const [p, bx, by] = plaquePos(c);
         ctx.save();
         ctx.strokeStyle = st.col; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
         ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(bx, by); ctx.stroke();

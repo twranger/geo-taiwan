@@ -1,7 +1,7 @@
 /* 第四單元七章外殼：章標題與節奏（依 DESIGN.md 間距與字級規範） */
-.chap { scroll-margin-top: 64px; }
+.chap { scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px)); }
 .chap-head {
-  padding-block: 72px 16px;
+  padding-block: 64px 16px;
   border-top: 2px solid var(--line);
 }
 .chap:first-child .chap-head {
