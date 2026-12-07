@@ -7,7 +7,7 @@
     "category": "quality",
     "file": "https://geo.twranger.com/unit4.html",
     "line": 0,
-    "snippet": "4.4:1 (need 4.5:1) — text #557079 on #e4edee (gradient on header.top)",
+    "snippet": "4.4:1 (need 4.5:1) — text #557079 on #e3edee (gradient on header.top)",
     "advisory": true,
     "selector": "p.lede"
   },
@@ -35,18 +35,6 @@
     "selector": "div.bf-price > small"
   },
   {
-    "antipattern": "low-contrast",
-    "name": "Low contrast text",
-    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
-    "severity": "advisory",
-    "category": "quality",
-    "file": "https://geo.twranger.com/unit4.html",
-    "line": 0,
-    "snippet": "4.2:1 (need 4.5:1) — text #9a640e on #f2ecd7 (and 15 more)",
-    "advisory": true,
-    "selector": "#pwEnd > div.qbox > b"
-  },
-  {
     "antipattern": "gray-on-color",
     "name": "Gray text on colored background",
     "description": "Gray text looks washed out on colored backgrounds. Use a darker shade of the background color instead, or white/near-white for contrast.",
@@ -67,6 +55,18 @@
     "line": 0,
     "snippet": "2.6:1 (need 4.5:1) — text #557079 on #10313b",
     "selector": "span.sb-step-n"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "4.2:1 (need 4.5:1) — text #9a640e on #f2ecd7 (and 2 more)",
+    "advisory": true,
+    "selector": "div.hs-why > b:nth-of-type(1)"
   },
   {
     "antipattern": "low-contrast",
@@ -156,6 +156,18 @@
     "file": "https://geo.twranger.com/unit4.html",
     "line": 0,
     "snippet": "<h2> \"這句話有證據嗎？\" followed by <h4> \"1. 當時的人留下的紀錄\" (missing h3)",
+    "selector": "body"
+  },
+  {
+    "antipattern": "repeating-stripes-gradient",
+    "name": "Repeating-gradient stripes",
+    "description": "Repeating-gradient stripes used as surface decoration are a recurring generated-UI signature. Reach for a deliberate texture or leave the surface plain.",
+    "severity": "advisory",
+    "category": "slop",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "repeating-gradient decorative stripes",
+    "advisory": true,
     "selector": "body"
   }
 ]
