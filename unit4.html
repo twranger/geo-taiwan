@@ -15,10 +15,11 @@
   <link rel="stylesheet" href="assets/unit4/u4-stage.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch3-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch4-v3.css?v=4">
+  <link rel="stylesheet" href="assets/unit4/ch4-plants.css?v=1">
   <link rel="stylesheet" href="assets/unit4/ch5-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch6-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch7-v3.css?v=4">
-  <link rel="stylesheet" href="assets/unit4/u4-readable.css?v=6">
+  <link rel="stylesheet" href="assets/unit4/u4-readable.css?v=8">
   <link rel="stylesheet" href="assets/site.css?v=7">
 </head>
 <body>
@@ -387,6 +388,35 @@
       </div>
     </div>
   </section>
+
+  <section class="unit" id="plants">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#00684B">果</div>
+        <h2>400 年前，哪些水果和作物傳進臺灣？</h2>
+        <p class="sub">芒果、番薯、花生、鳳梨……原本都不是臺灣的。點一種，看它從哪裡來、怎麼來，還有證據有多強。</p>
+      </div>
+      <div class="pl-pick" id="plPick" role="group" aria-label="選一種水果或作物"></div>
+      <div class="duo u4-atlas">
+        <div class="u4-map-col">
+          <div class="mapbox" id="plBox">
+            <svg id="plSvg" data-w="820" data-h="460" role="img" aria-label="水果和作物從原產地傳到臺灣的路線"></svg>
+          </div>
+          <div class="u4-map-dock pl-legend">
+            <span><i style="background:#A33F00"></i>西班牙大帆船</span>
+            <span><i style="background:#0072B2"></i>荷蘭船</span>
+            <span><i style="background:#8F3F73"></i>漢人商船</span>
+            <span><i class="dash"></i>從原產地傳出去（示意）</span>
+          </div>
+        </div>
+        <div class="u4-side card" id="plCard" aria-live="polite"></div>
+      </div>
+      <div class="st-foot">
+        <div class="qbox"><b>想一想</b>番薯、番茄、番石榴、番薑的名字裡都有「番」，荷蘭豆的名字裡有「荷蘭」。看名字就能知道它是誰帶來的嗎？要找什麼證據？</div>
+        <div class="u4-more">延伸閱讀：<a href="voc.html#leftover">芒果、黃牛是荷蘭人帶來的嗎？</a> <a href="#before">美洲的作物怎麼傳到全世界（第一章）</a></div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- ==================== 第五章 ==================== -->
@@ -520,40 +550,56 @@
     </div>
   </header>
 
-  <section class="unit st-unit" id="words">
+  <section class="unit" id="words">
     <div class="wrap">
       <div class="unit-head">
         <div class="badge" style="background:#9c4d7a">說</div>
-        <h2>同一件事，好多種說法；鄭成功真的去過那裡嗎？ <span class="page-ref">課本 p.93、95</span></h2>
-        <p class="sub">點上面三個詞，換成不同的叫法，看看是誰會這樣說。再把地圖上的圓圈拖到 6 個地方，看看哪裡他真的去過、哪裡只是傳說。</p>
+        <h2>同一個人、同一件事，好多種叫法 <span class="page-ref">課本 p.93、95</span></h2>
+        <p class="sub">點句子裡的三個詞，一個一個換，一共 15 種說法；也可以按下面的按鈕，直接看某一群人會怎麼說。每換一次，下面會告訴你：誰這樣說、為什麼這樣說。</p>
+      </div>
+      <div class="c6a-solo">
+        <div class="c6a-prism">
+          <div class="c6a-sentence">
+            <span>1661 年，</span>
+            <button type="button" class="c6a-dial" id="c6aDialC" aria-label="切換國家稱呼（共 3 種）">明國</button>
+            <span>的</span>
+            <button type="button" class="c6a-dial d-who" id="c6aDialN" aria-label="切換人物稱呼（共 7 種）">國姓爺</button>
+            <button type="button" class="c6a-dial d-act" id="c6aDialA" aria-label="切換事件說法（共 5 種）">攻下了</button>
+            <span>臺灣。</span>
+          </div>
+          <p class="c6a-solo-label">換成這些人的說法：</p>
+          <div class="c6a-presets" id="c6aPresets" role="group" aria-label="套用不同的人的說法"></div>
+          <div class="c6a-word-info" id="c6aWordInfo" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="st-foot">
+        <div class="qbox"><b>想一想</b>你組出來的這一句，誰聽了會點頭？誰聽了可能不舒服？有沒有一句大家都能接受的說法？</div>
+        <p class="src-line">出處：課本 p.93、95；周婉窈《少年臺灣史》第二篇 1、3、4。</p>
+        <div class="u4-more">延伸閱讀：<a href="koxinga-faces.html">好多個鄭成功（不同時代、不同的人眼中的鄭成功）</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="unit st-unit" id="legend">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#9c4d7a">傳</div>
+        <h2>鄭成功真的去過那裡嗎？</h2>
+        <p class="sub">藍線是鄭成功真正走過的路：金門、澎湖、臺南。把地圖上的圓圈拖到北部、中部的地點，看看那裡的故事是歷史，還是傳說。</p>
       </div>
       <div class="st-shell st-split-edge" id="c6aStage">
         <div class="st-main">
-          <div class="c6a-prism">
-            <div class="c6a-sentence">
-              <span>1661 年，</span>
-              <button type="button" class="c6a-dial" id="c6aDialC" aria-label="切換國家稱呼（共 3 種）">明國</button>
-              <span>的</span>
-              <button type="button" class="c6a-dial d-who" id="c6aDialN" aria-label="切換人物稱呼（共 7 種）">國姓爺</button>
-              <button type="button" class="c6a-dial d-act" id="c6aDialA" aria-label="切換事件說法（共 5 種）">攻下了</button>
-              <span>臺灣。</span>
-            </div>
-            <div class="c6a-presets" id="c6aPresets" role="group" aria-label="套用不同歷史立場造句"></div>
-            <div class="c6a-word-info" id="c6aWordInfo" aria-live="polite"></div>
-          </div>
           <div class="st-viewport st-vp-mid">
-            <canvas class="st-layer-canvas st-interactive" id="c6aCv" aria-label="全臺鄭成功真實航線與民間傳說探照燈互動地圖"></canvas>
+            <canvas class="st-layer-canvas st-interactive" id="c6aCv" aria-label="鄭成功真正走過的路，和各地傳說的地點"></canvas>
             <div class="st-cue" id="c6aCue">把地圖上的圓圈拖到各個地點</div>
           </div>
         </div>
-        <aside class="st-panel" aria-label="史料探照燈查證結果">
+        <aside class="st-panel" aria-label="這個地點的故事">
           <div class="st-block c6a-radar-hud" id="c6aRadar" aria-live="polite"></div>
         </aside>
       </div>
       <div class="st-foot">
-        <div class="qbox"><b>想一想</b>你組出來的這一句，誰聽了會點頭、誰可能不舒服？有沒有一句大家都接受的說法？又，傳說不是真的發生過，它還有沒有價值？</div>
-        <p class="src-line">出處：課本 p.93、95；周婉窈《少年臺灣史》第二篇 1、3、4。</p>
-        <div class="u4-more">延伸閱讀：<a href="koxinga-faces.html#words">好多個鄭成功（不同時代與族群眼中的鄭成功）</a></div>
+        <div class="qbox"><b>想一想</b>這些傳說不是真的發生過，為什麼還會一代一代傳下來？它們還有沒有價值？</div>
       </div>
     </div>
   </section>
@@ -776,8 +822,9 @@
 <script src="assets/unit4/u4-stage.js?v=2" defer></script>
 <script src="assets/unit4/ch3-v3.js?v=4" defer></script>
 <script src="assets/unit4/ch4-v3.js?v=4" defer></script>
+<script src="assets/unit4/ch4-plants.js?v=2" defer></script>
 <script src="assets/unit4/ch5-v3.js?v=5" defer></script>
-<script src="assets/unit4/ch6-v3.js?v=6" defer></script>
+<script src="assets/unit4/ch6-v3.js?v=7" defer></script>
 <script src="assets/unit4/ch7-v3.js?v=5" defer></script>
 <script src="assets/unit4/old-quiz.js?v=4" defer></script>
 <script src="assets/unit4/u4-init.js?v=3" defer></script>

@@ -1,0 +1,40 @@
+/* 第四章 #plants：傳進臺灣的水果和作物（投影字級：最小 18px） */
+.pl-pick { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.pl-pick button {
+  min-height: 52px; padding: 6px 18px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: 700 20px var(--f-body); cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+.pl-pick button:hover { border-color: var(--ink); }
+.pl-pick button:active { transform: translateY(1px); }
+.pl-pick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+#plants .u4-side { font-size: 19px; line-height: 1.65; }
+#plants .u4-side h3 { font-size: 28px; }
+#plants .u4-side p, #plants .u4-side li { font-size: 19px; }
+.pl-key, .pl-pts { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.pl-key li { display: flex; align-items: center; gap: 10px; }
+.pl-pts li { padding-left: 1.1em; position: relative; }
+.pl-pts li::before { content: ""; position: absolute; left: 0; top: .7em; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.pl-also { color: var(--muted); }
+.pl-rt { display: flex; align-items: center; gap: 10px; }
+.pl-rt i { flex: none; width: 28px; height: 5px; border-radius: 3px; }
+.pl-evline { display: flex; align-items: center; gap: 10px; color: var(--c); }
+.pl-now { padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* 證據形狀：圓＝當時就有紀錄，菱形＝清初地方志，三角＝只有後來的說法（不只靠顏色） */
+.pl-ev { flex: none; display: inline-block; width: 18px; height: 18px; }
+.pl-ev-A { background: #00684B; border-radius: 50%; }
+.pl-ev-B { background: #8A5A00; transform: rotate(45deg) scale(.82); border-radius: 2px; }
+.pl-ev-C { background: #A33F00; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+.pl-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 18px; }
+.pl-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.pl-legend i { width: 26px; height: 4px; border-radius: 2px; }
+.pl-legend i.dash { background: repeating-linear-gradient(90deg, #5E5E5E 0 6px, transparent 6px 10px); }
+
+#plSvg .pl-line { fill: none; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#plSvg .pl-line.dash { stroke-dasharray: 7 6; stroke-width: 2.2; }
+#plSvg .mk text { font-size: 18px; }
+@media (prefers-reduced-motion: reduce) { .pl-pick button { transition: none; } }

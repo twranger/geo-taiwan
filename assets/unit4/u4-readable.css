@@ -56,3 +56,26 @@ section.unit .lede { max-width: none; }
 @media (min-width: 901px) {
   .c5b-harbor { grid-template-columns: 1fr 360px 1fr; }
 }
+
+/* 「好多種叫法」獨立成一個小單元：投影時句子要讓最後一排也看得到 */
+.c6a-solo { border: 1px solid var(--line); border-radius: var(--r3, 16px); background: var(--surface); overflow: hidden; }
+.c6a-solo .c6a-prism { border-bottom: 0; padding: 28px 32px 30px; }
+.c6a-solo .c6a-sentence { font-size: 40px; gap: 12px; line-height: 1.5; }
+.c6a-solo .c6a-dial { font-size: 36px; min-height: 64px; padding: 6px 22px; }
+.c6a-solo .c6a-dial-sub { font-size: 20px; }
+.c6a-solo-label { margin: 22px 0 8px; font-size: 19px; color: var(--muted); }
+.c6a-solo .c6a-presets { gap: 10px; margin-top: 0; }
+.c6a-solo .c6a-presets button { font-size: 20px; min-height: 52px; padding: 6px 18px; }
+.c6a-solo .c6a-word-info { margin-top: 22px; padding: 18px 22px; border-radius: 12px; background: var(--surface-2); font-size: 24px; line-height: 1.6; }
+.c6a-solo .c6a-word-info small { font-size: 19px; margin-top: 8px; }
+@media (max-width: 700px) {
+  .c6a-solo .c6a-prism { padding: 18px 16px 20px; }
+  .c6a-solo .c6a-sentence { font-size: 26px; gap: 8px; }
+  .c6a-solo .c6a-dial { font-size: 24px; min-height: 52px; padding: 4px 14px; }
+  .c6a-solo .c6a-word-info { font-size: 20px; padding: 14px 16px; }
+}
+
+/* 手機：世界地圖照比例縮小就好，不要留一大片空白的海 */
+@media (max-width: 700px) {
+  .u4-atlas .mapbox { min-height: 0; }
+}

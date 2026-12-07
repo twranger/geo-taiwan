@@ -87,7 +87,7 @@
       if (elWordInfo) {
         elWordInfo.innerHTML =
           `<b>誰這樣說：${cur.who}</b> — ${cur.view}` +
-          `<small>點上方三個詞輪，可以一個一個換，一共 15 種說法。</small>`;
+          `<small>點句子裡的三個詞，可以一個一個換。</small>`;
       }
       if (elPresets) {
         elPresets.querySelectorAll('button').forEach((b, k) => {
