@@ -48,7 +48,7 @@
     step = Math.max(10, Math.round(top / 12 / 10) * 10);
     price = top; done = false; calls = 1;
     priceEl.textContent = fmt(price);
-    msg.innerHTML = `${YEARS[yi]} 年五月，公司開始喊${V[vi].n}的價錢。覺得太貴就按「喊下一個價」；覺得划算，就搶先按「我要買！」`;
+    msg.innerHTML = `${YEARS[yi]} 年，${V[vi].n}的拍賣從 ${fmt(price)} 里耳開始。覺得太貴就再降價；覺得值得，就接受。`;
     btnNext.disabled = false; btnBuy.disabled = false; btnReset.hidden = true;
   }
   function end(html) {
@@ -61,17 +61,17 @@
     calls++;
     if (nextP < real) {
       priceEl.textContent = fmt(real);
-      end(`<b>被搶走了！</b>真實的 ${YEARS[yi]} 年，價錢喊到 <b>${fmt(real)} 里耳</b> 時，就有商人喊「要」，標下了${V[vi].n}一整年的生意。`);
+      end(`這一年真實的成交價是 <b>${fmt(real)} 里耳</b>。價錢一降到這裡，就有商人接受，${V[vi].n}這一年的生意由他得標。`);
       return;
     }
     price = nextP; priceEl.textContent = fmt(price);
-    msg.textContent = `沒有人要……價錢降到 ${fmt(price)} 里耳。還要再等嗎？`;
+    msg.textContent = `沒有人接受，價錢降到 ${fmt(price)} 里耳。`;
   });
   btnBuy.addEventListener('click', () => {
     if (done) return;
     const diff = price - real;
-    end(`<b>你標到了！</b>你出 ${fmt(price)} 里耳。真實的 ${YEARS[yi]} 年，${V[vi].n}是以 <b>${fmt(real)} 里耳</b> 標出去的，` +
-      (diff === 0 ? '你出的價錢剛剛好。' : `你多付了 ${fmt(diff)} 里耳。等太久會被別人搶走，太早喊又會付太多——這就是喊價的難處。`));
+    end(`你以 ${fmt(price)} 里耳得標。這一年真實的成交價是 <b>${fmt(real)} 里耳</b>，` +
+      (diff === 0 ? '和你出的價錢一樣。' : `你多付了 ${fmt(diff)} 里耳。出價越高，一年下來能賺的就越少。`));
   });
   btnReset.addEventListener('click', start);
   selV.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vi = +b.dataset.i; start(); } });
@@ -84,10 +84,10 @@
   const note = document.getElementById('paNote');
   const MAX = 7550;
   const NOTE = {
-    1646: '一開始，每個村社的價錢都不到 700 里耳。',
-    1647: '價錢慢慢往上漲。',
-    1650: '漲到最高！那幾年中國在打仗，福建的鹿肉變貴，商人覺得標下村社比較好賺，就出更高的價錢。',
-    1654: '價錢掉下來了。鹿越打越少，最多鹿的地方也從麻豆、諸羅山往北移到虎尾壠。'
+    1646: '剛開始實施時，各村社的贌金都在 700 里耳以下。',
+    1647: '竹塹社、諸羅山社、麻豆社的贌金，都比前一年高。',
+    1650: '這是贌金最高的一年。當時中國正在打仗，福建的鹿肉價格上漲，商人預期能賺更多，出價也跟著提高。',
+    1654: '贌金普遍下降。鹿被大量捕捉，數量減少，鹿最多的地區也從麻豆、諸羅山一帶往北移到虎尾壠。'
   };
   let ty = 2;
   tabs.innerHTML = YEARS.map((y, i) => `<button type="button" data-i="${i}" aria-pressed="${i === ty}">${y}</button>`).join('');
