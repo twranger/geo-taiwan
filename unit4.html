@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="assets/unit4/ch3-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch4-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch4-plants.css?v=1">
+  <link rel="stylesheet" href="assets/unit4/ch4-pacht.css?v=1">
   <link rel="stylesheet" href="assets/unit4/ch3-voc.css?v=1">
   <link rel="stylesheet" href="assets/unit4/ch5-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch6-v3.css?v=4">
@@ -365,6 +366,65 @@
     </div>
   </section>
 
+  <section class="unit" id="pacht">
+    <div class="wrap">
+      <div class="unit-head">
+        <div class="badge" style="background:#8A5A00">贌</div>
+        <h2>贌社：一年喊價一次，標下一個村社的生意</h2>
+        <p class="sub">1644 年起，荷蘭東印度公司每年五月辦一次喊價。標到的漢人商人叫「社商」，一整年可以獨自和那個村社做生意。公司從高價開始喊，沒人要就一直往下降，誰先喊「要」就是誰的。</p>
+      </div>
+      <div class="pa-grid">
+        <div class="pa-card" id="paGame">
+          <h3>換你來喊價</h3>
+          <div class="pa-pick" id="paVillage" role="group" aria-label="選一個村社"></div>
+          <div class="pa-pick" id="paYear" role="group" aria-label="選一個年份"></div>
+          <div class="pa-price" aria-live="polite"><b id="paPrice">0</b><span>里耳（西班牙銀圓）</span></div>
+          <div class="pa-btns">
+            <button type="button" id="paNext">喊下一個價</button>
+            <button type="button" class="pa-buy" id="paBuy">我要買！</button>
+            <button type="button" id="paReset" hidden>再玩一次</button>
+          </div>
+          <p class="pa-msg" id="paMsg" aria-live="polite"></p>
+        </div>
+        <div class="pa-card">
+          <h3>真實的贌金，每年不一樣</h3>
+          <div class="pa-tabs" id="paTabs" role="group" aria-label="選年份"></div>
+          <div class="pa-rows" id="paBars"></div>
+          <p class="pa-note" id="paNote" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="pa-facts">
+        <div>
+          <h3>社商可以做什麼？</h3>
+          <ul>
+            <li>收購村社的鹿皮、鹿肉、鹿角。</li>
+            <li>鹿皮要照公告的價錢，賣給大員的公司。</li>
+            <li>鹿肉乾、鹿角運到福建賣，鹿肉要繳一成的稅。</li>
+            <li>帶布、鐵鍋、鹽來和村社的人交換。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>村社的人遇到什麼？</h3>
+          <ul>
+            <li>一整年只有一個商人可以來，他可以把鹽和布賣得很貴。</li>
+            <li>1648 年，公司訂了交易的價錢，也讓村社的人可以自己把鹿皮送到大員。</li>
+            <li>鹿越打越少，有的村社後來改用米換鐵鍋。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>「贌」這個字從哪裡來？</h3>
+          <ul>
+            <li>一般認為來自荷蘭文 pacht，意思是「承包」。</li>
+            <li>也有人好奇：宋朝、元朝的「撲買」也是讓商人承包收稅，念起來也很像。兩者有沒有關係？還沒有答案。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="st-foot">
+        <div class="qbox"><b>想一想</b>如果你住在村社裡，一整年只能跟一個商人買鹽和布，會發生什麼事？公司為什麼要用喊價的方式，而不是自己去做生意？</div>
+      </div>
+    </div>
+  </section>
+
   <section class="unit st-unit" id="sugar-kuo">
     <div class="wrap">
       <div class="unit-head">
@@ -412,7 +472,7 @@
       <div class="unit-head">
         <div class="badge" style="background:#00684B">果</div>
         <h2>400 年前，哪些水果和作物傳進臺灣？</h2>
-        <p class="sub">芒果、番薯、花生、鳳梨……原本都不是臺灣的。點一種，看它從哪裡來、怎麼來，還有證據有多強。</p>
+        <p class="sub">芒果、番薯、甘蔗、鳳梨……原本都不是臺灣的。點一種，看它從哪裡來、怎麼來，還有證據有多強。</p>
       </div>
       <div class="pl-pick" id="plPick" role="group" aria-label="選一種水果或作物"></div>
       <div class="duo u4-atlas">
@@ -725,6 +785,7 @@
       </div>
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>如果現在的安南區在 400 年前是一片海，那時候的人要怎麼從安平（大員）到赤崁？</div>
+        <p class="src-line">賴祥蔚《穿越臺灣趣歷史 3》〈清朝臺灣最大颱風？臺江內海變成陸地〉</p>
         <p class="src-line">出處：課本 p.90；地形依歐洲太空總署 Copernicus GLO-30 每格約 30 公尺數值地表模型繪製；400 年前為依 17 世紀古地圖與研究之示意圖；街道地圖：內政部國土測繪中心。</p>
       </div>
     </div>
@@ -840,10 +901,11 @@
 <script src="assets/unit4/u4-stage.js?v=2" defer></script>
 <script src="assets/unit4/ch3-v3.js?v=4" defer></script>
 <script src="assets/unit4/ch4-v3.js?v=4" defer></script>
-<script src="assets/unit4/ch4-plants.js?v=3" defer></script>
+<script src="assets/unit4/ch4-plants.js?v=4" defer></script>
+<script src="assets/unit4/ch4-pacht.js?v=1" defer></script>
 <script src="assets/voc/voc.js?v=4" defer></script>
 <script src="assets/unit4/ch5-v3.js?v=5" defer></script>
-<script src="assets/unit4/ch6-v3.js?v=7" defer></script>
+<script src="assets/unit4/ch6-v3.js?v=9" defer></script>
 <script src="assets/unit4/ch7-v3.js?v=5" defer></script>
 <script src="assets/unit4/old-quiz.js?v=4" defer></script>
 <script src="assets/unit4/u4-init.js?v=3" defer></script>

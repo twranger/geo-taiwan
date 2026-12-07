@@ -1,0 +1,37 @@
+/* 第四章 #pacht：贌社（投影字級：最小 18px） */
+.pa-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+@media (max-width: 900px) { .pa-grid { grid-template-columns: minmax(0, 1fr); } }
+.pa-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; font-size: 19px; line-height: 1.6; }
+.pa-card h3 { font-size: 24px; }
+.pa-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pa-pick button, .pa-btns button, .pa-tabs button {
+  min-height: 48px; padding: 4px 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--ink); font: 700 18px var(--f-body); cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+.pa-pick button:hover, .pa-tabs button:hover { border-color: var(--ink); }
+.pa-pick button[aria-pressed="true"], .pa-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pa-pick button:disabled { opacity: .45; cursor: default; }
+.pa-price { display: flex; align-items: baseline; gap: 10px; padding: 12px 0; }
+.pa-price b { font: 600 64px var(--f-num); line-height: 1; }
+.pa-price span { font-size: 22px; }
+.pa-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.pa-btns button { min-height: 56px; font-size: 20px; padding: 4px 22px; }
+.pa-btns .pa-buy { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pa-btns button:disabled { opacity: .45; cursor: default; }
+.pa-msg { min-height: 3.2em; font-size: 20px; }
+.pa-rows { display: grid; gap: 10px; }
+.pa-row { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 12px; align-items: center; }
+.pa-lab { font-weight: 700; }
+.pa-track { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pa-track i { display: block; height: 30px; border-radius: 4px; background: #8A5A00; flex: none; max-width: calc(100% - 4.5em); min-width: 3px; }
+.pa-track b { font: 600 18px var(--f-num); }
+.pa-track em { color: var(--muted); font-style: normal; }
+.pa-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.pa-note { color: var(--ink); }
+.pa-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+@media (max-width: 900px) { .pa-facts { grid-template-columns: minmax(0, 1fr); } }
+.pa-facts > div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; font-size: 19px; line-height: 1.6; }
+.pa-facts h3 { font-size: 22px; margin-bottom: 6px; }
+.pa-facts ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .pa-pick button, .pa-btns button, .pa-tabs button { transition: none; } }

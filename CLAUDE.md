@@ -37,3 +37,5 @@
 - **第四單元新增與拆分（2026-12-07）**：第四章新增 `#plants`「400 年前，哪些水果和作物傳進臺灣？」（`assets/unit4/ch4-plants.js`、`ch4-plants.css`），12 種水果作物，各標原產地、傳來的路、證據等級（荷蘭鄭氏時代紀錄／清初地方志／只有後來的說法）。第六章原本的 `#words` 拆成兩個小單元：`#words`（同一個人、同一件事，好多種叫法，大字句子機）和 `#legend`（鄭成功真的去過那裡嗎？傳說地圖，`koxinga-faces.html` 連到這裡）。程式仍在 `ch6-v3.js`，靠 id 找元素。
 
 - **第三章 `#voc`（2026-12-07）**：「統治臺灣南部的，是一家公司」放在 `#c3-power` 前面，8 件事的「今天的公司可以嗎？」互動，程式共用 `assets/voc/voc.js`（它只在找得到 `#sortList`、`#pGuess`、`#evBox` 時才動作），樣式在 `assets/unit4/ch3-voc.css`。完整版在 `voc.html`。
+
+- **第四章 `#pacht`、第六章案件四（2026-12-07）**：`#pacht`「贌社：一年喊價一次」放在 `#deerskin` 後面（`assets/unit4/ch4-pacht.js`、`.css`），喊價遊戲和 1646–1654 六個村社的贌金，數字來自吳聰敏講義。`#sources` 加了案件四「西班牙人看見了飛碟？」（`ch6-v3.js` 的 `CASES`）。`#plants` 加了甘蔗。參考書加入賴祥蔚《穿越臺灣趣歷史》1–3（見 `docs/unit4-redesign.md`）。
