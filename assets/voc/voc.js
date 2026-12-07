@@ -98,7 +98,7 @@
      src:'吳宜蓉《開箱臺灣史》第二篇〈荷蘭豆、土檨仔、黃牛〉；黃震南《臺灣史上最有梗的臺灣史》第 2 章；周婉窈《少年臺灣史》第二篇 2'}
   ];
   var evBox=$('#evBox'),evTally=$('#evTally');
-  if(window.cite)EV.forEach(function(d){window.cite('#leftover',d.src)});
+  if(window.cite&&evBox)EV.forEach(function(d){window.cite('#leftover',d.src)});
   if(evBox){
     var picked=EV.map(function(){return null}),cur=0;
     evBox.innerHTML='<div class="ev-tabs" role="group" aria-label="選一張卡片">'+EV.map(function(d,i){

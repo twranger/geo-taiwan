@@ -1,0 +1,19 @@
+/* 第三章 #voc：統治臺灣南部的，是一家公司（程式共用 assets/voc/voc.js；投影字級最小 18px） */
+#voc .sortlist { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { #voc .sortlist { grid-template-columns: minmax(0, 1fr); } }
+#voc .sortlist li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+#voc .sortlist .q { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+#voc .sortlist .q b { font-size: 22px; flex: 1 1 10em; }
+#voc .yn { display: flex; gap: 8px; }
+#voc .yn button { min-height: 52px; min-width: 6em; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: 700 19px var(--f-body); cursor: pointer; transition: border-color .15s, background-color .15s; }
+#voc .yn button:hover { border-color: var(--ink); }
+#voc .yn button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#voc .yn button:disabled { cursor: default; }
+#voc .yn button:disabled:not([aria-pressed="true"]) { opacity: .55; }
+#voc .ans { margin-top: 10px; display: grid; gap: 6px; font-size: 19px; line-height: 1.6; }
+#voc .mark { font-weight: 700; }
+#voc .mark.ok { color: #00684B; }
+#voc .mark.no { color: #A33F00; }
+#voc .vocline b { color: #8A5A00; }
+#voc .tally { margin-top: 18px; font-size: 20px; }
+#voc .tally:empty { display: none; }
