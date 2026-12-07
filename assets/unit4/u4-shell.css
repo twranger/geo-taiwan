@@ -18,12 +18,12 @@
 }
 .chap-lede {
   color: var(--muted);
-  font-size: 18px;
+  font-size: 20px;
   max-width: 40em;
   margin: 8px 0 0;
 }
 @media (max-width: 600px) {
   .chap-head { padding-block: 48px 8px; }
-  .chap-t { font-size: 24px; }
-  .chap-lede { font-size: 17px; }
+  .chap-t { font-size: 28px; }
+  .chap-lede { font-size: 19px; }
 }

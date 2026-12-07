@@ -131,8 +131,8 @@
       if (hit) {
         elRadar.innerHTML =
           `<div class="st-hud-title">${hit.name} <span class="st-chip ${hit.real ? 'st-chip-real' : 'st-chip-sim'}">${hit.real ? '歷史事實' : '民間傳說'}</span></div>` +
-          `<div style="margin-top:6px;font-size:15px"><b>流傳故事：</b>${hit.story}</div>` +
-          `<div style="margin-top:4px;font-size:15px;color:${hit.real ? 'var(--leaf)' : 'var(--typhoon)'}"><b>查證結果：</b>${hit.why}</div>` +
+          `<div style="margin-top:6px;font-size:18px"><b>流傳故事：</b>${hit.story}</div>` +
+          `<div style="margin-top:4px;font-size:18px;color:${hit.real ? 'var(--leaf)' : 'var(--typhoon)'}"><b>查證結果：</b>${hit.why}</div>` +
           `<div class="st-hud-sub" style="margin-top:6px">傳說流傳 3 原因：① 敬佩他、尊稱開臺聖王 ② 用英雄解釋奇特石頭山島 ③ 鄭氏部隊與移民帶去各地。</div>`;
       } else {
         elRadar.innerHTML =
@@ -217,7 +217,7 @@
       const north = PLACES.filter(pl => pl.lon > 121.3).map(pl => ({ pl, pp: proj.P(pl.lon, pl.lat) }))
         .sort((a, b) => a.pp[1] - b.pp[1]);
       if (north.length) {
-        ctx.font = '700 16px "Noto Sans TC", sans-serif';
+        ctx.font = '700 18px "Noto Sans TC", sans-serif';
         const tw = Math.max(...north.map(o => ctx.measureText(nm(o.pl)).width));
         /* 寬的時候放東邊海上；窄的時候東邊放不下，改放西北邊的海上（字靠右對齊） */
         const east = Math.max(...north.map(o => o.pp[0])) + 34;
@@ -248,7 +248,7 @@
         ctx.fill();
         ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
 
-        ctx.font = '700 16px "Noto Sans TC", sans-serif';
+        ctx.font = '700 18px "Noto Sans TC", sans-serif';
         const lab = LAB.get(pl);
         let tx, ty;
         if (lab) {
@@ -283,7 +283,7 @@
       ctx.setLineDash([6, 4]);
       ctx.beginPath(); ctx.arc(0, 0, 41, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = '700 15px "Noto Sans TC", sans-serif';
+      ctx.font = '700 17px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.95)';
       ctx.strokeText('拖這裡', 0, 62);
@@ -378,14 +378,14 @@
                   const lit = litSet.has(key);
                   return `<button type="button" class="c6b-slide${lit ? ' st-lit' : ''}" data-key="${key}"><b>${cl.title}</b>${cl.text}${lit ? `<span class="c6b-judge">${cl.judge}</span>` : `<span class="c6b-judge">用三問檢查</span>`}</button>`;
                 }).join('')
-              : `<div style="font-size:15px;color:#7e9aab;padding:6px">本案無此類線索</div>`) +
+              : `<div style="font-size:18px;color:#7e9aab;padding:6px">本案無此類線索</div>`) +
           `</div>`;
         }).join('');
       }
       if (elVerdict) {
         const litCount = c.clues.filter((_, ci) => litSet.has(`${c.id}-${ci}`)).length;
         elVerdict.innerHTML = litCount >= 2
-          ? `${c.verdict}<div style="font-size:15px;color:#9cc7ba;margin-top:4px">資料來源：${c.src}</div>`
+          ? `${c.verdict}<div style="font-size:18px;color:#9cc7ba;margin-top:4px">資料來源：${c.src}</div>`
           : `<b>檢視進度（已點亮 ${litCount} / ${c.clues.length} 塊證據玻片）</b>：點亮至少 2 塊玻片對照不同來源，就能得出誠實的歷史結論！`;
       }
     }

@@ -43,21 +43,21 @@
 
 .c7b-plaque-now {
   font-family: var(--f-display);
-  font-size: 17px;
+  font-size: 19px;
   line-height: 1.2;
   color: var(--ink);
   display: block;
 }
 
 .c7b-plaque-who {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   margin-top: 2px;
   display: block;
 }
 
 .c7b-plaque-root {
-  font-size: 15px;
+  font-size: 18px;
   color: var(--leaf);
   margin-top: 2px;
   display: block;
@@ -78,7 +78,7 @@
   gap: 5px;
   padding: 3px 10px;
   border-radius: var(--rp);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   margin-bottom: 4px;
 }
@@ -112,7 +112,7 @@
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
-  font-size: 15px;
+  font-size: 18px;
   color: var(--muted);
   line-height: 1.55;
 }
@@ -131,7 +131,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -146,9 +146,9 @@
     padding: 4px 6px;
   }
   .c7b-plaque-now {
-    font-size: 16px;
+    font-size: 18px;
   }
   .c7b-plaque-root {
-    font-size: 15px;
+    font-size: 18px;
   }
 }

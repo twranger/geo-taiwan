@@ -132,7 +132,7 @@
               `<span class="c4d-num">${y} 年 · ${n.toLocaleString()}<small>張鹿皮</small></span>` +
               `<span class="st-chip st-chip-real">${badge}</span>` +
             `</div>` +
-            `<p style="margin-top:6px;font-size:16px;line-height:1.6">${yearNote(y, n)}</p>` +
+            `<p style="margin-top:6px;font-size:18px;line-height:1.6">${yearNote(y, n)}</p>` +
           `</div>` +
           `<div class="st-block">` +
             `<div class="st-hud-title">鹿皮怎麼流到日本？</div>` +
@@ -225,7 +225,7 @@
       });
 
       /* 輔助地區標註 */
-      ctx.font = '600 16px "Noto Sans TC", sans-serif';
+      ctx.font = '600 18px "Noto Sans TC", sans-serif';
       ctx.fillStyle = 'rgba(16, 49, 59, 0.58)';
       ctx.textAlign = 'center';
       [['中國大陸', 117.6, 27.6], ['東海', 124.5, 29.8], ['太平洋', 128.2, 24.4]].forEach(([t, lo, la]) => {
@@ -295,7 +295,7 @@
       /* 海面中央清晰數字標記 */
       const mid = quadPt(pT, cpSea, pN, 0.52);
       ctx.save();
-      ctx.font = '700 17px "IBM Plex Mono", "Noto Sans TC", sans-serif';
+      ctx.font = '700 18px "IBM Plex Mono", "Noto Sans TC", sans-serif';
       ctx.textAlign = 'left';
       const cap = `${n.toLocaleString()} 張鹿皮`;
       const tw = ctx.measureText(cap).width;
@@ -328,14 +328,14 @@
         }
         ctx.fill(); ctx.stroke();
 
-        ctx.font = '700 16px "Noto Sans TC", sans-serif';
+        ctx.font = '700 18px "Noto Sans TC", sans-serif';
         ctx.textAlign = align;
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.94)';
         ctx.strokeText(title, ox, oy);
         ctx.fillStyle = '#10313b';
         ctx.fillText(title, ox, oy);
         if (sub) {
-          ctx.font = '600 15px "Noto Sans TC", sans-serif';
+          ctx.font = '600 17px "Noto Sans TC", sans-serif';
           ctx.strokeText(sub, ox, oy + 16);
           ctx.fillStyle = '#47616a';
           ctx.fillText(sub, ox, oy + 16);
@@ -568,7 +568,7 @@
           `</div>` +
           `<div class="st-block">` +
             `<div class="c4d-kpi">${kpi}</div>` +
-            `<p style="margin-top:6px;font-size:16px;line-height:1.6">${storyFor(y, v)}</p>` +
+            `<p style="margin-top:6px;font-size:18px;line-height:1.6">${storyFor(y, v)}</p>` +
           `</div>` +
           gridHtml;
 
@@ -648,7 +648,7 @@
       ctx.fill();
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = '700 15px "Noto Sans TC", sans-serif';
+      ctx.font = '700 17px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
       const fLbl = v === null ? '甘蔗田（此年無紀錄）' : (y === 1650 ? '1650 甘蔗大豐收（35,000 擔）' : (y === 1651 ? '1651 甘蔗田暴跌（8,000 擔）' : (y === 1652 ? '田少失業＋重稅苛擾' : `赤崁甘蔗田（${v.toLocaleString()} 擔）`)));
@@ -694,7 +694,7 @@
         ctx.save();
         ctx.fillStyle = `rgba(201, 59, 34, ${(0.18 * pulse).toFixed(2)})`;
         ctx.beginPath(); ctx.arc(pCK[0], pCK[1], 28, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '700 15px "Noto Sans TC", sans-serif';
+        ctx.font = '700 17px "Noto Sans TC", sans-serif';
         ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.95)';
         ctx.textAlign = 'center';
         ctx.strokeText('約 5,000 漢人起事（鐮刀・竹矛）', (pYC[0] + pCK[0]) / 2 + 24, (pYC[1] + pCK[1]) / 2 - 8);
@@ -728,7 +728,7 @@
         }
         ctx.fill(); ctx.stroke();
 
-        ctx.font = '700 16px "Noto Sans TC", sans-serif';
+        ctx.font = '700 18px "Noto Sans TC", sans-serif';
         ctx.textAlign = align;
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.95)';
         ctx.strokeText(lbl, ox, oy);

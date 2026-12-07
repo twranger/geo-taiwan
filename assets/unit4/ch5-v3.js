@@ -413,7 +413,7 @@
           }
           ctx.fillStyle = NL;
           ctx.fillRect(-12, -5, 24, 10);
-          ctx.font = '700 15px "Noto Sans TC", sans-serif';
+          ctx.font = '700 17px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#ffffff';
           ctx.fillText(siegeDay < 145 ? '援軍 10 船 700 人遇颱風' : '援軍反攻折損百餘人', 0, 24);
@@ -458,7 +458,7 @@
           ctx.fillStyle = NL; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(bx - 12, by); ctx.lineTo(bx + 12, by); ctx.lineTo(bx + 8, by + 8); ctx.lineTo(bx - 8, by + 8); ctx.closePath();
           ctx.fill(); ctx.stroke();
-          ctx.font = '700 15px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
+          ctx.font = '700 17px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff';
           ctx.fillText('2/9 荷蘭搭船離臺（往巴達維亞）', bx, by - 10);
         }
 
@@ -470,7 +470,7 @@
       /* 重要城堡與地標 */
       const label = (txt, x, y, col, align) => {
         ctx.save();
-        ctx.font = '700 16px "Noto Sans TC", sans-serif';
+        ctx.font = '700 18px "Noto Sans TC", sans-serif';
         ctx.textAlign = align || 'center';
         ctx.lineWidth = 4;
         ctx.strokeStyle = day ? 'rgba(255,255,255,0.92)' : 'rgba(15,30,41,0.92)';
@@ -518,7 +518,7 @@
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = ZH;
         ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -18); ctx.lineTo(16, -3); ctx.closePath();
         ctx.fill(); ctx.stroke();
-        ctx.font = '700 15px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.font = '700 17px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
         ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.95)';
         ctx.strokeText('拖這裡進港', 0, 28);
         ctx.fillStyle = '#005587';
@@ -586,7 +586,7 @@
     /* 270 盞燈熄滅剩 3 盞（普羅民遮城 270 多名俘虜僅 3 人活下來） */
     if (lanterns) {
       lanterns.innerHTML = Array.from({ length: 90 }, (_, i) => `<i${i < 1 ? ' class="alive"' : ''}></i>`).join('') +
-        `<span style="font-size:15px;color:#f2c14e;margin-left:6px">每 3 人 1 點：270+ 人 → 僅 3 人生還</span>`;
+        `<span style="font-size:18px;color:#f2c14e;margin-left:6px">每 3 人 1 點：270+ 人 → 僅 3 人生還</span>`;
     }
 
     function renderDesk() {
@@ -596,7 +596,7 @@
           `<div class="c5b-desk-title">1662/2/1 條約 18 條（剩 ${rem.length} 項）</div>` +
           (rem.length
             ? rem.map(it => `<button type="button" class="c5b-token" data-id="${it.id}">${U4Stage.icon(it.ic, 16)}<span>${it.name}</span></button>`).join('')
-            : `<p style="font-size:15px;color:#0b5a42;font-weight:700;text-align:center;padding:8px 0">9 項都分好了。按下面的「看 20 年後的結果」，看看後來發生了什麼事。</p>`) +
+            : `<p style="font-size:18px;color:#0b5a42;font-weight:700;text-align:center;padding:8px 0">9 項都分好了。按下面的「看 20 年後的結果」，看看後來發生了什麼事。</p>`) +
           `<div class="c5b-empty-chair"><b>缺席的椅子：原住民族村社</b><br>這份條約由鄭成功與荷蘭人兩邊談成，住在這裡的村社沒有參加。</div>`;
       }
       const fortItems = ITEMS.filter(it => placed[it.id] === 'fort');
