@@ -1,0 +1,261 @@
+/* 第四章（v3.1）：一船一船的鹿皮去哪裡了？ ＆ 從蔗糖帳本到 1652 郭懷一事件 */
+
+/* 共用 24 年帳本互動長條軌（1636–1659） */
+.c4-bar-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  width: 100%;
+}
+
+.c4-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.c4-chips .st-tbtn {
+  min-height: 38px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.c4-chart-wrap {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.c4-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 68px;
+  padding: 6px 2px 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.c4-bcol {
+  flex: 1 1 0;
+  min-width: 6px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+
+.c4-bcol:focus-visible {
+  outline: 2px solid var(--wind);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+.c4-bfill {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--wind) 72%, var(--surface));
+  transition: background-color 0.14s ease-out, transform 0.14s ease-out;
+}
+
+.c4-bars.is-sugar .c4-bfill {
+  background: color-mix(in srgb, var(--c-nl-fill) 82%, var(--ink));
+}
+
+.c4-bcol.hi .c4-bfill {
+  background: var(--c-es-fill);
+}
+
+.c4-bcol.miss .c4-bfill {
+  height: 14px !important;
+  background: transparent;
+  border: 1.5px dashed var(--muted);
+  border-bottom: 0;
+}
+
+.c4-bcol.sel .c4-bfill,
+.c4-bcol:hover .c4-bfill {
+  background: var(--typhoon);
+}
+
+.c4-bcol.miss.sel .c4-bfill {
+  background: color-mix(in srgb, var(--muted) 22%, transparent);
+  border-color: var(--ink);
+}
+
+.c4-bdot {
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--typhoon);
+}
+
+.c4-axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--f-num);
+  font-size: 12px;
+  color: var(--muted);
+  padding: 3px 2px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* 4-1 鹿皮流向右側／下方說明卡 */
+.c4d-kpi {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.c4d-num {
+  font-family: var(--f-num);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.c4d-num small {
+  font-family: var(--f-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-left: 3px;
+}
+
+.c4d-flow-steps {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.c4d-flow-steps li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.c4d-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-family: var(--f-num);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+
+/* 4-2 蔗糖帳本 × 郭懷一因果步驟條與 20 格人數方格 */
+.c4s-chain {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.c4s-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 4px;
+  border-radius: var(--r1);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.c4s-step small {
+  font-family: var(--f-num);
+  font-weight: 600;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.c4s-step[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.c4s-kuo-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.c4s-kuo-grid i {
+  display: block;
+  height: 10px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c-zh) 30%, var(--surface));
+}
+
+.c4s-kuo-grid i.rebel {
+  background: var(--c-es-fill);
+}
+
+.c4s-kuo-grid i.lost {
+  background: var(--typhoon);
+}
+
+.c4s-kuo-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.c4s-kuo-leg span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.c4s-kuo-leg em {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  font-style: normal;
+}
+
+@media (max-width: 600px) {
+  .c4-bars {
+    height: 58px;
+    gap: 2px;
+  }
+  .c4d-num {
+    font-size: 22px;
+  }
+  .c4s-chain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

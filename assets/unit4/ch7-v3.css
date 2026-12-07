@@ -1,0 +1,154 @@
+/* 第七章（v3.1）：台江 400 年泥沙淤積、四百年地名翻牌、紅毛真偽鑑定掃描鏡（無遮蔽面板版） */
+
+/* 7-A 台江內海淤積 */
+.c7a-probe-hud {
+  width: 100%;
+}
+
+.c7a-street-btn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* 7-B 四百年地名翻牌舞台 */
+.c7b-boards {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.c7b-plaque {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border: 2px solid var(--ink);
+  border-radius: var(--r2);
+  padding: 5px 9px;
+  min-width: 132px;
+  max-width: 192px;
+  pointer-events: auto;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease-out, border-color 0.2s ease-out;
+}
+
+.c7b-plaque:hover,
+.c7b-plaque.st-focus {
+  transform: translate(-50%, -50%) scale(1.04);
+  z-index: 13;
+}
+
+.c7b-plaque-now {
+  font-family: var(--f-display);
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--ink);
+  display: block;
+}
+
+.c7b-plaque-who {
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 2px;
+  display: block;
+}
+
+.c7b-plaque-root {
+  font-size: 11px;
+  color: var(--leaf);
+  margin-top: 2px;
+  display: block;
+}
+
+.c7b-detail-hud {
+  width: 100%;
+}
+
+/* 7-C 紅毛真偽鑑定掃描鏡 */
+.c7c-hud {
+  width: 100%;
+}
+
+.c7c-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--rp);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.c7c-stamp.st-proved {
+  background: color-mix(in srgb, var(--c-na-fill) 18%, var(--surface));
+  color: #005e44;
+}
+
+.c7c-stamp.st-rumor {
+  background: color-mix(in srgb, var(--c-nl-fill) 22%, var(--surface));
+  color: #784800;
+}
+
+.c7c-stamp.st-false {
+  background: color-mix(in srgb, var(--typhoon) 16%, var(--surface));
+  color: #9c2512;
+}
+
+.c7c-stamp.st-nl {
+  background: color-mix(in srgb, var(--c-nl-fill) 24%, var(--surface));
+  color: #6b4500;
+}
+
+.c7c-stamp.st-es {
+  background: color-mix(in srgb, var(--c-es-fill) 18%, var(--surface));
+  color: #9c3e00;
+}
+
+.c7c-intro-strip {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.c7c-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.c7c-quick button {
+  min-height: 38px;
+  padding: 2px 10px;
+  border-radius: var(--rp);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.c7c-quick button:hover {
+  border-color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  .c7b-plaque {
+    min-width: 108px;
+    max-width: 146px;
+    padding: 4px 6px;
+  }
+  .c7b-plaque-now {
+    font-size: 14px;
+  }
+  .c7b-plaque-root {
+    font-size: 10px;
+  }
+}

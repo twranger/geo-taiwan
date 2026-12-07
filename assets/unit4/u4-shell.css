@@ -1,10 +1,29 @@
-/* 第四單元七章的外殼：章節標題。色票照 DESIGN.md，用 unit4.html 已經定義的變數。 */
-.chap{scroll-margin-top:64px}
-.chap-head{padding-block:72px 8px;border-top:1px solid var(--line)}
-.chap:first-child .chap-head{border-top:0;padding-top:40px}
-.chap-t{font-family:var(--f-display,"Huninn",sans-serif);font-weight:400;font-size:36px;line-height:1.3;margin:0;text-wrap:balance}
-.chap-lede{color:var(--muted);font-size:18px;max-width:40em;margin:8px 0 0}
-@media (max-width:600px){.chap-t{font-size:28px}.chap-head{padding-top:48px}}
-/* 章裡面的小單元，標題比章標題小一級 */
-.chap section.unit h2{font-size:28px}
-@media (max-width:600px){.chap section.unit h2{font-size:22px}}
+/* 第四單元七章外殼：章標題與節奏（依 DESIGN.md 間距與字級規範） */
+.chap { scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px)); }
+.chap-head {
+  padding-block: 64px 16px;
+  border-top: 2px solid var(--line);
+}
+.chap:first-child .chap-head {
+  border-top: 0;
+  padding-top: 40px;
+}
+.chap-t {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.3;
+  margin: 0;
+  text-wrap: balance;
+}
+.chap-lede {
+  color: var(--muted);
+  font-size: 18px;
+  max-width: 40em;
+  margin: 8px 0 0;
+}
+@media (max-width: 600px) {
+  .chap-head { padding-block: 48px 8px; }
+  .chap-t { font-size: 24px; }
+  .chap-lede { font-size: 16px; }
+}

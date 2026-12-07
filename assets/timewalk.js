@@ -540,7 +540,7 @@ function renderRot(){
   };
   const img=el.querySelector('img'),msg=el.querySelector('.tw-rotmsg');
   const upd=()=>{img.style.transform=`rotate(${deg}deg) scale(${deg%180?0.72:1})`;const d=((deg%360)+360)%360;
-    msg.innerHTML=d===90?'<strong>轉對了！</strong>現在北方朝上：大海（臺灣海峽）在左邊＝西邊，沙洲上的荷蘭城堡在左下方，對岸的赤崁在右邊＝東邊。跟今天臺南的地圖方向一樣了。古人畫地圖不一定北方朝上，看地圖前要先找方位。':
+    msg.innerHTML=d===90?'<strong>轉對了！</strong>現在北方朝上：大海（臺灣海峽）在左邊＝西邊，沙洲上的荷蘭城堡在左下方，對岸的赤崁在右邊＝東邊。跟今天臺南的地圖方向一樣了。古人畫地圖不一定北方朝上，看地圖前要先找方位！':
     d===0?'現在上方是東邊。':d===180?'現在上方是西邊（大海）。再轉轉看。':'現在上方是南邊。再轉轉看。';
     if(d===90&&!SAVE.rot){SAVE.rot=1;save();chime();say('方位挑戰完成！')}};
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{deg+=+b.dataset.r;upd()});

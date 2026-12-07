@@ -1,0 +1,101 @@
+/* 第三章（v3.1）：西拉雅村社與荷蘭人的「鑲銀藤杖」（已移除 #rulers 與非史料百分比） */
+
+.c3p-stage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.c3p-stage-chips .st-tbtn {
+  min-height: 40px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+
+.c3p-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.c3p-vrow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--r1);
+  background: var(--surface);
+  border: 1px solid transparent;
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: border-color 0.15s ease-out;
+}
+
+.c3p-vrow:hover {
+  border-color: var(--line);
+}
+
+.c3p-vrow.sel {
+  border-color: var(--ink);
+}
+
+.c3p-vname {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.c3p-vtag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--rp);
+  white-space: nowrap;
+  flex: none;
+}
+
+.c3p-vtag.free {
+  background: color-mix(in srgb, var(--c-na-fill) 18%, var(--surface));
+  color: #005e44;
+}
+
+.c3p-vtag.meet {
+  background: color-mix(in srgb, var(--c-nl-fill) 22%, var(--surface));
+  color: #6b4500;
+}
+
+.c3p-vtag.fight {
+  background: color-mix(in srgb, var(--typhoon) 16%, var(--surface));
+  color: #9c2512;
+}
+
+.c3p-vdetail {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.c3p-vdetail b {
+  display: block;
+  margin-bottom: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .c3p-vtag.free { color: #7ee3be; }
+  :root:not([data-theme="light"]) .c3p-vtag.meet { color: #f2c879; }
+  :root:not([data-theme="light"]) .c3p-vtag.fight { color: #ff9c8a; }
+}
+
+:root[data-theme="dark"] .c3p-vtag.free { color: #7ee3be; }
+:root[data-theme="dark"] .c3p-vtag.meet { color: #f2c879; }
+:root[data-theme="dark"] .c3p-vtag.fight { color: #ff9c8a; }

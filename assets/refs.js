@@ -56,12 +56,13 @@
       if(!m){out.push(x);return}
       var key=m[1],b=books[key];
       if(!b){b=books[key]={pian:{},order:[],misc:[]};out.push(b);b.key=key}
-      var rest=m[2].replace(/（[^）]*）|\([^)]*\)|〈[^〉]*〉/g,'').trim(),pre='';
+      var rest=m[2].replace(/（[^）]*）|\([^)]*\)|([0-9])〈[^〉]*〉/g,'$1').trim(),pre='';
       rest.split(/[、,，]/).forEach(function(t){
         t=t.trim();if(!t)return;
         var p=t.match(/^(第.+?篇)\s*(.*)$/);
         if(p){pre=p[1];t=p[2]}
-        if(pre&&/^[0-9０-９–\-]+$/.test(t)){if(!b.pian[pre]){b.pian[pre]=[];b.order.push(pre)}if(b.pian[pre].indexOf(t)<0)b.pian[pre].push(t)}
+        if(pre&&t){if(!b.pian[pre]){b.pian[pre]=[];b.order.push(pre)}if(b.pian[pre].indexOf(t)<0)b.pian[pre].push(t)}
+        else if(pre&&!b.pian[pre]){b.pian[pre]=[];b.order.push(pre)}
         else if(t&&b.misc.indexOf(t)<0)b.misc.push(t);
       });
     });
@@ -70,7 +71,8 @@
       var parts=x.order.map(function(p){
         var ns=x.pian[p],rg=ns.filter(function(n){return /[–\-]/.test(n)}).map(function(n){return n.split(/[–\-]/).map(Number)});
         ns=ns.filter(function(n){var v=Number(n);return isNaN(v)||!rg.some(function(r){return v>=r[0]&&v<=r[1]})});
-        return p+' '+ns.sort(function(a,c){return parseInt(a)-parseInt(c)}).join('、')});
+        ns.sort(function(a,c){var x=parseInt(a),y=parseInt(c);return isNaN(x)||isNaN(y)?0:x-y});
+        return p+(ns.length?(/^〈/.test(ns[0])?'':' ')+ns.join('、'):'')});
       if(x.misc.length)parts.push(x.misc.join('、'));
       return x.key+parts.join('；');
     });
@@ -106,8 +108,17 @@
     var main=document.querySelector('main')||document.body;
     box=document.createElement('section');box.className='refs';box.id='refs';
     box.innerHTML='<div class="wrap"><h2>資料來源</h2><p class="refs-note">這一頁用到的書、網站和史料，照段落排列。</p><div class="refs-list"></div></div>';
-    main.appendChild(box);list=box.querySelector('.refs-list');
+    if(main.tagName==='MAIN')main.after(box);else main.appendChild(box);
+    list=box.querySelector('.refs-list');
     render();
+    // 有些卡片是點了才由程式畫出來，裡面若還有出處，也收到最下面（只看新加入的節點，沒有就不做事）
+    new MutationObserver(function(recs){
+      recs.forEach(function(r){r.addedNodes.forEach(function(n){
+        if(n.nodeType!==1)return;
+        if(n.matches(SEL)){if(n.isConnected){add(n,n.innerHTML);n.remove()}}
+        else if(n.querySelector(SEL))collect(n);
+      })});
+    }).observe(main,{childList:true,subtree:true});
     var rail=document.querySelector('nav.rail .wrap, #rail');
     if(rail&&!rail.querySelector('a[href="#refs"]')){
       var a=rail.querySelector('a');

@@ -123,6 +123,7 @@ function recHTML(){
     <h3>荷蘭人每年把多少張鹿皮運到日本？</h3>
     <p>這些數字來自當時做生意留下的紀錄，後來的研究者整理成表。紀錄記下的是做生意的人在意的事：運走多少、賣了多少。獵人家裡還剩多少鹿，紀錄上沒有。</p>
     ${body}
+    <p class="ds-src">出處：${RECORD_SRC.text}<a href="${RECORD_SRC.url}" target="_blank" rel="noopener">${RECORD_SRC.link}</a></p>
   </div>`;
 }
 
@@ -138,6 +139,7 @@ function chainHTML(){
       <div><h4>得到</h4><ul>${r.get.map(t=>`<li>${t}</li>`).join('')}</ul></div>
       <p class="rn">${r.note}</p>
     </div>
+    <p class="ds-src">出處：吳聰敏〈贌社〉（臺灣大學經濟學系講義，2023）<a href="${PACHT}" target="_blank" rel="noopener">PDF</a>。贌社從 1644 年開始。</p>
   </div>`;
 }
 
@@ -189,7 +191,5 @@ root.addEventListener('input',e=>{
   root.querySelector('#dsSplit').innerHTML=splitHTML();
 });
 
-window.cite&&window.cite('#deerskin',`${RECORD_SRC.text}<a href="${RECORD_SRC.url}" target="_blank" rel="noopener">${RECORD_SRC.link}</a>`);
-window.cite&&window.cite('#deerskin',`吳聰敏〈贌社〉（臺灣大學經濟學系講義，2023）<a href="${PACHT}" target="_blank" rel="noopener">PDF</a>。贌社從 1644 年開始。`);
 render();
 })();
