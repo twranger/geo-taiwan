@@ -210,6 +210,24 @@
 
       const lp = proj.P(lens.lon, lens.lat);
 
+      /* 地圖窄（手機）時只寫地名，括號裡的縣市省略 */
+      const nm = pl => W < 560 ? pl.name.replace(/（[^）]*）/, '') : pl.name;
+      /* 北部三個傳說地點靠得很近：地名排成一欄放到東邊海上，用細線連回地點，避免疊在一起 */
+      const LAB = new Map();
+      const north = PLACES.filter(pl => pl.lon > 121.3).map(pl => ({ pl, pp: proj.P(pl.lon, pl.lat) }))
+        .sort((a, b) => a.pp[1] - b.pp[1]);
+      if (north.length) {
+        ctx.font = '700 16px "Noto Sans TC", sans-serif';
+        const tw = Math.max(...north.map(o => ctx.measureText(nm(o.pl)).width));
+        /* 寬的時候放東邊海上；窄的時候東邊放不下，改放西北邊的海上（字靠右對齊） */
+        const east = Math.max(...north.map(o => o.pp[0])) + 34;
+        const left = east + tw + 10 > W;
+        const colX = left ? Math.min(...north.map(o => o.pp[0])) - 56 : east;
+        const gap = W < 560 ? 24 : 30;
+        let y = left ? 20 : Math.max(20, north[0].pp[1] - gap);
+        north.forEach(o => { y = Math.max(y, o.pp[1] - gap); LAB.set(o.pl, [colX, y, left]); y += gap; });
+      }
+
       /* 6 個史實與傳說地點 */
       PLACES.forEach(pl => {
         const pp = proj.P(pl.lon, pl.lat);
@@ -231,12 +249,25 @@
         ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
 
         ctx.font = '700 16px "Noto Sans TC", sans-serif';
-        ctx.textAlign = pl.lon > 121.3 ? 'left' : 'right';
+        const lab = LAB.get(pl);
+        let tx, ty;
+        if (lab) {
+          /* 引線：從地點拉到東邊的地名欄 */
+          ctx.strokeStyle = 'rgba(156,62,0,0.7)'; ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          if (lab[2]) { ctx.moveTo(pp[0] - 6, pp[1]); ctx.lineTo(lab[0] + 4, lab[1] - 5); }
+          else { ctx.moveTo(pp[0] + 6, pp[1]); ctx.lineTo(lab[0] - 4, lab[1] - 5); }
+          ctx.stroke();
+          ctx.textAlign = lab[2] ? 'right' : 'left'; tx = lab[0]; ty = lab[1];
+        } else if (pp[0] - 12 - ctx.measureText(nm(pl)).width < 4) {
+          ctx.textAlign = 'left'; tx = pp[0] + 12; ty = pp[1] + 4;
+        } else {
+          ctx.textAlign = 'right'; tx = pp[0] - 12; ty = pp[1] + 4;
+        }
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.94)';
-        const ox = pl.lon > 121.3 ? 12 : -12;
-        ctx.strokeText(pl.name, pp[0] + ox, pp[1] + 4);
+        ctx.strokeText(nm(pl), tx, ty);
         ctx.fillStyle = pl.real ? '#004f7d' : '#9c3e00';
-        ctx.fillText(pl.name, pp[0] + ox, pp[1] + 4);
+        ctx.fillText(nm(pl), tx, ty);
         ctx.restore();
       });
 

@@ -35,3 +35,11 @@ section.unit .lede { max-width: none; }
 @media (max-width: 600px) {
   .c4-axis { flex-wrap: wrap; gap: 2px 14px; }
 }
+
+/* 手機、平板：條約分類板改成上下排列，不用左右拉把（右邊會被切掉），改用下方「看 20 年後的結果」按鈕 */
+@media (max-width: 900px) {
+  .c5b-stage { background: #e9f1f2; }
+  .c5b-peel-bar { display: none; }
+  .c5b-desk { max-height: 300px; }
+  .c5b-zone { min-height: 64px; }
+}

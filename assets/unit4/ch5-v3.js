@@ -596,7 +596,7 @@
           `<div class="c5b-desk-title">1662/2/1 條約 18 條（剩 ${rem.length} 項）</div>` +
           (rem.length
             ? rem.map(it => `<button type="button" class="c5b-token" data-id="${it.id}">${U4Stage.icon(it.ic, 16)}<span>${it.name}</span></button>`).join('')
-            : `<p style="font-size:15px;color:#0b5a42;font-weight:700;text-align:center;padding:8px 0">9 項都分好了。把右邊的拉把往左拉，看看後來發生了什麼事。</p>`) +
+            : `<p style="font-size:15px;color:#0b5a42;font-weight:700;text-align:center;padding:8px 0">9 項都分好了。按下面的「看 20 年後的結果」，看看後來發生了什麼事。</p>`) +
           `<div class="c5b-empty-chair"><b>缺席的椅子：原住民族村社</b><br>這份條約由鄭成功與荷蘭人兩邊談成，住在這裡的村社沒有參加。</div>`;
       }
       const fortItems = ITEMS.filter(it => placed[it.id] === 'fort');
