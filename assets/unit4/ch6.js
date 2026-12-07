@@ -27,10 +27,11 @@ const G={
   {w:'來臺',who:'2023、2024 年政府的祭典',say:'「來」只說他來了',x:'這個字不說他是拿回來、還是打開，只說他來了。這樣就完全公平了嗎？',src:KF},
   {w:'攻臺',who:'《少年臺灣史》這類歷史研究',say:'用武力打進來',x:'作者認為，國姓爺攻打臺灣和荷蘭人占領大員其實很像：都是用比較強的武力進來，再一步一步控制島上原本的人。',src:S4},
   {w:'失去福爾摩沙',who:'荷蘭人',say:'輸掉的那一方',x:'對荷蘭東印度公司來說，這是丟掉了一個殖民地。1675 年荷蘭出了一本書叫《被遺忘的福爾摩沙》，替戰敗的長官揆一說話，怪公司沒有好好派援軍。',src:S3}]}};
+Object.values(G).forEach(x=>x.terms.forEach(t=>window.cite&&window.cite('#words',t.src)));
 let g='state',sel=0;
 function draw(){const T=G[g];$('#wdQ').textContent=T.q;
   $('#wdTerms').innerHTML=T.terms.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sel}"><b>${t.w}</b><span>${t.say}</span></button>`).join('');
-  const t=T.terms[sel];$('#wdCard').innerHTML=`<h3>${t.w}</h3><p class="wd-who"><span>誰這樣說</span>${t.who}</p><p>${t.x}</p><p class="note wd-src">出處：${t.src}</p>`;}
+  const t=T.terms[sel];$('#wdCard').innerHTML=`<h3>${t.w}</h3><p class="wd-who"><span>誰這樣說</span>${t.who}</p><p>${t.x}</p>`;}
 $('#wdTabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;g=b.dataset.g;sel=0;$$('#wdTabs [data-g]').forEach(x=>x.setAttribute('aria-selected',x===b));draw();});
 $('#wdTerms').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;draw();});
 draw();

@@ -64,11 +64,12 @@ const P={
   s:'李文成《上癮臺灣史》Chapter 1-01（引翁佳音的研究）'}
 };
 const pc=$('#mcCard');
+Object.values(P).forEach(x=>{window.cite&&window.cite('#ch2',x.s);if(x.ss)window.cite&&window.cite('#ch2',x.ss);});
 function person(k){
   const x=P[k];
   $$('#mcList button').forEach(b=>{const on=b.dataset.k===k;if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on));});
-  pc.innerHTML=`<h3>${x.n}</h3>${x.p.map(t=>`<p>${t}</p>`).join('')}<p class="src-line">出處：${x.s}</p>`+
-   (x.story?`<div class="mc-story"><p>${x.story}</p><p class="src-line">出處：${x.ss}</p></div>`:'')+
+  pc.innerHTML=`<h3>${x.n}</h3>${x.p.map(t=>`<p>${t}</p>`).join('')}`+
+   (x.story?`<div class="mc-story"><p>${x.story}</p></div>`:'')+
    (x.note?`<p class="note">${x.note}</p>`:'');
 }
 $('#mcList').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)person(b.dataset.k);});

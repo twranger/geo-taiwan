@@ -128,7 +128,6 @@ function endHTML(){
     <h3>這是一份談出來的條約</h3>
     <p>最後，城裡的荷蘭長官揮起白旗，雙方坐下來談條件。條約一共 18 條，寫清楚哪些交出去、哪些可以帶走，連士兵怎麼走出城都寫了。</p>
     <p>想一想：這份條約是鄭成功和荷蘭人兩邊談的，住在這裡的原住民族村社沒有參加。換了新的統治者，村社的生活可能會有什麼改變？</p>
-    <p class="trt-src">出處：條約內容依英譯〈Treaty between Koxinga and the Dutch Government 1662〉（<a href="${SRC_TREATY}" target="_blank" rel="noopener">USC US-China Institute</a>），這裡用白話改寫，不是逐字翻譯。圍城的經過和 2 月 9 日離開，依 <a href="${SRC_DATE}" target="_blank" rel="noopener">Wikipedia〈Siege of Fort Zeelandia〉</a>所引 Tonio Andrade《Lost Colony》（2011）第 294 頁。條約的荷蘭文原件收藏在荷蘭海牙的國家檔案館，國立臺灣博物館有翻攝照片；照片的使用授權還沒確認，所以這裡沒有放圖。</p>
     <button type="button" class="bigbtn alt" data-act="again">重新分一次</button>
   </div>`;
 }
@@ -145,5 +144,6 @@ root.addEventListener('click',e=>{
 });
 function focusItem(){const h=root.querySelector('.trt-ch button')||root.querySelector('.trt-end .bigbtn');if(h)h.focus({preventScroll:true});}
 
+window.cite&&window.cite('#treaty',`條約內容依英譯〈Treaty between Koxinga and the Dutch Government 1662〉（<a href="${SRC_TREATY}" target="_blank" rel="noopener">USC US-China Institute</a>），這裡用白話改寫，不是逐字翻譯。圍城的經過和 2 月 9 日離開，依 <a href="${SRC_DATE}" target="_blank" rel="noopener">Wikipedia〈Siege of Fort Zeelandia〉</a>所引 Tonio Andrade《Lost Colony》（2011）第 294 頁。條約的荷蘭文原件收藏在荷蘭海牙的國家檔案館。`);
 start();
 })();

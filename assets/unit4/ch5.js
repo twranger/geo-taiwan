@@ -163,7 +163,7 @@ $('#lmGo').onclick=()=>{if(busy||step!=='tide')return;const t=+$('#lmTime').valu
   if(night){sail('Bstuck',900,()=>{miss++;setTry();m.innerHTML='<b style="color:var(--typhoon)">撞上沙洲了！</b>水是夠深，可是天太黑，看不清楚水道，有幾艘船撞上了沙洲。白天再試試。';setTimeout(()=>placeAt('B1'),300);},{tilt:10});return;}
   tideBox.hidden=true;setDate('1661 年 4 月 30 日');sail('B2',3200,()=>{
     card.innerHTML=`<span class="pill" style="background:var(--leaf)">成功！</span><h3 style="margin-top:8px">船隊開進台江內海了！</h3>
-     <p>歷史上，鄭成功的船隊是在<b>白天</b>通過鹿耳門的。那天是 1661 年 4 月 30 日，正好是<b>農曆四月初一</b>，是大潮的日子：</p><ul class="lm-tl"><li><b>天剛亮</b>船隊來到鹿耳門外。</li><li><b>上午約 10 點</b>荷蘭人看到小船開始駛進鹿耳門。</li><li><b>中午過後</b>漲潮了，大船一艘接一艘開進台江內海。</li></ul><p class="note">根據鄭軍的《從征實錄》和荷蘭人的《熱蘭遮城日誌》。荷蘭人以為大船過不了鹿耳門，完全沒想到！</p>
+     <p>歷史上，鄭成功的船隊是在<b>白天</b>通過鹿耳門的。那天是 1661 年 4 月 30 日，正好是<b>農曆四月初一</b>，是大潮的日子：</p><ul class="lm-tl"><li><b>天剛亮</b>船隊來到鹿耳門外。</li><li><b>上午約 10 點</b>荷蘭人看到小船開始駛進鹿耳門。</li><li><b>中午過後</b>漲潮了，大船一艘接一艘開進台江內海。</li></ul><p class="note">根據鄭軍的《從征實錄》和荷蘭人的《熱蘭遮城日誌》。荷蘭人以為大船過不了鹿耳門，所以沒有防備。</p>
      <div class="qbox"><b>傳說和事實</b>傳說鄭成功向媽祖祈禱，海水就漲高了。從你剛剛的實驗來看，那天的海水為什麼特別高？</div>
      <button class="bigbtn" data-act="next" style="margin-top:12px">下一關</button>`;},{trail:'#2a6fb0'});};
 reset();
@@ -205,6 +205,7 @@ const EV=[
  {d:'1662-02-09',when:'1662 年 2 月 9 日',chip:'荷蘭人離開',t:'荷蘭人搭船離開',hl:['Z','S'],path:'leave',
   x:'荷蘭人搭船離開臺灣，前往巴達維亞。荷蘭東印度公司在臺灣 38 年的統治結束了。國姓爺把熱蘭遮城改叫「安平鎮」。不過，還有一些荷蘭人沒能一起走。',src:SB}];
 const day=s=>Date.UTC(...s.split('-').map((v,i)=>i===1?v-1:+v))/864e5;
+EV.forEach(e=>window.cite&&window.cite('#siege',e.src));
 const D0=day(EV[0].d),DN=day(EV[EV.length-1].d);
 // 示意地圖
 const svg=d3.select('#sgMap');
@@ -238,7 +239,7 @@ function show(i){cur=i;const e=EV[i],n=day(e.d)-D0+1;
   ring.selectAll('*').remove();routes.selectAll('*').remove();
   e.hl.forEach(k=>{const [x,y]=PT[k];ring.append('circle').attr('cx',x).attr('cy',y-2).attr('r',20).attr('class','sg-ring');});
   if(e.path)routes.append('path').attr('d',RT[e.path]).attr('class','sg-route');
-  $('#sgCard').innerHTML=`<p class="sg-when"><b>${e.when}</b><span>第 ${n} 天</span></p><h3>${e.t}</h3><p>${e.x}</p><p class="note sg-src">出處：${e.src}</p>`;
+  $('#sgCard').innerHTML=`<p class="sg-when"><b>${e.when}</b><span>第 ${n} 天</span></p><h3>${e.t}</h3><p>${e.x}</p>`;
   $('#sgPrev').disabled=i===0;$('#sgNext').disabled=i===EV.length-1;}
 tl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i);});
 $('#sgPrev').onclick=()=>cur>0&&show(cur-1);$('#sgNext').onclick=()=>cur<EV.length-1&&show(cur+1);
@@ -261,7 +262,8 @@ const SRC='出處：'+SB+'（含小事典〈《梅氏日記》〉）；第 9 條
 const ICON={y:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',n:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',s:'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h9l3 3v11H4z M7 9h6M7 12h6"/></svg>'};
 const TAG={y:'做到了',n:'沒有做到',s:'留下了史料'};
 const st={};
-function draw(){$('#tySrc').innerHTML=SRC;
+window.cite&&window.cite('#treaty',SRC);
+function draw(){
   $('#tyGrid').innerHTML=CARDS.map((c,i)=>{const s=st[i]||{};const open=s.open;
    const guess=c.o==='s'?'':`<div class="ty-guess" role="group" aria-label="你猜呢？"><span>你猜：</span>${['y','n'].map(g=>`<button type="button" data-g="${g}" aria-pressed="${s.g===g}" ${open?'disabled':''}>${g==='y'?'有做到':'沒做到'}</button>`).join('')}</div>`;
    return `<article class="panel pad ty-card${open?' open':''}" data-k="${i}"><p class="ty-g">${c.g}</p><h4>${c.n}</h4><p class="ty-t">${c.t}</p>${guess}

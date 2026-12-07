@@ -104,3 +104,14 @@ summary{min-height:32px}
 
 /* Form placeholders readable on the tinted fields */
 textarea::placeholder,input::placeholder{color:var(--muted);opacity:1}
+
+/* 資料來源：每頁最下面一區（assets/refs.js 產生）。段落裡不再放出處。 */
+section.refs{padding-block:40px 24px;border-top:1px solid var(--line);scroll-margin-top:64px}
+section.refs h2{font-family:var(--f-display);font-weight:400;font-size:26px;margin:0}
+section.refs .refs-note{color:var(--muted);font-size:15px;margin:6px 0 16px;max-width:40em}
+section.refs .refs-list{columns:2 26em;column-gap:40px}
+section.refs .refs-g{break-inside:avoid;margin-bottom:18px}
+section.refs h3{font-family:var(--f-body);font-weight:700;font-size:16px;margin:0 0 6px}
+section.refs ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+section.refs li{font-size:14px;line-height:1.6;color:var(--muted)}
+section.refs a{color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}

@@ -22,7 +22,7 @@ function srcText(id) {
 }
 function sources() {
   $$('[data-src]').forEach(el => { el.innerHTML = srcText(el.dataset.src); });
-  $('#srcs').innerHTML = Object.keys(D.sources).map(k => `<li>${srcText(k)}</li>`).join('');
+  if (window.cite) { window.cite.collect(); Object.keys(D.sources).forEach(k => window.cite('*', srcText(k))); }
 }
 
 /* 1. 唐山媽 */

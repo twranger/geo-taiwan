@@ -28,6 +28,7 @@ const REASONS=[
    p:'史料裡找不到這個目的。西班牙人吃的、用的，大多靠馬尼拉的補給船運來；船沒來，就會餓肚子。神父艾斯奇維曾經建議找中國、日本的農民來種田，可是一直沒被同意。',
    s:link(W+'臺灣西班牙統治時期','維基百科〈臺灣西班牙統治時期〉')+'（人口、經濟）'}
 ];
+window.cite&&REASONS.forEach(r=>window.cite('whyPick',r.s));
 function initWhy(){
   const box=$('whyPick'),out=$('whyOut'),go=$('whyGo');
   go.addEventListener('click',()=>{
@@ -37,7 +38,7 @@ function initWhy(){
       return `<li class="${r.ok?'yes':'no'}">
         <span class="verdict">${r.ok?YES:NO}${r.ok?'史料有寫':'史料沒有寫'}：${r.t} <span class="you">（${you}）</span></span>
         ${r.q?`<blockquote>「${r.q}」<br><span class="you">—— ${r.qw}</span></blockquote>`:''}
-        <p>${r.p}</p><p class="src-line" style="margin-top:4px">出處：${r.s}</p></li>`;
+        <p>${r.p}</p></li>`;
     }).join('')+'</ul><p class="think"><b>想一想：</b>三個原因裡，你覺得哪一個最重要？如果只能選一個寫進課本，你會選哪一個？</p>';
     go.textContent='改了選擇，再看一次';
     goTo(out);
@@ -94,7 +95,7 @@ function initMaps(){
   document.querySelectorAll('.oldmap img').forEach(img=>{
     const bad=()=>{
       const a=img.closest('figure').querySelector('a.zoom');
-      img.closest('.frame').innerHTML=`<p class="img-err">古地圖圖片沒有載入（圖片放在維基共享資源）。請檢查網路，或按下面的「看大圖和出處」直接打開。</p>`;
+      img.closest('.frame').innerHTML=`<p class="img-err">古地圖圖片沒有載入（圖片放在維基共享資源）。請檢查網路，或按下面的「看大圖」直接打開。</p>`;
       if(a)a.textContent='打開維基共享資源看這張地圖';
     };
     if(img.complete&&img.naturalWidth===0&&img.getAttribute('src'))bad();else img.addEventListener('error',bad,{once:true});

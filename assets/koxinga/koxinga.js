@@ -6,9 +6,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const CHECK='<svg class="kx-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 let D=null;
 
-function srcList(keys){
-  return '<div class="srcs">出處：<ol>'+keys.map(k=>{const s=D.src[k];return s?`<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`:'';}).join('')+'</ol></div>';
-}
+/* 出處統一列在頁面最下面（assets/refs.js），卡片上不再放 */
+function srcList(){return '';}
 function srcInline(keys){
   return keys.map(k=>{const s=D.src[k];return s?`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:'';}).join('、');
 }
@@ -91,16 +90,17 @@ function initWords(){
 
 /* 4. 一座廟的名字 */
 function initShrine(){
-  $('shrineList').innerHTML=D.shrine.map(s=>`<li><span class="y">${esc(s.y)}</span><div><span class="n">${esc(s.n)}</span><span class="t">${esc(s.t)}</span><span class="s">出處：${srcInline(s.src)}</span></div></li>`).join('');
+  $('shrineList').innerHTML=D.shrine.map(s=>`<li><span class="y">${esc(s.y)}</span><div><span class="n">${esc(s.n)}</span><span class="t">${esc(s.t)}</span></div></li>`).join('');
 }
 
 /* 5. 名字 */
 function initNames(){
-  $('nameList').innerHTML='<ul class="names">'+D.names.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.who)}</span></li>`).join('')+
-    `</ul><p class="src-line">出處：${srcInline(['zcg','enkox','bunraku'])}</p>`;
+  $('nameList').innerHTML='<ul class="names">'+D.names.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.who)}</span></li>`).join('')+'</ul>';
+  window.cite&&window.cite('nameList',srcInline(['zcg','enkox','bunraku']).split('、'));
 }
 
 fetch('assets/koxinga/koxinga.json?v=1').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
   D=d;initViews();initCurator();initWords();initShrine();initNames();
+  if(window.cite)Object.keys(D.src).forEach(k=>window.cite('*',srcInline([k])));
 }).catch(()=>fail(['factRow','viewCard','pickBox','wordList','shrineList','nameList']));
 })();

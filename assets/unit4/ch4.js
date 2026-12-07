@@ -11,6 +11,7 @@
 (function(){
   const box=$('#tdChart');if(!box)return;
   const WU='吳聰敏（2016）〈從貿易與產業發展看荷治時期台灣殖民地經營之績效〉附錄，<a href="https://doi.org/10.6277/TER.2016.443.1">《經濟論文叢刊》44 卷 3 期</a>（整理自中村孝志的研究）';
+  window.cite&&window.cite('#ch4',WU);
   const Y0=1636,Y1=1659;
   const D={
    sugar:{n:'蔗糖',u:'擔',c:'#0072B2',max:40000,tick:10000,
@@ -18,8 +19,8 @@
      note:{1650:['最多',38500]},
      card:`<h3>蔗糖：1650 年做得最多</h3><p>公司從福建招來漢人種甘蔗、做糖。1650 年做出大約 <b>35,000 擔</b>糖。1 擔大約 60 公斤，加起來有兩千多公噸。</p>
       <p>可是隔年，種甘蔗的田一下子少了很多，糖只剩 8,000 擔。很多人沒有工作，這就是<a href="#c3-kuo">第三章「郭懷一事件」</a>的原因之一。</p>
-      <p>臺灣的糖賣到日本，也賣到很遠的波斯（今天的伊朗），而且賣到波斯比賣到日本更賺錢。</p>
-      <p class="src">出處：吳聰敏（2016）；周婉窈《少年臺灣史》第二篇 2〈郭懷一事件〉</p>`}};
+      <p>臺灣的糖賣到日本，也賣到很遠的波斯（今天的伊朗），而且賣到波斯比賣到日本更賺錢。</p>`}};
+  window.cite&&window.cite('#ch4','吳聰敏（2016）；周婉窈《少年臺灣史》第二篇 2〈郭懷一事件〉');
   const fmt=v=>v>=10000?(v/10000)+' 萬':String(v);
   let K='sugar',lastW=0;
   function draw(){const d=D[K],W=Math.max(300,Math.min(720,box.clientWidth)),H=Math.round(Math.max(240,Math.min(320,W*0.62))),M={l:52,r:8,t:30,b:34};lastW=box.clientWidth;
@@ -33,7 +34,7 @@
       if(d.note[yr]){const [t,lv]=d.note[yr],ty=y(lv),right=i>n/2,cx=x+w/2;s+=`<line x1="${cx}" x2="${cx}" y1="${ty+4}" y2="${y(v)-3}" class="td-lead"/><text x="${right?cx+4:cx-4}" y="${ty}" text-anchor="${right?'end':'start'}" class="td-note">${yr}：${t}</text>`;}
       if(yr%4===0)s+=`<text x="${x+w/2}" y="${H-M.b+22}" text-anchor="middle" class="td-ax">${yr}</text>`;}
     s+=`<line x1="${M.l}" x2="${W-M.r}" y1="${H-M.b}" y2="${H-M.b}" class="td-base"/></svg>`;
-    box.innerHTML=s+`<p class="td-key"><span><i style="background:${d.c}"></i>有紀錄的年份</span><span><i class="none"></i>沒有留下紀錄</span></p><p class="src">資料：${WU}</p>`;
+    box.innerHTML=s+`<p class="td-key"><span><i style="background:${d.c}"></i>有紀錄的年份</span><span><i class="none"></i>沒有留下紀錄</span></p>`;
     $('#tdTable').innerHTML=`<table><thead><tr><th scope="col">年份</th><th scope="col">${d.n}（${d.u}）</th></tr></thead><tbody>${Array.from({length:n},(_,i)=>{const yr=Y0+i,v=d.v[yr];return `<tr><td>${yr}</td><td>${v==null?'沒有紀錄':v.toLocaleString()}</td></tr>`;}).join('')}</tbody></table>`;}
   new ResizeObserver(()=>{if(Math.abs(box.clientWidth-lastW)>4)draw();}).observe(box);
   $('#tdCard').innerHTML=D[K].card;draw();
@@ -109,7 +110,7 @@ function card(){bank();const c=$('#trCard');
   <button class="tr-go alt" id="trAgain" type="button">再玩一次，換個買法</button>`;
   $('#trAgain').onclick=()=>{reset();S.step=1;card();};
   $('#trQ').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;$$('#trQ button').forEach(x=>x.classList.toggle('sel',x===b));
-   $('#trQfb').innerHTML=(b.dataset.a==='1'?'<b class="ok">說得好！</b>':'<b class="no">再看看你的帳本。</b>')+` 生絲和瓷器都是向中國商人買的，日本人付的是白銀，胡椒來自南洋。大員自己生產的蔗糖和鹿皮也賣得出去，但最賺錢的是<b>把中國的生絲轉賣到日本</b>。像大員這樣，靠著位置把貨物買進、再轉運賣出的港口，就叫做<b>轉運站</b>。<p class="note" style="margin-top:6px">真實的大員：1640 年，荷蘭人從大員運到日本的生絲，價值大約 75 萬荷盾；臺灣的糖運到波斯，比運到日本更賺錢。</p><p class="src">出處：吳聰敏（2016）〈從貿易與產業發展看荷治時期台灣殖民地經營之績效〉，<a href="https://doi.org/10.6277/TER.2016.443.1">《經濟論文叢刊》44 卷 3 期</a></p>`;};
+   $('#trQfb').innerHTML=(b.dataset.a==='1'?'<b class="ok">對。</b>':'<b class="no">再看看你的帳本。</b>')+` 生絲和瓷器都是向中國商人買的，日本人付的是白銀，胡椒來自南洋。大員自己生產的蔗糖和鹿皮也賣得出去，但最賺錢的是<b>把中國的生絲轉賣到日本</b>。像大員這樣，靠著位置把貨物買進、再轉運賣出的港口，就叫做<b>轉運站</b>。<p class="note" style="margin-top:6px">真實的大員：1640 年，荷蘭人從大員運到日本的生絲，價值大約 75 萬荷盾；臺灣的糖運到波斯，比運到日本更賺錢。</p><p class="src">出處：吳聰敏（2016）〈從貿易與產業發展看荷治時期台灣殖民地經營之績效〉，<a href="https://doi.org/10.6277/TER.2016.443.1">《經濟論文叢刊》44 卷 3 期</a></p>`;};
  }}
 reset();card();
 })();

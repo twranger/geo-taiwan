@@ -46,7 +46,7 @@
       ans.hidden=false;
       if(done===DO.length){
         var n=DO.filter(function(x){return !x.today}).length;
-        sortTally.innerHTML='全部選完了。這 '+DO.length+' 件事裡，有 <b>'+n+' 件</b>是今天只有國家才能做的，荷蘭東印度公司全部都可以做。所以說，它是一家「像國家一樣」的公司。';
+        sortTally.innerHTML='這 '+DO.length+' 件事裡，有 <b>'+n+' 件</b>今天只有政府可以做。荷蘭東印度公司這些事都可以做。';
       }
     });
   }
@@ -64,10 +64,10 @@
       var b=e.target.closest('button');if(!b)return;
       pGuess.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
       var v=+b.dataset.v,msg;
-      if(v===2)msg='<span class="mark ok">猜對了！</span>臺灣是<b>第二名</b>，只輸給日本。';
-      else if(v===1)msg='<span class="mark no">差一點。</span>第一名是日本的商館，臺灣是<b>第二名</b>。';
-      else msg='<span class="mark no">沒想到吧？</span>臺灣是<b>第二名</b>，只輸給日本。';
-      pOut.innerHTML='<p>'+msg+'</p><p>1649 年，所有賺錢的據點加起來的利潤裡，日本占 38.8%，臺灣占 25.6%。公司在亞洲的總部巴達維亞（今天印尼的雅加達）不在前兩名。</p>';
+      if(v===2)msg='<span class="mark ok">答對了。</span>臺灣是<b>第二名</b>，第一名是日本。';
+      else if(v===1)msg='<span class="mark no">不對。</span>第一名是日本，臺灣是<b>第二名</b>。';
+      else msg='<span class="mark no">不對。</span>臺灣是<b>第二名</b>，第一名是日本。';
+      pOut.innerHTML='<p>'+msg+'</p><p>1649 年，賺錢的據點的利潤加起來，日本占 38.8%，臺灣占 25.6%。</p>';
       pOut.hidden=false;
       if(pChart.hidden){drawChart();pChart.hidden=false}
     });
@@ -98,6 +98,7 @@
      src:'吳宜蓉《開箱臺灣史》第二篇〈荷蘭豆、土檨仔、黃牛〉；黃震南《臺灣史上最有梗的臺灣史》第 2 章；周婉窈《少年臺灣史》第二篇 2'}
   ];
   var evBox=$('#evBox'),evTally=$('#evTally');
+  if(window.cite)EV.forEach(function(d){window.cite('#leftover',d.src)});
   if(evBox){
     var picked=EV.map(function(){return null}),cur=0;
     evBox.innerHTML='<div class="ev-tabs" role="group" aria-label="選一張卡片">'+EV.map(function(d,i){
@@ -114,7 +115,6 @@
         var ok=pk===d.a,right=BINS.filter(function(x){return x.k===d.a})[0].t;
         h+='<div class="res"><p><span class="mark '+(ok?'ok':'no')+'">'+(ok?'和我們找到的證據一樣。':'我們找到的證據比較像：')+'</span>'+(ok?'':'<b>'+right+'</b>')+'</p>'+
           '<ul>'+d.pts.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+
-          '<p class="src">出處：'+d.src+'</p>'+
           (cur<EV.length-1?'<button type="button" class="ghost ev-next">下一張：'+esc(EV[cur+1].h)+'</button>':'')+'</div>';
       }else h+='<div class="res res-wait"><p>先選一種，再看我們找到的證據。</p></div>';
       card.innerHTML=h+'</div>';
@@ -130,7 +130,7 @@
       tabs[cur].classList.add('done');
       render();
       if(picked.every(Boolean)){
-        evTally.innerHTML='四張都看完了。同樣是「荷蘭人帶來的」，有的有當時的紀錄，有的只是名字，有的不同資料說法還互相打架。下次聽到「這是荷蘭人帶來的」，可以先問：<b>證據是什麼？</b>';
+        evTally.innerHTML='四張卡片的證據不一樣強：芒果和羅馬字有當時的紀錄，荷蘭豆只有名字，黃牛的說法互相矛盾。';
       }
     });
     render();

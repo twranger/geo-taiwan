@@ -18,8 +18,7 @@ const showGuess=()=>{if(guess==null)return;gOut.hidden=false;
   const near=guess===300?'猜得很接近！':guess<300?'比你猜的多很多。':'比你猜的少。';
   gOut.innerHTML=`<p><b>${near}</b>這份清單記了：</p>
    <div class="big"><span><b>${fmt(c.villages)}</b>個村落</span><span><b>${fmt(c.households)}</b>戶</span><span><b>${fmt(c.people)}</b>人</span></div>
-   <p>分成 ${c.regions.length} 個「集會區」：${c.regions.join('、')}。這些全都是原住民族的村社，荷蘭人來以前就在了。</p>
-   <p class="src">史料紀錄。出處：<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></p>`;};
+   <p>分成 ${c.regions.length} 個「集會區」：${c.regions.join('、')}。這些全都是原住民族的村社，荷蘭人來以前就在了。</p>`;};
 gBox.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{
   gBox.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));guess=+b.dataset.v;showGuess();});});
 
@@ -57,13 +56,10 @@ document.querySelectorAll('.v-tabs button').forEach(b=>b.addEventListener('click
 function pick(id){const v=D.villages.find(x=>x.id===id);if(!v)return;cur=id;
   document.querySelectorAll('#vMapBox g[data-id]').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
   document.querySelectorAll('#vList button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
-  const used=[];const ref=k=>{let i=used.indexOf(k);if(i<0){used.push(k);i=used.length-1;}return i+1;};
-  const nowRef=ref(v.nowSrc);
-  const facts=v.facts.map(([y,t,s])=>`<li><span class="y">${esc(y)}</span><span>${esc(t)}<small>出處 ${ref(s)}</small></span></li>`).join('');
+  const facts=v.facts.map(([y,t,s])=>`<li><span class="y">${esc(y)}</span><span>${esc(t)}</span></li>`).join('');
   $('#vCard').innerHTML=`<h3>${esc(v.n)}<span class="nl" lang="nl">${esc(v.nl)}</span></h3>
-   <p class="now">${esc(v.now)}<small class="src">（出處 ${nowRef}）</small></p>
-   <ul>${facts}</ul>
-   <div class="srcs">出處：<ol>${used.map(k=>`<li><a href="${esc(D.sources[k].u)}" target="_blank" rel="noopener">${esc(D.sources[k].t)}</a></li>`).join('')}</ol></div>`;}
+   <p class="now">${esc(v.now)}</p>
+   <ul>${facts}</ul>`;}
 
 /* ---- 圖表：單一數列，數字直接標在長條旁邊 ---- */
 function hbars(fig,rows,src,note){
@@ -78,7 +74,8 @@ function hbars(fig,rows,src,note){
     const vt=el('text',{x:lw+w+10,y:y+row/2+3,class:'ch-val'},svg);vt.textContent=fmt(v);});
   fig.querySelector('.state')?.remove();fig.appendChild(svg);
   const s=D.sources[src],p=document.createElement('p');p.className='src';
-  p.innerHTML=`史料紀錄。${esc(note)} 出處：<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`;fig.appendChild(p);}
+  p.textContent='史料紀錄。'+note;fig.appendChild(p);
+  window.cite&&window.cite(fig,`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`);}
 
 /* ---- 想一想 ---- */
 $('#dropBtn').addEventListener('click',e=>{const a=$('#dropA'),o=a.hidden;a.hidden=!o;e.currentTarget.setAttribute('aria-expanded',String(o));});
@@ -90,8 +87,10 @@ fetch('assets/villages/villages.json?v=1').then(r=>{if(!r.ok)throw new Error(r.s
   drawMap();
   hbars($('#armed'),D.armed1625.rows,D.armed1625.src,D.armed1625.note);
   hbars($('#totals'),D.totals.years.map(([y,v])=>[y+' 年',v]),D.totals.src,D.totals.note);
+  const cs=D.sources[D.census1650.src];window.cite&&window.cite('#guess',`<a href="${esc(cs.u)}" target="_blank" rel="noopener">${esc(cs.t)}</a>`);
+  window.cite&&Object.values(D.sources).forEach(s=>window.cite('*',`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`));
   showGuess();
-}).catch(()=>{const msg='資料沒有載入成功。請檢查網路後重新整理頁面；如果是直接打開檔案，要先在專案資料夾執行 python3 -m http.server 8000。';
+}).catch(()=>{const msg='資料沒有載入成功。請檢查網路，再重新整理一次頁面。';
   ['#vMapBox','#armed','#totals'].forEach(s=>{const b=$(s),st=b.querySelector('.state')||b.appendChild(document.createElement('p'));st.className='state err';st.textContent=msg;});
   if(guess!=null)gOut.innerHTML=`<p class="state err">${msg}</p>`;});
 })();

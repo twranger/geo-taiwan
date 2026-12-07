@@ -18,8 +18,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-reveal]');
 
 fetch('assets/tuntian/tuntian.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{D=d;
   initMap();initMission();initLand();initTimeline();initPeople();initSugar();
+  if(window.cite)Object.keys(D.sources).forEach(k=>window.cite('*',srcLink(k)));
 }).catch(()=>{
-  const msg='資料沒有載入成功。請重新整理頁面；如果是直接打開檔案，請改用網址（http://）開啟。';
+  const msg='資料沒有載入成功。請檢查網路，再重新整理一次頁面。';
   ['#tMapState','#mission','#landSvg','#tl','#nums','#plots','#carRows'].forEach(s=>{const n=$(s);if(n){n.innerHTML=`<p class="state err">${msg}</p>`;}});
 });
 
@@ -88,7 +89,7 @@ function initMission(){
 }
 function drawMission(fb,cls){
   const box=$('#mission');
-  if(free){box.innerHTML=`<h3>任務完成</h3><p class="mq">現在可以點任何一個地名，看看它是怎麼來的。地名卡片下面都有出處。</p>
+  if(free){box.innerHTML=`<h3>任務完成</h3><p class="mq">現在可以點任何一個地名，看看它是怎麼來的。</p>
     <p class="fb ${cls||''}">${fb||''}</p><div class="acts"><button type="button" class="linkbtn" id="mReset">重新玩一次</button></div>`;
     $('#mReset').onclick=reset;return;}
   const m=D.missions[mi],n=m.want.filter(id=>got[id]&&got[id].m===mi).length;
@@ -127,7 +128,7 @@ function showCard(p){
   const c=$('#pCard');c.hidden=false;
   c.innerHTML=`<h3>${esc(p.n)}</h3><p class="now">今天：${esc(p.now)}</p><span class="kind">${esc(D.kinds[p.k])}</span>`+
     (p.debate?`<p class="debate">注意：這個地名的由來，說法不只一種。</p>`:'')+
-    `<p class="t">${esc(p.t)}</p><p class="srcs">出處：${p.src.map(srcLink).join('；')}</p>`;
+    `<p class="t">${esc(p.t)}</p>`;
 }
 
 /* ---------- land chart ---------- */
@@ -153,7 +154,7 @@ function drawLand(era){
     });
   });
   const T=L.total[era];
-  $('#landNote').innerHTML=`全部加起來：官田 ${fmt(T[0])} 甲、文武官田 ${fmt(T[1])} 甲，共 ${fmt(T[0]+T[1])} 甲。${esc(L.note)} 出處：${srcLink(L.src)}`;
+  $('#landNote').innerHTML=`全部加起來：官田 ${fmt(T[0])} 甲、文武官田 ${fmt(T[1])} 甲，共 ${fmt(T[0]+T[1])} 甲。${esc(L.note)}`;
 }
 
 /* ---------- timeline ---------- */
@@ -161,20 +162,19 @@ function initTimeline(){
   const WHO={zheng:'楊英，鄭成功的官員，當時在場',lian:'連橫，1920 年整理'};
   $('#tl').innerHTML=D.timeline.map((e,i)=>`<li class="${i?'':'first'}"><span class="y">${esc(e.y)}</span><div><h3>${esc(e.t)}</h3><p>${e.p}</p>`+
     (e.quote?`<q>${esc(e.quote)}</q>`:'')+
-    `<span class="by">寫的人：<b>${WHO[e.who]}</b>。出處：${srcLink(e.src)}${(e.src2||[]).map(x=>'；'+srcLink(x)).join('')}</span></div></li>`).join('');
+    `<span class="by">寫的人：<b>${WHO[e.who]}</b>。</span></div></li>`).join('');
 }
 
 /* ---------- people ---------- */
 function initPeople(){
-  $('#nums').innerHTML=D.people.map(p=>`<li><span class="v">${esc(p.v)}</span><span class="w">${esc(p.who)}<small>${esc(p.y)}｜${srcLink(p.src)}</small></span></li>`).join('');
+  $('#nums').innerHTML=D.people.map(p=>`<li><span class="v">${esc(p.v)}</span><span class="w">${esc(p.who)}<small>${esc(p.y)}</small></span></li>`).join('');
   const out=$('#sexOut');
   document.querySelectorAll('#sexGuess button').forEach(b=>b.addEventListener('click',()=>{
     document.querySelectorAll('#sexGuess button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
     const right=b.dataset.v==='m',M=16274,F=13955;out.hidden=false;
     out.innerHTML=`<p><b>${right?'猜對了！':'答案是：男生比較多。'}</b>清朝接收時登記的漢人：</p>
       <div class="bars"><div><span>男</span><i style="width:100%"></i><b>${fmt(M)}</b></div><div><span>女</span><i class="f" style="width:${(F/M*100).toFixed(1)}%"></i><b>${fmt(F)}</b></div></div>
-      <p>第一任臺灣知府蔣毓英寫：「男多女少，匹夫猝難得婦」，意思是男人很多、女人比較少，很多男人娶不到太太。他還說，全臺灣三個縣的成年男子只有一萬六千多人，「不及內地一小邑之戶口」，比福建一個小縣的人還少。</p>
-      <p class="src">出處：${srcLink('s-fz7')}；${srcLink('s-fz5')}</p>`;
+      <p>第一任臺灣知府蔣毓英寫：「男多女少，匹夫猝難得婦」，意思是男人很多、女人比較少，很多男人娶不到太太。他還說，全臺灣三個縣的成年男子只有一萬六千多人，「不及內地一小邑之戶口」，比福建一個小縣的人還少。</p>`;
   }));
 }
 
@@ -191,13 +191,12 @@ function initSugar(){
       const ok=pick[p.id]===want;if(ok)n++;r.textContent=ok?'和以前的人一樣':'以前的人會種'+(want==='rice'?'稻米':'甘蔗');r.className='res '+(ok?'ok':'no');});
     const o=$('#plotOut');o.hidden=false;
     o.innerHTML=`<p><b>${D.plots.length} 塊地，有 ${n} 塊和以前的人選的一樣。</b>《臺灣通史》寫：「臺灣之地，以田育稻，以園植蔗。」有水的「田」種稻，沒水的「園」種甘蔗。</p>
-      <p>可是有一件奇怪的事：清朝初年的諸羅知縣季麒光說，鄭氏時期的官田「多係水田」，文武官田「皆屬旱地」，而鄭氏時期要交的糖，卻「皆辦於水田之佃丁」，都是向種水田的官佃收的。種稻的人也要交糖，你覺得他們要怎麼辦？</p>
-      <p class="src">出處：${srcLink('s-tw27')}（引季麒光上書）</p>`;
+      <p>可是有一件奇怪的事：清朝初年的諸羅知縣季麒光說，鄭氏時期的官田「多係水田」，文武官田「皆屬旱地」，而鄭氏時期要交的糖，卻「皆辦於水田之佃丁」，都是向種水田的官佃收的。種稻的人也要交糖，你覺得他們要怎麼辦？</p>`;
   });
   const ICON='<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M7 2v10M2 7h10"/></svg>';
   const C=D.sugarCars;
   $('#carRows').innerHTML=C.rows.map(r=>`<div class="car-row" role="img" aria-label="${esc(r[0])} ${r[1]} 張"><span>${esc(r[0])}</span><span class="carset">${ICON.repeat(r[1])}</span><b>${r[1]}</b></div>`).join('')+
-    `<p class="note">一共 ${C.rows.reduce((a,r)=>a+r[1],0)} 張。府城附近和府城以北的蔗車最多。</p><span class="src">出處：${srcLink(C.src)}</span>`;
+    `<p class="note">一共 ${C.rows.reduce((a,r)=>a+r[1],0)} 張。府城附近和府城以北的蔗車最多。</p>`;
   $('#steps').innerHTML=D.sugarSteps.map(s=>`<li><b>${esc(s.t)}</b>${esc(s.p)}</li>`).join('');
 }
 })();

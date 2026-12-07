@@ -3,7 +3,7 @@
    人口大轉變（#c3-pop）、郭懷一事件（#c3-kuo）。
    用到 u4-common.js 的 $、$$、reliefMap、zoomButtons、marker 和顏色 NL、ES、ZH、QG、NA。 */
 (function(){
-const SRC=t=>`<p class="src">出處：${t}</p>`;
+const SRC=t=>{window.cite&&window.cite('#ch3',t);return '';};
 const ZB='周婉窈《少年臺灣史》',LW='李文成《上癮臺灣史》';
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -166,6 +166,7 @@ drawYear(1624);
    {t:'1652 年 9 月 7 日：起事',g:1,d:'郭懷一等人帶頭在赤崁起來反抗。參加的人大約有 <b>5,000</b> 個，差不多<b>每四個漢人就有一個</b>。可是他們沒有槍，大多只拿著鐮刀和竹矛。',src:ZB+'第二篇 2〈郭懷一事件〉'},
    {t:'結果：很多人死了',g:2,d:'荷蘭人派出火槍隊，又找來將近一千個原住民幫忙，答應每殺一個起事的漢人，就給一塊粗棉布當獎賞。郭懷一被新港社的人殺死。前後大約 <b>4,000</b> 個漢人被殺或餓死，差不多<b>每五個漢人就有一個</b>。',src:ZB+'第二篇 2〈郭懷一事件〉；'+LW+' 02'},
    {t:'後來：公司改了什麼？',g:2,d:'1653 年，公司取消人頭稅，改成收固定金額的稅。同一年，公司在赤崁街的北邊蓋了普羅文西城（今天赤崁樓的位置），用來防衛，也用來管理漢人。',src:ZB+'第二篇 2'}];
+  ST.forEach(x=>SRC(x.src));
   let i=0;
   const key=g=>`<span><i class="k0"></i>當時的漢人（一格約 1,000 人）</span>${g>=1?'<span><i class="k1"></i>參加起事（約 5,000 人）</span>':''}${g>=2?'<span><i class="k2"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="x" d="M5 5L15 15M15 5L5 15"/></svg></i>被殺或餓死（約 4,000 人）</span>':''}`;
   const draw=()=>{const s=ST[i];
