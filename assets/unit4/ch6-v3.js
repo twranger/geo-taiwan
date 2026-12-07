@@ -43,6 +43,7 @@
       { w: '奪走了（失去福爾摩沙）', label: '失去福爾摩沙', who: '荷蘭東印度公司', view: '輸掉的一方丟了殖民地。1675 年荷蘭出版《被遺忘的福爾摩沙》替戰敗長官揆一說話，怪公司沒派援軍。', src: '周婉窈《少年臺灣史》第二篇 3' }
     ];
 
+    if (window.cite) [COUNTRIES, NAMES, ACTS].forEach(arr => arr.forEach(x => x.src && window.cite('#words', x.src)));
     const PRESETS = [
       { lbl: '1661 大明軍民', c: 0, n: 3, a: 0 },
       { lbl: '荷蘭東印度公司', c: 0, n: 4, a: 4 },
@@ -86,7 +87,7 @@
       if (elWordInfo) {
         elWordInfo.innerHTML =
           `<b>誰這樣說：${cur.who}</b> — ${cur.view}` +
-          `<small>出處：${cur.src}｜點上方三個詞輪可逐一轉動全部 15 種說法。</small>`;
+          `<small>點上方三個詞輪，可以一個一個換，一共 15 種說法。</small>`;
       }
       if (elPresets) {
         elPresets.querySelectorAll('button').forEach((b, k) => {
@@ -130,13 +131,13 @@
       if (hit) {
         elRadar.innerHTML =
           `<div class="st-hud-title">${hit.name} <span class="st-chip ${hit.real ? 'st-chip-real' : 'st-chip-sim'}">${hit.real ? '歷史事實' : '民間傳說'}</span></div>` +
-          `<div style="margin-top:6px;font-size:13px"><b>流傳故事：</b>${hit.story}</div>` +
-          `<div style="margin-top:4px;font-size:13px;color:${hit.real ? 'var(--leaf)' : 'var(--typhoon)'}"><b>查證結果：</b>${hit.why}</div>` +
+          `<div style="margin-top:6px;font-size:15px"><b>流傳故事：</b>${hit.story}</div>` +
+          `<div style="margin-top:4px;font-size:15px;color:${hit.real ? 'var(--leaf)' : 'var(--typhoon)'}"><b>查證結果：</b>${hit.why}</div>` +
           `<div class="st-hud-sub" style="margin-top:6px">傳說流傳 3 原因：① 敬佩他、尊稱開臺聖王 ② 用英雄解釋奇特石頭山島 ③ 鄭氏部隊與移民帶去各地。</div>`;
       } else {
         elRadar.innerHTML =
-          `<div class="st-hud-title">拖曳「史料探照燈」掃描全臺 6 處</div>` +
-          `<div class="st-hud-sub">藍線是鄭成功 1661/4–1662/6 真正到過的金門→澎湖→臺南；把圓形探照燈拖到北部、中部的傳說雲霧上看真相！</div>`;
+          `<div class="st-hud-title">把圓圈拖到 6 個地點看看</div>` +
+          `<div class="st-hud-sub">藍線是鄭成功 1661 年 4 月到 1662 年 6 月真正走過的路：金門、澎湖、臺南。把圓圈拖到北部、中部的地點，看看那些是不是傳說。</div>`;
       }
     }
 
@@ -229,7 +230,7 @@
         ctx.fill();
         ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
 
-        ctx.font = '700 13px "Noto Sans TC", sans-serif';
+        ctx.font = '700 16px "Noto Sans TC", sans-serif';
         ctx.textAlign = pl.lon > 121.3 ? 'left' : 'right';
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.94)';
         const ox = pl.lon > 121.3 ? 12 : -12;
@@ -251,12 +252,12 @@
       ctx.setLineDash([6, 4]);
       ctx.beginPath(); ctx.arc(0, 0, 41, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = '700 12px "Noto Sans TC", sans-serif';
+      ctx.font = '700 15px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-      ctx.strokeText('拖我掃描', 0, 62);
+      ctx.strokeText('拖這裡', 0, 62);
       ctx.fillStyle = '#10313b';
-      ctx.fillText('拖我掃描', 0, 62);
+      ctx.fillText('拖這裡', 0, 62);
       ctx.restore();
 
       ctx.restore();
@@ -332,7 +333,7 @@
       if (elRail) {
         elRail.innerHTML =
           CASES.map((k, i) => `<button type="button" class="c6b-case-btn" data-i="${i}" aria-pressed="${i === curIdx}"><span>${k.title}</span><small>${k.sub}</small></button>`).join('') +
-          `<div class="c6b-three-q"><b>查證三問檢視燈</b><br>① 誰寫的？<br>② 什麼時候寫的？<br>③ 他怎麼知道的？<br>點亮右方任一塊玻片，看檢視燈怎麼判讀！</div>`;
+          `<div class="c6b-three-q"><b>查證三問</b><br>① 誰寫的？<br>② 什麼時候寫的？<br>③ 他怎麼知道的？<br>點右邊任何一張資料卡，看看用這三問檢查的結果。</div>`;
       }
       if (elClaim) elClaim.innerHTML = `<strong>要查證的說法：</strong>${c.claim}`;
       if (elLanes) {
@@ -344,16 +345,16 @@
               ? items.map(({ cl, ci }) => {
                   const key = `${c.id}-${ci}`;
                   const lit = litSet.has(key);
-                  return `<button type="button" class="c6b-slide${lit ? ' st-lit' : ''}" data-key="${key}"><b>${cl.title}</b>${cl.text}${lit ? `<span class="c6b-judge">${cl.judge}</span>` : `<span class="c6b-judge">點我放上三問檢視燈 →</span>`}</button>`;
+                  return `<button type="button" class="c6b-slide${lit ? ' st-lit' : ''}" data-key="${key}"><b>${cl.title}</b>${cl.text}${lit ? `<span class="c6b-judge">${cl.judge}</span>` : `<span class="c6b-judge">用三問檢查</span>`}</button>`;
                 }).join('')
-              : `<div style="font-size:12px;color:#7e9aab;padding:6px">本案無此類線索</div>`) +
+              : `<div style="font-size:15px;color:#7e9aab;padding:6px">本案無此類線索</div>`) +
           `</div>`;
         }).join('');
       }
       if (elVerdict) {
         const litCount = c.clues.filter((_, ci) => litSet.has(`${c.id}-${ci}`)).length;
         elVerdict.innerHTML = litCount >= 2
-          ? `${c.verdict}<div style="font-size:12px;color:#9cc7ba;margin-top:4px">資料來源：${c.src}</div>`
+          ? `${c.verdict}<div style="font-size:15px;color:#9cc7ba;margin-top:4px">資料來源：${c.src}</div>`
           : `<b>檢視進度（已點亮 ${litCount} / ${c.clues.length} 塊證據玻片）</b>：點亮至少 2 塊玻片對照不同來源，就能得出誠實的歷史結論！`;
       }
     }

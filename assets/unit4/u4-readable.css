@@ -1,0 +1,37 @@
+/* 第四單元：字放大、左右對齊（2026-12-07，老師看了 F 版說字太小、左右長短不一）。
+   放在所有第四單元樣式後面。字級本身已直接改在各 css／js 裡（12px→15、13→15、14→16、15、16→17），
+   這裡只處理版面：同一個小單元裡，說明、舞台、想一想、延伸閱讀左右切齊同一個寬度。 */
+
+/* 1. 小單元裡的每一塊都和舞台一樣寬 */
+.unit-head .sub,
+.qbox,
+.u4-more,
+.note,
+.st-unit .sub { max-width: none; }
+.unit-head .sub { font-size: 18px; }
+.qbox { font-size: 18px; }
+.qbox > b:first-child { font-size: 18px; }
+
+/* 2. 右側說明欄加寬，裡面的卡片撐滿整欄高度，不留半截空白 */
+@media (min-width: 961px) {
+  .st-shell.st-split-edge { grid-template-columns: minmax(0, 1fr) 400px; }
+  .st-panel > :last-child { flex: 1 1 auto; }
+}
+
+/* 3. 一般內文 */
+.st-panel, .st-block { font-size: 17px; line-height: 1.65; }
+
+/* site.css 的「一行 40 字」規則在第四單元改成跟舞台一樣寬（老師要求左右切齊） */
+section.unit .unit-head p.sub,
+section.unit .st-foot .qbox,
+section.unit .st-foot .note,
+section.unit .st-foot p { max-width: none; }
+section.unit .panel p,
+section.unit .wrap > p,
+section.unit .note,
+section.unit .lede { max-width: none; }
+
+/* 手機：帳本長條圖下方的年份標籤放不下時換行，不要擠在一起 */
+@media (max-width: 600px) {
+  .c4-axis { flex-wrap: wrap; gap: 2px 14px; }
+}

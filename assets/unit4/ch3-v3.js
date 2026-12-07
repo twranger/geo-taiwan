@@ -317,7 +317,7 @@
       ctx.save();
       ctx.fillStyle = ZH;
       ctx.beginPath(); ctx.arc(sx, sy, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '700 12px "Noto Sans TC", sans-serif';
+      ctx.font = '700 15px "Noto Sans TC", sans-serif';
       ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.95)';
       ctx.strokeText('1627 新港社 16 人赴日見將軍', sx + 10, sy - 6);
       ctx.fillStyle = '#005587';
@@ -347,7 +347,7 @@
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
 
-      ctx.font = '700 13px "Noto Sans TC", sans-serif';
+      ctx.font = '700 16px "Noto Sans TC", sans-serif';
       ctx.textAlign = n.mtn ? 'center' : 'left';
       ctx.lineWidth = 4;
       ctx.strokeStyle = 'rgba(255,255,255,0.94)';
@@ -358,7 +358,7 @@
       ctx.fillText(n.short, lx, ly);
 
       if (n.mtn && caneReach > 0.45) {
-        ctx.font = '700 12px "Noto Sans TC", sans-serif';
+        ctx.font = '700 15px "Noto Sans TC", sans-serif';
         ctx.strokeText('地勢險峻，公司管不到', p[0], p[1] + 24);
         ctx.fillStyle = '#005e44';
         ctx.fillText('地勢險峻，公司管不到', p[0], p[1] + 24);
@@ -372,7 +372,7 @@
     ctx.fillStyle = NL; ctx.strokeStyle = '#10313b'; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(10, 0); ctx.lineTo(0, 10); ctx.lineTo(-10, 0); ctx.closePath();
     ctx.fill(); ctx.stroke();
-    ctx.font = '700 13px "Noto Sans TC", sans-serif';
+    ctx.font = '700 16px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.94)';
     ctx.strokeText('荷蘭公司（大員・赤崁）', 0, 24);
@@ -392,12 +392,12 @@
     ctx.beginPath(); ctx.moveTo(-6, 8); ctx.lineTo(6, -6); ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.arc(6, -6, 3.8, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '700 12px "Noto Sans TC", sans-serif';
+    ctx.font = '700 15px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-    ctx.strokeText('拖我：鑲銀藤杖', 0, 32);
+    ctx.strokeText('拖這裡：藤杖', 0, 32);
     ctx.fillStyle = '#10313b';
-    ctx.fillText('拖我：鑲銀藤杖', 0, 32);
+    ctx.fillText('拖這裡：藤杖', 0, 32);
     ctx.restore();
 
     ctx.restore();

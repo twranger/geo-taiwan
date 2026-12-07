@@ -31,3 +31,5 @@
 - **第四單元七章外殼（2026-12-03）**：`unit4.html` 的程式全部搬到 `assets/unit4/`（`u4-data.js`、`u4-common.js`、每個舊小單元一個 `old-<id>.js`）。`<main>` 分成 `div.chap#ch1`～`#ch7`，每章一個 `chN.js`。各章只改自己的 `div.chap`；分工、引用格式（兩本書不能放進專案）寫在 `docs/unit4-redesign.md`。
 
 - **資料來源放最下面（2026-12-07，老師的要求）**：段落、卡片裡不再放「出處：…」。`assets/refs.js` 在 `present.js` 後面、各頁程式前面引入，會把 `.src-line`、`p.src`、`a.src` 收走，依段落（第四單元依章）列在頁面最下面的「資料來源」，同一本書的篇章自動併成一行。程式畫出來的卡片：初始化時呼叫 `window.cite('#段落id', '出處 html')` 登記，不要畫在卡片上；整頁共用的清單用 `window.cite('*', …)`。已套用：`unit4.html`、`voc.html`、`spanish-north.html`、`tuntian.html`、`sinkan.html`、`villages-1650.html`、`pingpu.html`、`koxinga-faces.html`。第四單元 F 版還有兩處在畫面上的出處沒有收（`ch6-v3.js` 詞輪下方、`ch7-v3.js` 地圖 HUD），請負責第四單元的對話串改用 `window.cite`。
+
+- **第四單元字級與版面（2026-12-07，老師說 F 版字太小、左右長短不一）**：各 css／js 裡小於 17px 的字一律放大（12→15、13→15、14→16、15/16→17，畫布地圖標籤 12→15、13→16）。版面寫在 `assets/unit4/u4-readable.css`（放在第四單元所有樣式最後）：說明、舞台、想一想、延伸閱讀左右切齊；寬螢幕右側說明欄 400px，裡面的卡片撐滿整欄。新加的字不要小於 15px，說明文字用 17px 以上。標題和說明改成白話，不用「稜鏡、探照燈、鑑定鏡、暗房、真相」這類花俏名稱。

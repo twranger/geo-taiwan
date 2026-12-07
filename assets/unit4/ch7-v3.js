@@ -156,11 +156,11 @@
         if (lm) {
           elProbe.innerHTML =
             `<div class="st-hud-title">探測點：${lm.name}</div>` +
-            `<div style="font-size:13px;margin-top:4px"><b>1624 年：</b>${lm.was}<br><b>今天：</b>${lm.now}</div>` +
+            `<div style="font-size:15px;margin-top:4px"><b>1624 年：</b>${lm.was}<br><b>今天：</b>${lm.now}</div>` +
             `<div class="st-hud-sub" style="margin-top:4px">${lm.note}</div>`;
         } else {
           elProbe.innerHTML =
-            `<div class="st-hud-title">時空探測浮標（拖到各地點）</div>` +
+            `<div class="st-hud-title">十字標記（拖到各個地點）</div>` +
             `<div class="st-hud-sub">目前座標 (${probe.lon.toFixed(3)}°E, ${probe.lat.toFixed(3)}°N)：${isLandNow ? '1823 年大水後逐漸成為陸地' : '400 年前台江海域與沙洲地帶'}。</div>`;
         }
       }
@@ -279,7 +279,7 @@
       if (blend < 0.72) {
         ctx.save();
         ctx.globalAlpha = 1 - blend * 1.1;
-        ctx.font = '600 12px "Noto Sans TC", sans-serif';
+        ctx.font = '600 15px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
         SANDBARS.forEach(([nm, lo, la]) => {
           const q = proj.P(lo, la);
@@ -302,7 +302,7 @@
         ctx.fill();
         ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
 
-        ctx.font = '700 13px "Noto Sans TC", sans-serif';
+        ctx.font = '700 16px "Noto Sans TC", sans-serif';
         ctx.textAlign = lm.lon < 120.17 ? 'right' : 'left';
         const ox = lm.lon < 120.17 ? -11 : 11;
         const oy = lm.name === '臺南孔廟' ? 14 : 4;
@@ -463,6 +463,7 @@
     function renderBoards() {
       if (elYear) elYear.textContent = `${Math.floor(year)} 年`;
       if (!proj) return;
+      if (window.cite) CITIES.forEach(c => c.stages.forEach(s => s.src && window.cite('#renames', s.src)));
       boards.innerHTML = CITIES.map(c => {
         const st = stageAt(c, year);
         const [, bx, by] = plaquePos(c);
@@ -478,8 +479,8 @@
       if (elDetail) {
         elDetail.innerHTML =
           `<div class="st-hud-title">${fs.name}（${Math.floor(year)} 年）</div>` +
-          `<div style="font-size:13px;margin-top:4px">${fs.d}</div>` +
-          `<div class="st-hud-sub" style="margin-top:4px">出處：${fs.src}｜點地圖上任一塊翻牌看詳情。</div>`;
+          `<div style="font-size:15px;margin-top:4px">${fs.d}</div>` +
+          `<div class="st-hud-sub" style="margin-top:4px">點地圖上任一塊牌子，看詳細說明。</div>`;
       }
     }
 
@@ -608,7 +609,7 @@
           `<span class="c7c-stamp st-${it.cat}">${U4Stage.icon(it.cat === 'proved' ? 'check' : (it.cat === 'false' ? 'cross' : 'lens'), 14)}<span>${it.badge}</span></span>` +
           `<div class="st-hud-title">${it.name}</div>` +
           `<div class="st-hud-sub">${it.area}</div>` +
-          `<div style="font-size:13px;margin-top:4px">${it.d}</div>` +
+          `<div style="font-size:15px;margin-top:4px">${it.d}</div>` +
           `<div class="c7c-intro-strip"><b>荷蘭人引進 4 事物</b>：黃牛（耕田）、荷蘭豆（豌豆）、蓮霧與芒果、羅馬字（新港文書）。<br><b>紅毛由來</b>：昔日漢人稱紅褐或金髮歐洲人為「紅毛」，但名字有紅毛不一定和荷蘭有關！</div>`;
       }
     }
@@ -719,7 +720,7 @@
         }
 
         if (isSel || it.cat === 'false' || it.name === '淡水紅毛城' || it.name === '三貂角（Santiago）' || it.name === '風櫃尾紅毛城' || it.name === '紅毛井（蘭井）') {
-          ctx.font = '700 12px "Noto Sans TC", sans-serif';
+          ctx.font = '700 15px "Noto Sans TC", sans-serif';
           ctx.textAlign = it.lon < 120.3 ? 'right' : 'left';
           const ox = it.lon < 120.3 ? -12 : 12;
           ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.95)';
@@ -740,12 +741,12 @@
       ctx.strokeStyle = CAT_COL[focus.cat]; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = '700 12px "Noto Sans TC", sans-serif';
+      ctx.font = '700 15px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-      ctx.strokeText('拖我鑑定', 0, 58);
+      ctx.strokeText('拖這裡', 0, 58);
       ctx.fillStyle = '#10313b';
-      ctx.fillText('拖我鑑定', 0, 58);
+      ctx.fillText('拖這裡', 0, 58);
       ctx.restore();
 
       ctx.restore();
