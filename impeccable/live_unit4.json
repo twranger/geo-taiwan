@@ -3,12 +3,24 @@
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "4.4:1 (need 4.5:1) — text #557079 on #e4edee (gradient on header.top)",
+    "advisory": true,
+    "selector": "p.lede"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
     "severity": "warning",
     "category": "quality",
     "file": "https://geo.twranger.com/unit4.html",
     "line": 0,
-    "snippet": "2.7:1 (need 4.5:1) — text #d8901a on #ffffff (and 1 more)",
-    "selector": "p.pw-legend > b:nth-of-type(2)"
+    "snippet": "3.9:1 (need 4.5:1) — text #ffffff on #d55e00",
+    "selector": "button.on > span.bf-num"
   },
   {
     "antipattern": "low-contrast",
@@ -18,31 +30,9 @@
     "category": "quality",
     "file": "https://geo.twranger.com/unit4.html",
     "line": 0,
-    "snippet": "4.3:1 (need 4.5:1) — text #9c6b00 on #f4f8f7 (and 1 more)",
+    "snippet": "4.45:1 (need 4.5:1) — text #557079 on #f2ecd4",
     "advisory": true,
-    "selector": "span:nth-of-type(2) > strong:nth-of-type(1)"
-  },
-  {
-    "antipattern": "side-tab",
-    "name": "Side-tab accent border",
-    "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
-    "severity": "warning",
-    "category": "slop",
-    "file": "https://geo.twranger.com/unit4.html",
-    "line": 0,
-    "snippet": "border-left: 5px",
-    "selector": "#sdClaim"
-  },
-  {
-    "antipattern": "nested-cards",
-    "name": "Nested cards",
-    "description": "Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and dividers instead of nesting containers.",
-    "severity": "warning",
-    "category": "slop",
-    "file": "https://geo.twranger.com/unit4.html",
-    "line": 0,
-    "snippet": "Card inside card (and 4 more)",
-    "selector": "#sdClaim"
+    "selector": "div.bf-price > small"
   },
   {
     "antipattern": "low-contrast",
@@ -52,9 +42,123 @@
     "category": "quality",
     "file": "https://geo.twranger.com/unit4.html",
     "line": 0,
-    "snippet": "4.3:1 (need 4.5:1) — text #ffffff on #6b7c85",
+    "snippet": "4.2:1 (need 4.5:1) — text #9a640e on #f2ecd7 (and 15 more)",
     "advisory": true,
-    "selector": "span.v.no"
+    "selector": "#pwEnd > div.qbox > b"
+  },
+  {
+    "antipattern": "gray-on-color",
+    "name": "Gray text on colored background",
+    "description": "Gray text looks washed out on colored backgrounds. Use a darker shade of the background color instead, or white/near-white for contrast.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "text #557079 on bg #10313b",
+    "selector": "span.sb-step-n"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "2.6:1 (need 4.5:1) — text #557079 on #10313b",
+    "selector": "span.sb-step-n"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "4.46:1 (need 4.5:1) — text #557079 on #f2ecd7",
+    "advisory": true,
+    "selector": "div.mc-story > p.src-line"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "3.4:1 (need 4.5:1) — text #ffffff on #009e73",
+    "selector": "li:nth-of-type(1) > span.c4d-dot"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "2.3:1 (need 4.5:1) — text #ffffff on #e69f00",
+    "selector": "li:nth-of-type(2) > span.c4d-dot"
+  },
+  {
+    "antipattern": "line-length",
+    "name": "Line length too long",
+    "description": "Text lines wider than ~80 characters are hard to read. The eye loses its place tracking back to the start of the next line, so it is measured on the lines that rendered and charged when more than one of them runs long. Add a max-width (65ch to 75ch) to text containers.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "~94 chars on 2 of 2 rendered lines (aim for <80)",
+    "selector": "#treaty > div.wrap > div.st-foot > p.src-line"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "4.45:1 (need 4.5:1) — text #557079 on #e0eef6",
+    "advisory": true,
+    "selector": "#c6aDialC > span.c6a-dial-sub"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "4.4:1 (need 4.5:1) — text #557079 on #f9e8db",
+    "advisory": true,
+    "selector": "#c6aDialA > span.c6a-dial-sub"
+  },
+  {
+    "antipattern": "tiny-text",
+    "name": "Tiny body text",
+    "description": "Body text below 12px is hard to read, especially on high-DPI screens. Use at least 14px for body content, 16px is ideal.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "10.8333px body text",
+    "advisory": true,
+    "selector": "#c6aWordInfo > small"
+  },
+  {
+    "antipattern": "low-contrast",
+    "name": "Low contrast text",
+    "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "3.4:1 (need 4.5:1) — text #009e73 on #fdfefe (and 3 more)",
+    "selector": "button.c7b-plaque:nth-of-type(1) > span.c7b-plaque-who"
   },
   {
     "antipattern": "nested-cards",
@@ -64,8 +168,19 @@
     "category": "slop",
     "file": "https://geo.twranger.com/unit4.html",
     "line": 0,
-    "snippet": "Card inside card (and 4 more)",
-    "selector": "figure:nth-of-type(1)"
+    "snippet": "Card inside card (and 2 more)",
+    "selector": "#c5bFort"
+  },
+  {
+    "antipattern": "nested-cards",
+    "name": "Nested cards",
+    "description": "Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and dividers instead of nesting containers.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "https://geo.twranger.com/unit4.html",
+    "line": 0,
+    "snippet": "Card inside card (and 3 more)",
+    "selector": "#c6bRail"
   },
   {
     "antipattern": "skipped-heading",
@@ -75,41 +190,7 @@
     "category": "quality",
     "file": "https://geo.twranger.com/unit4.html",
     "line": 0,
-    "snippet": "<h2> \"史料實境：走進 400 年前的大員港\" followed by <h4> \"任務 0 / 3 ▾\" (missing h3)",
-    "selector": "body"
-  },
-  {
-    "antipattern": "dark-glow",
-    "name": "Glowing shadow accents",
-    "description": "Colored glow shadows — a zero-offset chromatic halo (box- or text-shadow) on any background, or any colored blurred shadow on a dark background — are the default \"cool\" look of AI-generated UIs. Use neutral elevation shadows and subtle, purposeful lighting instead.",
-    "severity": "warning",
-    "category": "slop",
-    "file": "https://geo.twranger.com/unit4.html",
-    "line": 0,
-    "snippet": "Zero-offset box-shadow glow (#e9b949)",
-    "selector": "body"
-  },
-  {
-    "antipattern": "radial-halo",
-    "name": "Radial-gradient background halo",
-    "description": "A chromatic radial-gradient wash — saturated at the center, fading to transparent — used as a decorative background glow on a dark page. Same tell as glowing shadows, drawn with a gradient instead of a shadow. Ground the surface with a solid or subtly shifted background instead.",
-    "severity": "warning",
-    "category": "slop",
-    "file": "https://geo.twranger.com/unit4.html",
-    "line": 0,
-    "snippet": "radial-gradient halo (#fff6d5 → transparent) on dark background",
-    "selector": "body"
-  },
-  {
-    "antipattern": "repeating-stripes-gradient",
-    "name": "Repeating-gradient stripes",
-    "description": "Repeating-gradient stripes used as surface decoration are a recurring generated-UI signature. Reach for a deliberate texture or leave the surface plain.",
-    "severity": "advisory",
-    "category": "slop",
-    "file": "https://geo.twranger.com/unit4.html",
-    "line": 0,
-    "snippet": "repeating-gradient decorative stripes",
-    "advisory": true,
+    "snippet": "<h2> \"史料光譜檢視桌：這句話有證據嗎？\" followed by <h4> \"1. 當時的人留下的紀錄\" (missing h3)",
     "selector": "body"
   }
 ]
