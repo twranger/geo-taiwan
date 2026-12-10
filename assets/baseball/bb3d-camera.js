@@ -1,4 +1,4 @@
-/* bb3d-camera.js — 電視轉播運鏡系統（臨界阻尼彈簧平滑跟拍＋防空拍紅土保底視角） */
+/* bb3d-camera.js — 電視轉播運鏡系統（臨界阻尼彈簧平滑跟拍、C 鍵四視角切換與重播角度） */
 import * as THREE from 'three';
 
 function dampStep(cur, vel, target, smoothTime, dt) {
@@ -12,70 +12,93 @@ function dampStep(cur, vel, target, smoothTime, dt) {
   return [nextVal, nextVel];
 }
 
+export const CAMERA_CYCLE = [
+  { key: 'auto', label: '預設鏡頭' },
+  { key: 'broadcastPitch', label: '中外野長鏡頭' },
+  { key: 'bat1P', label: '捕手後方' },
+  { key: 'firstBaseSide', label: '一壘側' },
+  { key: 'highOverview', label: '高空俯瞰' }
+];
+
 export const CAM_PRESETS = {
-  // 電腦對戰電視轉播主鏡頭：壓低視角（看台 <= 25%）、投手完整入鏡佔約 35% 畫面高度、打者捕手主審居畫面中央
+  // 電腦對戰電視轉播主鏡頭：中外野長鏡頭
   broadcastPitch: {
-    // 電視轉播的中外野長鏡頭：從投手後方 30 公尺外拉近，投手與打者都大、投手在打者左側不擋住
     pos: new THREE.Vector3(-1.8, 3.7, -50.0),
     look: new THREE.Vector3(-0.2, 1.0, 0.0),
     fov: 9.0
   },
-  // 1P 打擊鏡頭：打者視角稍高的捕手後方，清楚看見好球帶，操作期間穩定不自動搖晃
+  // 1P 打擊鏡頭：捕手後方
   bat1P: {
     pos: new THREE.Vector3(0.0, 2.1, 4.6),
     look: new THREE.Vector3(0.0, -1.9, -18.44),
     fov: 38
   },
-  // 1P 投球鏡頭：投手後方視角，投手完整在前景、本壘打者與好球帶清晰
+  // 1P 投球鏡頭
   pitch1P: {
-    // 1P 投球：一樣用長鏡頭，打者約占畫面高度四分之一、投手在右下前景
     pos: new THREE.Vector3(-1.6, 3.4, -44.0),
     look: new THREE.Vector3(-0.15, 0.95, 0.0),
     fov: 10.5
   },
-  // 玩家手動守備高角度全景鏡頭（從本壘後上方俯瞰全內野與外野）
+  // C 鍵：一壘側鏡頭（從一壘看台望向本壘與投手丘）
+  firstBaseSide: {
+    pos: new THREE.Vector3(16.5, 3.8, -5.2),
+    look: new THREE.Vector3(-0.4, 1.15, -6.5),
+    fov: 32
+  },
+  // C 鍵：高空俯瞰鏡頭
+  highOverview: {
+    pos: new THREE.Vector3(0.0, 26.0, 18.0),
+    look: new THREE.Vector3(0.0, 0.5, -26.0),
+    fov: 48
+  },
+  // 重播角度 1：捕手後方低角度（清楚呈現好球帶與變化球軌跡）
+  replayCatcher: {
+    pos: new THREE.Vector3(0.15, 1.65, 4.2),
+    look: new THREE.Vector3(0.0, 0.95, -18.44),
+    fov: 34
+  },
+  // 重播角度 2：一壘側面特寫（打擊揮棒與擊球初速）
+  replaySide: {
+    pos: new THREE.Vector3(7.4, 2.1, 1.4),
+    look: new THREE.Vector3(-0.2, 1.1, -2.0),
+    fov: 30
+  },
+  // 玩家手動守備高角度全景鏡頭
   fieldingView: {
     pos: new THREE.Vector3(0.0, 18.5, 13.5),
     look: new THREE.Vector3(0.0, 0.5, -28.0),
     fov: 48
   },
-  // 滾地球本壘後上方內野鏡頭
   infieldHigh: {
     pos: new THREE.Vector3(0.0, 13.8, 11.4),
     look: new THREE.Vector3(0.0, 0.8, -24.0),
     fov: 44
   },
-  // 高飛／平飛高處廣角鏡頭
   outfieldHigh: {
     pos: new THREE.Vector3(0.0, 20.5, 11.5),
     look: new THREE.Vector3(0.0, 2.2, -58.0),
     fov: 46
   },
-  // 一壘攻防特寫
   firstBasePlay: {
     pos: new THREE.Vector3(21.2, 3.4, -10.2),
     look: new THREE.Vector3(19.4, 1.0, -19.4),
     fov: 36
   },
-  // 本壘攻防滑壘鏡頭
   homePlatePlay: {
     pos: new THREE.Vector3(-7.8, 3.2, 6.2),
     look: new THREE.Vector3(0.0, 1.0, 0.0),
     fov: 36
   },
-  // 三振捕手後方特寫
   strikeoutCloseup: {
     pos: new THREE.Vector3(-3.6, 1.55, -2.5),
     look: new THREE.Vector3(0.0, 1.15, 0.4),
     fov: 28
   },
-  // 全壘打高空追球起始點
   hrLaunch: {
     pos: new THREE.Vector3(-4.5, 4.4, 7.5),
     look: new THREE.Vector3(0.0, 12.0, -55.0),
     fov: 42
   },
-  // 結束畫面勝隊慶祝鏡頭
   victoryStage: {
     pos: new THREE.Vector3(0.0, 3.8, -9.2),
     look: new THREE.Vector3(0.0, 1.35, -18.44),
@@ -147,7 +170,6 @@ export function createCameraController(camera) {
     reducedMotion = Boolean(flag);
   }
 
-  // 檢查指定世界點清單中是否至少有一點落在可視畫面內（防鏡頭空拍紅土）
   function isAnyPointInView(points, margin = 0.96) {
     if (!points || !points.length) return true;
     camera.updateMatrixWorld(true);

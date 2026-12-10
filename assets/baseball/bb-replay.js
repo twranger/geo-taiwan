@@ -1,0 +1,210 @@
+/* bb-replay.js — 3 球環形緩衝逐球重播系統（0.5x 慢動作、換角度鏡頭、好球帶球路軌跡與重播設定） */
+(function (root) {
+  'use strict';
+
+  const STORAGE_KEY = 'amis_bb_replay_mode';
+  const MAX_BUFFER = 3;
+  const MAX_FRAMES = 220;
+
+  let mode = 'highlights'; // 'all' | 'highlights' | 'off'
+  try {
+    const saved = root.localStorage && root.localStorage.getItem(STORAGE_KEY);
+    if (saved === 'all' || saved === 'highlights' || saved === 'off') mode = saved;
+  } catch (e) {}
+
+  const buffer = [];
+  let recording = null;
+  let playback = null; // { clip, t, dur, angle, onDone }
+  let promptTimer = 0; // 右下角「重播 (R)」按鈕顯示剩餘秒數（4 秒）
+
+  function setMode(next) {
+    if (next !== 'all' && next !== 'highlights' && next !== 'off') return;
+    mode = next;
+    try {
+      if (root.localStorage) root.localStorage.setItem(STORAGE_KEY, mode);
+    } catch (e) {}
+  }
+
+  function getMode() {
+    return mode;
+  }
+
+  function startPitch(meta) {
+    recording = {
+      meta: Object.assign({
+        pitchName: '直球',
+        speedKmh: 145,
+        endX: 0,
+        endY: 0,
+        startX: 0,
+        startY: 0,
+        breakX: 0,
+        breakY: 0,
+        batterName: '',
+        pitcherName: '',
+        resultLabel: '',
+        batted: false,
+        isHighlight: false
+      }, meta || {}),
+      frames: [],
+      t: 0
+    };
+  }
+
+  function recordFrame(dt, snap) {
+    if (!recording || recording.frames.length >= MAX_FRAMES) return;
+    recording.t += Math.max(0.008, Math.min(0.05, dt || 0.016));
+    recording.frames.push(Object.assign({ t: recording.t }, snap));
+  }
+
+  function finishPitch(outcome) {
+    if (!recording) return null;
+    if (outcome) {
+      recording.meta.resultLabel = outcome.label || recording.meta.resultLabel;
+      recording.meta.batted = Boolean(outcome.batted);
+      recording.meta.isHighlight = Boolean(outcome.isHighlight);
+    }
+    if (recording.frames.length >= 4) {
+      buffer.push(recording);
+      if (buffer.length > MAX_BUFFER) buffer.shift();
+      promptTimer = 4.0;
+    }
+    const done = recording;
+    recording = null;
+    return done;
+  }
+
+  function shouldAutoReplay(outcome, isCpuFast) {
+    if (isCpuFast || mode === 'off') return false;
+    if (!buffer.length) return false;
+    if (mode === 'all') return true;
+    return Boolean(outcome && outcome.isHighlight);
+  }
+
+  function startPlayback(fromLatestIdx, onDone) {
+    if (!buffer.length) return false;
+    const idx = Math.max(0, buffer.length - 1 - (fromLatestIdx || 0));
+    const clip = buffer[idx];
+    if (!clip || !clip.frames.length) return false;
+    const dur = Math.max(0.6, clip.frames[clip.frames.length - 1].t);
+    playback = {
+      clip,
+      t: 0,
+      dur,
+      speed: 0.5,
+      angle: clip.meta.batted ? 'replaySide' : 'replayCatcher',
+      onDone: typeof onDone === 'function' ? onDone : null
+    };
+    promptTimer = 0;
+    return true;
+  }
+
+  function stopPlayback() {
+    if (!playback) return;
+    const cb = playback.onDone;
+    playback = null;
+    if (cb) cb();
+  }
+
+  function stepPrompt(rawDt) {
+    if (promptTimer > 0) {
+      promptTimer = Math.max(0, promptTimer - rawDt);
+    }
+    return promptTimer;
+  }
+
+  function stepPlayback(rawDt) {
+    if (!playback) return null;
+    playback.t += Math.max(0.004, Math.min(0.05, rawDt || 0.016)) * playback.speed;
+    if (playback.t >= playback.dur) {
+      stopPlayback();
+      return null;
+    }
+    const frames = playback.clip.frames;
+    let lo = 0, hi = frames.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (frames[mid].t < playback.t) lo = mid + 1; else hi = mid;
+    }
+    const cur = frames[lo] || frames[frames.length - 1];
+    return {
+      frame: cur,
+      meta: playback.clip.meta,
+      angle: playback.angle,
+      progress: playback.t / playback.dur
+    };
+  }
+
+  function drawOverlay2D(ctx, zoneToStage) {
+    if (!playback || !ctx) return;
+    const meta = playback.clip.meta;
+    ctx.save();
+    // 左上角「重播」角標與球路資訊
+    ctx.fillStyle = 'rgba(185, 28, 28, 0.92)';
+    ctx.beginPath();
+    ctx.roundRect(1360, 86, 196, 48, 12);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(1386, 110, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = '900 24px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('重播 0.5×', 1404, 111);
+
+    // 底部資訊條（球種、球速、結果與按鍵跳過提示）
+    const info = `${meta.pitchName} ${meta.speedKmh} km/h${meta.resultLabel ? '・' + meta.resultLabel : ''}｜按任意鍵跳過`;
+    ctx.font = '800 22px "Noto Sans TC", sans-serif';
+    const tw = Math.min(920, ctx.measureText(info).width + 48);
+    ctx.fillStyle = 'rgba(11, 21, 36, 0.88)';
+    ctx.strokeStyle = 'rgba(255, 216, 77, 0.72)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(800 - tw / 2, 822, tw, 46, 23);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.fillText(info, 800, 845);
+
+    // 若是捕手後方重播，疊加好球帶球路軌跡線與進壘點
+    if (playback.angle === 'replayCatcher' && zoneToStage) {
+      const pStart = zoneToStage(meta.startX || 0, meta.startY || 0);
+      const pEnd = zoneToStage(meta.endX || 0, meta.endY || 0);
+      const pMid = zoneToStage((meta.startX || 0) + (meta.breakX || 0) * 0.28, (meta.startY || 0) + (meta.breakY || 0) * 0.28);
+      ctx.strokeStyle = '#ffd84d';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pStart.x, pStart.y);
+      ctx.quadraticCurveTo(pMid.x, pMid.y, pEnd.x, pEnd.y);
+      ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(pEnd.x, pEnd.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  root.BBReplay = {
+    getMode,
+    setMode,
+    startPitch,
+    recordFrame,
+    finishPitch,
+    shouldAutoReplay,
+    startPlayback,
+    stopPlayback,
+    stepPlayback,
+    stepPrompt,
+    drawOverlay2D,
+    isPlaying: () => Boolean(playback),
+    hasReplay: () => buffer.length > 0,
+    getPromptTimer: () => promptTimer,
+    getBufferCount: () => buffer.length
+  };
+})(window);

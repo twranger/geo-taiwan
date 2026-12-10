@@ -6,14 +6,14 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createStadiumScene } from './bb3d-scene.js';
 import { createStadiumCrowd } from './bb3d-crowd.js';
-import { createCameraController, CAM_PRESETS } from './bb3d-camera.js';
+import { createCameraController, CAM_PRESETS, CAMERA_CYCLE } from './bb3d-camera.js';
+import { measureFootSlipCm } from './bb3d-mocap.js';
 import { createPlayerRig } from './bb3d-player.js';
 import { poseIdle as pIdle, posePitch as pPitch, poseSwing as pSwing, poseRun as pRun, poseSlide as pSlide, poseField as pField, poseEmote as pEmote } from './bb3d-anim.js';
 import { loadCC0ModelPack, createCC0PlayerRig } from './bb3d-model.js';
-import { makeZoneHelpers } from './bb3d-zone.js';
+import { makeZoneHelpers, drawStageOverlay2D } from './bb3d-zone.js';
 import { poseCC0Idle, poseCC0Pitch, poseCC0Swing, poseCC0Run, poseCC0Slide, poseCC0Field, poseCC0Emote, poseCC0Throw, poseCC0Grounder, poseCC0Dive, setTPose } from './bb3d-model-anim.js';
 import { createFieldingVisuals } from './bb3d-fielding-view.js';
-
 const FIELDER_COORDS = {
   P: [0, -18.44], C: [0, 1.35],
   '1B': [22.2, -23.5], '2B': [11.5, -35.8], SS: [-11.5, -35.8], '3B': [-22.2, -23.5],
@@ -25,7 +25,6 @@ const BASE_PTS = [
   new THREE.Vector3(0, 0, -38.8),
   new THREE.Vector3(-19.4, 0, -19.4)
 ];
-
 function makeBaseballTexture() {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 64;
@@ -44,7 +43,6 @@ function makeBaseballTexture() {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
-
 function getTeamPalette(team) {
   if (!team) return { primary: '#132f57', accent: '#d63b30', isAmis: true, tag: 'AMIS' };
   const isAmis = team.key === 'amis' || (team.name && team.name.includes('阿美'));
@@ -56,12 +54,10 @@ function getTeamPalette(team) {
     tag: (team.shortName || 'PRO').slice(0, 4)
   };
 }
-
 export function createBB3DDirector(canvas, opts = {}) {
   let cc0Pack = opts.cc0Pack || null;
   let usingCC0 = Boolean(cc0Pack);
   let lastDt = 0.016;
-
   function makeRig(cfg) {
     if (cc0Pack) {
       return createCC0PlayerRig(cc0Pack, {
@@ -107,7 +103,6 @@ export function createBB3DDirector(canvas, opts = {}) {
     return null;
   }
   if (!renderer.getContext()) return null;
-
   const glCtx = renderer.getContext();
   const glRen = glCtx ? String(glCtx.getParameter(glCtx.RENDERER) || '') : '';
   const isSoftGL = /SwiftShader|llvmpipe|Software/i.test(glRen);
@@ -117,14 +112,12 @@ export function createBB3DDirector(canvas, opts = {}) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1600 / 900, 0.25, 650);
   const camCtrl = createCameraController(camera);
   const stadium = createStadiumScene(scene);
   const crowd = createStadiumCrowd(scene);
   const fieldingVis = createFieldingVisuals(scene);
-
   // 後處理（高畫質啟用柔和夜間燈光 Bloom）
   let composer = null;
   let bloomPass = null;
@@ -137,13 +130,11 @@ export function createBB3DDirector(canvas, opts = {}) {
   } catch (e) {
     composer = null;
   }
-
   let quality = 'high'; // 'high' | 'medium' | 'low'
   let reducedMotion = false;
   let autoQualityChecked = false;
   let autoFrames = 0;
   let autoTimeAcc = 0;
-
   // 3D 球（直徑在 1920 寬畫面 >= 10px，帶微自發光與清晰白色殘影）、地面陰影、球路尾跡
   const ballMesh = new THREE.Mesh(
     new THREE.SphereGeometry(0.068, 14, 12),
@@ -162,7 +153,6 @@ export function createBB3DDirector(canvas, opts = {}) {
   ballMesh.castShadow = true;
   ballMesh.visible = false;
   scene.add(ballMesh);
-
   const ballShadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.24, 12),
     new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.35 })
@@ -171,21 +161,18 @@ export function createBB3DDirector(canvas, opts = {}) {
   ballShadow.position.y = 0.08;
   ballShadow.visible = false;
   scene.add(ballShadow);
-
   const trailPts = [];
   const trailGeo = new THREE.BufferGeometry();
   const trailMat = new THREE.LineBasicMaterial({ color: '#fef08a', transparent: true, opacity: 0.72 });
   const trailLine = new THREE.Line(trailGeo, trailMat);
   trailLine.visible = false;
   scene.add(trailLine);
-
   const flashMesh = new THREE.Mesh(
     new THREE.SphereGeometry(0.55, 14, 12),
     new THREE.MeshBasicMaterial({ color: '#fff7ad', transparent: true, opacity: 0.0 })
   );
   flashMesh.visible = false;
   scene.add(flashMesh);
-
   // 3D 半透明細線好球帶（僅 1P 打擊明顯顯示，1P 投球淡顯示，電腦對戰隱藏）
   const szGroup = new THREE.Group();
   const szMat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6 });
@@ -196,7 +183,6 @@ export function createBB3DDirector(canvas, opts = {}) {
   ];
   szGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(szCorners), szMat));
   scene.add(szGroup);
-
   // 角色管理容器
   const actorsGroup = new THREE.Group();
   scene.add(actorsGroup);
@@ -205,14 +191,14 @@ export function createBB3DDirector(canvas, opts = {}) {
     fielders: {}, runners: [], celebrateSquad: []
   };
   let rosterKey = '';
-
+  let replayBatter = null; // 重播時，打者已換人：另外放一個剛剛那位打者
   function clearActors() {
     while (actorsGroup.children.length) actorsGroup.remove(actorsGroup.children[0]);
+    replayBatter = null;
     actors.fielders = {};
     actors.runners = [];
     actors.celebrateSquad = [];
   }
-
   function syncActors(game) {
     if (!game || !game.teams) return;
     const batTeam = game.half === 'top' ? game.teams.away : game.teams.home;
@@ -224,7 +210,6 @@ export function createBB3DDirector(canvas, opts = {}) {
     if (key === rosterKey) return;
     rosterKey = key;
     clearActors();
-
     const batPal = getTeamPalette(batTeam);
     const fldPal = getTeamPalette(fldTeam);
 
@@ -239,10 +224,12 @@ export function createBB3DDirector(canvas, opts = {}) {
 
     // 打者（右打站本壘左側 -X，左打站右側 +X）
     const batsL = batter.player.bats === 'L';
-    actors.batter = makeRig({
+    const batterCfg = {
       role: 'batter', pos: batter.pos, name: batter.player.name, number: batter.player.number,
       bats: batter.player.bats || 'R', power: batter.player.batting ? batter.player.batting.power : 70, ...batPal
-    });
+    };
+    actors.batter = makeRig(batterCfg);
+    Object.assign(actors.batter, { cfgKey: `${game.half}_${batter.player.id}`, cfg: batterCfg });
     actors.batter.root.position.set(batsL ? 0.92 : -0.92, 0.04, 0.05);
     actors.batter.root.rotation.y = batsL ? -Math.PI * 0.45 : Math.PI * 0.45;
     actorsGroup.add(actors.batter.root);
@@ -300,6 +287,9 @@ export function createBB3DDirector(canvas, opts = {}) {
   let seq = null; // { kind, t, dur, data, onDone }
   let camWasAway = false; // 剛播完守備或轉播片段：回到投打畫面時直接切鏡，不要慢慢滑過一大片紅土
   let victoryMode = false;
+  let cameraModeIdx = 0;
+  function cycleCameraMode() { cameraModeIdx = (cameraModeIdx + 1) % CAMERA_CYCLE.length; return CAMERA_CYCLE[cameraModeIdx]; }
+  function getCameraMode() { return CAMERA_CYCLE[cameraModeIdx]; }
 
   function setTrail(points) {
     if (!points || points.length < 2) {
@@ -659,7 +649,7 @@ export function createBB3DDirector(canvas, opts = {}) {
       ...Object.values(actors.fielders), ...actors.runners];
     for (const rig of all) {
       if (!rig || !rig.root) continue;
-      if (rig === actors.batter && !seq) { rig.root.visible = true; continue; }
+      if (rig === actors.batter && !seq) { if (!(replayBatter && replayBatter.root.visible)) rig.root.visible = true; continue; }
       // 保留 1P 打擊時隱藏主審規則
       const dx = rig.root.position.x - camPos.x;
       const dz = rig.root.position.z - camPos.z;
@@ -674,6 +664,7 @@ export function createBB3DDirector(canvas, opts = {}) {
   }
 
   function restorePlateActors(is1PBat) {
+    if (replayBatter) replayBatter.root.visible = false;
     if (actors.batter) {
       const bl = Boolean(actors.batter.root.userData.batsLeft);
       actors.batter.root.position.set(bl ? 0.92 : -0.92, 0.04, 0.18);
@@ -774,11 +765,16 @@ export function createBB3DDirector(canvas, opts = {}) {
 
       // 鏡頭定位：1P 打擊／投球穩定不自動干擾，電腦對戰採中外野轉播望遠鏡頭（蓄力極慢推近）
       if (actors.homeUmp) actors.homeUmp.root.visible = !is1PBat;
-      if (actors.catcher && actors.catcher.setOpacityFade) actors.catcher.setOpacityFade(is1PBat ? 0.35 : 1);
+      if (actors.catcher && actors.catcher.setOpacityFade) actors.catcher.setOpacityFade(is1PBat ? 0.22 : 1);
       // 長鏡頭的左右位置跟著打者：右打者在畫面右邊時，鏡頭往左偏，投手就出現在打者左側、不擋住
       const camSide = actors.batter && actors.batter.root.userData.batsLeft ? -1 : 1;
       if (is1PBat || is1PPitch) camWasAway = false;
-      if (is1PBat) {
+      const camOverride = CAMERA_CYCLE[cameraModeIdx].key;
+      if (camOverride !== 'auto') {
+        const cp = CAM_PRESETS[camOverride] || CAM_PRESETS.broadcastPitch;
+        const mx = camOverride === 'broadcastPitch' ? camSide : 1;
+        camCtrl.cutTo(new THREE.Vector3(cp.pos.x * mx, cp.pos.y, cp.pos.z), new THREE.Vector3(cp.look.x * mx, cp.look.y, cp.look.z), cp.fov);
+      } else if (is1PBat) {
         camCtrl.cutToPreset('bat1P');
       } else if (is1PPitch) {
         const pp = CAM_PRESETS.pitch1P;
@@ -790,12 +786,7 @@ export function createBB3DDirector(canvas, opts = {}) {
           camWasAway = false;
           camCtrl.cutTo(new THREE.Vector3(base.pos.x * camSide, base.pos.y, base.pos.z), new THREE.Vector3(base.look.x * camSide, base.look.y, base.look.z), base.fov);
         }
-        camCtrl.trackTo(
-          new THREE.Vector3(base.pos.x * camSide, base.pos.y, base.pos.z),
-          new THREE.Vector3(base.look.x * camSide, base.look.y, base.look.z),
-          base.fov - zoom,
-          0.32
-        );
+        camCtrl.trackTo(new THREE.Vector3(base.pos.x * camSide, base.pos.y, base.pos.z), new THREE.Vector3(base.look.x * camSide, base.look.y, base.look.z), base.fov - zoom, 0.32);
       }
 
       // 角色動作同步
@@ -900,67 +891,72 @@ export function createBB3DDirector(canvas, opts = {}) {
     return { batterVisible: b.root.visible, batterDist: +dist.toFixed(3), inView };
   }
 
+  function captureReplaySnap(st) {
+    return {
+      ball: { vis: ballMesh.visible, x: ballMesh.position.x, y: ballMesh.position.y, z: ballMesh.position.z },
+      windupT: st.windupT || 0, swingAnimT: st.swingAnimT || 0, swingMode: st.swingMode || 'normal',
+      batterKey: actors.batter ? actors.batter.cfgKey : '', batterCfg: actors.batter ? actors.batter.cfg : null,
+      batterPos: actors.batter ? [actors.batter.root.position.x, actors.batter.root.position.y, actors.batter.root.position.z] : null,
+      batterRotY: actors.batter ? actors.batter.root.rotation.y : 0
+    };
+  }
+  function renderReplayFrame(rep, nowSec) {
+    if (!rep || !rep.frame) return;
+    const f = rep.frame;
+    fieldingVis.hide(); flashMesh.visible = false; pitchTrailDots.forEach((d) => { d.visible = false; });
+    restorePlateActors(rep.angle === 'replayCatcher');
+    if (actors.catcher && actors.catcher.setOpacityFade) actors.catcher.setOpacityFade(rep.angle === 'replayCatcher' ? 0.3 : 1);
+    szGroup.visible = rep.angle === 'replayCatcher'; szMat.opacity = 0.6;
+    if (actors.pitcher) posePitch(actors.pitcher, f.windupT || 0, false);
+    // 重播的是上一球：如果打者已經換人，就用剛剛那位打者的模型
+    let rb = actors.batter;
+    if (rb && f.batterCfg && f.batterKey && f.batterKey !== rb.cfgKey) {
+      if (!replayBatter || replayBatter.cfgKey !== f.batterKey) {
+        if (replayBatter) actorsGroup.remove(replayBatter.root);
+        replayBatter = makeRig(f.batterCfg); replayBatter.cfgKey = f.batterKey; actorsGroup.add(replayBatter.root);
+      }
+      rb.root.visible = false; replayBatter.root.visible = true; rb = replayBatter;
+    }
+    if (rb) {
+      if (f.batterPos) rb.root.position.set(f.batterPos[0], f.batterPos[1], f.batterPos[2]);
+      if (typeof f.batterRotY === 'number') rb.root.rotation.y = f.batterRotY;
+      if (f.swingAnimT > 0) poseSwing(rb, f.swingAnimT, f.swingMode || 'normal'); else poseIdle(rb, nowSec);
+    }
+    if (f.ball && f.ball.vis) updateBall(f.ball.x, f.ball.y, f.ball.z); else { ballMesh.visible = false; ballShadow.visible = false; }
+    camCtrl.cutToPreset(rep.angle || 'replayCatcher');
+    applyCameraAntiClip(); doRender();
+  }
   function setShowcasePose(opts = {}) {
     victoryMode = false; seq = null; fieldingVis.hide();
     szGroup.visible = false; ballMesh.visible = false; ballShadow.visible = false;
-    const target = opts.useBatter ? actors.batter : actors.pitcher;
+    let target = opts.useBatter ? actors.batter : actors.pitcher;
+    if (opts.customCfg && cc0Pack) {
+      if (actors._showcase) actorsGroup.remove(actors._showcase.root);
+      actors._showcase = makeRig(opts.customCfg);
+      actorsGroup.add(actors._showcase.root); target = actors._showcase;
+    }
     if (!target) return;
-    [actors.pitcher, actors.batter, actors.catcher, actors.homeUmp, actors.firstUmp, ...Object.values(actors.fielders), ...actors.runners].forEach((r) => { if (r) r.root.visible = (r === target); });
+    [actors.pitcher, actors.batter, actors.catcher, actors.homeUmp, actors.firstUmp, actors._showcase, ...Object.values(actors.fielders), ...actors.runners].forEach((r) => { if (r) r.root.visible = (r === target); });
     const px = 0, pz = -18.44, py = 0.18;
     target.root.position.set(px, py, pz); target.root.rotation.set(0, 0, 0);
+    if (opts.lighting === 'day') renderer.toneMappingExposure = 1.25; else if (opts.lighting === 'night') renderer.toneMappingExposure = 0.88;
     if (opts.tpose) setTPose(target);
     else if (opts.anim === 'pitch') poseCC0Pitch(target, opts.progress || 0, false, 0.016);
     else if (opts.anim === 'swing') poseCC0Swing(target, opts.progress || 0, 'normal', 0.016);
+    else if (opts.anim === 'bunt') poseCC0Swing(target, opts.progress || 0, 'bunt', 0.016);
+    else if (opts.anim === 'run') poseCC0Run(target, (opts.progress || 0) * 1.1, { sprint: true });
+    else if (opts.anim === 'fly') poseCC0Field(target, 'fly', opts.progress || 0, 0.016);
     else if (opts.anim === 'throw') poseCC0Throw(target, opts.progress || 0);
     else if (opts.anim === 'grounder') poseCC0Grounder(target, opts.progress || 0);
     else if (opts.anim === 'dive') poseCC0Dive(target, opts.progress || 0);
     else if (opts.anim === 'slide') poseCC0Slide(target, opts.progress || 0);
     else poseCC0Idle(target, 0.016);
-    const rad = ((opts.angleDeg || 0) * Math.PI) / 180, dist = opts.dist || 3.45;
-    camCtrl.cutTo(new THREE.Vector3(px + Math.sin(rad) * dist, py + 1.12, pz + Math.cos(rad) * dist), new THREE.Vector3(px, py + 0.96, pz), 36);
+    const rad = ((opts.angleDeg || 0) * Math.PI) / 180, dist = opts.dist || 3.45, lookY = opts.lookY != null ? opts.lookY : 0.96, camY = opts.camY != null ? opts.camY : 1.12;
+    camCtrl.cutTo(new THREE.Vector3(px + Math.sin(rad) * dist, py + camY, pz + Math.cos(rad) * dist), new THREE.Vector3(px, py + lookY, pz), opts.fov || 36);
     doRender();
   }
-
   const { zoneToStage, stageToZone, zoneScreenSignX } = makeZoneHelpers(camera);
-
-  function drawOverlay2D(ctx, st) {
-    ctx.clearRect(0, 0, 1600, 900);
-    if (st.controlRole === 'bat' && (st.phase === 'ready' || st.phase === 'windup' || st.phase === 'flight')) {
-      const zc = zoneToStage(st.cursorX || 0, st.cursorY || 0), zx = zc.x, zy = zc.y;
-      ctx.save(); ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.ellipse(zx, zy, 44, 28, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(zx, zy, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    }
-    if (st.swingFeedback && st.swingFeedback.t > 0) {
-      const fc = zoneToStage(st.swingFeedback.x || 0, st.swingFeedback.y || 0), fx = fc.x, fy = fc.y - 70;
-      const txt = `${st.swingFeedback.timing}・${st.swingFeedback.contact}`;
-      ctx.save(); ctx.font = '900 26px "Noto Sans TC", sans-serif';
-      const tw = ctx.measureText(txt).width + 36;
-      ctx.fillStyle = 'rgba(11,21,36,0.92)'; ctx.strokeStyle = st.swingFeedback.color || '#ffd84d'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(fx - tw / 2, fy - 26, tw, 48, 24); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = st.swingFeedback.color || '#ffd84d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(txt, fx, fy - 2); ctx.restore();
-    }
-    if (st.controlRole === 'pitch' && st.phase === 'ready') {
-      const ac = zoneToStage(st.aimX || 0, st.aimY || 0), ax = ac.x, ay = ac.y;
-      ctx.save(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.arc(ax, ay, 18, 0, Math.PI * 2);
-      ctx.moveTo(ax - 26, ay); ctx.lineTo(ax + 26, ay); ctx.moveTo(ax, ay - 26); ctx.lineTo(ax, ay + 26); ctx.stroke();
-      if (st.pitchMeterActive) {
-        const mx = 1000, my = 360, mw = 34, mh = 280;
-        ctx.fillStyle = 'rgba(10,18,30,0.9)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(mx - 6, my - 34, mw + 12, mh + 64, 14); ctx.fill(); ctx.stroke();
-        [[0,0.22,'#dc2626'],[0.22,0.4,'#f59e0b'],[0.4,0.6,'#22c55e'],[0.6,0.78,'#f59e0b'],[0.78,1,'#dc2626']].forEach(([a,b,c]) => {
-          ctx.fillStyle = c; ctx.fillRect(mx, my + a * mh, mw, (b - a) * mh);
-        });
-        const py = my + (st.pitchMeterPos || 0.5) * mh;
-        ctx.fillStyle = '#ffd84d'; ctx.beginPath(); ctx.moveTo(mx - 12, py); ctx.lineTo(mx + mw + 12, py - 8); ctx.lineTo(mx + mw + 12, py + 8); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = '900 20px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('控球', mx + mw / 2, my - 10);
-      }
-      ctx.restore();
-    }
-  }
+  const drawOverlay2D = (ctx, st) => drawStageOverlay2D(ctx, st, zoneToStage);
 
   async function loadModels(onProgress) {
     try {
@@ -974,7 +970,6 @@ export function createBB3DDirector(canvas, opts = {}) {
       return { ok: false, error: String(err && err.message ? err.message : err) };
     }
   }
-
   return {
     loadModels,
     isUsingCC0: () => usingCC0,
@@ -992,6 +987,11 @@ export function createBB3DDirector(canvas, opts = {}) {
     setReducedMotion,
     getActorCheck,
     setShowcasePose,
+    cycleCameraMode,
+    getCameraMode,
+    captureReplaySnap,
+    renderReplayFrame,
+    measureFootSlipCm: (useBatter, clipName) => measureFootSlipCm(useBatter ? actors.batter : actors.pitcher, clipName),
     dispose() {
       renderer.dispose();
     }

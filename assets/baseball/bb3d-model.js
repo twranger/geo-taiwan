@@ -2,8 +2,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { loadMocapPack } from './bb3d-mocap.js';
 
-const SKIN_TONES = ['#c98e63', '#b87c53', '#d6a47c', '#a26b46', '#dfb18c', '#c1845a'];
+// 淺色乘數（因 player.glb 原始皮膚貼圖偏深 #a67350，乘以淺色並搭配著色器提亮，使實機臉頰落於 #e8c3a0～#c99670）
+const SKIN_TONES = ['#fff8f2', '#fff2e6', '#fce9d8', '#f6dfc9', '#fffaf5', '#f3dac4'];
+// 外籍球員膚色對照表（資料來源：CPBL 中華職棒 2024 年中信兄弟官方登錄名單）
+// 德保拉（José De Paula，多明尼加籍）、克迪（Kirk McCarty，美國籍）
+const FOREIGN_SKIN_MAP = {
+  '德保拉': { hex: '#b88a68', lift: 0.08, target: [0.58, 0.40, 0.29] },
+  '克迪':   { hex: '#fffaf5', lift: 0.56, target: [0.95, 0.82, 0.72] }
+};
 const HAIR_TONES = ['#151210', '#1f1814', '#2b221b', '#101012'];
 
 let cachedPack = null;
@@ -47,6 +55,7 @@ export async function loadCC0ModelPack(onProgress) {
   }
   const clips = {};
   (out.anims.animations || []).forEach((c) => { clips[c.name] = c; });
+  await loadMocapPack();
   cachedPack = {
     playerScene: out.player.scene,
     hairBuzzed: out.buzzed.scene,
@@ -550,7 +559,10 @@ export function createCC0PlayerRig(pack, opts = {}) {
   const accentColor = isUmpire ? '#94a3b8' : (opts.jerseyAccent || (isAmis ? '#ffd84d' : '#e11d48'));
   const pantsColor = isUmpire ? '#2b3342' : '#f4f6fa';
   const h = hashStr(`${name}_${number}_${role}`);
-  const skinHex = SKIN_TONES[h % SKIN_TONES.length];
+  const fSkin = FOREIGN_SKIN_MAP[String(name || '').trim()];
+  const skinHex = fSkin ? fSkin.hex : SKIN_TONES[h % SKIN_TONES.length];
+  const skinLift = fSkin ? fSkin.lift : (0.46 + (h % 4) * 0.05);
+  const skinTarget = fSkin ? fSkin.target : [0.91 - (h % 3) * 0.04, 0.74 - (h % 3) * 0.04, 0.59 - (h % 3) * 0.04];
   const hairHex = HAIR_TONES[(h >> 3) % HAIR_TONES.length];
 
   const root = new THREE.Group();
@@ -606,9 +618,11 @@ export function createCC0PlayerRig(pack, opts = {}) {
     const underColor = new THREE.Color(jerseyColor);
     const sockUnder = new THREE.Color(isUmpire ? '#1e293b' : jerseyColor);
     const pantsUnder = new THREE.Color(pantsColor).multiplyScalar(0.92);
-    const cacheKey = 'bb_skin_v6';
+    const cacheKey = 'bb_skin_v7';
     skinMat.customProgramCacheKey = () => cacheKey;
     skinMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uSkinLift = { value: skinLift };
+      shader.uniforms.uSkinTarget = { value: new THREE.Color(skinTarget[0], skinTarget[1], skinTarget[2]) };
       shader.uniforms.uUnderJersey = { value: underColor };
       shader.uniforms.uUnderPants = { value: pantsUnder };
       shader.uniforms.uUnderSock = { value: sockUnder };
@@ -616,7 +630,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
         .replace('#include <common>', '#include <common>\nvarying vec3 vLocalPos;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocalPos = position;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vLocalPos;\nuniform vec3 uUnderJersey;\nuniform vec3 uUnderPants;\nuniform vec3 uUnderSock;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLocalPos;\nuniform float uSkinLift;\nuniform vec3 uSkinTarget;\nuniform vec3 uUnderJersey;\nuniform vec3 uUnderPants;\nuniform vec3 uUnderSock;')
         .replace('#include <map_fragment>', `#include <map_fragment>
           if (vLocalPos.y > 0.93 && vLocalPos.y < 1.54 && abs(vLocalPos.x) < 0.43) {
             diffuseColor.rgb = uUnderJersey;
@@ -626,6 +640,8 @@ export function createCC0PlayerRig(pack, opts = {}) {
             diffuseColor.rgb = uUnderSock;
           } else if (vLocalPos.y < 0.05) {
             diffuseColor.rgb = vec3(0.08, 0.09, 0.11);
+          } else {
+            diffuseColor.rgb = mix(diffuseColor.rgb, uSkinTarget, uSkinLift);
           }`);
     };
     bodyMesh.material = skinMat;

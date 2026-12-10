@@ -194,7 +194,11 @@
   border-left: 1px solid rgba(255, 255, 255, 0.22);
 }
 .bb-sb-inn  { font-size: 26px; font-weight: 900; color: var(--bb-gold); white-space: nowrap; }
-.bb-sb-diamond  { width: 64px; height: 64px; flex-shrink: 0; }
+.bb-sb-diamond  { width: 84px; height: 84px; flex-shrink: 0; }
+.bb-base-sq { fill: rgba(15, 23, 42, 0.88); stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.4; transition: fill 0.16s ease; }
+.bb-base-sq.is-on { fill: #ffd84d; stroke: #ffffff; stroke-width: 2.8; filter: drop-shadow(0 0 6px rgba(255, 216, 77, 0.85)); }
+.bb-base-sq.is-flash { animation: bb-base-flash 0.3s ease-out; }
+@keyframes bb-base-flash { 0% { opacity: 0.25; } 45% { opacity: 1; filter: drop-shadow(0 0 12px #ffffff); } 100% { opacity: 1; } }
 .bb-sb-bso  { display: flex; flex-direction: column; gap: 5px; }
 .bb-bso-row  { display: flex; align-items: center; gap: 6px; }
 .bb-bso-lbl  { width: 20px; font-size: 20px; font-weight: 900; color: #cbd5e1; }
@@ -802,3 +806,102 @@
 .bb-field-pad[hidden], .bb-throw-pad[hidden], .bb-runner-pad[hidden], .bb-field-tutorial[hidden] { display: none !important; }
 
 .bb-pitcher-mini[hidden], .bb-hud-bot-left[hidden], .bb-action-cluster[hidden] { display: none !important; }
+
+/* ===== Round 7 新增樣式（球種圖鑑、逐球紀錄、成績表、重播鈕、音量與選單精簡列） ===== */
+.bb-menu-aux-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
+.bb-menu-aux-row .bb-howto { flex: 1 1 auto; margin: 0; }
+.bb-icon-btn { display: inline-flex; align-items: center; gap: 5px; }
+.bb-icon-btn[aria-pressed="false"] { opacity: 0.55; }
+.bb-pitch-guide-btn {
+  margin-left: auto; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid rgba(125,211,252,0.55); background: rgba(14,116,144,0.35);
+  color: #e0f2fe; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.bb-pitch-guide-btn:hover { background: rgba(14,116,144,0.65); }
+.bb-replay-fab {
+  position: absolute; right: 24px; bottom: 215px; z-index: 25;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 999px;
+  border: 2px solid #ffd84d; background: rgba(185, 28, 28, 0.92);
+  color: #ffffff; font-size: 20px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+.bb-replay-fab[hidden] { display: none; }
+.bb-audio-sliders {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  margin: 10px 0 14px; font-size: 18px; color: #e2e8f0;
+}
+.bb-audio-sliders label { display: flex; align-items: center; gap: 10px; }
+.bb-audio-sliders input[type="range"] { flex: 1; accent-color: #ffd84d; }
+
+/* 球種圖鑑面板 */
+.bb-pg-overlay, .bb-log-overlay { z-index: 90; }
+.bb-pg-box, .bb-log-box {
+  width: min(1160px, 94vw); max-height: 86vh; display: flex; flex-direction: column;
+  text-align: left; padding: 22px 24px;
+}
+.bb-pg-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.bb-pg-top h2 { margin: 0; font-size: 24px; }
+.bb-pg-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bb-pg-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px; overflow-y: auto; padding-right: 4px;
+}
+.bb-pg-card {
+  background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148,163,184,0.28);
+  border-radius: 14px; padding: 14px;
+}
+.bb-pg-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 20px; }
+.bb-pg-name { color: #ffd84d; }
+.bb-pg-lvl { padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.22); color: #7dd3fc; font-size: 15px; font-weight: 800; }
+.bb-pg-lvl.is-base { background: rgba(148,163,184,0.22); color: #e2e8f0; }
+.bb-pg-velo { margin-left: auto; font-size: 17px; color: #cbd5e1; font-weight: 700; }
+.bb-pg-svgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.bb-pg-svg { width: 100%; height: auto; background: rgba(2, 6, 23, 0.65); border-radius: 10px; }
+.bb-pg-desc { margin: 0; font-size: 18px; line-height: 1.45; color: #f1f5f9; }
+
+/* 逐球紀錄與成績表（文字 >= 20px） */
+.bb-log-body { overflow-y: auto; font-size: 20px; color: #f1f5f9; }
+.bb-log-empty { padding: 32px; text-align: center; color: #94a3b8; font-size: 22px; }
+.bb-log-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.bb-log-item {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 10px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148,163,184,0.2); font-size: 20px;
+}
+.bb-log-inn { font-weight: 800; color: #7dd3fc; min-width: 64px; }
+.bb-log-badge { padding: 2px 10px; border-radius: 999px; background: rgba(255,216,77,0.18); color: #ffd84d; font-weight: 800; }
+.bb-log-text { flex: 1 1 280px; }
+.bb-log-score { font-weight: 900; color: #f8fafc; }
+.bb-box-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+.bb-box-team h3 { margin: 0 0 8px; font-size: 20px; color: #ffd84d; }
+.bb-box-table { width: 100%; border-collapse: collapse; font-size: 20px; }
+.bb-box-table th, .bb-box-table td { padding: 6px 8px; border-bottom: 1px solid rgba(148,163,184,0.22); text-align: center; }
+.bb-box-table th { color: #94a3b8; font-weight: 700; }
+.bb-td-name { text-align: left !important; font-weight: 700; }
+.bb-td-total { font-weight: 900; color: #ffd84d; }
+.bb-line-score { margin-bottom: 8px; background: rgba(15,23,42,0.75); border-radius: 10px; overflow: hidden; }
+
+@media (min-width: 900px) and (max-height: 820px) {
+  .bb-menu-screen { padding: 10px 18px 8px; }
+  .bb-menu-header { margin-bottom: 8px; }
+  .bb-panel { padding: 12px 16px; }
+  .bb-opt-row { margin-bottom: 6px; }
+  .bb-seg { padding: 6px 8px; }
+  .bb-start-cta { margin-top: 8px; padding: 11px 16px; }
+  .bb-menu-footer { margin-top: 6px; }
+}
+
+@media (min-width: 900px) and (max-height: 820px) {
+  .bb-menu-screen { padding: 8px 16px 6px; }
+  .bb-menu-header { margin-bottom: 6px; }
+  .bb-title { font-size: 26px; }
+  .bb-panel { padding: 10px 14px; }
+  .bb-panel-title { margin-bottom: 6px; font-size: 17px; }
+  .bb-opt-row { margin-bottom: 5px; }
+  .bb-seg { padding: 5px 8px; font-size: 14px; }
+  .bb-seg small { font-size: 11px; }
+  .bb-opp-card { padding: 7px 10px; }
+  .bb-start-cta { margin-top: 6px; padding: 9px 14px; }
+  .bb-menu-footer { margin-top: 4px; font-size: 12px; line-height: 1.3; }
+}

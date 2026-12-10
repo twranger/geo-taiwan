@@ -1,6 +1,7 @@
 // bb3d-model-anim.js — 角色空間四元數關鍵幀動畫系統（零翻跟斗、左右手精準鏡像）＋ CC0 AnimationMixer ＋ 雙骨手套 IK
 import * as THREE from 'three';
 import { posePitchIK, poseSwingIK, poseStanceIK, posePitcherSetIK, releaseIK } from './bb3d-pose.js';
+import { applyMocapPose, isMocapReady } from './bb3d-mocap.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -541,17 +542,22 @@ export function poseCC0Pitch(rig, progress, isStretch, dt) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
   const p = isStretch ? lerp(0.18, 1.0, clamp(progress, 0, 1)) : clamp(progress, 0, 1);
+  if (isMocapReady() && applyMocapPose(rig, 'pitch', p, throwsLeft)) return;
   posePitchIK(rig, p, throwsLeft);
 }
 
 export function poseCC0Swing(rig, progress, mode, dt) {
   if (!rig || !rig.isCC0) return;
   const batsLeft = Boolean(rig.root.userData.batsLeft);
-  poseSwingIK(rig, clamp(progress, 0, 1), batsLeft, mode === 'bunt');
+  const p = clamp(progress, 0, 1);
+  const clip = mode === 'bunt' ? 'bunt' : 'swing';
+  if (isMocapReady() && applyMocapPose(rig, clip, p, batsLeft, { withBat: true })) return;
+  poseSwingIK(rig, p, batsLeft, mode === 'bunt');
 }
 
 export function poseCC0Throw(rig, progress) {
   if (!rig || !rig.isCC0) return;
+  if (isMocapReady() && applyMocapPose(rig, 'throw', clamp(progress, 0, 1), Boolean(rig.root.userData.throwsLeft))) return;
   const clip = rig.clips && rig.clips.OverhandThrow;
   if (!clip) { applyKeyframeSequence(rig, THROW_KEYFRAMES, clamp(progress, 0, 1), Boolean(rig.root.userData.throwsLeft)); return; }
   playClip(rig, 'OverhandThrow', { loop: false, fade: 0.08 });
@@ -563,7 +569,9 @@ export function poseCC0Throw(rig, progress) {
 export function poseCC0Grounder(rig, progress, ballWorldPos) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
-  applyKeyframeSequence(rig, GROUNDER_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
+  if (!(isMocapReady() && applyMocapPose(rig, 'grounder', clamp(progress, 0, 1), throwsLeft))) {
+    applyKeyframeSequence(rig, GROUNDER_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
+  }
   if (ballWorldPos && progress > 0.25 && progress < 0.72) {
     applyGloveIK(rig, ballWorldPos, 0.72);
   }
@@ -572,7 +580,9 @@ export function poseCC0Grounder(rig, progress, ballWorldPos) {
 export function poseCC0Dive(rig, progress, ballWorldPos) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
-  applyKeyframeSequence(rig, DIVE_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
+  if (!(isMocapReady() && applyMocapPose(rig, 'dive', clamp(progress, 0, 1), throwsLeft))) {
+    applyKeyframeSequence(rig, DIVE_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
+  }
   if (ballWorldPos && progress > 0.22 && progress < 0.75) {
     applyGloveIK(rig, ballWorldPos, 0.85);
   }
@@ -599,10 +609,12 @@ export function poseCC0Field(rig, kind, progress, dt, ballWorldPos) {
     poseCC0Throw(rig, p);
   } else if (kind === 'dive') {
     poseCC0Dive(rig, p, ballWorldPos);
-  } else if (kind === 'jump') {
-    playClip(rig, 'Jump_Start', { speed: 1.0, loop: false, fade: 0.1 });
-    stepRigMixer(rig, dt);
-    if (ballWorldPos) applyGloveIK(rig, ballWorldPos, 0.9);
+  } else if (kind === 'jump' || kind === 'fly') {
+    if (!(isMocapReady() && applyMocapPose(rig, 'fly', p, Boolean(rig.root.userData.throwsLeft)))) {
+      playClip(rig, 'Jump_Start', { speed: 1.0, loop: false, fade: 0.1 });
+      stepRigMixer(rig, dt);
+    }
+    if (ballWorldPos) applyGloveIK(rig, ballWorldPos, 0.85);
   } else if (kind === 'slide') {
     poseCC0Slide(rig, p);
   } else {

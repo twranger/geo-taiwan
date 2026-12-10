@@ -22,7 +22,9 @@
     return out;
   }
 
-  // 頂部電視轉播計分板（含逐局比分、>=56px 壘包圖、>=24px B/S/O 燈號）
+  let _prevBases = [false, false, false];
+
+  // 頂部電視轉播計分板（含逐局比分、>=22px 壘包燈、>=24px B/S/O 燈號）
   function renderScoreboard(el, game) {
     if (!el || !game) return;
     const away = game.teams.away;
@@ -43,9 +45,14 @@
       tdHome += `<td class="${curCls}">${hVal != null ? hVal : ''}</td>`;
     }
 
-    const b1 = game.bases[0] ? 'is-on' : '';
-    const b2 = game.bases[1] ? 'is-on' : '';
-    const b3 = game.bases[2] ? 'is-on' : '';
+    const curB = [Boolean(game.bases[0]), Boolean(game.bases[1]), Boolean(game.bases[2])];
+    const f0 = curB[0] !== _prevBases[0] ? ' is-flash' : '';
+    const f1 = curB[1] !== _prevBases[1] ? ' is-flash' : '';
+    const f2 = curB[2] !== _prevBases[2] ? ' is-flash' : '';
+    _prevBases = curB;
+    const b1 = (curB[0] ? 'is-on' : '') + f0;
+    const b2 = (curB[1] ? 'is-on' : '') + f1;
+    const b3 = (curB[2] ? 'is-on' : '') + f2;
     const halfArrow = game.half === 'top' ? '▲' : '▼';
     const halfText = `${game.inning}局${game.half === 'top' ? '上' : '下'}`;
 
@@ -82,12 +89,12 @@
       <div class="bb-sb-status">
         <div class="bb-sb-inn" aria-label="目前局數"><span class="bb-inn-arrow">${halfArrow}</span> ${halfText}</div>
         <div class="bb-sb-diamond" aria-label="壘包狀態：一壘${game.bases[0] ? '有人' : '無人'}、二壘${game.bases[1] ? '有人' : '無人'}、三壘${game.bases[2] ? '有人' : '無人'}">
-          <svg viewBox="0 0 64 64" width="60" height="60" role="img" aria-hidden="true">
-            <polygon points="32,8 56,32 32,56 8,32" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
-            <rect x="25" y="5" width="14" height="14" transform="rotate(45 32 12)" class="bb-base-sq ${b2}"/>
-            <rect x="45" y="25" width="14" height="14" transform="rotate(45 52 32)" class="bb-base-sq ${b1}"/>
-            <rect x="5" y="25" width="14" height="14" transform="rotate(45 12 32)" class="bb-base-sq ${b3}"/>
-            <polygon points="32,50 38,54 36,60 28,60 26,54" fill="rgba(255,255,255,0.75)"/>
+          <svg viewBox="0 0 92 92" width="84" height="84" role="img" aria-hidden="true">
+            <polygon points="46,14 78,46 46,78 14,46" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="2.2"/>
+            <rect x="34" y="6" width="24" height="24" rx="2" transform="rotate(45 46 18)" class="bb-base-sq ${b2}"/>
+            <rect x="62" y="34" width="24" height="24" rx="2" transform="rotate(45 74 46)" class="bb-base-sq ${b1}"/>
+            <rect x="6" y="34" width="24" height="24" rx="2" transform="rotate(45 18 46)" class="bb-base-sq ${b3}"/>
+            <polygon points="46,68 54,74 51,82 41,82 38,74" fill="rgba(255,255,255,0.8)"/>
           </svg>
         </div>
         <div class="bb-sb-bso" aria-label="球數 ${game.balls}壞 ${game.strikes}好 ${game.outs}出局">
@@ -177,6 +184,7 @@
         <span class="bb-mini-num" style="background:${def.jerseyBg};color:${def.jerseyFg};border-color:${def.jerseyAccent}">#${p.number}</span>
         <span class="bb-mini-name">${esc(p.name)}</span>
         <span class="bb-mini-sub">${hand}・極速 ${p.pitching.velo} km/h・${ps.pitches} 球</span>
+        <button type="button" class="bb-pitch-guide-btn" data-open-pitch-guide>球種說明</button>
       </div>
       <div class="bb-sta-row">
         <span class="bb-sta-lbl">體力 ${pct}%</span>
