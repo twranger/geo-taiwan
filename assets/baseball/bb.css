@@ -908,3 +908,56 @@
 .bb-menu-footer details summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .bb-menu-footer details[open] summary { margin-bottom: 4px; }
 @media (min-width: 900px) and (max-height: 820px) { .bb-seg { min-height: 46px; } }
+
+/* ===== 2026-12-10 轉播畫面整理：結果字幕移到上方中央、比賽進行中收起打者／投手卡、轉場字卡 ===== */
+.bb-chyron {
+  /* 右上角按鈕列的正下方、靠右：不會壓到左上計分板，也不會壓到按鈕 */
+  left: auto; right: 18px; top: 84px; max-width: 760px;
+  transform: translate(0, -10px);
+  flex-wrap: wrap; justify-content: center; row-gap: 4px;
+  white-space: normal; text-align: center;
+  border-radius: 18px; padding: 10px 22px;
+  font-size: 26px;
+}
+.bb-chyron.is-show { transform: translate(0, 0); }
+.bb-chyron-sub { flex-basis: 100%; font-size: 20px; font-weight: 700; color: #cbd5e1; }
+/* 打出去、重播、轉場的時候只留計分板 */
+.bb-stage[data-phase="fielding"] .bb-hud-bot-left,
+.bb-stage[data-phase="fielding"] .bb-hud-bot-right,
+.bb-stage[data-phase="replay"] .bb-hud-bot-left,
+.bb-stage[data-phase="replay"] .bb-hud-bot-right,
+.bb-stage[data-phase="replay"] .bb-chyron,
+.bb-stage[data-phase="transition"] .bb-hud-bot-left,
+.bb-stage[data-phase="transition"] .bb-hud-bot-right,
+.bb-stage[data-phase="transition"] .bb-chyron,
+.bb-stage[data-intro="1"] .bb-hud-bot-left {
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+.bb-hud-bot-left, .bb-hud-bot-right { transition: opacity 0.25s ease; }
+/* 暫停視窗裡的工具列 */
+.bb-pause-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 14px; }
+.bb-pause-tools .bb-hud-btn { background: #10313b; border-color: #10313b; color: #ffffff; backdrop-filter: none; }
+.bb-pause-tools .bb-hud-btn:hover { background: #1d4b58; }
+.bb-pause-tools .bb-hud-btn[aria-pressed="false"] { background: #ffffff; color: #10313b; border-color: #557079; }
+/* 轉場字卡 */
+.bb-banner {
+  position: absolute; z-index: 12; color: #ffffff; pointer-events: none;
+  background: rgba(10, 18, 30, 0.94); border-top: 4px solid var(--bb-gold); border-bottom: 4px solid var(--bb-gold);
+}
+.bb-banner[hidden] { display: none; }
+.bb-banner-k { font-size: 26px; font-weight: 800; color: var(--bb-gold); }
+.bb-banner-main { font-size: 60px; font-weight: 900; line-height: 1.15; }
+.bb-banner-sub { font-size: 28px; font-weight: 700; color: #dbe5f0; font-variant-numeric: tabular-nums; }
+/* 攻守交換：橫跨畫面中央 */
+.bb-banner.is-half { left: 0; right: 0; top: 330px; padding: 22px 0 26px; text-align: center; animation: bb-banner-in 0.35s ease-out both; }
+/* 下一棒：左下角的名牌 */
+.bb-banner.is-batter {
+  left: 0; bottom: 70px; min-width: 620px; padding: 14px 40px 16px 32px;
+  border-top: none; border-bottom: none; border-left: 10px solid var(--bb-gold);
+  border-radius: 0 16px 16px 0; animation: bb-banner-slide 0.3s ease-out both;
+}
+.bb-banner.is-batter .bb-banner-main { font-size: 56px; }
+@keyframes bb-banner-in { from { opacity: 0; transform: scaleY(0.4); } to { opacity: 1; transform: none; } }
+@keyframes bb-banner-slide { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bb-banner { animation: none !important; } }

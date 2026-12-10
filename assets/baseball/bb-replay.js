@@ -51,17 +51,35 @@
     };
   }
 
-  function recordFrame(dt, snap) {
+  // dense＝每一格都存（球飛向本壘那半秒，才看得到球碰到球棒）
+  function recordFrame(dt, snap, dense) {
     if (!recording || recording.frames.length >= MAX_FRAMES) return;
     recording.t += Math.max(0.004, Math.min(0.05, dt || 0.016));
-    // 每 1/30 秒才存一格，省記憶體
+    // 平常每 1/30 秒才存一格，省記憶體
     const last = recording.frames[recording.frames.length - 1];
-    if (last && recording.t - last.t < 1 / 30) return;
+    if (last && recording.t - last.t < (dense ? 1 / 90 : 1 / 30)) return;
     recording.frames.push(Object.assign({ t: recording.t }, typeof snap === 'function' ? snap() : snap));
   }
   // 打進場內：先記下結果，繼續錄守備和跑壘，等整個play結束才收進緩衝區
   function setOutcome(outcome) {
     if (recording && outcome) recording.pendingOutcome = outcome;
+    if (recording && outcome && outcome.batted) alignContact();
+  }
+  // 球碰到球棒：最後 0.12 秒的球路往「擊球那一刻的球棒甜蜜點」收，擊球點記成 contactT
+  function alignContact() {
+    const fr = recording.frames;
+    let k = fr.length - 1;
+    while (k >= 0 && !fr[k].sweet) k--;
+    if (k < 0) return;
+    const S = fr[k].sweet, tc = fr[k].t;
+    recording.contactT = tc;
+    for (let i = k; i >= 0 && tc - fr[i].t <= 0.12; i--) {
+      const b = fr[i].ball;
+      if (!b) continue;
+      const w = 1 - (tc - fr[i].t) / 0.12;
+      b.vis = true;
+      b.x += (S[0] - b.x) * w; b.y += (S[1] - b.y) * w; b.z += (S[2] - b.z) * w;
+    }
   }
   function finishPending() {
     if (recording && recording.pendingOutcome) finishPitch(recording.pendingOutcome);
@@ -97,11 +115,13 @@
     const clip = buffer[idx];
     if (!clip || !clip.frames.length) return false;
     const dur = Math.max(0.6, clip.frames[clip.frames.length - 1].t);
+    const contactT = clip.contactT != null ? clip.contactT : -1;
     playback = {
       clip,
       t: 0,
       dur,
       speed: 0.5,
+      contactT,
       angle: clip.meta.batted ? 'replaySide' : 'replayCatcher',
       onDone: typeof onDone === 'function' ? onDone : null
     };
@@ -125,9 +145,10 @@
 
   function stepPlayback(rawDt) {
     if (!playback) return null;
-    // 投球階段 0.5 倍慢動作；打出去之後 0.8 倍，整個守備跑壘才不會播太久
+    // 投球 0.5 倍慢動作；擊球前後 0.15 秒 0.25 倍（看清楚球碰到球棒）；打出去之後 0.9 倍
     const lastF = playback.lastFrame;
-    const sp = lastF && lastF.phase === 'fielding' ? 0.8 : playback.speed;
+    const nearContact = playback.contactT >= 0 && Math.abs(playback.t - playback.contactT) < 0.15;
+    const sp = nearContact ? 0.25 : (lastF && lastF.phase === 'fielding' ? 0.9 : playback.speed);
     playback.t += Math.max(0.004, Math.min(0.05, rawDt || 0.016)) * sp;
     if (playback.t >= playback.dur) {
       stopPlayback();
@@ -139,10 +160,17 @@
       const mid = (lo + hi) >> 1;
       if (frames[mid].t < playback.t) lo = mid + 1; else hi = mid;
     }
+    // 前後兩格之間內插，畫面才不會一頓一頓
     const cur = frames[lo] || frames[frames.length - 1];
+    const prev = lo > 0 ? frames[lo - 1] : cur;
+    const span = cur.t - prev.t;
+    const alpha = span > 1e-6 ? Math.max(0, Math.min(1, (playback.t - prev.t) / span)) : 1;
     playback.lastFrame = cur;
     return {
-      frame: cur,
+      frame: prev,
+      next: cur,
+      alpha,
+      sinceContact: playback.contactT >= 0 ? playback.t - playback.contactT : null,
       meta: playback.clip.meta,
       angle: playback.angle,
       progress: playback.t / playback.dur

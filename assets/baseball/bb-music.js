@@ -1,4 +1,4 @@
-/* bb-music.js — 選單原創配樂（Tanner Helland）與精彩時刻真實短樂句（Kenney Music Jingles） */
+/* bb-music.js — 比賽中的配樂（阿美族進攻：原創應援團循環；對手進攻：Tanner Helland〈Daybreak〉）與精彩時刻短樂句（Kenney Music Jingles）。選單不放音樂。 */
 (function (root) {
   'use strict';
 
@@ -66,8 +66,9 @@
 
   function applyBgmGain() {
     const c = getCtx();
-    if (!c || !bgmGain) return;
-    bgmGain.gain.setTargetAtTime((enabled && !paused) ? volume : 0, c.currentTime, 0.06);
+    if (!c) return;
+    if (bgmGain) bgmGain.gain.setTargetAtTime((enabled && !paused) ? volume : 0, c.currentTime, 0.06);
+    if (game.gain) game.gain.gain.setTargetAtTime(gameTarget(), c.currentTime, 0.06);
   }
 
   function setEnabled(flag) {
@@ -137,6 +138,48 @@
   function playHomeRunFanfare() { playJingle('jingle_hr', 1.1); }
   function playEndFanfare() { playJingle('jingle_end', 1.05); }
 
+  // 比賽配樂：兩首循環，攻守交換時交叉淡入淡出。duck(true) 時降低音量（投球那一刻讓擊球聲、接球聲清楚）
+  const game = { name: '', src: null, gain: null, duck: 1 };
+  const LEVEL = { bgm_cheer: 0.75, menu_bgm: 0.45 };
+  function gameTarget() { return (enabled && !paused) ? volume * (LEVEL[game.name] || 0.5) * game.duck : 0; }
+  function startGameBgm(kind) {
+    const name = kind === 'cheer' ? 'bgm_cheer' : 'menu_bgm';
+    const c = getCtx();
+    if (!c || game.name === name) return;
+    const old = game.src, oldGain = game.gain;
+    game.name = name; game.src = null; game.gain = null;
+    if (old && oldGain) {
+      oldGain.gain.setTargetAtTime(0, c.currentTime, 0.4);
+      setTimeout(() => { try { old.stop(); } catch (e) {} }, 2500);
+    }
+    loadTrack(name).then((buf) => {
+      if (!buf || game.name !== name || game.src) return;
+      const g = c.createGain();
+      g.gain.value = 0;
+      const src = c.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      src.connect(g); g.connect(c.destination);
+      src.start();
+      game.src = src; game.gain = g;
+      g.gain.setTargetAtTime(gameTarget(), c.currentTime, 0.5);
+    });
+  }
+  function stopGameBgm() {
+    const c = getCtx();
+    if (game.src && game.gain && c) {
+      const s = game.src; game.gain.gain.setTargetAtTime(0, c.currentTime, 0.3);
+      setTimeout(() => { try { s.stop(); } catch (e) {} }, 1500);
+    }
+    game.name = ''; game.src = null; game.gain = null;
+  }
+  function duckGameBgm(on) {
+    const d = on ? 0.45 : 1;
+    if (game.duck === d) return;
+    game.duck = d;
+    const c = getCtx();
+    if (c && game.gain) game.gain.gain.setTargetAtTime(gameTarget(), c.currentTime, on ? 0.08 : 0.6);
+  }
+
   root.BBMusic = {
     preloadGameJingles,
     setEnabled, isEnabled,
@@ -144,6 +187,9 @@
     setPaused,
     startMenuBgm,
     stopMenuBgm,
+    startGameBgm,
+    stopGameBgm,
+    duckGameBgm,
     playInningInterlude,
     playHitFanfare,
     playRunFanfare,

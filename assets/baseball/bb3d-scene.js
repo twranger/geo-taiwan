@@ -437,11 +437,18 @@ export function createStadiumScene(scene) {
     root.add(ring);
   }
   // 一三壘側開放式階梯看台（外推至界外區外側，絕不穿幫高角鏡頭）
+  // 四階，和界外線平行、離界外線約 13–21 公尺（觀眾坐在每一階上，見 bb3d-crowd.js SIDE_STAND）
   [-1, 1].forEach((side) => {
-    const sideStand = new THREE.Mesh(new THREE.BoxGeometry(9, 4.8, 62), standMat);
-    sideStand.position.set(side * 58, 2.4, -34);
-    sideStand.rotation.y = side * (-Math.PI / 4);
-    root.add(sideStand);
+    for (let row = 0; row < 4; row++) {
+      const hgt = 1.6 + row * 1.0;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(2.25, hgt, 62), standMat);
+      const off = 13.6 + row * 2.25; // 離界外線的距離
+      // 界外線方向 (side, -1)/√2，往外的法線 (side, 1)/√2；看台中心在本壘往外 34 公尺處
+      const along = 34 * Math.SQRT2;
+      step.position.set(side * (along + off) * Math.SQRT1_2, hgt / 2, (-along + off) * Math.SQRT1_2);
+      step.rotation.y = side * (-Math.PI / 4);
+      root.add(step);
+    }
   });
   // 本壘後方護牆、安全網欄杆與明亮階梯觀眾席（觀眾由 bb3d-crowd.js 坐滿）
   const padMat = new THREE.MeshStandardMaterial({ color: '#174938', roughness: 0.72 });

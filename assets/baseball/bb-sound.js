@@ -82,7 +82,7 @@
   function preloadGameAudio() {
     if (gameAudioLoaded) return;
     gameAudioLoaded = true;
-    ['bat_hit', 'bat_hr', 'bat_foul', 'bat_drop', 'mitt_pop', 'glove_handle', 'tag_out', 'slide', 'cheer', 'cheer_big', 'crowd_loop'].forEach(loadClip);
+    ['bat_hit', 'bat_hr', 'bat_foul', 'bat_drop', 'mitt_pop', 'glove_catch', 'pitch_whoosh', 'swing_whoosh', 'tag_out', 'slide', 'cheer', 'cheer_big', 'crowd_loop'].forEach(loadClip);
   }
 
   function applyMasterGain() {
@@ -131,10 +131,11 @@
   function playUiClick() { playBuf('ui_click', 0.55, 1.0); }
 
   // 2. 投球準備／手套微響
-  function playPitchWhoosh() { playBuf('glove_handle', 0.35, 1.08); }
+  function playPitchWhoosh(kmh) { playBuf('pitch_whoosh', 0.30, 0.9 + Math.min(0.25, Math.max(0, ((kmh || 140) - 110) / 200))); }
 
   // 3. 揮棒（空揮／準備）
-  function playSwing() { playBuf('glove_handle', 0.38, 1.25); }
+  function playSwing() { playBuf('swing_whoosh', 0.42, 1.0); }
+  function playGloveCatch() { playBuf('glove_catch', 0.7, 1.0); }
 
   // 4. 木棒擊球（依擊球初速選強弱音量與音高，擊球聲為全場最大）
   function playHit(exitVelo, isHR) {
@@ -225,6 +226,7 @@
     playHit,
     playFoul,
     playMittPop,
+    playGloveCatch,
     playSlide,
     playTagOut,
     playStrike,

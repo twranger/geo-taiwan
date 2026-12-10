@@ -62,18 +62,19 @@ export function createStadiumCrowd(scene) {
     }
   }
 
-  // 一三壘內野看台觀眾（約 160 人）
+  // 一三壘看台觀眾（約 160 人）：坐在 bb3d-scene.js 的四階看台上，面向球場
+  // 看台和界外線平行；沿界外線往外 34√2 公尺為中心、長 62 公尺；第 row 階離界外線 13.6 + 2.25×row 公尺、高 1.6 + row 公尺
   [-1, 1].forEach((side) => {
+    const S = Math.SQRT1_2, along0 = 34 * Math.SQRT2;
     for (let row = 0; row < 4; row++) {
+      const off = 13.6 + row * 2.25, top = 1.6 + row * 1.0;
       for (let i = 0; i < 20; i++) {
-        const u = -28 + i * 3.1;
-        const localX = side * (48.0 + row * 2.2);
-        const cos = Math.SQRT1_2;
-        const x = localX * cos - u * side * cos * 0.55;
-        const z = -22 + u * 0.85;
+        const a = along0 - 29 + i * 3.05 + (row % 2) * 1.2;
+        const x = side * (a + off) * S;
+        const z = (-a + off) * S;
         seats.push({
-          x, y: 2.8 + row * 1.4, z,
-          rotY: side > 0 ? -Math.PI * 0.65 : Math.PI * 0.65,
+          x, y: top + 0.35, z,
+          rotY: side > 0 ? -Math.PI * 0.75 : Math.PI * 0.75,
           scale: 0.95,
           phase: (i * 0.9 + row * 1.3) % (Math.PI * 2),
           color: palette[(i * 5 + row * 3 + (side > 0 ? 2 : 0)) % palette.length]

@@ -69,8 +69,38 @@ export function createBroadcastController(deps) {
     scene, camera, camCtrl, actors, BASE_PTS,
     updateBall, setTrail, trailPts, trailLine, flashMesh,
     ballMesh, ballShadow, szGroup,
-    poseIdle, poseSwing, poseRun, poseField, poseSlide, poseEmote
+    poseIdle, poseSwing, poseRun, poseField, poseSlide, poseEmote, posePitch, onEvent
   } = deps;
+  // 一次 play 裡每個事件只發一次（接球聲、傳球進手套聲）
+  const fire = (seq, ev) => { seq.fired = seq.fired || {}; if (seq.fired[ev]) return; seq.fired[ev] = true; if (onEvent) onEvent(ev); };
+  // 投手：投完先停在收尾動作，0.5 秒後轉身看球（不要停在雙手張開的姿勢）
+  const _pq = new THREE.Vector3();
+  // 擊球點＝打者球棒的甜蜜點（離棒尾 0.7 公尺），打出去的球從這裡出發
+  function sweetSpot(out) {
+    const b = actors.batter;
+    if (b && b.batMesh && b.batMesh.visible) {
+      b.batMesh.updateWorldMatrix(true, false);
+      return out.set(0, 0.70, 0).applyMatrix4(b.batMesh.matrixWorld);
+    }
+    return out.set(0, 1.0, 0);
+  }
+  function posePitcherWatch(seq, nowSec) {
+    const pr = actors.pitcher;
+    if (!pr || !pr.root.visible) return;
+    if (seq.t < 0.45) { if (posePitch) posePitch(pr, 1.0, false); return; }
+    if (ballMesh.visible) {
+      _pq.copy(ballMesh.position).setY(pr.root.position.y);
+      const dx = _pq.x - pr.root.position.x, dz = _pq.z - pr.root.position.z;
+      if (dx * dx + dz * dz > 1) {
+        const yaw = Math.atan2(dx, dz);
+        let cur = pr.root.rotation.y, d = yaw - cur;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        pr.root.rotation.set(0, cur + d * Math.min(1, 0.12), 0);
+      }
+    }
+    poseEmote(pr, 'watch', nowSec);
+  }
 
   // 遠距離長焦追球時顯示的極淡白色光暈（確保 1920x1080 球徑視覺 >= 10px）
   const haloMat = new THREE.SpriteMaterial({
@@ -184,6 +214,7 @@ export function createBroadcastController(deps) {
     }
 
     seq.t += dt;
+    if (seq.kind === 'grounder' || seq.kind === 'fly' || seq.kind === 'liner' || seq.kind === 'homerun') posePitcherWatch(seq, nowSec);
     if (actors.batter && actors.batter.setBatVisible && seq.t >= 0.25 && seq.kind !== 'homerun') actors.batter.setBatVisible(false);
     const p = Math.min(1, seq.t / seq.dur);
     const d = seq.data;
@@ -199,20 +230,22 @@ export function createBroadcastController(deps) {
 
       if (seq.t < 0.12) {
         flashMesh.visible = true;
-        flashMesh.position.set(0, 0.95, 0);
+        flashMesh.position.copy(seq.o || sweetSpot(_pq));
         flashMesh.material.opacity = 0.85;
         if (actors.batter) poseSwing(actors.batter, 0.44, 'contact');
-        updateBall(0, 0.95, 0);
+        seq.o = sweetSpot(seq.o || new THREE.Vector3());
+        updateBall(seq.o.x, seq.o.y, seq.o.z);
         return;
       }
       flashMesh.visible = false;
 
       if (p < 0.45) {
         const u = p / 0.45;
-        const bx = landX * u;
-        const bz = landZ * u;
+        const o = seq.o || _pq.set(0, 0.95, 0);
+        const bx = o.x * (1 - u) + landX * u;
+        const bz = o.z * (1 - u) + landZ * u;
         const bounce = Math.abs(Math.sin(u * Math.PI * 3.5)) * (1 - u) * 0.85;
-        updateBall(bx, 0.14 + bounce, bz);
+        updateBall(bx, 0.14 + bounce + Math.max(0, (o.y - 0.14) * (1 - u * 6)), bz);
         if (fld) {
           fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.2);
           fld.root.lookAt(bx, 0.04, bz);
@@ -231,6 +264,7 @@ export function createBroadcastController(deps) {
         _vLook.set(THREE.MathUtils.lerp(bx, landX, zoomU * 0.6), 0.75, THREE.MathUtils.lerp(bz, landZ, zoomU * 0.6));
         applyCam(_vCam, _vLook, THREE.MathUtils.lerp(30, 24, zoomU), dt, 0.18, isCut, reducedMotion);
       } else {
+        fire(seq, 'fieldGrounder');
         const rawU = (p - 0.45) / 0.55;
         const u = rawU > 0.65 ? 0.65 + (rawU - 0.65) * 0.65 : rawU;
         const tThrow = Math.min(1, u * 1.15);
@@ -241,10 +275,12 @@ export function createBroadcastController(deps) {
         const isCut = seq.cutPhase !== 1;
         seq.cutPhase = 1;
         // 甩向一壘：同時看到進手套、踩壘與一壘審手勢（球員佔比 >= 35%）
-        _vCam.set(24.6, 2.4, -12.6);
-        _vLook.set(19.4, 1.0, -19.4);
+        // 從一壘界外的高處往下拍，不會被一壘審的背擋住
+        _vCam.set(28.5, 5.2, -9.5);
+        _vLook.set(19.4, 0.8, -19.4);
         applyCam(_vCam, _vLook, 25, dt, 0.14, isCut, reducedMotion);
         if (fld) poseField(fld, 'throw', Math.min(1, rawU * 2.5));
+        if (tThrow >= 1) fire(seq, isOut ? 'catchFirstOut' : 'catchFirstSafe');
         if (actors.firstUmp && rawU > 0.52) {
           poseEmote(actors.firstUmp, isOut ? 'umpOut' : 'umpSafe', nowSec);
         }
@@ -270,10 +306,11 @@ export function createBroadcastController(deps) {
 
       if (seq.t < 0.12) {
         flashMesh.visible = true;
-        flashMesh.position.set(0, 1.05, 0);
+        flashMesh.position.copy(seq.o || sweetSpot(_pq));
         flashMesh.material.opacity = 0.9;
         if (actors.batter) poseSwing(actors.batter, 0.44, 'power');
-        updateBall(0, 1.05, 0);
+        seq.o = sweetSpot(seq.o || new THREE.Vector3());
+        updateBall(seq.o.x, seq.o.y, seq.o.z);
         return;
       }
       flashMesh.visible = false;
@@ -281,9 +318,10 @@ export function createBroadcastController(deps) {
       const landNorm = Math.max(0.42, (seq.dur * 0.64 - 0.8) / seq.dur);
       if (p < landNorm) {
         const u = p / landNorm;
-        const bx = landX * u * 0.78;
-        const bz = landZ * u * 0.78;
-        const by = 1.1 + Math.sin(u * 0.78 * Math.PI) * peakH;
+        const o = seq.o || _pq.set(0, 1.05, 0);
+        const bx = o.x * (1 - u) + landX * u * 0.78;
+        const bz = o.z * (1 - u) + landZ * u * 0.78;
+        const by = o.y * (1 - u) + 1.1 * u + Math.sin(u * 0.78 * Math.PI) * peakH;
         updateBall(bx, by, bz);
         if (fld) {
           fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.12);
@@ -320,6 +358,7 @@ export function createBroadcastController(deps) {
         applyCam(_vCam, _vLook, 25, dt, 0.15, isCut, reducedMotion);
       } else {
         const u = (p - 0.66) / 0.34;
+        if (caught) fire(seq, 'catchFly');
         if (caught) {
           updateBall(landX, 1.5, landZ);
           if (fld) {
@@ -373,18 +412,20 @@ export function createBroadcastController(deps) {
       const landZ = -134;
       if (seq.t < 0.12) {
         flashMesh.visible = true;
-        flashMesh.position.set(0, 1.05, 0);
+        flashMesh.position.copy(seq.o || sweetSpot(_pq));
         flashMesh.material.opacity = 1.0;
         if (actors.batter) poseSwing(actors.batter, 0.44, 'power');
-        updateBall(0, 1.05, 0);
+        seq.o = sweetSpot(seq.o || new THREE.Vector3());
+        updateBall(seq.o.x, seq.o.y, seq.o.z);
         return;
       }
       flashMesh.visible = false;
 
       if (p < 0.44) {
         const u = p / 0.44;
-        const bx = landX * u, bz = landZ * u;
-        const by = 1.2 + Math.sin(u * Math.PI) * 32 + u * 6;
+        const o = seq.o || _pq.set(0, 1.05, 0);
+        const bx = o.x * (1 - u) + landX * u, bz = o.z * (1 - u) + landZ * u;
+        const by = o.y * (1 - u) + 1.2 * u + Math.sin(u * Math.PI) * 32 + u * 6;
         updateBall(bx, by, bz);
         trailPts.push(new THREE.Vector3(bx, by, bz));
         if (trailPts.length > 26) trailPts.shift();

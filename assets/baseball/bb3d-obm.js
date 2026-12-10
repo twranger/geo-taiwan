@@ -4,7 +4,7 @@
 // 做法：骨盆、胸口的朝向由髖關節與胸椎標記算出；每節手腳只取「方向」對到我們的骨頭，
 // 所以不管球員和模型身高差多少都不會變形；揮棒時雙手再用 IK 握到球棒上。
 import * as THREE from 'three';
-import { prepRig, aimBone, setRootQuat, orientHand, curlFingers, rememberBatHand } from './bb3d-pose.js';
+import { prepRig, aimBone, setRootQuat, solveLimb, orientHand, curlFingers, rememberBatHand } from './bb3d-pose.js';
 
 const clips = {};
 let loadPromise = null;
@@ -171,19 +171,37 @@ function applyFrame(rig, J, clip, opts) {
   }
   rig.root.updateMatrixWorld(true);
 
-  // 球棒：放在兩手中間（握把在下手、往球棒方向）
+  // 球棒：雙手要握在一起。棒尾放在資料裡的位置，下手握在棒尾上方 5 公分、上手緊貼在下手上方，
+  // 兩隻手臂用 IK 伸到握把上（手肘的方向照資料），手指包住球棒、拇指朝棒頭。
   if (bat && rig.batMesh) {
     rememberBatHand(rig);
-    const hl = B.hand_l.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
-    const hr = B.hand_r.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
-    const bottom = opts.mirror ? hr : hl; // 右打：左手在下
-    const grip = hl.clone().add(hr).multiplyScalar(0.5);
     const mesh = rig.batMesh;
     if (mesh.parent !== rig.root) rig.root.add(mesh);
-    // 球棒沿資料的方向，通過兩手中點；棒尾比下手再往外 6 公分
-    const t = bottom.clone().sub(grip).dot(bat.dir);
-    mesh.position.copy(grip).addScaledVector(bat.dir, t - 0.06);
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), bat.dir);
+    const dir = bat.dir;
+    // 握把位置跟著手走（資料的手臂比例和我們的模型不同，直接用資料的棒尾位置手會搆不到）
+    const wpos = (b) => b.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
+    const mid = wpos(B.hand_l).add(wpos(B.hand_r)).multiplyScalar(0.5);
+    const knob = mid.addScaledVector(dir, -0.0975);
+    mesh.position.copy(knob);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    const bottomSd = opts.mirror ? 'r' : 'l';
+    for (const sd of ['l', 'r']) {
+      const S = sd.toUpperCase();
+      const grip = knob.clone().addScaledVector(dir, sd === bottomSd ? 0.055 : 0.14);
+      const elbowData = pelPos.clone().add(J['el' + S].clone().sub(midHip).multiplyScalar(s));
+      const ua = B['upperarm_' + sd], la = B['lowerarm_' + sd], hd = B['hand_' + sd];
+      const wp = (b) => b.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
+      const lenA = wp(ua).distanceTo(wp(la)), lenB = wp(la).distanceTo(wp(hd));
+      // 手腕在握把旁邊約 6 公分（手掌包住球棒），偏向手肘那一側
+      const off = elbowData.clone().sub(grip); off.addScaledVector(dir, -off.dot(dir));
+      if (off.lengthSq() < 1e-6) off.set(0, -1, 0);
+      const wrist = grip.clone().addScaledVector(off.normalize(), 0.06);
+      solveLimb(rig, 'upperarm_' + sd, 'lowerarm_' + sd, 'hand_' + sd, wrist, elbowData, lenA, lenB);
+      rig.root.updateMatrixWorld(true);
+      orientHand(rig, sd, grip.clone().sub(wrist), dir);
+      curlFingers(rig, sd, 1.0);
+    }
+    rig.root.updateMatrixWorld(true);
   }
 }
 

@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { loadMocapPack } from './bb3d-mocap.js';
 import { loadObmPack } from './bb3d-obm.js';
-import { naturalizeBody } from './bb3d-body.js';
+import { naturalizeBody, loosenUniform } from './bb3d-body.js';
 
 // 淺色乘數（因 player.glb 原始皮膚貼圖偏深 #a67350，乘以淺色並搭配著色器提亮，使實機臉頰落於 #e8c3a0～#c99670）
 const SKIN_TONES = ['#fff8f2', '#fff2e6', '#fce9d8', '#f6dfc9', '#fffaf5', '#f3dac4'];
@@ -123,7 +123,8 @@ function buildClothingShellGeometries(bodyGeo) {
     pts[i * 3 + 1] = y + ny * push * 0.35;
     pts[i * 3 + 2] = z + nz * push;
   }
-  for (let pass = 0; pass < 2; pass++) {
+  loosenUniform(pts, bodyGeo); // 寬鬆制服：不貼出肌肉
+  for (let pass = 0; pass < 0; pass++) {
     const next = new Float32Array(pts);
     for (let i = 0; i < vCount; i++) {
       const y = posAttr.getY(i);
@@ -363,26 +364,35 @@ function makePantsTexture(pantsHex, stripeHex, isAmis, isUmpire) {
   return tex;
 }
 
-// 貼合頭型的棒球帽（帽簷朝前、不浮在頭上）
+// 貼合頭型的棒球帽：尺寸照頭骨量出來的（頭骨局部座標 x ±0.08、頂 0.188、後 -0.083、額頭約 0.09）
 function buildBaseballCap(colorHex, accentHex) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.62, metalness: 0.05 });
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.7, metalness: 0.02 });
   const accMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.5 });
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.112, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), mat);
-  crown.scale.set(0.95, 0.88, 1.05);
+  // 帽冠：半個橢球，下緣在眉毛上方、後面略低
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), mat);
+  crown.scale.set(0.089, 0.110, 0.118);
+  crown.position.set(0, 0.112, 0.004);
+  crown.rotation.x = -0.18; // 前高後低
   crown.castShadow = true;
   g.add(crown);
-  const btn = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), accMat);
-  btn.position.set(0, 0.098, 0);
+  const btn = new THREE.Mesh(new THREE.SphereGeometry(0.008, 10, 6), mat);
+  btn.position.set(0, 0.220, -0.018);
   g.add(btn);
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.098, 0.009, 20, 1, false, -Math.PI * 0.48, Math.PI * 0.96), mat);
-  brim.scale.set(1.0, 1.0, 1.42);
-  brim.position.set(0, 0.012, 0.052);
-  brim.rotation.x = 0.14;
+  // 帽簷：往前伸約 7 公分、微微下彎
+  const brimShape = new THREE.Shape();
+  brimShape.moveTo(-0.078, 0);
+  brimShape.quadraticCurveTo(0, 0.026, 0.078, 0);
+  brimShape.quadraticCurveTo(0.070, 0.060, 0, 0.078);
+  brimShape.quadraticCurveTo(-0.070, 0.060, -0.078, 0);
+  const brim = new THREE.Mesh(new THREE.ExtrudeGeometry(brimShape, { depth: 0.006, bevelEnabled: false, curveSegments: 12 }), mat);
+  brim.rotation.x = Math.PI / 2 + 0.22;
+  brim.position.set(0, 0.118, 0.066);
   brim.castShadow = true;
   g.add(brim);
-  const emblem = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.024, 0.006), accMat);
-  emblem.position.set(0, 0.048, 0.112);
+  const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), accMat);
+  emblem.position.set(0, 0.165, 0.117);
+  emblem.rotation.x = -0.45;
   g.add(emblem);
   return g;
 }
@@ -390,28 +400,33 @@ function buildBaseballCap(colorHex, accentHex) {
 // 貼合頭型的打擊頭盔（右打護左耳 +X、左打護右耳 -X，護耳面向投手）
 function buildBattingHelmet(colorHex, accentHex, batsLeft) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.24, metalness: 0.16 });
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.22, metalness: 0.18 });
   const padMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 });
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), mat);
-  shell.scale.set(0.96, 0.92, 1.07);
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), mat);
+  shell.scale.set(0.097, 0.120, 0.122);
+  shell.position.set(0, 0.104, 0.004);
+  shell.rotation.x = -0.12;
   shell.castShadow = true;
   g.add(shell);
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.090, 0.098, 0.011, 18, 1, false, -Math.PI * 0.46, Math.PI * 0.92), mat);
-  brim.scale.set(1.0, 1.0, 1.34);
-  brim.position.set(0, 0.014, 0.055);
-  brim.rotation.x = 0.11;
+  const brimShape = new THREE.Shape();
+  brimShape.moveTo(-0.070, 0); brimShape.quadraticCurveTo(0, 0.02, 0.070, 0);
+  brimShape.quadraticCurveTo(0.06, 0.04, 0, 0.05); brimShape.quadraticCurveTo(-0.06, 0.04, -0.070, 0);
+  const brim = new THREE.Mesh(new THREE.ExtrudeGeometry(brimShape, { depth: 0.007, bevelEnabled: false, curveSegments: 10 }), mat);
+  brim.rotation.x = Math.PI / 2 + 0.18;
+  brim.position.set(0, 0.118, 0.090);
   g.add(brim);
   const side = batsLeft ? -1 : 1;
-  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.096, 0.088), mat);
-  flap.position.set(side * 0.110, -0.026, 0.008);
-  flap.rotation.z = side * 0.12;
+  const flap = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat);
+  flap.scale.set(0.014, 0.046, 0.042);
+  flap.position.set(side * 0.086, 0.050, 0.024);
   g.add(flap);
-  const earHole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.022, 12), padMat);
-  earHole.rotation.z = Math.PI / 2;
-  earHole.position.set(side * 0.112, -0.030, 0.006);
+  const earHole = new THREE.Mesh(new THREE.CircleGeometry(0.011, 12), padMat);
+  earHole.rotation.y = side * Math.PI / 2;
+  earHole.position.set(side * 0.101, 0.050, 0.024);
   g.add(earHole);
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.020, 0.006), new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3 }));
-  stripe.position.set(0, 0.052, 0.122);
+  const stripe = new THREE.Mesh(new THREE.CircleGeometry(0.016, 14), new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3 }));
+  stripe.position.set(0, 0.185, 0.100);
+  stripe.rotation.x = -0.5;
   g.add(stripe);
   return g;
 }
@@ -626,7 +641,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
     const underColor = new THREE.Color(jerseyColor);
     const sockUnder = new THREE.Color(isUmpire ? '#1e293b' : jerseyColor);
     const pantsUnder = new THREE.Color(pantsColor).multiplyScalar(0.92);
-    const cacheKey = 'bb_skin_v7';
+    const cacheKey = 'bb_skin_v8';
     skinMat.customProgramCacheKey = () => cacheKey;
     skinMat.onBeforeCompile = (shader) => {
       shader.uniforms.uSkinLift = { value: skinLift };
@@ -644,10 +659,13 @@ export function createCC0PlayerRig(pack, opts = {}) {
             diffuseColor.rgb = uUnderJersey;
           } else if (vLocalPos.y >= 0.375 && vLocalPos.y <= 0.93) {
             diffuseColor.rgb = uUnderPants;
-          } else if (vLocalPos.y >= 0.05 && vLocalPos.y < 0.375) {
+          } else if (vLocalPos.y >= 0.118 && vLocalPos.y < 0.375) {
             diffuseColor.rgb = uUnderSock;
-          } else if (vLocalPos.y < 0.05) {
-            diffuseColor.rgb = vec3(0.08, 0.09, 0.11);
+          } else if (vLocalPos.y < 0.118) {
+            // 釘鞋：黑色鞋面、白色鞋底、側面一條白線（遠看也看得到腳）
+            diffuseColor.rgb = vec3(0.045, 0.05, 0.06);
+            if (vLocalPos.y < 0.026) diffuseColor.rgb = vec3(0.92, 0.92, 0.9);
+            else if (vLocalPos.y > 0.048 && vLocalPos.y < 0.062 && vLocalPos.z > -0.08) diffuseColor.rgb = vec3(0.92, 0.92, 0.9);
           } else {
             diffuseColor.rgb = mix(diffuseColor.rgb, uSkinTarget, uSkinLift);
           }`);
@@ -693,8 +711,8 @@ export function createCC0PlayerRig(pack, opts = {}) {
       bodyMesh.parent.add(sm);
       return sm;
     };
-    clipShell(jerseyMat, 'bb_jersey_clip', 'vBindPos.y < 0.925 || abs(vBindPos.x) > 0.415');
-    clipShell(socksMat, 'bb_socks_clip', 'vBindPos.y > 0.372');
+    clipShell(jerseyMat, 'bb_jersey_clip', 'vBindPos.y < 0.925 || abs(vBindPos.x) > 0.415 || vBindPos.y > 1.49 - 0.03 * step(0.0, vBindPos.z)');
+    clipShell(socksMat, 'bb_socks_clip', 'vBindPos.y > 0.372 || vBindPos.y < 0.112');
     clipShell(pantsMat, 'bb_pants_clip', 'vBindPos.y < 0.375 || vBindPos.y > 0.94');
     addShell(shells.jerseyGeo, jerseyMat, 'JerseyShell');
     addShell(shells.pantsGeo, pantsMat, 'PantsShell');
@@ -709,7 +727,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
 
   // 4. 頭髮／鬍子與貼合頭型的帽子／打擊頭盔
   if (bones.Head) {
-    const hairSrc = (h % 2 === 0) ? pack.hairBuzzed : pack.hairParted;
+    const hairSrc = pack.hairBuzzed; // 戴帽子、頭盔，只用短髮（長髮會穿出帽頂）
     const hairClone = hairSrc.clone(true);
     hairClone.traverse((m) => {
       if (m.isMesh) {
@@ -730,11 +748,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
     }
 
     const cap = buildBaseballCap(jerseyColor, accentColor);
-    cap.position.set(0, 0.142, 0.005);
-    cap.scale.set(1.06, 1.14, 1.08);
     const helmet = buildBattingHelmet(jerseyColor, accentColor, batsLeft);
-    helmet.position.set(0, 0.140, 0.004);
-    helmet.scale.set(1.08, 1.16, 1.10);
     bones.Head.add(cap);
     bones.Head.add(helmet);
     const useHelmet = role === 'batter' || role === 'runner';
@@ -756,20 +770,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
     bones.spine_03.add(buildCatcherChest(jerseyColor));
   }
 
-  // 6. 雙腳釘鞋
-  const cleatColor = isUmpire ? '#111827' : '#182030';
-  if (bones.foot_l) {
-    const cl = buildCleat(cleatColor, accentColor);
-    cl.position.set(0, 0.02, 0.03);
-    cl.rotation.x = -Math.PI * 0.42;
-    bones.foot_l.add(cl);
-  }
-  if (bones.foot_r) {
-    const cr = buildCleat(cleatColor, accentColor);
-    cr.position.set(0, 0.02, 0.03);
-    cr.rotation.x = -Math.PI * 0.42;
-    bones.foot_r.add(cr);
-  }
+  // 6. 釘鞋直接畫在腳上（見皮膚材質），不另外掛模型
 
   // 7. 寫實手套與木棒
   const gloveBone = throwsLeft ? bones.hand_r : bones.hand_l;

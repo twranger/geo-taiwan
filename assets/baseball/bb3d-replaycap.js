@@ -9,6 +9,7 @@ const CORE = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head', '
 const NB = CORE.length;
 const SIZE = 8 + 3 + NB * 4 + 8; // 根節點 7＋顯示 1、骨盆位置 3、骨頭四元數、球棒 8
 
+const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _sv = new THREE.Vector3();
 export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs }) {
   let live = null; // 重播開始前場上每個模型的顯示狀態
   const readded = new Set();
@@ -34,22 +35,50 @@ export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs }) {
         ents.push({ rig: r, d, batVis: bat.visible, batParent: bat.parent });
       } else ents.push({ rig: r, d });
     }
+    // 打者球棒的甜蜜點（離棒尾約 0.7 公尺）：重播時讓球剛好打在這裡
+    let sweet = null, sweetLeft = false;
+    for (const e of ents) {
+      const r = e.rig;
+      if (r.root.userData.role === 'batter' && r.batMesh && r.batMesh.visible) {
+        r.batMesh.updateWorldMatrix(true, false);
+        _sv.set(0, 0.70, 0).applyMatrix4(r.batMesh.matrixWorld);
+        sweet = [_sv.x, _sv.y, _sv.z];
+        sweetLeft = Boolean(r.root.userData.batsLeft);
+      }
+    }
     return {
       ents,
+      sweet,
+      batsLeft: sweetLeft,
       ball: { vis: ballMesh.visible, x: ballMesh.position.x, y: ballMesh.position.y, z: ballMesh.position.z },
       cam: [camera.position.x, camera.position.y, camera.position.z,
         camera.quaternion.x, camera.quaternion.y, camera.quaternion.z, camera.quaternion.w, camera.fov]
     };
   }
 
-  function apply(snap, useCam) {
+  function apply(snap, useCam, next, alpha) {
+    const a = next && alpha > 0 ? alpha : 0;
+    const nextMap = new Map();
+    if (a > 0) next.ents.forEach((e) => nextMap.set(e.rig, e.d));
     if (!live) {
       live = new Map();
       actorsGroup.children.forEach((c) => live.set(c, c.visible));
     }
     actorsGroup.children.forEach((c) => { c.visible = false; });
     for (const e of snap.ents) {
-      const r = e.rig, R = r.root, d = e.d;
+      const r = e.rig, R = r.root, d0 = e.d, d1 = nextMap.get(r);
+      // 兩格之間內插：位置線性、旋轉球面內插
+      let d = d0;
+      if (d1) {
+        d = new Float32Array(d0);
+        for (let i = 0; i < 3; i++) d[i] = d0[i] + (d1[i] - d0[i]) * a;
+        for (let i = 8; i < 11; i++) d[i] = d0[i] + (d1[i] - d0[i]) * a;
+        const slq = (o) => { _qa.set(d0[o], d0[o + 1], d0[o + 2], d0[o + 3]); _qb.set(d1[o], d1[o + 1], d1[o + 2], d1[o + 3]); _qa.slerp(_qb, a); d[o] = _qa.x; d[o + 1] = _qa.y; d[o + 2] = _qa.z; d[o + 3] = _qa.w; };
+        slq(3);
+        for (let i = 0; i < NB; i++) slq(11 + i * 4);
+        const ob = 11 + NB * 4;
+        if (d0[ob] === d1[ob]) { for (let i = 1; i < 4; i++) d[ob + i] = d0[ob + i] + (d1[ob + i] - d0[ob + i]) * a; slq(ob + 4); }
+      }
       if (R.parent !== actorsGroup) { actorsGroup.add(R); readded.add(R); }
       // 投球那一段從捕手後方看：主審會擋住好球帶，先藏起來
       R.visible = useCam || R.userData.role !== 'umpire';
@@ -69,12 +98,16 @@ export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs }) {
       }
     }
     if (useCam && snap.cam) {
-      const c = snap.cam;
-      camera.position.set(c[0], c[1], c[2]);
-      camera.quaternion.set(c[3], c[4], c[5], c[6]);
-      if (camera.fov !== c[7]) { camera.fov = c[7]; camera.updateProjectionMatrix(); }
+      const c = snap.cam, c1 = a > 0 && next.cam ? next.cam : c;
+      camera.position.set(c[0] + (c1[0] - c[0]) * a, c[1] + (c1[1] - c[1]) * a, c[2] + (c1[2] - c[2]) * a);
+      _qa.set(c[3], c[4], c[5], c[6]); _qb.set(c1[3], c1[4], c1[5], c1[6]);
+      camera.quaternion.copy(_qa.slerp(_qb, a));
+      const fov = c[7] + (c1[7] - c[7]) * a;
+      if (Math.abs(camera.fov - fov) > 1e-4) { camera.fov = fov; camera.updateProjectionMatrix(); }
     }
-    return snap.ball;
+    const b0 = snap.ball, b1 = a > 0 ? next.ball : null;
+    if (b1 && b0.vis && b1.vis) return { vis: true, x: b0.x + (b1.x - b0.x) * a, y: b0.y + (b1.y - b0.y) * a, z: b0.z + (b1.z - b0.z) * a };
+    return b0;
   }
 
   // 重播結束：把暫時放回場上的舊模型收走，其他模型恢復原本的顯示狀態

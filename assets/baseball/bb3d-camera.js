@@ -53,9 +53,10 @@ export const CAM_PRESETS = {
   },
   // 重播角度 1：捕手後方低角度（清楚呈現好球帶與變化球軌跡）
   replayCatcher: {
-    pos: new THREE.Vector3(0.15, 1.65, 4.2),
-    look: new THREE.Vector3(0.0, 0.95, -18.44),
-    fov: 34
+    // 拉高、拉遠：捕手只佔畫面下緣一小塊，不會整個擋住
+    pos: new THREE.Vector3(0.0, 2.7, 6.2),
+    look: new THREE.Vector3(0.0, 0.7, -18.44),
+    fov: 30
   },
   // 重播角度 2：一壘側面特寫（打擊揮棒與擊球初速）
   replaySide: {

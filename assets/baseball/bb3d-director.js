@@ -16,6 +16,7 @@ import { poseCC0Idle, poseCC0Pitch, poseCC0Swing, poseCC0Run, poseCC0Slide, pose
 import { createFieldingVisuals } from './bb3d-fielding-view.js';
 import { createBroadcastController } from './bb3d-broadcast.js';
 import { makeReplayCapture } from './bb3d-replaycap.js';
+import { applyUmpCall } from './bb3d-ump.js';
 const FIELDER_COORDS = {
   P: [0, -18.44], C: [0, 1.35],
   '1B': [22.2, -23.5], '2B': [11.5, -35.8], SS: [-11.5, -35.8], '3B': [-22.2, -23.5],
@@ -68,9 +69,21 @@ export function createBB3DDirector(canvas, opts = {}) {
     rig.root.userData.role = cfg.role;
     return rig;
   }
+  // 裁判手勢：rig → { kind, start }（秒）
+  const umpCalls = new Map();
+  const nowS = () => performance.now() / 1000;
+  function umpCall(who, kind) {
+    const rig = who === 'first' ? actors.firstUmp : actors.homeUmp;
+    if (rig) umpCalls.set(rig, { kind, start: nowS() });
+  }
   function poseIdle(rig, nowSec, extra) {
     if (!rig) return;
     if (rig.isCC0) poseCC0Idle(rig, lastDt, extra); else pIdle(rig, nowSec);
+    const call = rig.isCC0 && umpCalls.get(rig);
+    if (call) {
+      const t = nowS() - call.start;
+      if (t > 1.6) umpCalls.delete(rig); else applyUmpCall(rig, call.kind, t);
+    }
   }
   function posePitch(rig, prog, stretch) {
     if (!rig) return;
@@ -94,6 +107,14 @@ export function createBB3DDirector(canvas, opts = {}) {
   }
   function poseEmote(rig, kind, nowSec) {
     if (!rig) return;
+    // 一壘審、主審的出局／安全手勢：同一次判決只開始一次
+    if (kind === 'umpOut' || kind === 'umpSafe') {
+      const k = kind === 'umpOut' ? 'out' : 'safe';
+      const cur = umpCalls.get(rig);
+      if (!cur || cur.kind !== k || nowS() - cur.start > 2) umpCalls.set(rig, { kind: k, start: nowS() });
+      poseIdle(rig, nowSec);
+      return;
+    }
     if (rig.isCC0) poseCC0Emote(rig, kind, lastDt); else pEmote(rig, kind, nowSec);
   }
   let renderer;
@@ -377,7 +398,8 @@ export function createBB3DDirector(canvas, opts = {}) {
         scene, camera, camCtrl, actors, BASE_PTS,
         updateBall, setTrail, trailPts, trailLine, flashMesh,
         ballMesh, ballShadow, szGroup,
-        poseIdle, poseSwing, poseRun, poseField, poseSlide, poseEmote
+        poseIdle, poseSwing, poseRun, poseField, poseSlide, poseEmote, posePitch,
+        onEvent: (ev) => { if (opts.onEvent) opts.onEvent(ev); }
       });
     }
     return broadcastCtrl;
@@ -513,7 +535,13 @@ export function createBB3DDirector(canvas, opts = {}) {
       const camSide = actors.batter && actors.batter.root.userData.batsLeft ? -1 : 1;
       if (is1PBat || is1PPitch) camWasAway = false;
       const camOverride = CAMERA_CYCLE[cameraModeIdx].key;
-      if (camOverride !== 'auto') {
+      if (state.batterIntroT > 0 && actors.batter) {
+        // 下一棒上場：從投手那一側拍打者上半身，慢慢推近
+        const bp = actors.batter.root.position, bl = actors.batter.root.userData.batsLeft ? -1 : 1;
+        const k = Math.min(1, 1 - state.batterIntroT / 2);
+        camCtrl.cutTo(new THREE.Vector3(bp.x + 2.6 * bl, 1.55, bp.z - 3.4 + k * 0.5), new THREE.Vector3(bp.x, 1.45, bp.z), 30 - k * 4);
+        camWasAway = true;
+      } else if (camOverride !== 'auto') {
         const cp = CAM_PRESETS[camOverride] || CAM_PRESETS.broadcastPitch;
         const mx = camOverride === 'broadcastPitch' ? camSide : 1;
         camCtrl.cutTo(new THREE.Vector3(cp.pos.x * mx, cp.pos.y, cp.pos.z), new THREE.Vector3(cp.look.x * mx, cp.look.y, cp.look.z), cp.fov);
@@ -646,11 +674,19 @@ export function createBB3DDirector(canvas, opts = {}) {
     if (!rep || !rep.frame) return;
     const f = rep.frame;
     fieldingVis.hide(); flashMesh.visible = false; pitchTrailDots.forEach((d) => { d.visible = false; });
-    const batted = f.phase === 'fielding';
-    const ball = replayCap.apply(f, batted);
-    szGroup.visible = !batted && rep.angle === 'replayCatcher'; szMat.opacity = 0.6;
+    // 打出去的球：擊球前到擊球後 0.4 秒用打者正面的側拍（看得到球碰到球棒），之後用當時的轉播鏡頭
+    const isBattedClip = rep.angle === 'replaySide';
+    const sideShot = isBattedClip && (rep.sinceContact == null || rep.sinceContact < 0.4);
+    const useRecCam = f.phase === 'fielding' && !sideShot;
+    const ball = replayCap.apply(f, useRecCam, rep.next, rep.alpha);
+    szGroup.visible = !isBattedClip; szMat.opacity = 0.6;
     if (ball && ball.vis) updateBall(ball.x, ball.y, ball.z); else { ballMesh.visible = false; ballShadow.visible = false; }
-    if (!batted) camCtrl.cutToPreset('replayCatcher');
+    if (sideShot) {
+      // 打者面向本壘：右打站三壘側（x<0）、從一壘側往回拍他的正面；左打相反
+      // 用重播那一格裡的打者（場上現在已經換下一棒了）
+      const side = f.batsLeft ? -1 : 1;
+      camCtrl.cutTo(new THREE.Vector3(6.8 * side, 1.7, -1.2), new THREE.Vector3(-0.5 * side, 1.0, -1.4), 32);
+    } else if (!useRecCam) camCtrl.cutToPreset('replayCatcher');
     doRender();
   }
   function endReplay() { replayCap.end(); }
@@ -711,6 +747,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     getBroadcastTelemetry: () => getBroadcastCtrl().getTelemetry(),
     skipSequence,
     isSequenceActive: () => Boolean(seq),
+    getSequenceDuration: () => (seq ? seq.dur : 0),
     enterVictoryStage,
     setQuality,
     getQuality: () => quality,
@@ -722,6 +759,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     captureReplaySnap,
     renderReplayFrame,
     endReplay,
+    umpCall,
     measureFootSlipCm: (useBatter, clipName) => measureFootSlipCm(useBatter ? actors.batter : actors.pitcher, clipName),
     dispose() {
       renderer.dispose();
