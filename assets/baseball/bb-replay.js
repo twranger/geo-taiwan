@@ -4,7 +4,7 @@
 
   const STORAGE_KEY = 'amis_bb_replay_mode';
   const MAX_BUFFER = 3;
-  const MAX_FRAMES = 220;
+  const MAX_FRAMES = 450; // 每秒約 30 格，最多 15 秒：投球＋整個守備跑壘
 
   let mode = 'highlights'; // 'all' | 'highlights' | 'off'
   try {
@@ -53,8 +53,18 @@
 
   function recordFrame(dt, snap) {
     if (!recording || recording.frames.length >= MAX_FRAMES) return;
-    recording.t += Math.max(0.008, Math.min(0.05, dt || 0.016));
-    recording.frames.push(Object.assign({ t: recording.t }, snap));
+    recording.t += Math.max(0.004, Math.min(0.05, dt || 0.016));
+    // 每 1/30 秒才存一格，省記憶體
+    const last = recording.frames[recording.frames.length - 1];
+    if (last && recording.t - last.t < 1 / 30) return;
+    recording.frames.push(Object.assign({ t: recording.t }, typeof snap === 'function' ? snap() : snap));
+  }
+  // 打進場內：先記下結果，繼續錄守備和跑壘，等整個play結束才收進緩衝區
+  function setOutcome(outcome) {
+    if (recording && outcome) recording.pendingOutcome = outcome;
+  }
+  function finishPending() {
+    if (recording && recording.pendingOutcome) finishPitch(recording.pendingOutcome);
   }
 
   function finishPitch(outcome) {
@@ -115,7 +125,10 @@
 
   function stepPlayback(rawDt) {
     if (!playback) return null;
-    playback.t += Math.max(0.004, Math.min(0.05, rawDt || 0.016)) * playback.speed;
+    // 投球階段 0.5 倍慢動作；打出去之後 0.8 倍，整個守備跑壘才不會播太久
+    const lastF = playback.lastFrame;
+    const sp = lastF && lastF.phase === 'fielding' ? 0.8 : playback.speed;
+    playback.t += Math.max(0.004, Math.min(0.05, rawDt || 0.016)) * sp;
     if (playback.t >= playback.dur) {
       stopPlayback();
       return null;
@@ -127,6 +140,7 @@
       if (frames[mid].t < playback.t) lo = mid + 1; else hi = mid;
     }
     const cur = frames[lo] || frames[frames.length - 1];
+    playback.lastFrame = cur;
     return {
       frame: cur,
       meta: playback.clip.meta,
@@ -195,6 +209,9 @@
     setMode,
     startPitch,
     recordFrame,
+    setOutcome,
+    finishPending,
+    isRecording: () => Boolean(recording),
     finishPitch,
     shouldAutoReplay,
     startPlayback,

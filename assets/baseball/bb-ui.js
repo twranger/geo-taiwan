@@ -43,7 +43,7 @@
         director3D = inst;
         if (ov) ov.hidden = true;
         return inst;
-      } catch (err) { webglFailed = true; if (ov) ov.hidden = true; return null; }
+      } catch (err) { console.warn("[BB3D] 3D 畫面啟動失敗，改用平面畫面：", err); webglFailed = true; if (ov) ov.hidden = true; return null; }
     })();
     return director3DLoading;
   }
@@ -302,6 +302,7 @@
     if (!Replay || !Replay.hasReplay()) { if (onDone) onDone(); return; }
     st.replayPendingAfter = onDone || null;
     Replay.startPlayback(0, () => {
+      if (director3D && director3D.endReplay) director3D.endReplay();
       const cb = st.replayPendingAfter;
       st.replayPendingAfter = null;
       if (cb) cb();
@@ -341,9 +342,9 @@
         else if (runs > 0) Music.playRunFanfare();
         else if (isHit) Music.playHitFanfare();
       }
-      if (Replay) Replay.finishPitch({ label: isHR ? '全壘打' : res.field.label, batted: true, isHighlight: true });
+      if (Replay) Replay.setOutcome({ label: isHR ? '全壘打' : res.field.label, batted: true, isHighlight: true });
       const sub = `初速 ${res.swing.exitVelo} km/h・飛行 ${res.swing.distanceM} 公尺`;
-      const useInteractive = !isHR && Fielding && preSnap && cfg.mode !== 'cpu' && ((st.controlRole === 'pitch' && cfg.fieldingMode === 'manual') || st.controlRole === 'bat');
+      const useInteractive = !isHR && Fielding && preSnap && cfg.mode !== 'cpu' && cfg.fieldingMode === 'manual' && (st.controlRole === 'pitch' || st.controlRole === 'bat'); // 電腦自動：守備、跑壘都交給電腦
       if (useInteractive) {
         Fielding.restorePrePitchForManualFielding(game, preSnap);
         const isDef = st.controlRole === 'pitch' && cfg.fieldingMode === 'manual';
@@ -383,6 +384,7 @@
   }
 
   function afterPlayResolved(halfChanged, isHighlight) {
+    if (Replay) Replay.finishPending(); // 打進場內的那一球：守備、跑壘都錄完了才收
     const proceed = () => {
       if (game.finished) { finishMatch(); return; }
       if (halfChanged) {
@@ -516,7 +518,7 @@
     if (st.phase === 'windup') {
       const windupDur = 0.72 / Math.max(0.5, cfg.pitchSpeed);
       st.windupT += dt / windupDur;
-      if (Replay && director3D) Replay.recordFrame(dt, director3D.captureReplaySnap(st));
+      if (Replay && director3D) Replay.recordFrame(dt, () => director3D.captureReplaySnap(st));
       if (st.windupT >= 0.72 && st.pitchFlightT < 0) {
         st.pitchFlightT = 0; st.phase = 'flight';
         if (Sound) Sound.playPitchWhoosh(st.activePitch ? st.activePitch.speedKmh : 145);
@@ -529,7 +531,7 @@
       let flightDur = (st.activePitch.flightTime || 0.64) / Math.max(0.45, cfg.pitchSpeed);
       if (cfg.difficulty === 'easy') flightDur /= 0.85; // 簡單難度球速 -15%
       st.pitchFlightT += dt / flightDur;
-      if (Replay && director3D) Replay.recordFrame(dt, director3D.captureReplaySnap(st));
+      if (Replay && director3D) Replay.recordFrame(dt, () => director3D.captureReplaySnap(st));
       if (st.controlRole !== 'bat' && st.pendingSwingInput && st.pendingSwingInput.swung && !st.swingTriggered && st.pitchFlightT >= 0.74) {
         st.swingTriggered = true; st.swingAnimT = 0.001;
         if (Sound) Sound.playSwing();
@@ -578,7 +580,11 @@
     if (!canvas || !game) return;
     const ctx = canvas.getContext('2d');
     if (director3D) {
-      if (!(Replay && Replay.isPlaying())) director3D.renderFrame({ ...st, game }, lastDt, (ts || performance.now()) * 0.001);
+      if (!(Replay && Replay.isPlaying())) {
+        director3D.renderFrame({ ...st, game }, lastDt, (ts || performance.now()) * 0.001);
+        // 打出去之後的守備、跑壘也錄進重播（畫完這一格再拍，鏡頭與姿勢都是最新的）
+        if (Replay && Replay.isRecording() && st.phase === 'fielding') Replay.recordFrame(lastDt, () => director3D.captureReplaySnap(st));
+      }
       director3D.drawOverlay2D(ctx, st);
       return;
     }

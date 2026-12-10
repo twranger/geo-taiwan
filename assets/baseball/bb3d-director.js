@@ -15,6 +15,7 @@ import { makeZoneHelpers, drawStageOverlay2D } from './bb3d-zone.js';
 import { poseCC0Idle, poseCC0Pitch, poseCC0Swing, poseCC0Run, poseCC0Slide, poseCC0Field, poseCC0Emote, poseCC0Throw, poseCC0Grounder, poseCC0Dive, setTPose } from './bb3d-model-anim.js';
 import { createFieldingVisuals } from './bb3d-fielding-view.js';
 import { createBroadcastController } from './bb3d-broadcast.js';
+import { makeReplayCapture } from './bb3d-replaycap.js';
 const FIELDER_COORDS = {
   P: [0, -18.44], C: [0, 1.35],
   '1B': [22.2, -23.5], '2B': [11.5, -35.8], SS: [-11.5, -35.8], '3B': [-22.2, -23.5],
@@ -60,14 +61,12 @@ export function createBB3DDirector(canvas, opts = {}) {
   let usingCC0 = Boolean(cc0Pack);
   let lastDt = 0.016;
   function makeRig(cfg) {
-    if (cc0Pack) {
-      return createCC0PlayerRig(cc0Pack, {
-        ...cfg,
-        batsLeft: cfg.bats === 'L',
-        throwsLeft: cfg.throws === 'L'
-      });
-    }
-    return createPlayerRig(cfg);
+    const rig = cc0Pack
+      ? createCC0PlayerRig(cc0Pack, { ...cfg, batsLeft: cfg.bats === 'L', throwsLeft: cfg.throws === 'L' })
+      : createPlayerRig(cfg);
+    rig.root.userData.rig = rig; // 重播快照用：從場上的物件找回球員
+    rig.root.userData.role = cfg.role;
+    return rig;
   }
   function poseIdle(rig, nowSec, extra) {
     if (!rig) return;
@@ -192,10 +191,8 @@ export function createBB3DDirector(canvas, opts = {}) {
     fielders: {}, runners: [], celebrateSquad: []
   };
   let rosterKey = '';
-  let replayBatter = null; // 重播時，打者已換人：另外放一個剛剛那位打者
   function clearActors() {
     while (actorsGroup.children.length) actorsGroup.remove(actorsGroup.children[0]);
-    replayBatter = null;
     actors.fielders = {};
     actors.runners = [];
     actors.celebrateSquad = [];
@@ -396,7 +393,7 @@ export function createBB3DDirector(canvas, opts = {}) {
       ...Object.values(actors.fielders), ...actors.runners];
     for (const rig of all) {
       if (!rig || !rig.root) continue;
-      if (rig === actors.batter && !seq) { if (!(replayBatter && replayBatter.root.visible)) rig.root.visible = true; continue; }
+      if (rig === actors.batter && !seq) { if (!replayCap.isActive()) rig.root.visible = true; continue; }
       // 保留 1P 打擊時隱藏主審規則
       const dx = rig.root.position.x - camPos.x;
       const dz = rig.root.position.z - camPos.z;
@@ -411,7 +408,6 @@ export function createBB3DDirector(canvas, opts = {}) {
   }
 
   function restorePlateActors(is1PBat) {
-    if (replayBatter) replayBatter.root.visible = false;
     if (actors.batter) {
       const bl = Boolean(actors.batter.root.userData.batsLeft);
       actors.batter.root.position.set(bl ? 0.92 : -0.92, 0.04, 0.18);
@@ -638,41 +634,26 @@ export function createBB3DDirector(canvas, opts = {}) {
     return { batterVisible: b.root.visible, batterDist: +dist.toFixed(3), inView };
   }
 
+  // 重播：每一格記下整個場面（所有球員姿勢、球、鏡頭）；投球階段從捕手後方看，打出去之後照當時的轉播鏡頭播
+  const replayCap = makeReplayCapture({ actorsGroup, ballMesh, camera,
+    getRigs: () => actorsGroup.children.map((c) => c.userData.rig).filter(Boolean) });
   function captureReplaySnap(st) {
-    return {
-      ball: { vis: ballMesh.visible, x: ballMesh.position.x, y: ballMesh.position.y, z: ballMesh.position.z },
-      windupT: st.windupT || 0, swingAnimT: st.swingAnimT || 0, swingMode: st.swingMode || 'normal',
-      batterKey: actors.batter ? actors.batter.cfgKey : '', batterCfg: actors.batter ? actors.batter.cfg : null,
-      batterPos: actors.batter ? [actors.batter.root.position.x, actors.batter.root.position.y, actors.batter.root.position.z] : null,
-      batterRotY: actors.batter ? actors.batter.root.rotation.y : 0
-    };
+    const snap = replayCap.capture();
+    snap.phase = st.phase;
+    return snap;
   }
   function renderReplayFrame(rep, nowSec) {
     if (!rep || !rep.frame) return;
     const f = rep.frame;
     fieldingVis.hide(); flashMesh.visible = false; pitchTrailDots.forEach((d) => { d.visible = false; });
-    restorePlateActors(rep.angle === 'replayCatcher');
-    if (actors.catcher && actors.catcher.setOpacityFade) actors.catcher.setOpacityFade(rep.angle === 'replayCatcher' ? 0.3 : 1);
-    szGroup.visible = rep.angle === 'replayCatcher'; szMat.opacity = 0.6;
-    if (actors.pitcher) posePitch(actors.pitcher, f.windupT || 0, false);
-    // 重播的是上一球：如果打者已經換人，就用剛剛那位打者的模型
-    let rb = actors.batter;
-    if (rb && f.batterCfg && f.batterKey && f.batterKey !== rb.cfgKey) {
-      if (!replayBatter || replayBatter.cfgKey !== f.batterKey) {
-        if (replayBatter) actorsGroup.remove(replayBatter.root);
-        replayBatter = makeRig(f.batterCfg); replayBatter.cfgKey = f.batterKey; actorsGroup.add(replayBatter.root);
-      }
-      rb.root.visible = false; replayBatter.root.visible = true; rb = replayBatter;
-    }
-    if (rb) {
-      if (f.batterPos) rb.root.position.set(f.batterPos[0], f.batterPos[1], f.batterPos[2]);
-      if (typeof f.batterRotY === 'number') rb.root.rotation.y = f.batterRotY;
-      if (f.swingAnimT > 0) poseSwing(rb, f.swingAnimT, f.swingMode || 'normal'); else poseIdle(rb, nowSec);
-    }
-    if (f.ball && f.ball.vis) updateBall(f.ball.x, f.ball.y, f.ball.z); else { ballMesh.visible = false; ballShadow.visible = false; }
-    camCtrl.cutToPreset(rep.angle || 'replayCatcher');
-    applyCameraAntiClip(); doRender();
+    const batted = f.phase === 'fielding';
+    const ball = replayCap.apply(f, batted);
+    szGroup.visible = !batted && rep.angle === 'replayCatcher'; szMat.opacity = 0.6;
+    if (ball && ball.vis) updateBall(ball.x, ball.y, ball.z); else { ballMesh.visible = false; ballShadow.visible = false; }
+    if (!batted) camCtrl.cutToPreset('replayCatcher');
+    doRender();
   }
+  function endReplay() { replayCap.end(); }
   function setShowcasePose(opts = {}) {
     victoryMode = false; seq = null; fieldingVis.hide();
     szGroup.visible = false; ballMesh.visible = false; ballShadow.visible = false;
@@ -740,6 +721,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     getCameraMode,
     captureReplaySnap,
     renderReplayFrame,
+    endReplay,
     measureFootSlipCm: (useBatter, clipName) => measureFootSlipCm(useBatter ? actors.batter : actors.pitcher, clipName),
     dispose() {
       renderer.dispose();

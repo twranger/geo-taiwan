@@ -51,7 +51,8 @@ export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs }) {
     for (const e of snap.ents) {
       const r = e.rig, R = r.root, d = e.d;
       if (R.parent !== actorsGroup) { actorsGroup.add(R); readded.add(R); }
-      R.visible = true;
+      // 投球那一段從捕手後方看：主審會擋住好球帶，先藏起來
+      R.visible = useCam || R.userData.role !== 'umpire';
       R.position.set(d[0], d[1], d[2]);
       R.quaternion.set(d[3], d[4], d[5], d[6]);
       if (r.bones && r.bones.pelvis) r.bones.pelvis.position.set(d[8], d[9], d[10]);

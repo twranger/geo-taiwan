@@ -42,6 +42,28 @@ function isInView(camera, worldPos) {
   return _vProj.z > -1 && _vProj.z < 1 && Math.abs(_vProj.x) <= 0.94 && Math.abs(_vProj.y) <= 0.92;
 }
 
+
+// 讓一組點（球、接球的野手、落點）都進到畫面：鏡頭位置固定，算出看向哪裡、要多寬的視角
+const _fitV = new THREE.Vector3();
+function fitShot(camPos, pts, minFov, maxFov, outLook) {
+  outLook.set(0, 0, 0);
+  pts.forEach((q) => outLook.add(q));
+  outLook.multiplyScalar(1 / pts.length);
+  const fwd = _fitV.copy(outLook).sub(camPos).normalize();
+  const up = new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3().crossVectors(fwd, up).normalize();
+  const up2 = new THREE.Vector3().crossVectors(right, fwd);
+  let need = 0;
+  for (const q of pts) {
+    const d = q.clone().sub(camPos);
+    const z = Math.max(0.5, d.dot(fwd));
+    const ax = Math.atan(Math.abs(d.dot(right)) / z) / (16 / 9); // 換算成垂直視角
+    const ay = Math.atan(Math.abs(d.dot(up2)) / z);
+    need = Math.max(need, ax, ay);
+  }
+  return THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(need * 2) * 1.25, minFov, maxFov);
+}
+
 export function createBroadcastController(deps) {
   const {
     scene, camera, camCtrl, actors, BASE_PTS,
@@ -95,13 +117,13 @@ export function createBroadcastController(deps) {
         finalFov = Math.max(8, Math.min(finalFov, neededFov));
       }
       const pxAfter = measureBallPx1080(targetPos, finalFov, ballMesh.position);
-      if (pxAfter < 11.5) {
+      if (pxAfter < 16) {
         ballHalo.visible = true;
         ballHalo.position.copy(ballMesh.position);
         const d = targetPos.distanceTo(ballMesh.position);
-        const minWorldDiam = (12.0 / 1080) * 2 * d * Math.tan(THREE.MathUtils.degToRad(finalFov * 0.5));
+        const minWorldDiam = (18.0 / 1080) * 2 * d * Math.tan(THREE.MathUtils.degToRad(finalFov * 0.5));
         ballHalo.scale.setScalar(Math.max(0.18, minWorldDiam));
-        haloMat.opacity = 0.28;
+        haloMat.opacity = 0.55;
       } else {
         ballHalo.visible = false;
       }
@@ -270,10 +292,13 @@ export function createBroadcastController(deps) {
         }
         const isCut = seq.cutPhase !== 0;
         seq.cutPhase = 0;
-        // 本壘後方高處長焦追球，FOV 由 30 收窄至 14
-        _vCam.set(bx * 0.12, 6.8 + u * 2.5, 16.0 - u * 4.0);
-        _vLook.set(bx, Math.max(1.2, by), bz);
-        applyCam(_vCam, _vLook, THREE.MathUtils.lerp(30, 14, u), dt, 0.16, isCut, reducedMotion);
+        // 本壘後上方，畫面同時放進「球」和「跑去接的野手」：不會只拍到天空
+        const len = Math.max(1, Math.hypot(landX, landZ));
+        _vCam.set(-landX / len * 14, 11, -landZ / len * 14);
+        const pts = [new THREE.Vector3(bx, by, bz), new THREE.Vector3(landX, 0.2, landZ)];
+        if (fld) pts.push(fld.root.position.clone().setY(1.0));
+        const fov = fitShot(_vCam, pts, 12, 42, _vLook);
+        applyCam(_vCam, _vLook, fov, dt, 0.16, isCut, reducedMotion);
       } else if (p < 0.66) {
         // 落地前最後 0.8s：切至接球外野手特寫（高度佔螢幕 35–45%）
         const u = (p - landNorm) / (0.66 - landNorm);
