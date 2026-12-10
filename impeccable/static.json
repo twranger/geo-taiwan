@@ -2424,6 +2424,16 @@
     "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
     "severity": "warning",
     "category": "slop",
+    "file": "/home/runner/work/geo-taiwan/geo-taiwan/assets/baseball/bb.css",
+    "line": 957,
+    "snippet": "border-left: 10px solid var(--bb-gold)"
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+    "severity": "warning",
+    "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/assets/timewalk.js",
     "line": 146,
     "snippet": "border-left:5px solid #b8862b"
