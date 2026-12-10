@@ -1,0 +1,5 @@
+pitch.json、swing.json：由 The OpenBiomechanics Project（Driveline Baseball, https://www.openbiomechanics.org/ ）
+的 landmarks（關節中心座標）資料取樣、座標轉換而成（投球 1031_2；揮棒 89_2）。
+原始資料授權：CC BY-NC-SA 4.0（https://creativecommons.org/licenses/by-nc-sa/4.0/ ）。
+這兩個檔案是改作，依同一授權 CC BY-NC-SA 4.0 釋出；僅供非商業的教學使用。
+轉換程式：tools/baseball/obm-extract.py（用法：python3 obm-extract.py pitch 1031_2 <資料夾> > pitch.json）

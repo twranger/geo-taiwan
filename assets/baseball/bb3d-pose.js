@@ -441,3 +441,4 @@ export function releaseIK(rig) {
   if (rig.bones.pelvis) rig.bones.pelvis.position.copy(rig.bindPelvisPos);
   restoreBatToHand(rig);
 }
+export { prepRig, aimBone, setRootQuat, solveLimb, orientHand, curlFingers, rememberBatHand };

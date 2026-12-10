@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { loadMocapPack } from './bb3d-mocap.js';
+import { loadObmPack } from './bb3d-obm.js';
 
 // 淺色乘數（因 player.glb 原始皮膚貼圖偏深 #a67350，乘以淺色並搭配著色器提亮，使實機臉頰落於 #e8c3a0～#c99670）
 const SKIN_TONES = ['#fff8f2', '#fff2e6', '#fce9d8', '#f6dfc9', '#fffaf5', '#f3dac4'];
@@ -55,7 +56,7 @@ export async function loadCC0ModelPack(onProgress) {
   }
   const clips = {};
   (out.anims.animations || []).forEach((c) => { clips[c.name] = c; });
-  await loadMocapPack();
+  await Promise.all([loadMocapPack(), loadObmPack()]);
   cachedPack = {
     playerScene: out.player.scene,
     hairBuzzed: out.buzzed.scene,

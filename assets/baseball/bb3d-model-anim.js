@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { posePitchIK, poseSwingIK, poseStanceIK, posePitcherSetIK, releaseIK } from './bb3d-pose.js';
 import { applyMocapPose, isMocapReady } from './bb3d-mocap.js';
+import { applyObmPitch, applyObmSwing, applyObmStance } from './bb3d-obm.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -527,11 +528,11 @@ export function poseCC0Idle(rig, dt, opts = {}) {
     return;
   }
   if (role === 'batter') {
-    poseStanceIK(rig, Boolean(rig.root.userData.batsLeft), performance.now() / 1000);
+    if (!applyObmStance(rig, 'swing', Boolean(rig.root.userData.batsLeft), performance.now() / 1000)) poseStanceIK(rig, Boolean(rig.root.userData.batsLeft), performance.now() / 1000);
     return;
   }
   if (role === 'pitcher') {
-    posePitcherSetIK(rig, Boolean(rig.root.userData.throwsLeft), performance.now() / 1000);
+    if (!applyObmStance(rig, 'pitch', Boolean(rig.root.userData.throwsLeft), performance.now() / 1000)) posePitcherSetIK(rig, Boolean(rig.root.userData.throwsLeft), performance.now() / 1000);
     return;
   }
   playClip(rig, 'Idle_Loop', { speed: 0.85 });
@@ -542,6 +543,7 @@ export function poseCC0Pitch(rig, progress, isStretch, dt) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
   const p = isStretch ? lerp(0.18, 1.0, clamp(progress, 0, 1)) : clamp(progress, 0, 1);
+  if (applyObmPitch(rig, p, throwsLeft)) return; // 真人投手動作捕捉（Driveline OpenBiomechanics）
   if (isMocapReady() && applyMocapPose(rig, 'pitch', p, throwsLeft)) return;
   posePitchIK(rig, p, throwsLeft);
 }
@@ -551,6 +553,7 @@ export function poseCC0Swing(rig, progress, mode, dt) {
   const batsLeft = Boolean(rig.root.userData.batsLeft);
   const p = clamp(progress, 0, 1);
   const clip = mode === 'bunt' ? 'bunt' : 'swing';
+  if (clip === 'swing' && applyObmSwing(rig, p, batsLeft)) return; // 真人打者動作捕捉
   if (isMocapReady() && applyMocapPose(rig, clip, p, batsLeft, { withBat: true })) return;
   poseSwingIK(rig, p, batsLeft, mode === 'bunt');
 }
