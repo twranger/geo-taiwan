@@ -1,5 +1,15 @@
 [
   {
+    "antipattern": "dark-glow",
+    "name": "Glowing shadow accents",
+    "description": "Colored glow shadows — a zero-offset chromatic halo (box- or text-shadow) on any background, or any colored blurred shadow on a dark background — are the default \"cool\" look of AI-generated UIs. Use neutral elevation shadows and subtle, purposeful lighting instead.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "/home/runner/work/geo-taiwan/geo-taiwan/baseball.html",
+    "line": 0,
+    "snippet": "Colored box-shadow glow (#10313b) on dark page"
+  },
+  {
     "antipattern": "low-contrast",
     "name": "Low contrast text",
     "description": "Text does not meet WCAG AA contrast requirements (4.5:1 for body, 3:1 for large text). Increase the contrast between text and background.",
@@ -170,7 +180,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 600,
+    "line": 601,
     "snippet": "border-left: 3px + border-radius: 4px"
   },
   {
@@ -180,7 +190,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 728,
+    "line": 729,
     "snippet": "border-left: 3px + border-radius: 4px"
   },
   {
@@ -190,7 +200,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 839,
+    "line": 840,
     "snippet": "border-left: 3px"
   },
   {
@@ -200,17 +210,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 708,
-    "snippet": "<img> with no src attribute"
-  },
-  {
-    "antipattern": "broken-image",
-    "name": "Broken or placeholder image",
-    "description": "<img> tags with empty src, missing src, or placeholder values ship as broken-image boxes. Use real images, generated assets, or remove the tag.",
-    "severity": "warning",
-    "category": "quality",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 746,
+    "line": 709,
     "snippet": "<img> with no src attribute"
   },
   {
@@ -230,7 +230,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 799,
+    "line": 748,
     "snippet": "<img> with no src attribute"
   },
   {
@@ -240,7 +240,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 828,
+    "line": 800,
     "snippet": "<img> with no src attribute"
   },
   {
@@ -250,7 +250,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 841,
+    "line": 829,
     "snippet": "<img> with no src attribute"
   },
   {
@@ -260,7 +260,17 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 899,
+    "line": 842,
+    "snippet": "<img> with no src attribute"
+  },
+  {
+    "antipattern": "broken-image",
+    "name": "Broken or placeholder image",
+    "description": "<img> tags with empty src, missing src, or placeholder values ship as broken-image boxes. Use real images, generated assets, or remove the tag.",
+    "severity": "warning",
+    "category": "quality",
+    "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
+    "line": 900,
     "snippet": "<img> with no src attribute"
   },
   {
@@ -270,7 +280,7 @@
     "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 630,
+    "line": 631,
     "snippet": "11px body text",
     "advisory": true
   },
@@ -281,7 +291,7 @@
     "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 635,
+    "line": 636,
     "snippet": "11px body text",
     "advisory": true
   },
@@ -292,7 +302,7 @@
     "severity": "advisory",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 655,
+    "line": 656,
     "snippet": "11px body text",
     "advisory": true
   },
@@ -303,7 +313,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 714,
+    "line": 715,
     "snippet": "11.5px body text"
   },
   {
@@ -313,7 +323,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 718,
+    "line": 719,
     "snippet": "10.5px functional text \"1 km\" (below 11px floor)"
   },
   {
@@ -323,7 +333,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 863,
+    "line": 864,
     "snippet": "11px body text"
   },
   {
@@ -333,7 +343,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/geo03.html",
-    "line": 864,
+    "line": 865,
     "snippet": "11px body text"
   },
   {
@@ -1303,17 +1313,6 @@
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit1.html",
     "line": 403,
     "snippet": "<section> \"unit\": children flush against border-bottom on bottom (no inset)"
-  },
-  {
-    "antipattern": "repeating-stripes-gradient",
-    "name": "Repeating-gradient stripes",
-    "description": "Repeating-gradient stripes used as surface decoration are a recurring generated-UI signature. Reach for a deliberate texture or leave the surface plain.",
-    "severity": "advisory",
-    "category": "slop",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit1.html",
-    "line": 0,
-    "snippet": "repeating-gradient decorative stripes",
-    "advisory": true
   },
   {
     "antipattern": "border-accent-on-rounded",
@@ -2328,17 +2327,6 @@
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
     "line": 0,
     "snippet": "Colored box-shadow glow (#10313b) on dark page"
-  },
-  {
-    "antipattern": "repeating-stripes-gradient",
-    "name": "Repeating-gradient stripes",
-    "description": "Repeating-gradient stripes used as surface decoration are a recurring generated-UI signature. Reach for a deliberate texture or leave the surface plain.",
-    "severity": "advisory",
-    "category": "slop",
-    "file": "/home/runner/work/geo-taiwan/geo-taiwan/unit4.html",
-    "line": 0,
-    "snippet": "repeating-gradient decorative stripes",
-    "advisory": true
   },
   {
     "antipattern": "cramped-padding",

@@ -157,17 +157,5 @@
     "line": 0,
     "snippet": "<h2> \"這句話有證據嗎？\" followed by <h4> \"1. 當時的人留下的紀錄\" (missing h3)",
     "selector": "body"
-  },
-  {
-    "antipattern": "repeating-stripes-gradient",
-    "name": "Repeating-gradient stripes",
-    "description": "Repeating-gradient stripes used as surface decoration are a recurring generated-UI signature. Reach for a deliberate texture or leave the surface plain.",
-    "severity": "advisory",
-    "category": "slop",
-    "file": "https://geo.twranger.com/unit4.html",
-    "line": 0,
-    "snippet": "repeating-gradient decorative stripes",
-    "advisory": true,
-    "selector": "body"
   }
 ]
