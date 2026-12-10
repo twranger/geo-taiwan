@@ -14,6 +14,7 @@ import { loadCC0ModelPack, createCC0PlayerRig } from './bb3d-model.js';
 import { makeZoneHelpers, drawStageOverlay2D } from './bb3d-zone.js';
 import { poseCC0Idle, poseCC0Pitch, poseCC0Swing, poseCC0Run, poseCC0Slide, poseCC0Field, poseCC0Emote, poseCC0Throw, poseCC0Grounder, poseCC0Dive, setTPose } from './bb3d-model-anim.js';
 import { createFieldingVisuals } from './bb3d-fielding-view.js';
+import { createBroadcastController } from './bb3d-broadcast.js';
 const FIELDER_COORDS = {
   P: [0, -18.44], C: [0, 1.35],
   '1B': [22.2, -23.5], '2B': [11.5, -35.8], SS: [-11.5, -35.8], '3B': [-22.2, -23.5],
@@ -372,275 +373,21 @@ export function createBB3DDirector(canvas, opts = {}) {
     ballShadow.scale.setScalar(s);
   }
 
+  let broadcastCtrl = null;
+  function getBroadcastCtrl() {
+    if (!broadcastCtrl) {
+      broadcastCtrl = createBroadcastController({
+        scene, camera, camCtrl, actors, BASE_PTS,
+        updateBall, setTrail, trailPts, trailLine, flashMesh,
+        ballMesh, ballShadow, szGroup,
+        poseIdle, poseSwing, poseRun, poseField, poseSlide, poseEmote
+      });
+    }
+    return broadcastCtrl;
+  }
+
   function stepSequence(dt, nowSec) {
-    if (actors.catcher) poseIdle(actors.catcher, nowSec);
-    if (actors.homeUmp) poseIdle(actors.homeUmp, nowSec);
-    if (actors.firstUmp) poseIdle(actors.firstUmp, nowSec);
-    Object.values(actors.fielders).forEach((f) => poseIdle(f, nowSec));
-    if (!seq) return;
-    seq.t += dt;
-    const p = Math.min(1, seq.t / seq.dur);
-    const d = seq.data;
-    szGroup.visible = false;
-
-    // 1. 滾地球：0.12s 停格閃光 → 內野鏡頭追滾球 → 守備員接球推近 → 追傳一壘 0.5s 慢動作 ＋ 一壘審手勢
-    if (seq.kind === 'grounder') {
-      const fKey = (d.fielderPos && actors.fielders[d.fielderPos]) ? d.fielderPos : 'SS';
-      const fld = actors.fielders[fKey];
-      const landX = d.landing ? d.landing.x : -10;
-      const landZ = d.landing ? -d.landing.y : -34;
-      const isOut = d.result === 'OUT' || d.result === 'DP' || d.result === 'GO';
-
-      if (seq.t < 0.12) {
-        // 擊球停格閃光
-        flashMesh.visible = true;
-        flashMesh.position.set(0, 0.95, 0);
-        flashMesh.material.opacity = 0.85;
-        if (actors.batter) poseSwing(actors.batter, 0.44, 'contact');
-        updateBall(0, 0.95, 0);
-        return;
-      }
-      flashMesh.visible = false;
-
-      if (p < 0.45) {
-        const u = p / 0.45;
-        const bx = landX * u;
-        const bz = landZ * u;
-        const bounce = Math.abs(Math.sin(u * Math.PI * 3.5)) * (1 - u) * 0.9;
-        updateBall(bx, 0.14 + bounce, bz);
-        if (seq.cutPhase !== 0) {
-          seq.cutPhase = 0;
-          camCtrl.cutToPreset('infieldHigh');
-        }
-        camCtrl.trackTo(new THREE.Vector3(bx * 0.45, 7.5 - u * 3.5, bz * 0.35 + 14), new THREE.Vector3(bx, 0.8, bz), 36, 0.22);
-        if (fld) {
-          fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.18);
-          fld.root.lookAt(bx, 0.04, bz);
-          if (u > 0.72) poseField(fld, 'ground', (u - 0.72) / 0.28);
-          else poseRun(fld, nowSec, 1.1);
-        }
-      } else {
-        // 傳向一壘（末端 0.5 秒慢動作）
-        const rawU = (p - 0.45) / 0.55;
-        const u = rawU > 0.65 ? 0.65 + (rawU - 0.65) * 0.65 : rawU;
-        const tThrow = Math.min(1, u * 1.15);
-        const tx = THREE.MathUtils.lerp(landX, 19.4, tThrow);
-        const tz = THREE.MathUtils.lerp(landZ, -19.4, tThrow);
-        const ty = 1.2 + Math.sin(tThrow * Math.PI) * 2.1;
-        updateBall(tx, ty, tz);
-        if (seq.cutPhase !== 1) {
-          seq.cutPhase = 1;
-          camCtrl.cutToPreset('firstBasePlay');
-        }
-        camCtrl.trackTo(new THREE.Vector3(25.2, 3.2, -11.8), new THREE.Vector3(19.4, 1.0, -19.4), 30, 0.25);
-        if (fld) poseField(fld, 'throw', Math.min(1, rawU * 2.5));
-        if (actors.firstUmp && rawU > 0.55) {
-          poseEmote(actors.firstUmp, isOut ? 'umpOut' : 'umpSafe', nowSec);
-        }
-      }
-      // 打者全力衝刺一壘
-      if (actors.batter) {
-        const runU = Math.min(1, p * 1.08);
-        actors.batter.root.position.set(19.4 * runU, 0.04, -19.4 * runU);
-        actors.batter.root.lookAt(19.4, 0.04, -19.4);
-        poseRun(actors.batter, nowSec, 1.25);
-      }
-      return;
-    }
-
-    // 2. 平飛／高飛球：高處廣角追球 → 推近接球外野手 → 安打後跟拍跑者與回傳
-    if (seq.kind === 'fly' || seq.kind === 'liner') {
-      const fKey = (d.fielderPos && actors.fielders[d.fielderPos]) ? d.fielderPos : 'CF';
-      const fld = actors.fielders[fKey];
-      const landX = d.landing ? d.landing.x : 0;
-      const landZ = d.landing ? -d.landing.y : -78;
-      const peakH = seq.kind === 'fly' ? 24 : 9.5;
-      const caught = Boolean(d.caughtInAir);
-
-      if (seq.t < 0.12) {
-        flashMesh.visible = true;
-        flashMesh.position.set(0, 1.05, 0);
-        flashMesh.material.opacity = 0.9;
-        if (actors.batter) poseSwing(actors.batter, 0.45, 'power');
-        return;
-      }
-      flashMesh.visible = false;
-
-      if (p < 0.62) {
-        const u = p / 0.62;
-        const bx = landX * u;
-        const bz = landZ * u;
-        const by = 1.1 + Math.sin(u * Math.PI) * peakH;
-        updateBall(bx, by, bz);
-        if (seq.cutPhase !== 0) {
-          seq.cutPhase = 0;
-          camCtrl.cutToPreset('outfieldHigh');
-        }
-        // 球落點前順暢推近接球外野手
-        const camX = THREE.MathUtils.lerp(0, landX * 0.72, u * u);
-        const camY = THREE.MathUtils.lerp(22, 5.2, u * u);
-        const camZ = THREE.MathUtils.lerp(18, landZ + 18, u * u);
-        camCtrl.trackTo(new THREE.Vector3(camX, camY, camZ), new THREE.Vector3(bx, Math.max(1.2, by * 0.55), bz), 40, 0.24);
-        if (fld) {
-          fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.12);
-          fld.root.lookAt(bx, 0.04, bz);
-          if (u > 0.76) poseField(fld, caught ? 'fly' : 'dive', (u - 0.76) / 0.24);
-          else poseRun(fld, nowSec, 1.15);
-        }
-      } else {
-        const u = (p - 0.62) / 0.38;
-        if (caught) {
-          updateBall(landX, 1.5, landZ);
-          if (fld) {
-            poseEmote(fld, 'fistpump', nowSec);
-            fld.setExpression('happy');
-          }
-          camCtrl.trackTo(new THREE.Vector3(landX + 5, 3.2, landZ + 8.5), new THREE.Vector3(landX, 1.2, landZ), 30, 0.22);
-        } else {
-          // 長打／安打：外野手轉傳中繼回本壘＋跑者滑壘
-          const cutX = landX * 0.35;
-          const cutZ = landZ * 0.45;
-          const tx = u < 0.5 ? THREE.MathUtils.lerp(landX, cutX, u * 2) : THREE.MathUtils.lerp(cutX, 0, (u - 0.5) * 2);
-          const tz = u < 0.5 ? THREE.MathUtils.lerp(landZ, cutZ, u * 2) : THREE.MathUtils.lerp(cutZ, 0, (u - 0.5) * 2);
-          const ty = 1.4 + Math.sin((u * 2 % 1) * Math.PI) * 3.8;
-          updateBall(tx, ty, tz);
-          if (d.runsScored > 0) {
-            if (seq.cutPhase !== 1) { seq.cutPhase = 1; camCtrl.cutToPreset('homePlatePlay'); }
-            if (actors.batter) {
-              actors.batter.root.position.set(THREE.MathUtils.lerp(-14, 0, u), 0.04, THREE.MathUtils.lerp(-14, 0, u));
-              actors.batter.root.lookAt(0, 0.04, 0);
-              if (u > 0.68) poseSlide(actors.batter, true);
-              else poseRun(actors.batter, nowSec, 1.3);
-            }
-          } else {
-            camCtrl.trackTo(new THREE.Vector3(24, 5.5, -28), new THREE.Vector3(10, 1.2, -26), 36, 0.24);
-          }
-        }
-      }
-      if (actors.batter && !(p >= 0.62 && !caught && d.runsScored > 0)) {
-        const bU = Math.min(1, p * 1.1);
-        const targetB = d.bases >= 2 ? BASE_PTS[2] : BASE_PTS[1];
-        actors.batter.root.position.lerpVectors(BASE_PTS[0], targetB, bU);
-        actors.batter.root.lookAt(targetB.x, 0.04, targetB.z);
-        poseRun(actors.batter, nowSec, 1.2);
-      }
-      return;
-    }
-
-    // 3. 全壘打：追球飛過大牆落入看台 → 側面跟拍慢跑繞壘 → 進本壘擊掌
-    if (seq.kind === 'homerun') {
-      const landX = d.landing ? d.landing.x : 18;
-      const landZ = -134;
-      if (seq.t < 0.12) {
-        flashMesh.visible = true;
-        flashMesh.position.set(0, 1.05, 0);
-        flashMesh.material.opacity = 1.0;
-        if (actors.batter) poseSwing(actors.batter, 0.45, 'power');
-        return;
-      }
-      flashMesh.visible = false;
-
-      if (p < 0.48) {
-        const u = p / 0.48;
-        const bx = landX * u;
-        const bz = landZ * u;
-        const by = 1.2 + Math.sin(u * Math.PI) * 32 + u * 6;
-        updateBall(bx, by, bz);
-        trailPts.push(new THREE.Vector3(bx, by, bz));
-        if (trailPts.length > 26) trailPts.shift();
-        setTrail(trailPts);
-        if (seq.cutPhase !== 0) {
-          seq.cutPhase = 0;
-          camCtrl.cutToPreset('hrLaunch');
-        }
-        camCtrl.trackTo(
-          new THREE.Vector3(bx * 0.42 - 8, 8 + u * 16, bz * 0.55 + 22),
-          new THREE.Vector3(bx, by * 0.85, bz),
-          40, 0.25
-        );
-      } else {
-        // 側面跟拍打者全壘打慢跑繞壘
-        trailLine.visible = false;
-        ballMesh.visible = false;
-        ballShadow.visible = false;
-        const u = (p - 0.48) / 0.52;
-        const seg = Math.min(3, Math.floor(u * 4));
-        const sub = (u * 4) - seg;
-        const p0 = BASE_PTS[seg];
-        const p1 = BASE_PTS[(seg + 1) % 4];
-        const rx = THREE.MathUtils.lerp(p0.x, p1.x, sub);
-        const rz = THREE.MathUtils.lerp(p0.z, p1.z, sub);
-        if (actors.batter) {
-          actors.batter.root.position.set(rx, 0.04, rz);
-          actors.batter.root.lookAt(p1.x, 0.04, p1.z);
-          actors.batter.setExpression('happy');
-          if (u > 0.9) poseEmote(actors.batter, 'celebrate', nowSec);
-          else poseRun(actors.batter, nowSec, 0.72);
-        }
-        if (seq.cutPhase !== 1) {
-          seq.cutPhase = 1;
-          camCtrl.cutTo(new THREE.Vector3(rx + 9, 3.0, rz + 7), new THREE.Vector3(rx, 1.15, rz), 32);
-        }
-        camCtrl.trackTo(new THREE.Vector3(rx + 8.5, 2.8, rz + 7.5), new THREE.Vector3(rx, 1.15, rz), 32, 0.26);
-      }
-      return;
-    }
-
-    // 4. 三振特寫：捕手後方特寫，投手握拳歡呼，打者低頭懊惱
-    if (seq.kind === 'strikeout') {
-      if (seq.cutPhase !== 0) {
-        seq.cutPhase = 0;
-        camCtrl.cutToPreset('strikeoutCloseup');
-      }
-      camCtrl.trackTo(new THREE.Vector3(1.1, 1.8, 3.2), new THREE.Vector3(0, 1.25, -2.5), 29, 0.35);
-      if (actors.pitcher) {
-        actors.pitcher.setExpression('happy');
-        poseEmote(actors.pitcher, 'fistpump', nowSec);
-      }
-      if (actors.batter) {
-        actors.batter.setExpression('frustrated');
-        poseEmote(actors.batter, 'frustrated', nowSec);
-      }
-      return;
-    }
-
-    // 5. 四壞球：打者丟棒慢跑上一壘
-    if (seq.kind === 'walk') {
-      if (actors.batter) {
-        actors.batter.root.position.lerpVectors(BASE_PTS[0], BASE_PTS[1], p);
-        actors.batter.root.lookAt(19.4, 0.04, -19.4);
-        poseRun(actors.batter, nowSec, 0.65);
-        camCtrl.trackTo(new THREE.Vector3(14, 3.2, -2), actors.batter.root.position.clone().add(new THREE.Vector3(0, 1.1, 0)), 36, 0.28);
-      }
-      return;
-    }
-
-    // 6. 盜壘：跟拍跑者＋捕手傳二壘＋游擊手觸殺
-    if (seq.kind === 'steal') {
-      const tx = THREE.MathUtils.lerp(0, 0, p);
-      const tz = THREE.MathUtils.lerp(1.4, -38.8, Math.min(1, p * 1.15));
-      updateBall(tx, 1.5 + Math.sin(p * Math.PI) * 2.2, tz);
-      const rx = THREE.MathUtils.lerp(19.4, 0, p);
-      const rz = THREE.MathUtils.lerp(-19.4, -38.8, p);
-      if (actors.runners[0]) {
-        actors.runners[0].root.position.set(rx, 0.04, rz);
-        actors.runners[0].root.lookAt(0, 0.04, -38.8);
-        if (p > 0.72) poseSlide(actors.runners[0], true);
-        else poseRun(actors.runners[0], nowSec, 1.35);
-      }
-      camCtrl.trackTo(new THREE.Vector3(rx + 9, 3.4, rz + 9), new THREE.Vector3(rx, 1.0, rz), 34, 0.22);
-      return;
-    }
-
-    // 7. 換局 2 秒花蓮球場與中央山脈全景空拍掠過
-    if (seq.kind === 'inning') {
-      const ang = -0.65 + p * 1.3;
-      camCtrl.trackTo(
-        new THREE.Vector3(Math.sin(ang) * 58, 28 - p * 6, 36 - p * 18),
-        new THREE.Vector3(0, 4, -55),
-        46, 0.35
-      );
-    }
+    getBroadcastCtrl().step(seq, dt, nowSec, reducedMotion);
   }
 
   function applyCameraAntiClip() {
@@ -970,7 +717,8 @@ export function createBB3DDirector(canvas, opts = {}) {
       return { ok: false, error: String(err && err.message ? err.message : err) };
     }
   }
-  return {
+  const api = {
+
     loadModels,
     isUsingCC0: () => usingCC0,
     renderFrame,
@@ -979,6 +727,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     stageToZone,
     zoneScreenSignX,
     startSequence,
+    getBroadcastTelemetry: () => getBroadcastCtrl().getTelemetry(),
     skipSequence,
     isSequenceActive: () => Boolean(seq),
     enterVictoryStage,
@@ -996,4 +745,6 @@ export function createBB3DDirector(canvas, opts = {}) {
       renderer.dispose();
     }
   };
+  if (typeof window !== 'undefined') window.__bbDirector = api;
+  return api;
 }

@@ -1,4 +1,4 @@
-// bb3d-mocap.js — CMU Motion Capture (mocap.glb) 即時重定向、左右鏡像、雙手握棒與支撐腳釘地 IK
+// bb3d-mocap.js — CMU Motion Capture (mocap.glb) 即時重定向、手腕角度限制、雙手握棒 IK 與支撐腳釘地 IK
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -19,6 +19,10 @@ const MIRROR_MAP = {
   foot_l: 'foot_r', foot_r: 'foot_l'
 };
 
+const WRIST_PITCH_MAX = THREE.MathUtils.degToRad(70);
+const WRIST_YAW_MAX = THREE.MathUtils.degToRad(30);
+const WRIST_ROLL_MAX = THREE.MathUtils.degToRad(75);
+
 let mocapClips = null;
 let loadPromise = null;
 
@@ -26,7 +30,7 @@ function resolveMocapUrl() {
   if (typeof window !== 'undefined' && window.__BB_MODEL_URLS__ && window.__BB_MODEL_URLS__['mocap.glb']) {
     return window.__BB_MODEL_URLS__['mocap.glb'];
   }
-  return './assets/baseball/models/mocap.glb';
+  return new URL('./models/mocap.glb', import.meta.url).href;
 }
 
 export async function loadMocapPack() {
@@ -63,20 +67,27 @@ export function isMocapReady() {
 }
 
 // 內部暫存物件（零每幀 GC）
+const _qRootW = new THREE.Quaternion();
 const _qA = new THREE.Quaternion();
 const _qB = new THREE.Quaternion();
 const _qW = new THREE.Quaternion();
 const _qParentW = new THREE.Quaternion();
 const _qParentInv = new THREE.Quaternion();
+const _qBindInv = new THREE.Quaternion();
+const _qRel = new THREE.Quaternion();
+const _eWrist = new THREE.Euler(0, 0, 0, 'YXZ');
 const _vA = new THREE.Vector3();
 const _vB = new THREE.Vector3();
 const _vC = new THREE.Vector3();
+const _vSpine = new THREE.Vector3();
+const _vOut = new THREE.Vector3();
 const _vH = new THREE.Vector3();
 const _vK = new THREE.Vector3();
 const _vF = new THREE.Vector3();
 const _vAxis = new THREE.Vector3();
 const _qDelta = new THREE.Quaternion();
 const _mBat = new THREE.Matrix4();
+const _upY = new THREE.Vector3(0, 1, 0);
 
 function sampleFrameIndex(times, u) {
   const n = times.length;
@@ -94,26 +105,38 @@ function sampleQuat(arr, i0, i1, alpha, out, mirror) {
   _qB.set(arr[o1], arr[o1 + 1], arr[o1 + 2], arr[o1 + 3]);
   out.copy(_qA).slerp(_qB, alpha).normalize();
   if (mirror) {
-    // YZ 平面鏡像：翻轉 Y、Z 旋轉分量
     out.set(out.x, -out.y, -out.z, out.w).normalize();
   }
   return out;
 }
 
-// 兩骨解析腿部 IK：把腳踝釘在地面目標點，確保膝蓋自然往前彎且支撐腳不滑動（<= 2 cm）
-function solveLegPinIK(thigh, calf, foot, targetWorld) {
-  if (!thigh || !calf || !foot) return;
-  thigh.updateWorldMatrix(true, false);
-  calf.updateWorldMatrix(true, false);
-  foot.updateWorldMatrix(true, false);
-  thigh.getWorldPosition(_vH);
-  calf.getWorldPosition(_vK);
-  foot.getWorldPosition(_vF);
+// 手腕角度安全限制（俯仰 pitch <= 70°、偏擺 yaw <= 30°），杜絕手腕翻轉或折斷
+function clampWristQuat(handBone, bindLocalQ) {
+  if (!handBone || !bindLocalQ) return;
+  _qBindInv.copy(bindLocalQ).invert();
+  _qRel.copy(_qBindInv).multiply(handBone.quaternion).normalize();
+  _eWrist.setFromQuaternion(_qRel, 'YXZ');
+  _eWrist.x = THREE.MathUtils.clamp(_eWrist.x, -WRIST_PITCH_MAX, WRIST_PITCH_MAX);
+  _eWrist.z = THREE.MathUtils.clamp(_eWrist.z, -WRIST_YAW_MAX, WRIST_YAW_MAX);
+  _eWrist.y = THREE.MathUtils.clamp(_eWrist.y, -WRIST_ROLL_MAX, WRIST_ROLL_MAX);
+  _qRel.setFromEuler(_eWrist);
+  handBone.quaternion.copy(bindLocalQ).multiply(_qRel).normalize();
+  handBone.updateMatrixWorld(false);
+}
+
+// 兩骨解析臂／腿 IK：把末端關節拉向 targetWorld
+function solveTwoBoneIK(upper, lower, end, targetWorld, maxAng = 0.35) {
+  if (!upper || !lower || !end) return;
+  upper.updateWorldMatrix(true, false);
+  lower.updateWorldMatrix(true, false);
+  end.updateWorldMatrix(true, false);
+  upper.getWorldPosition(_vH);
+  lower.getWorldPosition(_vK);
+  end.getWorldPosition(_vF);
 
   const errDist = _vF.distanceTo(targetWorld);
-  if (errDist < 0.002 || errDist > 0.45) return;
+  if (errDist < 0.004 || errDist > 0.55) return;
 
-  // 第一步：微調大腿朝向使大腿→腳向量對準目標方向
   _vA.subVectors(_vF, _vH).normalize();
   _vB.subVectors(targetWorld, _vH).normalize();
   const dot = Math.max(-1, Math.min(1, _vA.dot(_vB)));
@@ -121,67 +144,97 @@ function solveLegPinIK(thigh, calf, foot, targetWorld) {
     _vAxis.crossVectors(_vA, _vB);
     if (_vAxis.lengthSq() > 1e-8) {
       _vAxis.normalize();
-      const ang = Math.min(0.32, Math.acos(dot));
+      const ang = Math.min(maxAng, Math.acos(dot));
       _qDelta.setFromAxisAngle(_vAxis, ang);
-      thigh.parent.getWorldQuaternion(_qParentW);
+      upper.parent.getWorldQuaternion(_qParentW);
       _qParentInv.copy(_qParentW).invert();
-      thigh.getWorldQuaternion(_qW);
+      upper.getWorldQuaternion(_qW);
       _qW.premultiply(_qDelta);
-      thigh.quaternion.copy(_qParentInv).multiply(_qW).normalize();
+      upper.quaternion.copy(_qParentInv).multiply(_qW).normalize();
     }
   }
-  // 第二步：調整膝蓋彎折使腳踝精確到達 targetWorld 距離
-  thigh.updateWorldMatrix(true, false);
-  calf.updateWorldMatrix(true, false);
-  foot.updateWorldMatrix(true, false);
-  thigh.getWorldPosition(_vH);
-  calf.getWorldPosition(_vK);
-  foot.getWorldPosition(_vF);
+  upper.updateWorldMatrix(true, false);
+  lower.updateWorldMatrix(true, false);
+  end.updateWorldMatrix(true, false);
+  upper.getWorldPosition(_vH);
+  lower.getWorldPosition(_vK);
+  end.getWorldPosition(_vF);
   const L1 = _vH.distanceTo(_vK);
   const L2 = _vK.distanceTo(_vF);
   const curD = Math.max(0.05, Math.min(L1 + L2 - 0.01, _vH.distanceTo(_vF)));
-  const tgtD = Math.max(0.15, Math.min(L1 + L2 - 0.008, _vH.distanceTo(targetWorld)));
+  const tgtD = Math.max(0.12, Math.min(L1 + L2 - 0.008, _vH.distanceTo(targetWorld)));
   const cosCur = Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - curD * curD) / (2 * L1 * L2)));
   const cosTgt = Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - tgtD * tgtD) / (2 * L1 * L2)));
   const dKnee = Math.acos(cosTgt) - Math.acos(cosCur);
-  if (Math.abs(dKnee) > 0.004 && Math.abs(dKnee) < 0.45) {
-    // 沿小腿與大腿的外積軸微調膝蓋屈伸
+  if (Math.abs(dKnee) > 0.004 && Math.abs(dKnee) < 0.55) {
     _vA.subVectors(_vK, _vH).normalize();
     _vB.subVectors(_vF, _vK).normalize();
     _vAxis.crossVectors(_vA, _vB);
     if (_vAxis.lengthSq() > 1e-6) {
       _vAxis.normalize();
       _qDelta.setFromAxisAngle(_vAxis, -dKnee * 0.85);
-      calf.parent.getWorldQuaternion(_qParentW);
+      lower.parent.getWorldQuaternion(_qParentW);
       _qParentInv.copy(_qParentW).invert();
-      calf.getWorldQuaternion(_qW);
+      lower.getWorldQuaternion(_qW);
       _qW.premultiply(_qDelta);
-      calf.quaternion.copy(_qParentInv).multiply(_qW).normalize();
+      lower.quaternion.copy(_qParentInv).multiply(_qW).normalize();
     }
   }
 }
 
-// 雙手握棒對齊：將球棒定位於雙手之間，保持與 bb3d-pose.js 一致的真實握棒視覺
-function alignBatTwoHands(rig, mirror) {
+// 雙手握棒 IK 與防穿模：確保整個揮棒／短打過程雙手緊握握把，收棒繞到背後仍完整可見
+function alignBatTwoHands(rig, mirror, progress) {
   const bat = rig.batMesh;
   if (!bat || !bat.visible) return;
   const bones = rig.bones;
   const botHand = mirror ? bones.hand_r : bones.hand_l;
   const topHand = mirror ? bones.hand_l : bones.hand_r;
+  const topUpper = mirror ? bones.upperarm_l : bones.upperarm_r;
+  const topLower = mirror ? bones.lowerarm_l : bones.lowerarm_r;
   if (!botHand || !topHand) return;
+
   rig.root.updateMatrixWorld(true);
   botHand.getWorldPosition(_vA);
   topHand.getWorldPosition(_vB);
+  const handGap = _vA.distanceTo(_vB);
+
+  // 若雙手距離超過握把寬度（> 0.14m），以兩骨 IK 把上手拉近至下手上方 0.10m
+  if (handGap > 0.14 && topUpper && topLower) {
+    _vC.subVectors(_vB, _vA);
+    if (_vC.lengthSq() < 1e-5) _vC.set(0, 1, 0);
+    _vC.normalize();
+    _vOut.copy(_vA).addScaledVector(_vC, 0.105);
+    solveTwoBoneIK(topUpper, topLower, topHand, _vOut, 0.65);
+    rig.root.updateMatrixWorld(true);
+    botHand.getWorldPosition(_vA);
+    topHand.getWorldPosition(_vB);
+  }
+
   const rootInv = _mBat.copy(rig.root.matrixWorld).invert();
   _vA.applyMatrix4(rootInv);
   _vB.applyMatrix4(rootInv);
-  // 球棒由下手指向方向延伸（下手→上手方向），若兩手過近則沿前臂延伸
   _vC.subVectors(_vB, _vA);
   if (_vC.lengthSq() < 0.0004) _vC.set(mirror ? -0.3 : 0.3, 0.85, 0.2);
   _vC.normalize();
+
+  // 收棒（progress > 0.60）避免球棒穿入軀幹：確保棒頭向量往軀幹外側展開
+  if (progress > 0.60 && bones.spine_02) {
+    bones.spine_02.getWorldPosition(_vSpine);
+    _vSpine.applyMatrix4(rootInv);
+    _vOut.subVectors(_vA, _vSpine);
+    if (_vOut.lengthSq() > 0.001) {
+      _vOut.normalize();
+      const inward = _vC.dot(_vOut);
+      if (inward < 0.15) {
+        _vC.addScaledVector(_vOut, 0.15 - inward).normalize();
+      }
+    }
+  }
+
   if (bat.parent !== rig.root) rig.root.add(bat);
-  bat.position.copy(_vA).addScaledVector(_vC, 0.03);
-  bat.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _vC);
+  bat.scale.setScalar(1);
+  bat.position.copy(_vA).addScaledVector(_vC, -0.015);
+  bat.quaternion.setFromUnitVectors(_upY, _vC);
 }
 
 export function applyMocapPose(rig, clipName, progress, mirror = false, opts = {}) {
@@ -189,19 +242,17 @@ export function applyMocapPose(rig, clipName, progress, mirror = false, opts = {
   const clip = mocapClips[clipName];
   if (!clip) return false;
 
-  // 停用 AnimationMixer 避免覆蓋 mocap 四元數
   if (rig.activeAction) {
     rig.activeAction.stop();
     rig.activeAction = null;
     rig.activeClipName = '';
   }
 
-  const { bones, bindWorldQuats, bindPelvisPos } = rig;
+  const { bones, bindWorldQuats, bindQuats, bindPelvisPos } = rig;
   if (!bones || !bindWorldQuats) return false;
 
   const { i0, i1, alpha } = sampleFrameIndex(clip.times, progress);
 
-  // 1. 骨盆位置套用（含左右鏡像）
   if (bones.pelvis && clip.pelvisPos) {
     const p0 = i0 * 3, p1 = i1 * 3;
     const dx = THREE.MathUtils.lerp(clip.pelvisPos[p0], clip.pelvisPos[p1], alpha) * (mirror ? -1 : 1);
@@ -211,9 +262,8 @@ export function applyMocapPose(rig, clipName, progress, mirror = false, opts = {
     bones.pelvis.position.set(base.x + dx, dy, base.z + dz);
   }
 
-  // 2. 依父子順序將世界空間旋轉差轉為 UE 局部四元數：q_local = inv(W_parent) * Delta_world * bindWorldQuat
   rig.root.updateMatrixWorld(true);
-  const rootWorldQ = rig.root.getWorldQuaternion(new THREE.Quaternion());
+  const rootWorldQ = rig.root.getWorldQuaternion(_qRootW);
   for (const ueName of BONE_ORDER) {
     const bone = bones[ueName];
     if (!bone) continue;
@@ -223,28 +273,26 @@ export function applyMocapPose(rig, clipName, progress, mirror = false, opts = {
     if (!qTrack || !bindWQ) continue;
 
     sampleQuat(qTrack, i0, i1, alpha, _qW, mirror);
-    // 目標世界四元數 = rootWorldQ * Delta_world * bindWorldQuat
     _qW.premultiply(rootWorldQ).multiply(bindWQ).normalize();
     bone.parent.updateWorldMatrix(true, false);
     bone.parent.getWorldQuaternion(_qParentW);
     _qParentInv.copy(_qParentW).invert();
     bone.quaternion.copy(_qParentInv).multiply(_qW).normalize();
-    bone.updateMatrixWorld(false);
+    if ((ueName === 'hand_l' || ueName === 'hand_r') && bindQuats && bindQuats[ueName]) {
+      clampWristQuat(bone, bindQuats[ueName]);
+    } else {
+      bone.updateMatrixWorld(false);
+    }
   }
 
-  // 3. 腳底防穿地＋支撐腳釘地 IK（偏移 <= 2 cm）
   rig.root.updateMatrixWorld(true);
   const fl = bones.foot_l, fr = bones.foot_r;
   if (fl && fr && bones.pelvis) {
     const rootY = rig.root.position.y;
+    if (rig.model) rig.model.position.set(0, 0, 0);
+    rig.root.updateMatrixWorld(true);
     fl.getWorldPosition(_vA);
     fr.getWorldPosition(_vB);
-    if (rig.model) {
-      rig.model.position.set(0, 0, 0);
-      rig.root.updateMatrixWorld(true);
-      fl.getWorldPosition(_vA);
-      fr.getWorldPosition(_vB);
-    }
     const minY = Math.min(_vA.y, _vB.y) - rootY;
     if (rig.model && clipName !== 'dive') {
       rig.model.position.y = 0.055 - minY;
@@ -252,7 +300,6 @@ export function applyMocapPose(rig, clipName, progress, mirror = false, opts = {
       fl.getWorldPosition(_vA);
       fr.getWorldPosition(_vB);
     }
-    // 支撐腳釘地狀態追蹤＋模型 XZ 補償＋雙骨腿部 IK（偏移 <= 2 cm）
     const pin = rig._footPin || (rig._footPin = { clip: '', lastP: -1, l: null, r: null });
     if (pin.clip !== clipName || progress < pin.lastP - 0.15) {
       pin.clip = clipName; pin.l = null; pin.r = null;
@@ -260,7 +307,6 @@ export function applyMocapPose(rig, clipName, progress, mirror = false, opts = {
     pin.lastP = progress;
     const lGrounded = (_vA.y - rootY) <= 0.12;
     const rGrounded = (_vB.y - rootY) <= 0.12;
-    // 單一支撐軸心腳鎖定（右投／右打以右腳為軸心，左投／左打鏡像為左腳）
     const pivotKey = mirror ? 'l' : 'r';
     const anchorSide = (pivotKey === 'l' ? lGrounded : rGrounded) ? pivotKey : null;
     if (anchorSide && rig.model && clipName !== 'dive' && clipName !== 'run') {
@@ -270,7 +316,6 @@ export function applyMocapPose(rig, clipName, progress, mirror = false, opts = {
       const dzW = pin[anchorSide].z - curFoot.z;
       const ry = rig.root.rotation.y || 0;
       const c = Math.cos(ry), s = Math.sin(ry);
-      // 世界座標位移轉回 rig.root 區域座標（繞 Y 軸逆旋轉 -ry）
       rig.model.position.x = dxW * c - dzW * s;
       rig.model.position.z = dxW * s + dzW * c;
       rig.root.updateMatrixWorld(true);
@@ -280,27 +325,25 @@ export function applyMocapPose(rig, clipName, progress, mirror = false, opts = {
     if (lGrounded && anchorSide !== 'l') {
       if (!pin.l) pin.l = _vA.clone();
       pin.l.y = rootY + 0.055;
-      solveLegPinIK(bones.thigh_l, bones.calf_l, fl, pin.l);
+      solveTwoBoneIK(bones.thigh_l, bones.calf_l, fl, pin.l, 0.32);
     } else if (!lGrounded) {
       pin.l = null;
     }
     if (rGrounded && anchorSide !== 'r') {
       if (!pin.r) pin.r = _vB.clone();
       pin.r.y = rootY + 0.055;
-      solveLegPinIK(bones.thigh_r, bones.calf_r, fr, pin.r);
+      solveTwoBoneIK(bones.thigh_r, bones.calf_r, fr, pin.r, 0.32);
     } else if (!rGrounded) {
       pin.r = null;
     }
   }
 
-  // 4. 揮棒／短打雙手握棒對齊
   if (opts.withBat || clipName === 'swing' || clipName === 'bunt') {
-    alignBatTwoHands(rig, mirror);
+    alignBatTwoHands(rig, mirror, progress);
   }
   return true;
 }
 
-// 量測指定動作支撐腳最大滑動距離（公分），供 NOTES7.md 驗證紀錄使用
 export function measureFootSlipCm(rig, clipName, mirror = false) {
   if (!rig || !isMocapReady()) return null;
   rig._footPin = null;

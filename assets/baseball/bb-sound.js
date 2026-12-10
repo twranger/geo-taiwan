@@ -1,239 +1,232 @@
-/* bb-sound.js — 原創 Web Audio API 棒球音效引擎（木棒擊球／擦棒／捕手手套啪聲／出手風聲／滑壘／動態觀眾底噪） */
+/* bb-sound.js — 100% 真實錄音棒球音效引擎（Google Sound Library + Kenney CC0，依瀏覽器支援度選 ogg/m4a，開賽才載入） */
 (function (root) {
   'use strict';
 
+  const KEY_ON = 'amis_bb_sfx_on';
+  const KEY_VOL = 'amis_bb_sfx_vol';
+  let enabled = true;
+  let volume = 0.85;
+  let paused = false;
+  try {
+    const sOn = root.localStorage && root.localStorage.getItem(KEY_ON);
+    const sVol = root.localStorage && root.localStorage.getItem(KEY_VOL);
+    if (sOn === '0') enabled = false;
+    if (sVol != null && !Number.isNaN(Number(sVol))) volume = Math.max(0, Math.min(1, Number(sVol)));
+  } catch (e) {}
+
   let ctx = null;
   let masterGain = null;
-  let enabled = true;
-  let volume = 0.8;
-  let crowdNode = null;
   let crowdGain = null;
-  let crowdFilter = null;
-  let suspended = false;
+  let crowdSrc = null;
+  let crowdBaseLevel = 0.22; // 基礎比擊球低約 18 dB（0.125 ~ 0.22）
+  let gameAudioLoaded = false;
 
-  // 從 localStorage 讀取音效設定（包在 try/catch 避免隱私模式報錯）
-  try {
-    const sOn = root.localStorage && root.localStorage.getItem('bb_sfx_on');
-    const sVol = root.localStorage && root.localStorage.getItem('bb_sfx_vol');
-    if (sOn === '0' || sOn === 'false') enabled = false;
-    if (sVol != null && !Number.isNaN(Number(sVol))) volume = Math.max(0, Math.min(1, Number(sVol)));
-  } catch (_) {}
+  const buffers = new Map();
+  const pendingLoads = new Map();
 
-  function savePrefs() {
+  function detectExt() {
     try {
-      if (root.localStorage) {
-        root.localStorage.setItem('bb_sfx_on', enabled ? '1' : '0');
-        root.localStorage.setItem('bb_sfx_vol', String(volume));
-      }
-    } catch (_) {}
+      const a = document.createElement('audio');
+      if (a && a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"')) return 'ogg';
+    } catch (e) {}
+    return 'm4a';
   }
+  const EXT = detectExt();
 
-  // 僅在第一次使用者點擊（例如「開始比賽」）時建立 AudioContext
-  function unlock() {
-    if (!ctx) {
-      const AC = root.AudioContext || root.webkitAudioContext;
-      if (!AC) return null;
+  function getCtx() {
+    if (ctx) return ctx;
+    const AC = root.AudioContext || root.webkitAudioContext;
+    if (!AC) return null;
+    try {
       ctx = new AC();
       masterGain = ctx.createGain();
-      masterGain.gain.value = enabled && !suspended ? volume : 0;
+      masterGain.gain.value = (enabled && !paused) ? volume : 0;
       masterGain.connect(ctx.destination);
-    }
-    if (ctx && ctx.state === 'suspended' && !suspended) {
-      ctx.resume().catch(() => {});
-    }
+    } catch (e) { ctx = null; }
     return ctx;
   }
 
-  function getCtx() {
-    return (enabled && !suspended && ctx && masterGain) ? ctx : null;
+  async function loadClip(name) {
+    if (buffers.has(name)) return buffers.get(name);
+    if (pendingLoads.has(name)) return pendingLoads.get(name);
+    const c = getCtx();
+    if (!c) return null;
+    const p = (async () => {
+      try {
+        const key = `${name}.${EXT}`;
+        const url = (root.__BB_AUDIO_URLS__ && root.__BB_AUDIO_URLS__[key]) || `assets/baseball/audio/${key}`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const ab = await res.arrayBuffer();
+        const buf = await c.decodeAudioData(ab);
+        buffers.set(name, buf);
+        return buf;
+      } catch (e) {
+        return null;
+      } finally {
+        pendingLoads.delete(name);
+      }
+    })();
+    pendingLoads.set(name, p);
+    return p;
   }
 
-  function applyGain() {
-    if (masterGain && ctx) {
-      masterGain.gain.setTargetAtTime(enabled && !suspended ? volume : 0, ctx.currentTime, 0.02);
-    }
+  function unlock() {
+    const c = getCtx();
+    if (!c) return null;
+    if (c.state === 'suspended' && c.resume) c.resume().catch(() => {});
+    loadClip('ui_click');
+    return c;
   }
 
-  function setEnabled(on) { enabled = Boolean(on); savePrefs(); applyGain(); }
+  function preloadGameAudio() {
+    if (gameAudioLoaded) return;
+    gameAudioLoaded = true;
+    ['bat_hit', 'bat_hr', 'bat_foul', 'bat_drop', 'mitt_pop', 'glove_handle', 'tag_out', 'slide', 'cheer', 'cheer_big', 'crowd_loop'].forEach(loadClip);
+  }
+
+  function applyMasterGain() {
+    const c = getCtx();
+    if (!c || !masterGain) return;
+    masterGain.gain.setTargetAtTime((enabled && !paused) ? volume : 0, c.currentTime, 0.03);
+  }
+
+  function setEnabled(flag) {
+    enabled = Boolean(flag);
+    try { if (root.localStorage) root.localStorage.setItem(KEY_ON, enabled ? '1' : '0'); } catch (e) {}
+    applyMasterGain();
+  }
   function isEnabled() { return enabled; }
-  function setVolume(v) { volume = Math.max(0, Math.min(1, Number(v) || 0)); savePrefs(); applyGain(); }
+  function setVolume(v) {
+    volume = Math.max(0, Math.min(1, Number(v) || 0));
+    try { if (root.localStorage) root.localStorage.setItem(KEY_VOL, String(volume)); } catch (e) {}
+    applyMasterGain();
+  }
   function getVolume() { return volume; }
-  function setPaused(p) {
-    suspended = Boolean(p);
-    applyGain();
-    if (ctx) {
-      if (suspended && ctx.state === 'running') ctx.suspend().catch(() => {});
-      else if (!suspended && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  function setPaused(flag) {
+    paused = Boolean(flag);
+    applyMasterGain();
+  }
+
+  function playBuf(name, gainVal = 1.0, rate = 1.0) {
+    if (!enabled || paused) return;
+    const c = getCtx();
+    if (!c || !masterGain) return;
+    const buf = buffers.get(name);
+    if (!buf) {
+      loadClip(name).then((b) => { if (b && enabled && !paused) playBuf(name, gainVal, rate); });
+      return;
     }
-  }
-
-  function makeNoiseBuf(c, dur) {
-    const len = Math.max(1, Math.floor(c.sampleRate * dur));
-    const buf = c.createBuffer(1, len, c.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    return buf;
-  }
-
-  function tone(freq, dur, type, gainVal, delay = 0, endFreq = null) {
-    const c = getCtx();
-    if (!c) return;
-    const t0 = c.currentTime + delay;
-    const osc = c.createOscillator();
-    const g = c.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freq, t0);
-    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(gainVal, t0 + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g);
-    g.connect(masterGain);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
-  }
-
-  function noiseBurst(dur, filterType, freq, q, gainVal, delay = 0, endFreq = null) {
-    const c = getCtx();
-    if (!c) return;
-    const t0 = c.currentTime + delay;
     const src = c.createBufferSource();
-    src.buffer = makeNoiseBuf(c, dur);
-    const flt = c.createBiquadFilter();
-    flt.type = filterType;
-    flt.frequency.setValueAtTime(freq, t0);
-    if (endFreq) flt.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + dur);
-    flt.Q.value = q;
+    src.buffer = buf;
+    src.playbackRate.value = Math.max(0.75, Math.min(1.35, rate));
     const g = c.createGain();
-    g.gain.setValueAtTime(gainVal, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(flt);
-    flt.connect(g);
-    g.connect(masterGain);
-    src.start(t0);
-    src.stop(t0 + dur + 0.02);
-  }
-
-  // 1. 投手出手風聲
-  function playPitchWhoosh() {
-    noiseBurst(0.18, 'bandpass', 1400, 2.2, 0.16, 0, 520);
-  }
-
-  // 2. 揮棒風聲
-  function playSwing() {
-    noiseBurst(0.16, 'bandpass', 950, 1.8, 0.22, 0, 320);
-  }
-
-  // 3. 木棒紮實擊球「喀！」（強打與一般安打）
-  function playHit(isPower) {
-    const boost = isPower ? 1.25 : 1.0;
-    noiseBurst(0.09, 'bandpass', 1850, 2.5, 0.42 * boost);
-    tone(320, 0.08, 'triangle', 0.32 * boost, 0, 110);
-    tone(1120, 0.05, 'sine', 0.18 * boost, 0, 480);
-    surgeCrowd(isPower ? 0.65 : 0.42, 1.8);
-  }
-
-  // 4. 擦棒界外「嗒」（清脆偏高、較短薄）
-  function playFoul() {
-    noiseBurst(0.05, 'highpass', 2400, 1.2, 0.24);
-    tone(1450, 0.045, 'triangle', 0.16, 0, 720);
-  }
-
-  // 5. 捕手手套接球「啪！」
-  function playMittPop() {
-    noiseBurst(0.075, 'bandpass', 620, 1.4, 0.34);
-    tone(145, 0.065, 'sine', 0.28, 0, 62);
-  }
-
-  // 6. 滑壘砂土聲
-  function playSlide() {
-    noiseBurst(0.38, 'bandpass', 1100, 0.9, 0.22, 0, 420);
-  }
-
-  // 7. 好球／壞球／三振／保送／全壘打／換局提示音
-  function playStrike() {
-    playMittPop();
-    tone(523.25, 0.11, 'triangle', 0.14, 0.06);
-  }
-  function playBall() {
-    playMittPop();
-    tone(311.13, 0.13, 'sine', 0.12, 0.06);
-  }
-  function playWalk() {
-    tone(440, 0.12, 'triangle', 0.16, 0);
-    tone(554.37, 0.16, 'triangle', 0.16, 0.10);
-  }
-  function playStrikeout() {
-    playMittPop();
-    tone(392, 0.12, 'sawtooth', 0.12, 0.06);
-    tone(293.66, 0.22, 'sawtooth', 0.14, 0.18);
-    surgeCrowd(0.50, 1.6);
-  }
-  function playHomeRun() {
-    playHit(true);
-    surgeCrowd(0.95, 3.6);
-  }
-  function playInningChange() {
-    tone(523.25, 0.14, 'triangle', 0.15, 0);
-    tone(659.25, 0.14, 'triangle', 0.15, 0.12);
-    tone(783.99, 0.24, 'triangle', 0.18, 0.24);
-  }
-
-  // 8. 動態球場觀眾底噪（比賽進行中維持柔和氛圍，安打／全壘打時歡呼放大）
-  function startCrowdAmbience() {
-    const c = getCtx();
-    if (!c || crowdNode) return;
-    const src = c.createBufferSource();
-    src.buffer = makeNoiseBuf(c, 3.0);
-    src.loop = true;
-    const flt = c.createBiquadFilter();
-    flt.type = 'bandpass';
-    flt.frequency.value = 620;
-    flt.Q.value = 0.7;
-    const g = c.createGain();
-    g.gain.value = 0.045;
-    src.connect(flt);
-    flt.connect(g);
+    g.gain.value = gainVal;
+    src.connect(g);
     g.connect(masterGain);
     src.start();
-    crowdNode = src;
-    crowdFilter = flt;
-    crowdGain = g;
+  }
+
+  // 1. UI 點擊（選單階段即可用）
+  function playUiClick() { playBuf('ui_click', 0.55, 1.0); }
+
+  // 2. 投球準備／手套微響
+  function playPitchWhoosh() { playBuf('glove_handle', 0.35, 1.08); }
+
+  // 3. 揮棒（空揮／準備）
+  function playSwing() { playBuf('glove_handle', 0.38, 1.25); }
+
+  // 4. 木棒擊球（依擊球初速選強弱音量與音高，擊球聲為全場最大）
+  function playHit(exitVelo, isHR) {
+    const v = Number(exitVelo) || 140;
+    const ratio = Math.max(0, Math.min(1, (v - 105) / 65));
+    const g = 0.78 + ratio * 0.37;
+    const rate = 0.94 + ratio * 0.14;
+    if (isHR || v >= 158) playBuf('bat_hr', Math.min(1.18, g), rate);
+    else playBuf('bat_hit', g, rate);
+  }
+
+  // 5. 擦棒界外（Kenney impactWood_light）
+  function playFoul() { playBuf('bat_foul', 0.65, 1.04); }
+
+  // 6. 捕手接球「啪」（好球特別清楚）
+  function playMittPop(isStrike) { playBuf('mitt_pop', isStrike ? 0.92 : 0.72, isStrike ? 1.05 : 0.96); }
+
+  // 7. 滑壘（Kenney impactSoft）
+  function playSlide() { playBuf('slide', 0.72, 0.96); }
+
+  // 8. 觸殺／出局
+  function playTagOut() { playBuf('tag_out', 0.82, 1.0); }
+
+  // 9. 各種判決與事件音效
+  function playStrike() { playMittPop(true); }
+  function playBall() { playMittPop(false); }
+  function playWalk() { playBuf('bat_drop', 0.65, 1.0); }
+  function playStrikeout() { playMittPop(true); playBuf('cheer', 0.55, 1.0); }
+  function playHomeRun() { playHit(172, true); playBuf('cheer_big', 0.95, 1.0); }
+  function playInningChange() { playBuf('cheer', 0.45, 0.96); }
+
+  // 10. 動態球場觀眾底噪（24 秒無縫迴圈，平常小聲、兩好球／得點圈變大聲）
+  function startCrowdAmbience() {
+    preloadGameAudio();
+    const c = getCtx();
+    if (!c || !masterGain || crowdSrc) return;
+    loadClip('crowd_loop').then((buf) => {
+      if (!buf || crowdSrc) return;
+      crowdGain = c.createGain();
+      crowdGain.gain.value = crowdBaseLevel;
+      crowdSrc = c.createBufferSource();
+      crowdSrc.buffer = buf;
+      crowdSrc.loop = true;
+      crowdSrc.connect(crowdGain);
+      crowdGain.connect(masterGain);
+      crowdSrc.start();
+    });
   }
 
   function stopCrowdAmbience() {
-    if (crowdNode) {
-      try { crowdNode.stop(); crowdNode.disconnect(); } catch (_) {}
-      crowdNode = null; crowdFilter = null; crowdGain = null;
+    if (crowdSrc) {
+      try { crowdSrc.stop(); } catch (e) {}
+      crowdSrc = null;
     }
+    crowdGain = null;
   }
 
-  function surgeCrowd(level, durSec = 2.0) {
-    const c = getCtx();
-    if (!c || !crowdGain || !crowdFilter) return;
-    const now = c.currentTime;
-    const targetG = 0.045 + Math.max(0, Math.min(1, level)) * 0.22;
-    const targetF = 620 + Math.max(0, Math.min(1, level)) * 680;
-    crowdGain.gain.cancelScheduledValues(now);
-    crowdGain.gain.setTargetAtTime(targetG, now, 0.12);
-    crowdGain.gain.setTargetAtTime(0.045, now + durSec * 0.55, 0.45);
-    crowdFilter.frequency.cancelScheduledValues(now);
-    crowdFilter.frequency.setTargetAtTime(targetF, now, 0.15);
-    crowdFilter.frequency.setTargetAtTime(620, now + durSec * 0.55, 0.45);
+  function updateCrowdSituation(game) {
+    if (!game || !crowdGain || !ctx) return;
+    const twoStrikes = (game.strikes || 0) >= 2;
+    const risp = Boolean(game.bases && (game.bases[1] || game.bases[2]));
+    const target = (twoStrikes && risp) ? 0.52 : (twoStrikes || risp) ? 0.38 : 0.22;
+    crowdBaseLevel = target;
+    crowdGain.gain.setTargetAtTime(target, ctx.currentTime, 0.4);
+  }
+
+  function surgeCrowd(level) {
+    if (level >= 0.8) playBuf('cheer_big', 0.88, 1.0);
+    else playBuf('cheer', 0.72, 1.0);
+    if (crowdGain && ctx) {
+      const now = ctx.currentTime;
+      crowdGain.gain.cancelScheduledValues(now);
+      crowdGain.gain.setTargetAtTime(Math.min(0.75, crowdBaseLevel + 0.28), now, 0.15);
+      crowdGain.gain.setTargetAtTime(crowdBaseLevel, now + 1.8, 0.5);
+    }
   }
 
   root.BBSound = {
     unlock,
+    preloadGameAudio,
     getAudioContext: () => ctx,
     setEnabled, isEnabled,
     setVolume, getVolume,
     setPaused,
+    playUiClick,
     playPitchWhoosh,
     playSwing,
     playHit,
     playFoul,
     playMittPop,
     playSlide,
+    playTagOut,
     playStrike,
     playBall,
     playWalk,
@@ -242,6 +235,7 @@
     playInningChange,
     startCrowdAmbience,
     stopCrowdAmbience,
+    updateCrowdSituation,
     surgeCrowd
   };
 })(typeof window !== 'undefined' ? window : globalThis);
