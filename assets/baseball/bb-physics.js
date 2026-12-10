@@ -1,0 +1,457 @@
+/* bb-physics.js — 可重現亂數、投球軌跡與變化球、揮棒判定、擊球落點與守備到壘計算 */
+(function (root) {
+  'use strict';
+
+  // Mulberry32 可重現 PRNG
+  function createRng(seed) {
+    let s = (seed >>> 0) || 1;
+    return function next() {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function randNormal(rng) {
+    const u1 = Math.max(1e-7, rng());
+    const u2 = rng();
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  }
+
+  function clamp(v, a, b) {
+    return Math.max(a, Math.min(b, v));
+  }
+
+  // 好球帶座標：x ∈ [-1, 1]（負為打者左側／捕手視角左邊），y ∈ [-1, 1]（負為低球、正為高球）
+  const STRIKE_ZONE = { xMin: -1, xMax: 1, yMin: -1, yMax: 1 };
+
+  // 球種物理定義（以右投為基準；左投水平變化反向）
+  const PITCH_TYPES = {
+    '直球':       { speedRatio: 1.00, dx: 0.00, dy:  0.04, label: '直球' },
+    '二縫線速球': { speedRatio: 0.96, dx: 0.22, dy: -0.10, label: '二縫線' },
+    '卡特球':     { speedRatio: 0.94, dx: -0.26, dy: -0.06, label: '卡特球' },
+    '滑球':       { speedRatio: 0.87, dx: -0.44, dy: -0.18, label: '滑球' },
+    '曲球':       { speedRatio: 0.78, dx: -0.24, dy: -0.52, label: '曲球' },
+    '變速球':     { speedRatio: 0.85, dx: 0.22, dy: -0.34, label: '變速球' },
+    '指叉球':     { speedRatio: 0.89, dx: 0.04, dy: -0.50, label: '指叉球' },
+    '伸卡球':     { speedRatio: 0.92, dx: 0.34, dy: -0.32, label: '伸卡球' },
+    '快速指叉球': { speedRatio: 0.92, dx: 0.03, dy: -0.42, label: '指叉球' },
+    '彈指曲球':   { speedRatio: 0.81, dx: -0.28, dy: -0.46, label: '曲球' },
+    '螺旋球':     { speedRatio: 0.82, dx: 0.36, dy: -0.34, label: '螺旋球' }
+  };
+
+  function getPitchList(pitcher) {
+    const list = [{ name: '直球', level: 0 }];
+    const pMap = (pitcher && pitcher.pitching && pitcher.pitching.pitches) || { '滑球': 2, '變速球': 2 };
+    for (const [k, lvl] of Object.entries(pMap)) {
+      if (list.length >= 5) break;
+      list.push({ name: k, level: clamp(Number(lvl) || 2, 1, 7) });
+    }
+    return list;
+  }
+
+  function getCursorRadius(batter, swingMode) {
+    const con = (batter && batter.batting && batter.batting.con) || 60;
+    // 巧打 40 → 0.25，巧打 95 → 0.44
+    let r = 0.234 + (clamp(con, 30, 100) - 30) * 0.00245;
+    if (swingMode === 'power') r *= 0.72;
+    else if (swingMode === 'bunt') r *= 1.45;
+    return clamp(r, 0.16, 0.62);
+  }
+
+  function computePitch(pitcher, pitchChoice, aimX, aimY, staminaRatio, rng) {
+    const pt = (pitcher && pitcher.pitching) || { velo: 142, ctl: 65, sta: 65, k: 65 };
+    const def = PITCH_TYPES[pitchChoice.name] || PITCH_TYPES['直球'];
+    const level = pitchChoice.level || 0;
+    const fatigue = staminaRatio < 0.35 ? (0.35 - staminaRatio) / 0.35 : 0;
+
+    // 球速（km/h）：體力低於 35% 逐漸掉速最多 8 km/h
+    const baseVelo = pt.velo - fatigue * 8;
+    const speedKmh = Math.round(clamp(baseVelo * def.speedRatio + randNormal(rng) * 1.4, 108, 165));
+
+    // 變化幅度：球種等級 1–7 控制
+    const handSign = (pitcher.throws === 'L') ? -1 : 1;
+    const breakScale = level > 0 ? (0.55 + level * 0.16) : 0.6;
+    const breakX = def.dx * breakScale * handSign;
+    const breakY = def.dy * breakScale;
+
+    // 控球偏差：控球越高偏差越小；疲勞加大偏差
+    const ctl = clamp(pt.ctl - fatigue * 20, 25, 99);
+    const spread = clamp(0.46 - (ctl - 40) * 0.0046, 0.14, 0.52);
+    const errX = randNormal(rng) * spread;
+    const errY = randNormal(rng) * spread;
+
+    // 最終進壘點 = 瞄準點 + 偏差（玩家瞄準的是進壘點，投出起點會往反方向回推變化量）
+    const endX = clamp(aimX + errX, -1.95, 1.95);
+    const endY = clamp(aimY + errY, -1.95, 1.95);
+    const startX = clamp(endX - breakX, -2.0, 2.0);
+    const startY = clamp(endY - breakY, -2.0, 2.0);
+
+    // 飛行時間（秒）：155 km/h 約 0.46s，120 km/h 約 0.60s（考量國小生反應時間放寬到 0.58–0.82s）
+    const flightTime = clamp(0.56 + (160 - speedKmh) * 0.0052, 0.54, 0.86);
+
+    // 觸身球判定（偏離打者內角很遠）
+    const isStrike = Math.abs(endX) <= 1.00 && Math.abs(endY) <= 1.00;
+    const batterSide = (pitcher && pitchChoice && pitchChoice.batterBats === 'L') ? 1 : -1;
+    const isHbp = !isStrike && (endX * batterSide > 1.62) && Math.abs(endY) < 0.85 && rng() < 0.28;
+
+    return {
+      name: pitchChoice.name,
+      label: def.label,
+      level,
+      speedKmh,
+      startX,
+      startY,
+      endX,
+      endY,
+      breakX,
+      breakY,
+      aimX,
+      aimY,
+      flightTime,
+      isStrike,
+      isHbp
+    };
+  }
+
+  // 取得球在時間 t ∈ [0, 1] 的位置（變化球在後半段明顯折角）
+  function samplePitchPos(pitch, t) {
+    const u = clamp(t, 0, 1);
+    const curve = u * u * (3 - 2 * u) * 0.35 + u * u * u * 0.65;
+    return {
+      x: pitch.startX + (pitch.endX - pitch.startX) * curve,
+      y: pitch.startY + (pitch.endY - pitch.startY) * curve
+    };
+  }
+
+  // 揮棒判定：cursorX/Y 與 pitch.endX/Y 距離 + timingError（-1 太早 ~ +1 太晚，0 完美）
+  function evaluateSwing(batter, pitcher, pitch, cursorX, cursorY, timingError, swingMode, rng) {
+    const bt = batter.batting;
+    const pt = pitcher.pitching || { velo: 142, k: 65 };
+    const radius = getCursorRadius(batter, swingMode);
+
+    const dx = cursorX - pitch.endX;
+    const dy = cursorY - pitch.endY;
+    const dist = Math.hypot(dx, dy);
+    const normDist = dist / radius;
+    const absTiming = Math.abs(timingError);
+
+    // 球威與三振能力會略微壓縮有效甜蜜點
+    const stuffPenalty = clamp(((pt.k || 75) - 73) * 0.0017 + ((pitch.level || 0) * 0.012), -0.02, 0.14);
+    const effDist = normDist + stuffPenalty + absTiming * 0.62;
+
+    if (effDist > 0.99 || absTiming > 0.68) {
+      return { outcome: 'whiff', label: '揮空' };
+    }
+
+    // 觸擊處理
+    if (swingMode === 'bunt') {
+      if (effDist > 0.95) return { outcome: 'foul', label: '觸擊界外' };
+      const spray = (rng() - 0.5) * 55; // 度數，0 為中外野
+      const distM = 11 + rng() * 14;
+      return {
+        outcome: 'inplay',
+        battedType: 'bunt',
+        exitVelo: 58 + rng() * 18,
+        launchAngle: -8 + rng() * 12,
+        sprayAngle: spray,
+        distanceM: distM,
+        hangTime: 0.45 + rng() * 0.25,
+        quality: 0.25
+      };
+    }
+
+    // 擦棒界外區
+    if (effDist > 0.86 || absTiming > 0.50) {
+      return { outcome: 'foul', label: '界外球' };
+    }
+
+    // 打進場內！計算擊球品質 quality ∈ [0.1, 1.0]
+    const quality = clamp(1.05 - effDist * 0.82, 0.08, 1.0);
+    const powerBonus = swingMode === 'power' ? 1.11 : 1.0;
+
+    // 擊球初速（km/h）：長打 40–95 + 品質決定
+    const powFactor = 133.5 + (bt.pow - 40) * 0.205;
+    const exitVelo = clamp(
+      (powFactor * (0.65 + quality * 0.42) * powerBonus) + randNormal(rng) * 10.2,
+      80,
+      180
+    );
+
+    // 仰角（度）：彈道 1–4 加上垂直擊球點（游標偏低 → 撈高球；偏高 → 壓成滾地）
+    const trajBase = { 1: 9, 2: 13, 3: 17, 4: 21 }[bt.traj] || 13;
+    const verticalLift = clamp(-dy * 24, -18, 22);
+    const launchAngle = clamp(trajBase + verticalLift + randNormal(rng) * 14, -22, 62);
+
+    // 噴射方向（度）：-45 左外野線，0 中外野，+45 右外野線
+    const isLefty = batter.bats === 'L';
+    // 右打者太早（timingError < 0）拉向左外野（負角），左打者相反
+    const pullSign = isLefty ? -1 : 1;
+    let sprayAngle = timingError * 46 * pullSign + randNormal(rng) * 14;
+
+    // 超過 ±45 度視為界外球
+    if (Math.abs(sprayAngle) > 45.5) {
+      return { outcome: 'foul', label: '界外球' };
+    }
+    sprayAngle = clamp(sprayAngle, -44, 44);
+
+    // 飛行距離（公尺）估算
+    const rad = clamp(launchAngle, 2, 65) * Math.PI / 180;
+    const vMs = exitVelo / 3.6;
+    let distanceM;
+    let hangTime;
+    let battedType;
+
+    if (launchAngle < 10) {
+      battedType = 'grounder';
+      distanceM = clamp(18 + (exitVelo - 87) * 0.50 + rng() * 14, 14, 74);
+      hangTime = clamp(0.42 + distanceM / (vMs * 1.18), 0.48, 2.1);
+    } else if (launchAngle < 22) {
+      battedType = 'liner';
+      distanceM = clamp((vMs * vMs * Math.sin(2 * rad)) / 11.4 * 0.88 + 17, 28, 115);
+      hangTime = clamp((2 * vMs * Math.sin(rad)) / 9.8 * 0.72 + 0.45, 0.75, 2.8);
+    } else {
+      battedType = 'fly';
+      distanceM = clamp((vMs * vMs * Math.sin(2 * rad)) / 12.45 + (bt.pow - 65) * 0.06, 32, 142);
+      hangTime = clamp((2 * vMs * Math.sin(rad)) / 9.8 * 0.84, 1.8, 5.4);
+    }
+
+    // 球場全壘打牆距離（左右外野 98m，中外野 120m）
+    const fenceDist = 120 - (Math.abs(sprayAngle) / 45) * 22;
+    const isHomeRun = battedType !== 'grounder' && launchAngle >= 17 && launchAngle <= 46 && distanceM >= fenceDist;
+
+    return {
+      outcome: 'inplay',
+      battedType,
+      exitVelo: Math.round(exitVelo),
+      launchAngle: Math.round(launchAngle),
+      sprayAngle: Math.round(sprayAngle * 10) / 10,
+      distanceM: Math.round(distanceM),
+      fenceDist: Math.round(fenceDist),
+      hangTime: Math.round(hangTime * 100) / 100,
+      quality,
+      isHomeRun
+    };
+  }
+
+  // 球場 2D 座標（公尺）：本壘 (0, 0)，中外野 (0, 120)，一壘 (+19.4, +19.4)，三壘 (-19.4, +19.4)
+  const FIELDER_HOME = {
+    P:  { x:   0, y: 18.4 },
+    C:  { x:   0, y:  2.2 },
+    '1B': { x:  21, y: 26 },
+    '2B': { x:  12, y: 38 },
+    '3B': { x: -21, y: 26 },
+    SS: { x: -12, y: 38 },
+    LF: { x: -38, y: 76 },
+    CF: { x:   0, y: 88 },
+    RF: { x:  38, y: 76 }
+  };
+
+  function polarToField(distanceM, sprayAngleDeg) {
+    const rad = sprayAngleDeg * Math.PI / 180;
+    return {
+      x: distanceM * Math.sin(rad),
+      y: distanceM * Math.cos(rad)
+    };
+  }
+
+  // 守備判定：找最近野手、算接球時間與傳球到壘時間，和打者跑壘時間比較
+  function resolveFielding(hit, batter, defenseMap, rng) {
+    const landing = polarToField(hit.distanceM, hit.sprayAngle);
+
+    if (hit.isHomeRun) {
+      return {
+        result: 'HR',
+        label: '全壘打',
+        fielderPos: 'CF',
+        landing,
+        bases: 4,
+        caughtInAir: false,
+        error: false
+      };
+    }
+
+    // 找離落點最近的野手
+    let bestPos = 'CF';
+    let bestDist = Infinity;
+    let bestPlayer = null;
+    for (const [pos, home] of Object.entries(FIELDER_HOME)) {
+      if (pos === 'C' && hit.distanceM > 18) continue;
+      if (pos === 'P' && hit.distanceM > 28 && hit.battedType !== 'grounder') continue;
+      const d = Math.hypot(landing.x - home.x, landing.y - home.y);
+      if (d < bestDist) {
+        bestDist = d;
+        bestPos = pos;
+        bestPlayer = defenseMap[pos] || null;
+      }
+    }
+
+    const defStat = bestPlayer ? (bestPlayer.isPitcher ? bestPlayer.pitching.def : bestPlayer.batting.def) : 65;
+    const fldStat = bestPlayer ? (bestPlayer.isPitcher ? bestPlayer.pitching.def : bestPlayer.batting.fld) : 65;
+    const armStat = bestPlayer ? (bestPlayer.isPitcher ? 68 : bestPlayer.batting.arm) : 65;
+
+    // 野手移動速度（m/s）與反應時間
+    const fielderSpeed = 6.60 + (defStat - 40) * 0.045;
+    const reactionTime = clamp(0.44 - (defStat - 40) * 0.0035, 0.20, 0.48);
+    const runTimeToBall = reactionTime + bestDist / fielderSpeed;
+
+    // 失誤機率（接球 90 → 0.5%，接球 50 → 3.2%）
+    const errorProb = clamp(0.048 - (fldStat - 35) * 0.00072, 0.004, 0.055);
+    const madeError = rng() < errorProb;
+
+    // 高飛球與平飛球接殺判定
+    if (hit.battedType === 'fly' || hit.battedType === 'liner') {
+      const catchMargin = hit.hangTime - runTimeToBall;
+      const caught = catchMargin >= (hit.battedType === 'liner' ? -0.04 : -0.29);
+      if (caught && !madeError) {
+        return {
+          result: 'OUT_FLY',
+          label: hit.battedType === 'liner' ? '平飛球接殺' : '高飛球接殺',
+          fielderPos: bestPos,
+          landing,
+          bases: 0,
+          caughtInAir: true,
+          deepFly: hit.distanceM >= 72,
+          error: false
+        };
+      }
+      if (caught && madeError) {
+        return {
+          result: 'ERR',
+          label: `${bestPos} 接球失誤`,
+          fielderPos: bestPos,
+          landing,
+          bases: 1,
+          caughtInAir: false,
+          error: true
+        };
+      }
+
+      // 落地形成安打！依落點深度與打者跑速算一壘／二壘／三壘安打
+      const spd = batter.batting.spd || 60;
+      const gapBonus = bestDist / 18;
+      let bases = 1;
+      if (hit.distanceM >= 95 && (spd >= 76 && gapBonus > 0.95 && rng() < 0.22)) {
+        bases = 3;
+      } else if (hit.distanceM >= 68 && (gapBonus > 0.50 || hit.exitVelo >= 136) && rng() < 0.66 + (spd - 60) * 0.006) {
+        bases = 2;
+      }
+      return {
+        result: bases === 3 ? '3B' : bases === 2 ? '2B' : '1B',
+        label: bases === 3 ? '三壘安打' : bases === 2 ? '二壘安打' : '安打',
+        fielderPos: bestPos,
+        landing,
+        bases,
+        caughtInAir: false,
+        error: false
+      };
+    }
+
+    // 滾地球／觸擊：計算野手攔截時間 + 傳一壘時間 vs 打者跑上一壘時間
+    const batterSpeed = 6.3 + ((batter.batting.spd || 60) - 40) * 0.038;
+    const batterTo1B = 27.43 / batterSpeed + 0.32; // 約 3.9–4.7 秒
+
+    // 外野滾地穿越（內野手沒攔到）
+    const isOutfieldGrounder = (hit.distanceM > 58 && hit.exitVelo > 138) || bestPos === 'LF' || bestPos === 'CF' || bestPos === 'RF';
+    if (isOutfieldGrounder) {
+      const bases = (hit.distanceM > 72 && rng() < 0.16) ? 2 : 1;
+      return {
+        result: bases === 2 ? '2B' : '1B',
+        label: bases === 2 ? '穿越二壘安打' : '穿越安打',
+        fielderPos: bestPos,
+        landing,
+        bases,
+        caughtInAir: false,
+        error: false
+      };
+    }
+
+    // 內野滾地球：球滾過去如果離內野手太遠也穿越成安打
+    const reachDist = 12.1 + (defStat - 40) * 0.14;
+    if (bestDist > reachDist && hit.battedType !== 'bunt') {
+      return {
+        result: '1B',
+        label: '穿越內野安打',
+        fielderPos: bestPos,
+        landing,
+        bases: 1,
+        caughtInAir: false,
+        error: false
+      };
+    }
+
+    if (madeError) {
+      return {
+        result: 'ERR',
+        label: `${bestPos} 守備失誤`,
+        fielderPos: bestPos,
+        landing,
+        bases: 1,
+        caughtInAir: false,
+        error: true
+      };
+    }
+
+    // 傳一壘時間
+    const firstBase = { x: 19.4, y: 19.4 };
+    const throwDist = Math.hypot(landing.x - firstBase.x, landing.y - firstBase.y);
+    const throwSpeed = 28 + (armStat - 40) * 0.24; // m/s
+    const fieldAndTransfer = Math.max(hit.hangTime, runTimeToBall) + 0.55;
+    const throwTo1B = fieldAndTransfer + throwDist / throwSpeed;
+
+    if (throwTo1B <= batterTo1B) {
+      return {
+        result: 'OUT_GROUND',
+        label: '滾地球出局',
+        fielderPos: bestPos,
+        landing,
+        bases: 0,
+        caughtInAir: false,
+        error: false,
+        canDoublePlay: hit.battedType === 'grounder' && (throwTo1B + 0.68 <= batterTo1B) && bestPos !== 'P' && bestPos !== 'C' && rng() < 0.62
+      };
+    }
+
+    return {
+      result: '1B',
+      label: hit.battedType === 'bunt' ? '觸擊內野安打' : '內野安打',
+      fielderPos: bestPos,
+      landing,
+      bases: 1,
+      caughtInAir: false,
+      error: false
+    };
+  }
+
+  // 盜壘成功率計算（依跑者跑速與捕手臂力）
+  function resolveSteal(runner, catcher, rng) {
+    const spd = (runner && runner.batting && runner.batting.spd) || 60;
+    const cArm = (catcher && catcher.batting && catcher.batting.arm) || 68;
+    const prob = clamp(0.62 + (spd - cArm) * 0.0085, 0.22, 0.90);
+    return rng() < prob;
+  }
+
+  const BBPhysics = {
+    createRng,
+    randNormal,
+    clamp,
+    STRIKE_ZONE,
+    PITCH_TYPES,
+    FIELDER_HOME,
+    getPitchList,
+    getCursorRadius,
+    computePitch,
+    samplePitchPos,
+    evaluateSwing,
+    polarToField,
+    resolveFielding,
+    resolveSteal
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = BBPhysics;
+  } else {
+    root.BBPhysics = BBPhysics;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

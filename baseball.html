@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>阿美族棒球夢幻隊：實戰對決｜海佃地圖</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/site-nav.css">
+  <link rel="stylesheet" href="assets/baseball/bb.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./assets/vendor/three/three.module.min.js",
+      "three/addons/": "./assets/vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body class="bb-body">
+  <nav id="gnav" aria-label="主導覽列"></nav>
+
+  <!-- 1. 開始選單：一般網頁排版（不縮放），1366×768 一屏看完；手機可捲動 -->
+  <main id="bbMenuScreen" class="bb-menu-screen">
+    <div class="bb-menu-wrap">
+      <header class="bb-menu-header">
+        <h1 class="bb-title">阿美族棒球夢幻隊：實戰對決</h1>
+        <p class="bb-subtitle">帶你在夢幻隊頁排好的先發，到 3D 花蓮棒球場打一場。</p>
+      </header>
+
+      <div id="bbMenuError" class="bb-menu-error" role="alert" hidden></div>
+
+      <div class="bb-menu-grid">
+        <section class="bb-panel bb-panel-match" aria-labelledby="bbOppHeading">
+          <h2 id="bbOppHeading" class="bb-panel-title">對手</h2>
+          <div id="bbOppGrid" class="bb-opp-list" role="radiogroup" aria-label="選擇對手球隊"></div>
+          <div class="bb-lineup-box">
+            <div class="bb-lineup-head">
+              <h3 class="bb-lineup-title">我們的先發</h3>
+              <span id="bbSavedNote" class="bb-lineup-note" aria-live="polite">載入名單中…</span>
+              <a href="geo03.html" class="bb-link-btn">回夢幻隊頁調整</a>
+            </div>
+            <ol id="bbLineupPreview" class="bb-lineup-preview"></ol>
+          </div>
+        </section>
+
+        <section class="bb-panel bb-panel-set" aria-labelledby="bbSetHeading">
+          <h2 id="bbSetHeading" class="bb-panel-title">比賽設定</h2>
+          <div class="bb-opt-row">
+            <span class="bb-opt-label" id="lblMode">怎麼玩</span>
+            <div class="bb-seg-row" data-group="mode" role="group" aria-labelledby="lblMode">
+              <button type="button" class="bb-seg is-active" data-val="1p" aria-pressed="true">一個人<small>對電腦</small></button>
+              <button type="button" class="bb-seg" data-val="2p" aria-pressed="false">兩個人<small>輪流打</small></button>
+              <button type="button" class="bb-seg" data-val="cpu" aria-pressed="false">看電腦打<small>不用操作</small></button>
+            </div>
+          </div>
+          <div class="bb-opt-row">
+            <span class="bb-opt-label" id="lblInn">局數</span>
+            <div class="bb-seg-row" data-group="innings" role="group" aria-labelledby="lblInn">
+              <button type="button" class="bb-seg is-active" data-val="1" aria-pressed="true">1 局<small>約 5 分鐘</small></button>
+              <button type="button" class="bb-seg" data-val="3" aria-pressed="false">3 局<small>一節課</small></button>
+              <button type="button" class="bb-seg" data-val="9" aria-pressed="false">9 局<small>完整比賽</small></button>
+            </div>
+          </div>
+          <div class="bb-opt-row">
+            <span class="bb-opt-label" id="lblSpd">球速</span>
+            <div class="bb-seg-row" data-group="pitchSpeed" role="group" aria-labelledby="lblSpd">
+              <button type="button" class="bb-seg" data-val="0.5" aria-pressed="false">很慢<small>先練習</small></button>
+              <button type="button" class="bb-seg is-active" data-val="0.7" aria-pressed="true">慢一點<small>建議</small></button>
+              <button type="button" class="bb-seg" data-val="1.0" aria-pressed="false">真實<small>職棒速度</small></button>
+            </div>
+          </div>
+          <div class="bb-opt-row">
+            <span class="bb-opt-label" id="lblDiff">難度</span>
+            <div class="bb-seg-row" data-group="difficulty" role="group" aria-labelledby="lblDiff">
+              <button type="button" class="bb-seg" data-val="easy" aria-pressed="false">簡單</button>
+              <button type="button" class="bb-seg is-active" data-val="normal" aria-pressed="true">普通</button>
+              <button type="button" class="bb-seg" data-val="hard" aria-pressed="false">困難</button>
+            </div>
+          </div>
+          <div class="bb-opt-row" id="bbFieldRow">
+            <span class="bb-opt-label" id="lblFld">守備</span>
+            <div class="bb-seg-row bb-seg-2" data-group="fieldingMode" role="group" aria-labelledby="lblFld">
+              <button type="button" class="bb-seg is-active" data-val="manual" aria-pressed="true">自己接球傳球</button>
+              <button type="button" class="bb-seg" data-val="auto" aria-pressed="false">電腦幫忙守</button>
+            </div>
+          </div>
+          <details class="bb-howto">
+            <summary>怎麼操作？</summary>
+            <dl>
+              <dt>打擊</dt><dd>方向鍵或滑鼠移動黃色圈，空白鍵揮棒。Z 強力揮棒、X 短打、S 盜壘。</dd>
+              <dt>投球</dt><dd>1–4 選球種，方向鍵或滑鼠瞄準，按住空白鍵、在綠色區放開。</dd>
+              <dt>守備</dt><dd>方向鍵跑到球的落點，空白鍵撲接；接到球後按 1、2、3、4 傳到該壘。</dd>
+            </dl>
+          </details>
+          <button type="button" id="bbStartBtn" class="bb-start-cta">開始比賽</button>
+        </section>
+      </div>
+      <footer class="bb-menu-footer">球員能力依中職、日職、美職公開成績換算（至 2025 年底）。3D 人物與動作：Quaternius（CC0）。</footer>
+    </div>
+  </main>
+
+  <!-- 2. 全視窗 16:9 比賽畫面（1600x900 座標等比縮放，隱藏網站導覽列） -->
+  <section id="bbGameViewport" class="bb-game-viewport" hidden aria-label="棒球比賽畫面">
+    <div id="bbStage" class="bb-stage">
+      <canvas id="bb3dCanvas" class="bb-canvas-3d" width="1600" height="900" aria-label="3D 棒球轉播畫面"></canvas>
+      <canvas id="bbCanvas" class="bb-canvas-2d" width="1600" height="900" aria-label="棒球操作輔助層"></canvas>
+
+      <!-- 頂部浮動轉播計分板（左） -->
+      <div id="bbScoreboard" class="bb-hud-top-left" aria-live="polite"></div>
+
+      <!-- 右上角浮動控制鍵 -->
+      <div class="bb-hud-top-right">
+        <div id="bbCpuBar" class="bb-cpu-bar" hidden>
+          <button type="button" class="bb-hud-btn is-active" data-cpu-speed="1">×1</button>
+          <button type="button" class="bb-hud-btn" data-cpu-speed="2">×2</button>
+          <button type="button" class="bb-hud-btn" data-cpu-speed="4">×4</button>
+          <button type="button" class="bb-hud-btn bb-hud-accent" id="bbCpuInstantBtn">直接看結果</button>
+        </div>
+        <button type="button" class="bb-hud-btn" id="bbPauseBtn">暫停</button>
+        <button type="button" class="bb-hud-btn" id="bbSoundBtn" aria-pressed="true">音效：開</button>
+        <button type="button" class="bb-hud-btn" id="bbFsBtn">全螢幕</button>
+      </div>
+
+      <!-- 電視轉播結果字幕條（>= 28px） -->
+      <div id="bbChyron" class="bb-chyron" role="status" aria-live="polite"></div>
+
+      <!-- 第一次手動守備教學提示（>= 24px，接到一次球後自動隱藏） -->
+      <div id="bbFieldTutorial" class="bb-field-tutorial" hidden>用方向鍵跑到球的落點，接到球後按 1、2、3、4 傳到壘包</div>
+
+      <!-- 手動守備操控（左下虛擬搖桿＋撲接；右下四壘傳球菱形按鈕＋蓄力條） -->
+      <div id="bbFieldPad" class="bb-field-pad" hidden>
+        <div id="bbJoystick" class="bb-joystick" aria-label="守備移動搖桿">
+          <div id="bbJoyKnob" class="bb-joy-knob"></div>
+        </div>
+        <button type="button" id="bbDiveBtn" class="bb-dive-btn">撲接 (空白)</button>
+      </div>
+      <div id="bbThrowPad" class="bb-throw-pad" hidden>
+        <div class="bb-throw-meter"><div id="bbThrowFill" class="bb-throw-fill"></div></div>
+        <div class="bb-base-diamond">
+          <button type="button" class="bb-base-btn bb-b2" data-throw-base="2">2<small>二壘</small></button>
+          <button type="button" class="bb-base-btn bb-b3" data-throw-base="3">3<small>三壘</small></button>
+          <button type="button" class="bb-base-btn bb-b1" data-throw-base="1">1<small>一壘</small></button>
+          <button type="button" class="bb-base-btn bb-b4" data-throw-base="4">4<small>本壘</small></button>
+        </div>
+      </div>
+
+      <!-- 1P 打擊跑壘控制列 -->
+      <div id="bbRunnerPad" class="bb-runner-pad" hidden>
+        <button type="button" class="bb-run-btn is-adv" data-run-cmd="advance_all">全部推進 (E)</button>
+        <button type="button" class="bb-run-btn" data-run-cmd="retreat_all">全部回壘 (Q)</button>
+        <button type="button" class="bb-run-btn" data-run-cmd="base_1">1B 跑</button>
+        <button type="button" class="bb-run-btn" data-run-cmd="base_2">2B 跑</button>
+        <button type="button" class="bb-run-btn" data-run-cmd="base_3">3B 跑</button>
+      </div>
+
+      <!-- 左下角打者卡 -->
+      <div id="bbBatterCard" class="bb-hud-bot-left"></div>
+
+      <!-- 右下角投手卡 + 行動主鍵 -->
+      <div class="bb-hud-bot-right">
+        <div id="bbPitcherCard" class="bb-pitcher-mini"></div>
+        <div id="bbActionCluster" class="bb-action-cluster">
+          <div id="bbBatActions" class="bb-act-row">
+            <button type="button" class="bb-act-sub" id="bbPowerBtn" aria-pressed="false">強振 (Z)</button>
+            <button type="button" class="bb-act-sub" id="bbBuntBtn" aria-pressed="false">短打 (X)</button>
+            <button type="button" class="bb-act-sub" id="bbStealBtn">盜壘 (S)</button>
+            <button type="button" class="bb-act-main" id="bbSwingBtn">揮棒</button>
+          </div>
+          <div id="bbPitchActions" class="bb-act-col" hidden>
+            <div id="bbPitchChips" class="bb-pitch-grid" role="group" aria-label="選擇球種（鍵盤 1–4）"></div>
+            <div class="bb-act-row">
+              <button type="button" class="bb-act-sub" id="bbChangePitcherBtn">換投</button>
+              <button type="button" class="bb-act-main" id="bbPitchBtn">按住投球（空白鍵）</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 秒可跳過開場陣容對照層 -->
+      <div id="bbIntroOverlay" class="bb-overlay" hidden></div>
+
+      <!-- 雙人換邊交接層 -->
+      <div id="bbHandoffOverlay" class="bb-overlay" hidden>
+        <div class="bb-modal-box">
+          <div class="bb-modal-tag">雙人同機・換邊攻守</div>
+          <h2 id="bbHandoffTitle">換邊攻守</h2>
+          <p id="bbHandoffDesc"></p>
+          <button type="button" class="bb-btn-primary" id="bbHandoffOkBtn">交給下一位玩家（空白鍵繼續）</button>
+        </div>
+      </div>
+
+      <!-- 暫停與畫質設定層 -->
+      <div id="bbPauseOverlay" class="bb-overlay" hidden>
+        <div class="bb-modal-box bb-pause-box">
+          <h2>比賽暫停</h2>
+          <div class="bb-pause-help">
+            <p><strong>打擊操作：</strong>方向鍵／WASD／滑鼠移游標，空白鍵或點擊「揮棒」。Z 切換強振，X 切換短打，S 發動盜壘。</p>
+            <p><strong>投球操作：</strong>數字鍵 1–5 選球種，方向鍵瞄準好球帶，按住空白鍵待控球條指針到中央綠區放開出手。</p>
+            <p><strong>轉播運鏡：</strong>演出中按任意鍵或點擊畫面可直接跳過到下一球。</p>
+          </div>
+          <div class="bb-quality-row" role="group" aria-label="3D 畫質設定">
+            <span class="bb-quality-label">3D 畫質：</span>
+            <button type="button" class="bb-q-btn is-active" data-quality="high">高</button>
+            <button type="button" class="bb-q-btn" data-quality="medium">中</button>
+            <button type="button" class="bb-q-btn" data-quality="low">低</button>
+          </div>
+          <div class="bb-pause-actions">
+            <button type="button" class="bb-btn-primary" id="bbResumeBtn">繼續比賽</button>
+            <button type="button" class="bb-btn-secondary" id="bbToggleGridBtn">九宮格輔助線：開</button>
+            <button type="button" class="bb-btn-secondary" id="bbBackMenuBtn">返回選單</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 換投選單層 -->
+      <div id="bbBullpenOverlay" class="bb-overlay" hidden>
+        <div class="bb-modal-box">
+          <h2>更換投手</h2>
+          <div id="bbBullpenList" class="bb-bullpen-list"></div>
+          <button type="button" class="bb-btn-secondary" id="bbBullpenCloseBtn">取消</button>
+        </div>
+      </div>
+
+      <!-- 3D 模型載入進度層 -->
+      <div id="bbLoadOverlay" class="bb-overlay bb-load-overlay" hidden>
+        <div class="bb-modal-box bb-load-box">
+          <div class="bb-load-title">正在準備 3D 球場與球員…</div>
+          <div id="bbLoadText" class="bb-load-text">載入球員模型 0/5</div>
+          <div class="bb-load-bar"><div id="bbLoadFill" class="bb-load-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- 3. 全螢幕賽後結算舞台層（以 3D 勝隊歡呼為背景，隱藏導覽列） -->
+      <section id="bbEndScreen" class="bb-end-screen" hidden aria-label="比賽結算"></section>
+    </div>
+  </section>
+
+  <!-- 手機直向提示（橫放即自動消失） -->
+  <div id="bbPortraitTip" class="bb-portrait-tip" hidden>
+    <div class="bb-modal-box">
+      <h2>請把手機橫過來</h2>
+      <p>橫向全螢幕畫面可完整呈現 3D 花蓮棒球場、好球帶與投打操作鍵。</p>
+      <button type="button" class="bb-btn-secondary" id="bbIgnorePortraitBtn">先以直向瀏覽</button>
+    </div>
+  </div>
+
+  <script src="assets/site-nav.js"></script>
+  <script src="assets/baseball/bb-data.js"></script>
+  <script src="assets/baseball/bb-physics.js"></script>
+  <script src="assets/baseball/bb-engine.js"></script>
+  <script src="assets/baseball/bb-cpu.js"></script>
+  <script src="assets/baseball/bb-sound.js"></script>
+  <script src="assets/baseball/bb-render-pitch.js"></script>
+  <script src="assets/baseball/bb-render-field.js"></script>
+  <script src="assets/baseball/bb-render-hud.js"></script>
+  <script src="assets/baseball/bb-fielding.js"></script>
+  <script src="assets/baseball/bb-ui.js"></script>
+</body>
+</html>

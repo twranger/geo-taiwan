@@ -39,3 +39,5 @@
 - **第三章 `#voc`（2026-12-07）**：「統治臺灣南部的，是一家公司」放在 `#c3-power` 前面，8 件事的「今天的公司可以嗎？」互動，程式共用 `assets/voc/voc.js`（它只在找得到 `#sortList`、`#pGuess`、`#evBox` 時才動作），樣式在 `assets/unit4/ch3-voc.css`。完整版在 `voc.html`。
 
 - **第四章 `#pacht`、第六章案件四（2026-12-07）**：`#pacht`「贌社：一年喊價一次」放在 `#deerskin` 後面（`assets/unit4/ch4-pacht.js`、`.css`），喊價遊戲和 1646–1654 六個村社的贌金，數字來自吳聰敏講義。`#sources` 加了案件四「西班牙人看見了飛碟？」（`ch6-v3.js` 的 `CASES`）。`#plants` 加了甘蔗。參考書加入賴祥蔚《穿越臺灣趣歷史》1–3（見 `docs/unit4-redesign.md`）。
+
+- **阿美族棒球遊戲（2026-12-10）**：`baseball.html`，從 `geo03.html` 上方「用這支隊伍打一場」進入，讀 `localStorage` 的 `geo03.v9.lineup`。程式在 `assets/baseball/`（規則與模擬 `bb-engine.js`、`bb-physics.js`；3D 畫面 `bb3d-*.js`；投球、揮棒動作用 `bb3d-pose.js` 的「手腳目標位置＋IK」，不要再對骨頭硬塞角度），球員與對手資料在 `assets/baseball/data/`（由 `tools/baseball/make-game-ratings.js` 產生）。3D 人物與動作是 Quaternius CC0（`assets/baseball/models/`），three.js r170 放在 `assets/vendor/three/`。改規則或能力後跑 `node tests/baseball-sim-check.js`，14 項都要通過。比賽畫面用 1600×900 座標整塊縮放；選單是一般排版，1366×768 要一屏看完。

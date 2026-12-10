@@ -1,0 +1,975 @@
+{
+  "_說明": "每位球員一筆，key 是球員 id（阿美族用 amis-players.json 的 id；對手用 opponent-players.json 的 id）。throws／bats：R、L、S（左右開弓）；velo：最快球速 km/h；pitches：球種與等級 1–7；src：出處（網址或書名）。查不到的欄位留 null，不要猜。",
+  "kuo_yc": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 151,
+    "pitches": {
+      "滑球": 4,
+      "伸卡球": 5,
+      "指叉球": 4
+    },
+    "src": [
+      "https://ja.wikid.org/%E9%83%AD%E6%BA%90%E6%B2%BB（日文維基百科鏡像）：右投右打、最速151km/h、速球・滑球・伸卡・指叉"
+    ]
+  },
+  "sung_ch": {
+    "throws": "R",
+    "bats": "L",
+    "velo": 156,
+    "pitches": {
+      "滑球": 4,
+      "曲球": 3,
+      "變速球": 3,
+      "二縫線速球": 3
+    },
+    "src": [
+      "https://ja.wikipedia.org/wiki/%E5%AE%8B%E5%AE%B6%E8%B1%AA：右投左打、最速156km/h、滑球・曲球・變速球・二縫線"
+    ]
+  },
+  "lin_ym": {
+    "throws": "L",
+    "bats": "L",
+    "velo": 153,
+    "pitches": {
+      "曲球": 4,
+      "滑球": 4,
+      "卡特球": 3,
+      "變速球": 5
+    },
+    "src": [
+      "https://news.tvbs.com.tw/sports/3095544",
+      "https://www.baseball-reference.com/register/player.fcgi?id=lin---001yu-"
+    ]
+  },
+  "yang_cf": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 151,
+    "pitches": {
+      "滑球": 4
+    },
+    "src": [
+      "https://www.baseball-reference.com/bullpen/Chien-Fu_Yang"
+    ]
+  },
+  "tsao_ch": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 161,
+    "pitches": {
+      "滑球": 5,
+      "伸卡球": 4
+    },
+    "src": [
+      "https://www.baseball-reference.com/players/t/tsaoch01.shtml"
+    ]
+  },
+  "chen_ys": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 147,
+    "pitches": {
+      "滑球": 5,
+      "指叉球": 4,
+      "伸卡球": 4
+    },
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E7%BE%A9%E4%BF%A1",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%99%B3%E7%BE%A9%E4%BF%A1(1963)"
+    ]
+  },
+  "x31": {
+    "throws": "L",
+    "bats": "L",
+    "velo": 156,
+    "pitches": {
+      "滑球": 4,
+      "卡特球": 4,
+      "變速球": 4,
+      "曲球": 3
+    },
+    "src": [
+      "https://www.baseball-reference.com/players/w/wangwe01.shtml",
+      "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E7%B6%AD%E4%B8%AD"
+    ]
+  },
+  "x32": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 159,
+    "pitches": {
+      "滑球": 4,
+      "變速球": 4,
+      "曲球": 3
+    },
+    "src": [
+      "https://www.baseball-reference.com/register/player.fcgi?id=chiang000sha",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%B1%9F%E5%B0%91%E6%85%B6"
+    ]
+  },
+  "x33": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 158,
+    "pitches": {
+      "滑球": 5,
+      "指叉球": 4,
+      "二縫線速球": 3
+    },
+    "src": [
+      "https://www.baseball-reference.com/register/player.fcgi?id=chen--001hun",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%99%B3%E9%B4%BB%E6%96%87"
+    ]
+  },
+  "x34": {
+    "throws": "R",
+    "bats": "L",
+    "velo": 156,
+    "pitches": {
+      "滑球": 4,
+      "指叉球": 4,
+      "變速球": 3,
+      "二縫線速球": 3
+    },
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E6%81%A9%E8%B3%9C_(1996%E5%B9%B4)",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%BB%83%E6%81%A9%E8%B3%9C(1996)"
+    ]
+  },
+  "x35": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 155,
+    "pitches": {
+      "滑球": 5,
+      "指叉球": 3
+    },
+    "src": [
+      "https://www.baseball-reference.com/register/player.fcgi?id=lin---000kai",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9E%97%E5%87%B1%E5%A8%81(1996)"
+    ]
+  },
+  "x45": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 156,
+    "pitches": {
+      "變速球": 5,
+      "滑球": 4,
+      "曲球": 3
+    },
+    "src": [
+      "https://www.mlb.com/milb/prospects/2025/athletics/chen-zhong-ao-zhuang-800018",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E8%8E%8A%E9%99%B3%E4%BB%B2%E6%95%96"
+    ]
+  },
+  "x46": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 154,
+    "pitches": {
+      "滑球": 4,
+      "曲球": 3,
+      "變速球": 3,
+      "卡特球": 3
+    },
+    "src": [
+      "https://www.baseball-reference.com/register/player.fcgi?id=wang--001yao",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E7%8E%8B%E8%BA%8D%E9%9C%96"
+    ]
+  },
+  "x48": {
+    "throws": "L",
+    "bats": "L",
+    "velo": 155,
+    "pitches": {
+      "滑球": 4,
+      "快速指叉球": 4,
+      "曲球": 3
+    },
+    "src": [
+      "https://www.baseball-reference.com/register/player.fcgi?id=yang--001yao",
+      "https://ja.wikipedia.org/wiki/%E9%99%BD%E8%80%80%E5%8B%B2"
+    ]
+  },
+  "x51": {
+    "throws": "R",
+    "bats": "R",
+    "velo": null,
+    "pitches": null,
+    "src": [
+      "https://ja.wikipedia.org/wiki/%E4%BC%8A%E8%97%A4%E6%AC%A1%E9%83%8E（戰前 1936–1939 年無測速與球種紀錄）"
+    ]
+  },
+  "x53": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 136,
+    "pitches": {
+      "伸卡球": 4,
+      "滑球": 4,
+      "變速球": 3,
+      "曲球": 3
+    },
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%99%BD%E4%BB%8B%E4%BB%81",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%99%BD%E4%BB%8B%E4%BB%81"
+    ]
+  },
+  "x54": {
+    "throws": "R",
+    "bats": "R",
+    "velo": null,
+    "pitches": {
+      "滑球": 4,
+      "指叉球": 4,
+      "曲球": 3,
+      "伸卡球": 3
+    },
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%8A%89%E7%BE%A9%E5%82%B3",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%8A%89%E7%BE%A9%E5%82%B3（未記載最快球速）"
+    ]
+  },
+  "x56": {
+    "throws": "L",
+    "bats": "L",
+    "velo": 147,
+    "pitches": {
+      "快速指叉球": 4,
+      "變速球": 4,
+      "滑球": 4,
+      "曲球": 3
+    },
+    "src": [
+      "https://npb.jp/exhibition/relief/2012/roster_cpbl.html",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9E%97%E8%8B%B1%E5%82%91"
+    ]
+  },
+  "x57": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 158,
+    "pitches": {
+      "指叉球": 5,
+      "滑球": 4,
+      "彈指曲球": 3,
+      "卡特球": 3
+    },
+    "src": [
+      "https://npb.jp/bis/players/41245134.html",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%BC%B5%E5%A5%95"
+    ]
+  },
+  "kao_yc": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%AB%98%E5%AE%87%E6%9D%B0"
+    ]
+  },
+  "cheng_th": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%84%AD%E9%81%94%E9%B4%BB_(%E8%87%BA%E7%81%A3)"
+    ]
+  },
+  "jhang_jd": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E9%80%B2%E5%BE%B7"
+    ]
+  },
+  "wang_kh": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E5%85%89%E8%BC%9D_(%E6%A3%92%E7%90%83%E9%81%8B%E5%8B%95%E5%93%A1)"
+    ]
+  },
+  "chen_ch": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E4%BF%8A%E7%A7%80"
+    ]
+  },
+  "lin_cs": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E6%99%BA%E5%8B%9D"
+    ]
+  },
+  "li_kw": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9D%8E%E5%87%B1%E5%A8%81"
+    ]
+  },
+  "huang_cy": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E5%BF%A0%E7%BE%A9"
+    ]
+  },
+  "lin_li": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E7%AB%8B_(%E6%A3%92%E7%90%83%E5%93%A1)"
+    ]
+  },
+  "wang_wc": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E5%A8%81%E6%99%A8"
+    ]
+  },
+  "chang_ts": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E6%B3%B0%E5%B1%B1"
+    ]
+  },
+  "chen_yk": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E9%8F%9E%E5%9F%BA"
+    ]
+  },
+  "wang_sw": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E5%8B%9D%E5%81%89"
+    ]
+  },
+  "chang_yu": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E8%82%B2%E6%88%90"
+    ]
+  },
+  "cheng_ch": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%84%AD%E5%85%86%E8%A1%8C"
+    ]
+  },
+  "su_cc": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E8%98%87%E6%99%BA%E5%82%91"
+    ]
+  },
+  "kao_kh": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%AB%98%E5%9C%8B%E8%BC%9D"
+    ]
+  },
+  "tseng_se": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9B%BE%E9%A0%8C%E6%81%A9"
+    ]
+  },
+  "yang_dk": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%99%BD%E5%B2%B1%E9%8B%BC"
+    ]
+  },
+  "chang_ch": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E5%BF%97%E8%B1%AA_(%E6%A3%92%E7%90%83%E9%81%8B%E5%8B%95%E5%93%A1)"
+    ]
+  },
+  "chen_wc": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E6%96%87%E6%9D%B0_(%E6%A3%92%E7%90%83%E9%81%B8%E6%89%8B)"
+    ]
+  },
+  "chang_cm": {
+    "throws": "L",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E5%BB%BA%E9%8A%98"
+    ]
+  },
+  "chen_cw": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E6%99%A8%E5%A8%81"
+    ]
+  },
+  "chang_cw": {
+    "throws": "L",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E6%AD%A3%E5%81%89"
+    ]
+  },
+  "chou_sc": {
+    "throws": "L",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%91%A8%E6%80%9D%E9%BD%8A"
+    ]
+  },
+  "x36": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%AB%98%E5%9C%8B%E6%85%B6"
+    ]
+  },
+  "x37": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%BD%98%E5%82%91%E6%A5%B7"
+    ]
+  },
+  "x38": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E4%BD%99%E5%BE%B7%E9%BE%8D"
+    ]
+  },
+  "x39": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E6%99%BA%E5%B9%B3"
+    ]
+  },
+  "x40": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9D%8E%E5%8A%9B%E9%A3%9B"
+    ]
+  },
+  "x41": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E8%94%A3%E6%99%BA%E8%B3%A2"
+    ]
+  },
+  "x42": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E6%89%BF%E9%A3%9B"
+    ]
+  },
+  "x43": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E6%94%BF%E7%A6%B9"
+    ]
+  },
+  "x44": {
+    "throws": "L",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E8%A9%B9%E6%99%BA%E5%A0%AF"
+    ]
+  },
+  "x47": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E6%B5%A9%E7%84%B6_(%E6%A3%92%E7%90%83%E9%81%8B%E5%8B%95%E5%93%A1)"
+    ]
+  },
+  "x49": {
+    "throws": "L",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%AD%90%E8%B1%AA"
+    ]
+  },
+  "x50": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E8%98%87%E7%B7%AF%E9%81%94"
+    ]
+  },
+  "x52": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://npb.jp/bis/players/01303878.html"
+    ]
+  },
+  "x55": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E5%BF%97%E7%A5%A5"
+    ]
+  },
+  "x58": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%AE%8B%E6%99%9F%E7%9D%BF"
+    ]
+  },
+  "opp_chen_jh": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%82%91%E6%86%B2"
+    ]
+  },
+  "opp_lin_ak": {
+    "throws": "L",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E5%AE%89%E5%8F%AF"
+    ]
+  },
+  "opp_chiang_ky": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%B1%9F%E5%9D%A4%E5%AE%87"
+    ]
+  },
+  "opp_yueh_th": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%B2%B3%E6%9D%B1%E8%8F%AF"
+    ]
+  },
+  "opp_lin_cc": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://www.baseball-reference.com/register/player.fcgi?id=lin---000lyl"
+    ]
+  },
+  "opp_chen_ky": {
+    "throws": "L",
+    "bats": "L",
+    "velo": 152,
+    "pitches": {
+      "滑球": 4,
+      "曲球": 3,
+      "指叉球": 3,
+      "變速球": 3
+    },
+    "src": [
+      "https://npb.jp/bis/players/23525133.html",
+      "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%AE%87"
+    ]
+  },
+  "opp_huang_tp": {
+    "throws": "R",
+    "bats": "L",
+    "velo": 139,
+    "pitches": {
+      "滑球": 5,
+      "伸卡球": 4,
+      "變速球": 3
+    },
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E5%AD%90%E9%B5%AC"
+    ]
+  },
+  "opp_yueh_ch": {
+    "throws": "L",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E5%B2%B3%E6%94%BF%E8%8F%AF"
+    ]
+  },
+  "opp_de_paula": {
+    "throws": "L",
+    "bats": "R",
+    "velo": 154,
+    "pitches": {
+      "滑球": 5,
+      "變速球": 4,
+      "曲球": 4,
+      "二縫線速球": 4
+    },
+    "src": [
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%BE%B7%E4%BF%9D%E6%8B%89J.D"
+    ]
+  },
+  "opp_wu_cw": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 153,
+    "pitches": {
+      "滑球": 4,
+      "變速球": 4,
+      "曲球": 3
+    },
+    "src": [
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%90%B3%E4%BF%8A%E5%81%89"
+    ]
+  },
+  "opp_lu_yc": {
+    "throws": "L",
+    "bats": "L",
+    "velo": 150,
+    "pitches": {
+      "滑球": 4,
+      "變速球": 4,
+      "曲球": 3
+    },
+    "src": [
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%91%82%E5%BD%A5%E9%9D%92"
+    ]
+  },
+  "opp_mccarty": {
+    "throws": "L",
+    "bats": "L",
+    "velo": 150,
+    "pitches": {
+      "滑球": 4,
+      "卡特球": 4,
+      "曲球": 3,
+      "變速球": 3
+    },
+    "src": [
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%85%8B%E8%BF%AAK.M",
+      "https://www.sportsv.net/articles/109116"
+    ]
+  },
+  "jp_kuwahara": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://npb.jp/bis/players/51755135.html"
+    ]
+  },
+  "jp_kozono": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://npb.jp/bis/players/01705138.html"
+    ]
+  },
+  "jp_tatsumi": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://npb.jp/bis/players/11015138.html"
+    ]
+  },
+  "jp_morishita": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://npb.jp/bis/players/43145157.html"
+    ]
+  },
+  "jp_kurihara": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://npb.jp/bis/players/01705130.html"
+    ]
+  },
+  "jp_maki": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://npb.jp/bis/players/13115153.html"
+    ]
+  },
+  "jp_genda": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://npb.jp/bis/players/71775134.html"
+    ]
+  },
+  "jp_sano": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://npb.jp/bis/players/91995134.html"
+    ]
+  },
+  "jp_sakakura": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://npb.jp/bis/players/11915134.html"
+    ]
+  },
+  "jp_togo": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 154,
+    "pitches": {
+      "指叉球": 5,
+      "滑球": 4,
+      "卡特球": 3,
+      "曲球": 2
+    },
+    "src": [
+      "https://npb.jp/bis/players/41045138.html",
+      "https://ja.wikipedia.org/wiki/%E6%88%B8%E9%83%B7%E7%BF%94%E5%BE%81"
+    ]
+  },
+  "jp_sumida": {
+    "throws": "L",
+    "bats": "L",
+    "velo": 155,
+    "pitches": {
+      "變速球": 5,
+      "曲球": 4,
+      "指叉球": 4,
+      "卡特球": 3
+    },
+    "src": [
+      "https://npb.jp/bis/players/21025155.html",
+      "https://ja.wikipedia.org/wiki/%E9%9A%85%E7%94%B0%E7%9F%A5%E4%B8%80%E9%83%8E"
+    ]
+  },
+  "jp_fujihira": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 156,
+    "pitches": {
+      "指叉球": 5,
+      "曲球": 3,
+      "滑球": 2
+    },
+    "src": [
+      "https://npb.jp/bis/players/61665134.html",
+      "https://ja.wikipedia.org/wiki/%E8%97%A4%E5%B9%B3%E5%B0%9A%E7%9C%9F"
+    ]
+  },
+  "jp_taisei": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 160,
+    "pitches": {
+      "指叉球": 5,
+      "滑球": 4
+    },
+    "src": [
+      "https://npb.jp/bis/players/81085155.html",
+      "https://ja.wikipedia.org/wiki/%E5%A4%A7%E5%8B%A2"
+    ]
+  },
+  "jp_takahashi": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 158,
+    "pitches": {
+      "指叉球": 5,
+      "卡特球": 4,
+      "曲球": 3,
+      "滑球": 3
+    },
+    "src": [
+      "https://npb.jp/bis/players/61265153.html",
+      "https://ja.wikipedia.org/wiki/%E9%AB%99%E6%A9%8B%E5%AE%8F%E6%96%97"
+    ]
+  },
+  "tw_wang_cm": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 159,
+    "pitches": {
+      "伸卡球": 5,
+      "指叉球": 4,
+      "滑球": 4,
+      "曲球": 3
+    },
+    "src": [
+      "https://www.baseball-reference.com/players/w/wangch01.shtml",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E7%8E%8B%E5%BB%BA%E6%B0%91(1980)"
+    ]
+  },
+  "tw_lin_hy": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E6%B3%93%E8%82%B2"
+    ]
+  },
+  "tw_peng_cm": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%BD%AD%E6%94%BF%E9%96%94"
+    ]
+  },
+  "tw_kuo_yw": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E9%83%AD%E5%9A%B4%E6%96%87"
+    ]
+  },
+  "tw_lin_yc": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E7%9B%8A%E5%85%A8"
+    ]
+  },
+  "tw_hu_cl": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://www.baseball-reference.com/players/h/huch01.shtml"
+    ]
+  },
+  "tw_chen_cf": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://www.baseball-reference.com/players/c/chench01.shtml"
+    ]
+  },
+  "tw_wang_pj": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E7%8E%8B%E6%9F%8F%E8%9E%8D"
+    ]
+  },
+  "tw_pan_wh": {
+    "throws": "L",
+    "bats": "L",
+    "src": [
+      "https://zh.wikipedia.org/zh-tw/%E6%BD%98%E6%AD%A6%E9%9B%84"
+    ]
+  },
+  "tw_lin_yp": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 156,
+    "pitches": {
+      "滑球": 4,
+      "指叉球": 4,
+      "二縫線速球": 4,
+      "曲球": 3
+    },
+    "src": [
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9E%97%E5%B2%B3%E5%B9%B3"
+    ]
+  },
+  "tw_chen_yw": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 155,
+    "pitches": {
+      "指叉球": 5,
+      "滑球": 4,
+      "二縫線速球": 4,
+      "卡特球": 3
+    },
+    "src": [
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%99%B3%E9%9F%BB%E6%96%87"
+    ]
+  },
+  "tw_lee_cc": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 158,
+    "pitches": {
+      "滑球": 5,
+      "伸卡球": 4
+    },
+    "src": [
+      "https://www.baseball-reference.com/players/l/leech01.shtml",
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9D%8E%E6%8C%AF%E6%98%8C"
+    ]
+  },
+  "tw_tseng_cy": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 158,
+    "pitches": {
+      "滑球": 4,
+      "卡特球": 4
+    },
+    "src": [
+      "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9B%BE%E5%B3%BB%E5%B2%B3"
+    ]
+  },
+  "opp_chiu_cc": {
+    "throws": "L",
+    "bats": "L",
+    "velo": null,
+    "pitches": null,
+    "src": "https://zh.wikipedia.org/zh-tw/%E9%82%B1%E6%99%BA%E5%91%88"
+  },
+  "opp_chu_yh": {
+    "throws": "L",
+    "bats": "L",
+    "velo": null,
+    "pitches": null,
+    "src": "https://zh.wikipedia.org/zh-tw/%E6%9C%B1%E8%82%B2%E8%B3%A2"
+  },
+  "opp_tai_pf": {
+    "throws": "R",
+    "bats": "L",
+    "velo": null,
+    "pitches": null,
+    "src": "https://zh.wikipedia.org/zh-tw/%E6%88%B4%E5%9F%B9%E5%B3%B0"
+  },
+  "opp_hsu_ch": {
+    "throws": "R",
+    "bats": "L",
+    "velo": null,
+    "pitches": null,
+    "src": "https://zh.wikipedia.org/zh-tw/%E8%A8%B1%E5%9F%BA%E5%AE%8F"
+  },
+  "opp_chan_th": {
+    "throws": "R",
+    "bats": "R",
+    "velo": null,
+    "pitches": null,
+    "src": "https://zh.wikipedia.org/zh-tw/%E8%A9%B9%E5%AD%90%E8%B3%A2"
+  },
+  "opp_chen_kw": {
+    "throws": "R",
+    "bats": "R",
+    "velo": 148,
+    "pitches": {
+      "fourSeam": 5,
+      "fork": 6,
+      "slider": 4
+    },
+    "src": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%81%89"
+  }
+}

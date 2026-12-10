@@ -1,0 +1,623 @@
+// bb3d-model-anim.js — 角色空間四元數關鍵幀動畫系統（零翻跟斗、左右手精準鏡像）＋ CC0 AnimationMixer ＋ 雙骨手套 IK
+import * as THREE from 'three';
+import { posePitchIK, poseSwingIK, poseStanceIK, posePitcherSetIK, releaseIK } from './bb3d-pose.js';
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => t * t * (3 - 2 * t);
+
+const _vA = new THREE.Vector3();
+const _vB = new THREE.Vector3();
+const _vC = new THREE.Vector3();
+const _vT = new THREE.Vector3();
+const _dir1 = new THREE.Vector3();
+const _dir2 = new THREE.Vector3();
+const _qDelta = new THREE.Quaternion();
+const _qParentInv = new THREE.Quaternion();
+const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
+const _qChar = new THREE.Quaternion();
+const _qLocal = new THREE.Quaternion();
+const _qTmpA = new THREE.Quaternion();
+const _qTmpB = new THREE.Quaternion();
+
+const POSE_BONES = [
+  'pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head',
+  'upperarm_l', 'lowerarm_l', 'hand_l',
+  'upperarm_r', 'lowerarm_r', 'hand_r',
+  'thigh_l', 'calf_l', 'foot_l',
+  'thigh_r', 'calf_r', 'foot_r'
+];
+
+// ===== 1. CC0 AnimationMixer 播放與切換 =====
+export function playClip(rig, clipName, opts = {}) {
+  if (!rig || !rig.isCC0 || !rig.mixer || !rig.clips) return;
+  releaseIK(rig);
+  const clip = rig.clips[clipName] || rig.clips.Idle_Loop;
+  if (!clip) return;
+  const fade = opts.fade ?? 0.16;
+  const speed = opts.speed ?? 1.0;
+  const loop = opts.loop !== false;
+
+  if (rig.activeClipName === clipName && rig.activeAction) {
+    rig.activeAction.timeScale = speed;
+    return;
+  }
+  const next = rig.mixer.clipAction(clip);
+  next.reset();
+  next.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
+  next.clampWhenFinished = !loop;
+  next.timeScale = speed;
+  next.play();
+  if (rig.activeAction && rig.activeAction !== next) {
+    rig.activeAction.crossFadeTo(next, fade, true);
+  }
+  rig.activeAction = next;
+  rig.activeClipName = clipName;
+}
+
+export function stepRigMixer(rig, dt) {
+  if (!rig || !rig.isCC0 || !rig.mixer) return;
+  rig.mixer.update(Math.min(0.05, Math.max(0.001, dt || 0.016)));
+}
+
+// 停止所有 mixer 動畫，讓關鍵幀系統完全接管整副骨架（杜絕與 OverhandThrow 疊加造成翻跟斗）
+function stopMixerForKeyframe(rig) {
+  if (rig.mixer && rig.activeAction) {
+    rig.mixer.stopAllAction();
+    rig.activeAction = null;
+    rig.activeClipName = '';
+  }
+}
+
+// 恢復標準 T-pose（供模型四角度檢驗使用）
+export function setTPose(rig) {
+  if (!rig || !rig.isCC0 || !rig.bindQuats) return;
+  stopMixerForKeyframe(rig);
+  for (const [bName, b] of Object.entries(rig.bones)) {
+    if (rig.bindQuats[bName]) b.quaternion.copy(rig.bindQuats[bName]);
+  }
+  if (rig.bones.pelvis && rig.bindPelvisPos) {
+    rig.bones.pelvis.position.copy(rig.bindPelvisPos);
+  }
+}
+
+// ===== 2. 角色空間四元數關鍵幀核心 =====
+// 座標約定（角色面向 +Z、頭頂 +Y、左手 +X）：
+// rx > 0：前傾（脊椎）或膝蓋向後彎（小腿）；rx < 0：抬腿向前（大腿）或後仰（脊椎）
+// ry > 0：向左轉（逆時針俯視）；ry < 0：向右轉
+// rz > 0：向右側傾 / 右臂向下垂；rz < 0：向左側傾 / 左臂向下垂
+function charRotToLocalQuat(rig, boneName, rx, ry, rz, outQuat) {
+  const bq = rig.bindQuats && rig.bindQuats[boneName];
+  const bwq = rig.bindWorldQuats && rig.bindWorldQuats[boneName];
+  const bwqInv = rig.bindWorldQuatInvs && rig.bindWorldQuatInvs[boneName];
+  if (!bq || !bwq || !bwqInv) return outQuat.identity();
+  _euler.set(rx || 0, ry || 0, rz || 0, 'YXZ');
+  _qChar.setFromEuler(_euler);
+  // q_local = bindQuat * inv(bindWorldQuat) * Q_char * bindWorldQuat
+  outQuat.copy(bq).multiply(bwqInv).multiply(_qChar).multiply(bwq);
+  return outQuat;
+}
+
+// 左右手鏡像轉換（自動對調 _l / _r 並反轉 ry, rz）
+function lookupPoseEntry(pose, boneName, mirror) {
+  if (!mirror) return pose[boneName] || [0, 0, 0];
+  let srcName = boneName;
+  if (boneName.endsWith('_l')) srcName = boneName.slice(0, -2) + '_r';
+  else if (boneName.endsWith('_r')) srcName = boneName.slice(0, -2) + '_l';
+  const v = pose[srcName];
+  if (!v) return [0, 0, 0];
+  return [v[0], -v[1], -v[2]];
+}
+
+// 在關鍵幀陣列 [{ t, pelvisOffset?: [x,y,z], bones: { name: [rx,ry,rz] } }] 之間以四元數 slerp 平滑內插
+function applyKeyframeSequence(rig, keyframes, progress, mirror = false) {
+  if (!rig || !rig.isCC0 || !rig.bindQuats) return;
+  releaseIK(rig);
+  stopMixerForKeyframe(rig);
+  const p = clamp(progress, 0, 1);
+  let k0 = keyframes[0], k1 = keyframes[keyframes.length - 1];
+  for (let i = 0; i < keyframes.length - 1; i++) {
+    if (p >= keyframes[i].t && p <= keyframes[i + 1].t) {
+      k0 = keyframes[i];
+      k1 = keyframes[i + 1];
+      break;
+    }
+  }
+  const span = Math.max(0.0001, k1.t - k0.t);
+  const a = smooth(clamp((p - k0.t) / span, 0, 1));
+
+  for (const bName of POSE_BONES) {
+    const bone = rig.bones[bName];
+    if (!bone) continue;
+    const e0 = lookupPoseEntry(k0.bones, bName, mirror);
+    const e1 = lookupPoseEntry(k1.bones, bName, mirror);
+    charRotToLocalQuat(rig, bName, e0[0], e0[1], e0[2], _qTmpA);
+    charRotToLocalQuat(rig, bName, e1[0], e1[1], e1[2], _qTmpB);
+    bone.quaternion.copy(_qTmpA).slerp(_qTmpB, a);
+  }
+
+  if (rig.bones.pelvis && rig.bindPelvisPos) {
+    const o0 = k0.pelvisOffset || [0, 0, 0];
+    const o1 = k1.pelvisOffset || [0, 0, 0];
+    const sx = mirror ? -1 : 1;
+    rig.bones.pelvis.position.set(
+      rig.bindPelvisPos.x + lerp(o0[0], o1[0], a) * sx,
+      rig.bindPelvisPos.y + lerp(o0[1], o1[1], a),
+      rig.bindPelvisPos.z + lerp(o0[2], o1[2], a)
+    );
+  }
+}
+
+// ===== 3. 投球 6 關鍵姿勢（右投基準，左投自動左右鏡像）=====
+// 1.準備 -> 2.抬腿 -> 3.跨步拉臂 -> 4.出手 -> 5.跟隨 -> 6.守備準備
+const PITCH_KEYFRAMES = [
+  { // 1. 準備：站立投手板、手套與投球手合於胸前
+    t: 0.0, pelvisOffset: [0, 0, 0],
+    bones: {
+      pelvis: [0.05, 0, 0], spine_01: [0.04, 0, 0], spine_02: [0.04, 0, 0], Head: [-0.04, 0, 0],
+      upperarm_r: [0.42, 0.35, 1.05], lowerarm_r: [0.95, 0.75, 0.2],
+      upperarm_l: [0.45, -0.35, -1.05], lowerarm_l: [0.95, -0.75, -0.2],
+      thigh_l: [-0.06, 0, 0.04], calf_l: [0.10, 0, 0],
+      thigh_r: [-0.06, 0, -0.04], calf_r: [0.10, 0, 0]
+    }
+  },
+  { // 2. 抬腿：前腳（左腿）膝蓋高抬至腰部，身體側對本壘，頭仍看本壘
+    t: 0.24, pelvisOffset: [0, 0.02, 0],
+    bones: {
+      pelvis: [0.04, -0.95, 0], spine_01: [0.04, -0.15, -0.05], spine_02: [0.02, -0.10, 0],
+      Head: [-0.04, 1.05, 0],
+      upperarm_r: [0.45, 0.30, 1.08], lowerarm_r: [0.90, 0.70, 0.15],
+      upperarm_l: [0.48, -0.30, -1.08], lowerarm_l: [0.90, -0.70, -0.15],
+      thigh_l: [-1.38, 0.12, -0.06], calf_l: [1.45, 0, 0], foot_l: [0.20, 0, 0],
+      thigh_r: [-0.14, 0, 0], calf_r: [0.22, 0, 0]
+    }
+  },
+  { // 3. 跨步拉臂：前腳往本壘邁開、投球手（右臂）往後上方蓄力、手套手前指本壘
+    t: 0.48, pelvisOffset: [0, -0.14, 0.22],
+    bones: {
+      pelvis: [0.08, -0.75, 0.06], spine_01: [0.05, -0.25, -0.08], spine_02: [0.04, -0.20, -0.06],
+      Head: [-0.05, 1.05, 0.05],
+      upperarm_r: [-0.45, -0.65, -0.22], lowerarm_r: [-0.95, -0.20, 0.35],
+      upperarm_l: [0.15, 0.35, -0.25], lowerarm_l: [0.35, -0.35, 0],
+      thigh_l: [-0.62, 0.45, -0.18], calf_l: [0.55, 0, 0],
+      thigh_r: [0.42, -0.20, 0.12], calf_r: [0.35, 0, 0]
+    }
+  },
+  { // 4. 出手：髖肩轉正面向本壘，右臂從頭斜上方高速前揮放球
+    t: 0.68, pelvisOffset: [0, -0.12, 0.34],
+    bones: {
+      pelvis: [0.12, 0.18, 0.04], spine_01: [0.14, 0.22, -0.10], spine_02: [0.14, 0.20, -0.12],
+      Head: [-0.18, -0.45, 0.12],
+      upperarm_r: [-1.15, 0.25, -0.38], lowerarm_r: [-0.25, 0.10, 0.12],
+      upperarm_l: [0.55, 0.45, -0.85], lowerarm_l: [0.95, -0.65, -0.15],
+      thigh_l: [-0.52, -0.12, 0.04], calf_l: [0.42, 0, 0],
+      thigh_r: [0.55, 0.15, -0.08], calf_r: [0.48, 0, 0]
+    }
+  },
+  { // 5. 跟隨：右臂甩至左膝外側，上身前傾、右腳離地帶起
+    t: 0.84, pelvisOffset: [0, -0.16, 0.40],
+    bones: {
+      pelvis: [0.22, 0.45, 0.06], spine_01: [0.24, 0.30, 0.08], spine_02: [0.22, 0.25, 0.06],
+      Head: [-0.42, -0.78, -0.08],
+      upperarm_r: [1.05, 0.65, 0.72], lowerarm_r: [0.45, 0.35, 0.15],
+      upperarm_l: [0.35, -0.35, -0.95], lowerarm_l: [0.85, -0.50, 0],
+      thigh_l: [-0.58, -0.25, 0], calf_l: [0.52, 0, 0],
+      thigh_r: [0.58, 0.20, -0.12], calf_r: [0.75, 0, 0]
+    }
+  },
+  { // 6. 回到守備姿勢
+    t: 1.0, pelvisOffset: [0, -0.08, 0.28],
+    bones: {
+      pelvis: [0.14, 0, 0], spine_01: [0.12, 0, 0], spine_02: [0.10, 0, 0], Head: [-0.22, 0, 0],
+      upperarm_r: [0.45, 0.25, 1.02], lowerarm_r: [0.82, 0.45, 0.1],
+      upperarm_l: [0.48, -0.25, -1.02], lowerarm_l: [0.85, -0.45, -0.1],
+      thigh_l: [-0.28, 0.06, -0.08], calf_l: [0.42, 0, 0],
+      thigh_r: [-0.28, -0.06, 0.08], calf_r: [0.42, 0, 0]
+    }
+  }
+];
+
+// ===== 4. 揮棒 5 關鍵姿勢（右打基準，左打自動鏡像）=====
+const SWING_KEYFRAMES = [
+  { // 預備站姿（雙手舉棒於後肩上方）
+    t: 0.0, pelvisOffset: [0, -0.06, 0],
+    bones: {
+      pelvis: [0.10, -0.12, 0], spine_01: [0.08, -0.14, 0], spine_02: [0.08, -0.12, 0],
+      Head: [-0.08, 0.35, 0],
+      upperarm_r: [0.15, -0.55, 0.48], lowerarm_r: [1.10, 0.35, 0.25],
+      upperarm_l: [0.55, -0.78, -0.52], lowerarm_l: [0.88, -0.55, -0.15],
+      thigh_l: [-0.26, 0.10, -0.14], calf_l: [0.36, 0, 0],
+      thigh_r: [-0.26, -0.10, 0.14], calf_r: [0.36, 0, 0]
+    }
+  },
+  { // 蓄力微抬前腳
+    t: 0.20, pelvisOffset: [-0.04, -0.04, 0],
+    bones: {
+      pelvis: [0.10, -0.28, 0], spine_01: [0.08, -0.24, -0.04], spine_02: [0.06, -0.22, 0],
+      Head: [-0.06, 0.58, 0],
+      upperarm_r: [0.05, -0.72, 0.38], lowerarm_r: [1.22, 0.40, 0.25],
+      upperarm_l: [0.50, -0.92, -0.42], lowerarm_l: [0.95, -0.58, -0.12],
+      thigh_l: [-0.45, 0.12, -0.10], calf_l: [0.58, 0, 0],
+      thigh_r: [-0.30, -0.12, 0.12], calf_r: [0.42, 0, 0]
+    }
+  },
+  { // 轉髖擊球瞬間（手臂延伸掃過好球帶）
+    t: 0.46, pelvisOffset: [0.08, -0.09, 0.04],
+    bones: {
+      pelvis: [0.12, 0.35, 0], spine_01: [0.10, 0.26, 0.05], spine_02: [0.10, 0.22, 0.05],
+      Head: [-0.10, -0.55, 0],
+      upperarm_r: [0.72, 0.45, 0.65], lowerarm_r: [0.35, 0.25, 0.10],
+      upperarm_l: [0.68, 0.55, -0.68], lowerarm_l: [0.40, -0.25, -0.10],
+      thigh_l: [-0.24, -0.18, -0.12], calf_l: [0.28, 0, 0],
+      thigh_r: [-0.34, 0.28, 0.14], calf_r: [0.48, 0, 0]
+    }
+  },
+  { // 延伸收棒（高收尾）
+    t: 0.78, pelvisOffset: [0.10, -0.07, 0.06],
+    bones: {
+      pelvis: [0.08, 0.65, 0], spine_01: [0.05, 0.35, 0.08], spine_02: [0.04, 0.28, 0.08],
+      Head: [-0.14, -0.95, 0],
+      upperarm_r: [0.15, 0.95, 0.32], lowerarm_r: [1.15, 0.45, 0.15],
+      upperarm_l: [-0.25, 0.85, -0.35], lowerarm_l: [1.05, -0.35, -0.15],
+      thigh_l: [-0.20, -0.22, -0.10], calf_l: [0.24, 0, 0],
+      thigh_r: [-0.30, 0.42, 0.16], calf_r: [0.50, 0, 0]
+    }
+  },
+  { // 回穩看球
+    t: 1.0, pelvisOffset: [0.06, -0.05, 0.04],
+    bones: {
+      pelvis: [0.08, 0.45, 0], spine_01: [0.06, 0.20, 0.04], spine_02: [0.05, 0.15, 0],
+      Head: [-0.12, -0.62, 0],
+      upperarm_r: [0.35, 0.65, 0.55], lowerarm_r: [0.90, 0.40, 0.15],
+      upperarm_l: [0.25, 0.55, -0.58], lowerarm_l: [0.85, -0.35, -0.10],
+      thigh_l: [-0.22, -0.15, -0.10], calf_l: [0.28, 0, 0],
+      thigh_r: [-0.26, 0.25, 0.12], calf_r: [0.38, 0, 0]
+    }
+  }
+];
+
+// ===== 5. 短打姿勢 =====
+const BUNT_KEYFRAMES = [
+  SWING_KEYFRAMES[0],
+  {
+    t: 0.45, pelvisOffset: [0, -0.14, 0.06],
+    bones: {
+      pelvis: [0.18, 0.32, 0], spine_01: [0.18, 0.18, 0], spine_02: [0.14, 0.12, 0], Head: [-0.22, -0.35, 0],
+      upperarm_r: [0.78, 0.12, 0.72], lowerarm_r: [0.55, 0.40, 0.10],
+      upperarm_l: [0.82, -0.15, -0.72], lowerarm_l: [0.58, -0.40, -0.10],
+      thigh_l: [-0.45, -0.10, -0.12], calf_l: [0.68, 0, 0],
+      thigh_r: [-0.45, 0.10, 0.12], calf_r: [0.68, 0, 0]
+    }
+  },
+  {
+    t: 1.0, pelvisOffset: [0, -0.14, 0.06],
+    bones: {
+      pelvis: [0.18, 0.32, 0], spine_01: [0.18, 0.18, 0], spine_02: [0.14, 0.12, 0], Head: [-0.22, -0.35, 0],
+      upperarm_r: [0.78, 0.12, 0.72], lowerarm_r: [0.55, 0.40, 0.10],
+      upperarm_l: [0.82, -0.15, -0.72], lowerarm_l: [0.58, -0.40, -0.10],
+      thigh_l: [-0.45, -0.10, -0.12], calf_l: [0.68, 0, 0],
+      thigh_r: [-0.45, 0.10, 0.12], calf_r: [0.68, 0, 0]
+    }
+  }
+];
+
+// ===== 6. 傳球（外野／內野長傳）4 關鍵姿勢 =====
+const THROW_KEYFRAMES = [
+  {
+    t: 0.0, pelvisOffset: [0, -0.08, 0],
+    bones: {
+      pelvis: [0.10, -0.65, 0], spine_01: [0.06, -0.22, -0.05], Head: [-0.06, 0.78, 0],
+      upperarm_r: [-0.35, -0.60, -0.15], lowerarm_r: [-0.85, -0.20, 0.30],
+      upperarm_l: [0.25, 0.35, -0.30], lowerarm_l: [0.40, -0.30, 0],
+      thigh_l: [-0.42, 0.30, -0.12], calf_l: [0.46, 0, 0],
+      thigh_r: [0.28, -0.18, 0.10], calf_r: [0.34, 0, 0]
+    }
+  },
+  {
+    t: 0.42, pelvisOffset: [0, -0.10, 0.18],
+    bones: {
+      pelvis: [0.12, 0.12, 0], spine_01: [0.14, 0.22, -0.08], Head: [-0.14, -0.30, 0.06],
+      upperarm_r: [-1.18, 0.22, -0.35], lowerarm_r: [-0.22, 0.10, 0.10],
+      upperarm_l: [0.50, 0.40, -0.88], lowerarm_l: [0.92, -0.60, -0.12],
+      thigh_l: [-0.48, -0.10, 0], calf_l: [0.40, 0, 0],
+      thigh_r: [0.48, 0.12, -0.08], calf_r: [0.44, 0, 0]
+    }
+  },
+  {
+    t: 0.75, pelvisOffset: [0, -0.12, 0.24],
+    bones: {
+      pelvis: [0.20, 0.42, 0.05], spine_01: [0.22, 0.28, 0.06], Head: [-0.32, -0.65, -0.06],
+      upperarm_r: [0.98, 0.62, 0.72], lowerarm_r: [0.45, 0.35, 0.15],
+      upperarm_l: [0.35, -0.25, -0.95], lowerarm_l: [0.85, -0.45, 0],
+      thigh_l: [-0.52, -0.18, 0], calf_l: [0.48, 0, 0],
+      thigh_r: [0.50, 0.15, -0.10], calf_r: [0.64, 0, 0]
+    }
+  },
+  PITCH_KEYFRAMES[5]
+];
+
+// ===== 7. 接滾地球 4 關鍵姿勢 =====
+const GROUNDER_KEYFRAMES = [
+  {
+    t: 0.0, pelvisOffset: [0, -0.12, 0],
+    bones: {
+      pelvis: [0.18, 0, 0], spine_01: [0.15, 0, 0], Head: [-0.22, 0, 0],
+      upperarm_r: [0.52, 0.15, 0.95], lowerarm_r: [0.65, 0.30, 0],
+      upperarm_l: [0.55, -0.15, -0.95], lowerarm_l: [0.65, -0.30, 0],
+      thigh_l: [-0.42, 0.12, -0.16], calf_l: [0.64, 0, 0],
+      thigh_r: [-0.42, -0.12, 0.16], calf_r: [0.64, 0, 0]
+    }
+  },
+  { // 低重心手套貼地接球
+    t: 0.45, pelvisOffset: [0, -0.32, 0.08],
+    bones: {
+      pelvis: [0.34, 0, 0], spine_01: [0.30, 0, 0], spine_02: [0.24, 0, 0], Head: [-0.58, 0, 0],
+      upperarm_r: [1.15, 0.18, 0.85], lowerarm_r: [0.35, 0.25, 0],
+      upperarm_l: [1.22, -0.12, -0.82], lowerarm_l: [0.25, -0.18, 0],
+      thigh_l: [-0.88, 0.18, -0.22], calf_l: [1.24, 0, 0],
+      thigh_r: [-0.88, -0.18, 0.22], calf_r: [1.24, 0, 0]
+    }
+  },
+  { // 收球入懷起身準備傳球
+    t: 0.78, pelvisOffset: [0, -0.18, 0.04],
+    bones: {
+      pelvis: [0.20, -0.22, 0], spine_01: [0.18, -0.10, 0], Head: [-0.28, 0.28, 0],
+      upperarm_r: [0.65, 0.35, 0.95], lowerarm_r: [0.98, 0.65, 0.15],
+      upperarm_l: [0.68, -0.35, -0.95], lowerarm_l: [0.98, -0.65, -0.15],
+      thigh_l: [-0.52, 0.12, -0.14], calf_l: [0.72, 0, 0],
+      thigh_r: [-0.48, -0.12, 0.14], calf_r: [0.68, 0, 0]
+    }
+  },
+  PITCH_KEYFRAMES[5]
+];
+
+// ===== 8. 撲接（魚躍飛撲）4 關鍵姿勢 =====
+const DIVE_KEYFRAMES = [
+  {
+    t: 0.0, pelvisOffset: [0, -0.14, 0],
+    bones: {
+      pelvis: [0.24, 0, -0.18], spine_01: [0.18, 0, -0.12], Head: [-0.28, 0, 0.15],
+      upperarm_l: [-0.35, 0.20, -0.35], lowerarm_l: [0.20, 0, 0],
+      upperarm_r: [0.45, -0.20, 0.85], lowerarm_r: [0.65, 0.20, 0],
+      thigh_l: [-0.55, 0.10, -0.18], calf_l: [0.78, 0, 0],
+      thigh_r: [-0.45, -0.10, 0.14], calf_r: [0.68, 0, 0]
+    }
+  },
+  { // 騰空伸長手套手
+    t: 0.42, pelvisOffset: [0.28, -0.42, 0.12],
+    bones: {
+      pelvis: [0.85, 0.12, -0.72], spine_01: [0.20, 0, -0.12], Head: [-0.55, -0.12, 0.38],
+      upperarm_l: [-1.32, 0.15, -0.20], lowerarm_l: [0.12, 0, 0],
+      upperarm_r: [0.55, -0.10, 0.78], lowerarm_r: [0.75, 0.35, 0],
+      thigh_l: [0.18, 0, -0.08], calf_l: [0.25, 0, 0],
+      thigh_r: [0.28, 0, 0.08], calf_r: [0.35, 0, 0]
+    }
+  },
+  { // 落地滑行護球
+    t: 0.78, pelvisOffset: [0.42, -0.62, 0.18],
+    bones: {
+      pelvis: [1.18, 0.10, -0.58], spine_01: [0.15, 0, -0.08], Head: [-0.62, 0, 0.25],
+      upperarm_l: [-1.10, 0.25, -0.32], lowerarm_l: [0.38, -0.20, 0],
+      upperarm_r: [0.75, 0.20, 0.72], lowerarm_r: [0.88, 0.45, 0],
+      thigh_l: [0.10, 0, -0.12], calf_l: [0.48, 0, 0],
+      thigh_r: [0.22, 0, 0.12], calf_r: [0.55, 0, 0]
+    }
+  },
+  { // 起身
+    t: 1.0, pelvisOffset: [0.18, -0.26, 0.10],
+    bones: {
+      pelvis: [0.35, 0, -0.10], spine_01: [0.22, 0, 0], Head: [-0.38, 0, 0],
+      upperarm_l: [0.55, -0.20, -0.92], lowerarm_l: [0.85, -0.45, 0],
+      upperarm_r: [0.55, 0.20, 0.92], lowerarm_r: [0.85, 0.45, 0],
+      thigh_l: [-0.72, 0.10, -0.14], calf_l: [1.05, 0, 0],
+      thigh_r: [-0.62, -0.10, 0.14], calf_r: [0.95, 0, 0]
+    }
+  }
+];
+
+// ===== 9. 滑壘（腳先滑壘）4 關鍵姿勢 =====
+const SLIDE_KEYFRAMES = [
+  {
+    t: 0.0, pelvisOffset: [0, -0.12, 0],
+    bones: {
+      pelvis: [0.14, 0, 0], spine_01: [0.12, 0, 0], Head: [-0.18, 0, 0],
+      upperarm_l: [-0.45, 0, -0.88], lowerarm_l: [0.75, 0, 0],
+      upperarm_r: [0.45, 0, 0.88], lowerarm_r: [0.75, 0, 0],
+      thigh_l: [-0.65, 0, 0], calf_l: [0.65, 0, 0],
+      thigh_r: [0.38, 0, 0], calf_r: [0.68, 0, 0]
+    }
+  },
+  { // 後仰伸直左腿滑進壘包、右腿微曲
+    t: 0.45, pelvisOffset: [0, -0.66, 0.18],
+    bones: {
+      pelvis: [-0.88, 0.12, 0.08], spine_01: [0.22, 0, 0], spine_02: [0.22, 0, 0], Head: [0.36, 0, 0],
+      upperarm_l: [0.35, -0.25, -0.62], lowerarm_l: [0.55, -0.25, 0],
+      upperarm_r: [0.25, 0.30, 0.58], lowerarm_r: [0.55, 0.25, 0],
+      thigh_l: [-0.42, 0, -0.06], calf_l: [0.14, 0, 0],
+      thigh_r: [-0.62, -0.35, 0.28], calf_r: [1.32, 0, 0]
+    }
+  },
+  { // 滑抵壘包
+    t: 0.82, pelvisOffset: [0, -0.68, 0.26],
+    bones: {
+      pelvis: [-0.95, 0.10, 0.06], spine_01: [0.26, 0, 0], spine_02: [0.24, 0, 0], Head: [0.38, 0, 0],
+      upperarm_l: [0.42, -0.22, -0.68], lowerarm_l: [0.62, -0.25, 0],
+      upperarm_r: [0.32, 0.25, 0.65], lowerarm_r: [0.62, 0.25, 0],
+      thigh_l: [-0.38, 0, -0.06], calf_l: [0.12, 0, 0],
+      thigh_r: [-0.65, -0.38, 0.28], calf_r: [1.35, 0, 0]
+    }
+  },
+  { // 站穩壘包
+    t: 1.0, pelvisOffset: [0, -0.18, 0.12],
+    bones: {
+      pelvis: [0.18, 0, 0], spine_01: [0.14, 0, 0], Head: [-0.22, 0, 0],
+      upperarm_l: [0.35, -0.20, -0.95], lowerarm_l: [0.68, -0.35, 0],
+      upperarm_r: [0.35, 0.20, 0.95], lowerarm_r: [0.68, 0.35, 0],
+      thigh_l: [-0.45, 0.08, -0.10], calf_l: [0.68, 0, 0],
+      thigh_r: [-0.45, -0.08, 0.10], calf_r: [0.68, 0, 0]
+    }
+  }
+];
+
+// ===== 10. 雙骨手臂 IK：讓手套手真正伸向球的世界座標 =====
+export function applyGloveIK(rig, ballWorldPos, weight = 1.0) {
+  if (!rig || !rig.isCC0 || !ballWorldPos || weight <= 0.01) return;
+  const throwsLeft = Boolean(rig.root.userData.throwsLeft);
+  const upper = throwsLeft ? rig.bones.upperarm_r : rig.bones.upperarm_l;
+  const lower = throwsLeft ? rig.bones.lowerarm_r : rig.bones.lowerarm_l;
+  const hand = throwsLeft ? rig.bones.hand_r : rig.bones.hand_l;
+  if (!upper || !lower || !hand) return;
+
+  rig.root.updateMatrixWorld(true);
+  upper.getWorldPosition(_vA);
+  lower.getWorldPosition(_vB);
+  hand.getWorldPosition(_vC);
+  _vT.copy(ballWorldPos);
+
+  const len1 = Math.max(0.15, _vA.distanceTo(_vB));
+  const len2 = Math.max(0.15, _vB.distanceTo(_vC));
+  const maxReach = (len1 + len2) * 0.96;
+
+  _dir1.subVectors(_vC, _vA).normalize();
+  _dir2.subVectors(_vT, _vA);
+  const dist = _dir2.length();
+  if (dist < 0.05 || dist > 3.2) return;
+  _dir2.normalize();
+
+  const clampedDist = clamp(dist, Math.abs(len1 - len2) + 0.05, maxReach);
+  const cosBend = clamp((len1 * len1 + clampedDist * clampedDist - len2 * len2) / (2 * len1 * clampedDist), -1, 1);
+  const bendAngle = Math.acos(cosBend);
+
+  _qDelta.setFromUnitVectors(_dir1, _dir2);
+  upper.parent.getWorldQuaternion(_qParentInv).invert();
+  const curWorldQ = upper.getWorldQuaternion(_qTmpA);
+  const targetWorldQ = _qDelta.clone().multiply(curWorldQ);
+  const targetLocalQ = _qParentInv.clone().multiply(targetWorldQ);
+  upper.quaternion.slerp(targetLocalQ, clamp(weight, 0, 1));
+  upper.updateMatrixWorld(true);
+
+  lower.getWorldPosition(_vB);
+  hand.getWorldPosition(_vC);
+  _dir1.subVectors(_vC, _vB).normalize();
+  _dir2.subVectors(_vT, _vB).normalize();
+  _qDelta.setFromUnitVectors(_dir1, _dir2);
+  lower.parent.getWorldQuaternion(_qParentInv).invert();
+  const curLowQ = lower.getWorldQuaternion(_qTmpB);
+  const tgtLowQ = _qParentInv.clone().multiply(_qDelta.clone().multiply(curLowQ));
+  lower.quaternion.slerp(tgtLowQ, clamp(weight * 0.85, 0, 1));
+  if (bendAngle > 0.05) {
+    lower.rotation.x += Math.min(0.32, bendAngle * 0.22) * weight;
+  }
+}
+
+// ===== 11. 對外動作 API（完全相容現有導演呼叫）=====
+export function poseCC0Idle(rig, dt, opts = {}) {
+  if (!rig || !rig.isCC0) return;
+  const role = rig.root.userData.role;
+  if (role === 'catcher') {
+    playClip(rig, 'Crouch_Idle_Loop', { speed: 0.7 });
+    stepRigMixer(rig, dt);
+    if (opts.ballWorldPos) applyGloveIK(rig, opts.ballWorldPos, 0.65);
+    return;
+  }
+  if (role === 'umpire') {
+    playClip(rig, 'Idle_FoldArms_Loop', { speed: 0.65 });
+    stepRigMixer(rig, dt);
+    return;
+  }
+  if (role === 'batter') {
+    poseStanceIK(rig, Boolean(rig.root.userData.batsLeft), performance.now() / 1000);
+    return;
+  }
+  if (role === 'pitcher') {
+    posePitcherSetIK(rig, Boolean(rig.root.userData.throwsLeft), performance.now() / 1000);
+    return;
+  }
+  playClip(rig, 'Idle_Loop', { speed: 0.85 });
+  stepRigMixer(rig, dt);
+}
+
+export function poseCC0Pitch(rig, progress, isStretch, dt) {
+  if (!rig || !rig.isCC0) return;
+  const throwsLeft = Boolean(rig.root.userData.throwsLeft);
+  const p = isStretch ? lerp(0.18, 1.0, clamp(progress, 0, 1)) : clamp(progress, 0, 1);
+  posePitchIK(rig, p, throwsLeft);
+}
+
+export function poseCC0Swing(rig, progress, mode, dt) {
+  if (!rig || !rig.isCC0) return;
+  const batsLeft = Boolean(rig.root.userData.batsLeft);
+  poseSwingIK(rig, clamp(progress, 0, 1), batsLeft, mode === 'bunt');
+}
+
+export function poseCC0Throw(rig, progress) {
+  if (!rig || !rig.isCC0) return;
+  const clip = rig.clips && rig.clips.OverhandThrow;
+  if (!clip) { applyKeyframeSequence(rig, THROW_KEYFRAMES, clamp(progress, 0, 1), Boolean(rig.root.userData.throwsLeft)); return; }
+  playClip(rig, 'OverhandThrow', { loop: false, fade: 0.08 });
+  if (rig.activeAction) { rig.activeAction.paused = true; rig.activeAction.time = clamp(progress, 0, 1) * (clip.duration - 0.01); }
+  rig.mixer.update(0);
+
+}
+
+export function poseCC0Grounder(rig, progress, ballWorldPos) {
+  if (!rig || !rig.isCC0) return;
+  const throwsLeft = Boolean(rig.root.userData.throwsLeft);
+  applyKeyframeSequence(rig, GROUNDER_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
+  if (ballWorldPos && progress > 0.25 && progress < 0.72) {
+    applyGloveIK(rig, ballWorldPos, 0.72);
+  }
+}
+
+export function poseCC0Dive(rig, progress, ballWorldPos) {
+  if (!rig || !rig.isCC0) return;
+  const throwsLeft = Boolean(rig.root.userData.throwsLeft);
+  applyKeyframeSequence(rig, DIVE_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
+  if (ballWorldPos && progress > 0.22 && progress < 0.75) {
+    applyGloveIK(rig, ballWorldPos, 0.85);
+  }
+}
+
+export function poseCC0Slide(rig, progress) {
+  if (!rig || !rig.isCC0) return;
+  applyKeyframeSequence(rig, SLIDE_KEYFRAMES, clamp(progress, 0, 1), false);
+}
+
+export function poseCC0Run(rig, dt, opts = {}) {
+  if (!rig || !rig.isCC0) return;
+  const speed = opts.speed ?? 1.0;
+  const style = opts.style || (speed > 1.08 ? 'sprint' : (speed > 0.72 ? 'jog' : 'walk'));
+  const clip = style === 'sprint' ? 'Sprint_Loop' : (style === 'jog' ? 'Jog_Fwd_Loop' : 'Walk_Loop');
+  playClip(rig, clip, { speed: clamp(speed, 0.6, 1.45), fade: 0.14 });
+  stepRigMixer(rig, dt);
+}
+
+export function poseCC0Field(rig, kind, progress, dt, ballWorldPos) {
+  if (!rig || !rig.isCC0) return;
+  const p = clamp(progress, 0, 1);
+  if (kind === 'throw') {
+    poseCC0Throw(rig, p);
+  } else if (kind === 'dive') {
+    poseCC0Dive(rig, p, ballWorldPos);
+  } else if (kind === 'jump') {
+    playClip(rig, 'Jump_Start', { speed: 1.0, loop: false, fade: 0.1 });
+    stepRigMixer(rig, dt);
+    if (ballWorldPos) applyGloveIK(rig, ballWorldPos, 0.9);
+  } else if (kind === 'slide') {
+    poseCC0Slide(rig, p);
+  } else {
+    poseCC0Grounder(rig, p, ballWorldPos);
+  }
+}
+
+export function poseCC0Emote(rig, kind, dt) {
+  if (!rig || !rig.isCC0) return;
+  if (kind === 'celebrate' || kind === 'hr') {
+    playClip(rig, 'Yes', { speed: 1.0, fade: 0.16 });
+  } else if (kind === 'frustrated' || kind === 'strikeout') {
+    playClip(rig, 'Idle_No_Loop', { speed: 0.9, fade: 0.16 });
+  } else {
+    playClip(rig, 'Idle_Loop', { speed: 0.85, fade: 0.2 });
+  }
+  stepRigMixer(rig, dt);
+}

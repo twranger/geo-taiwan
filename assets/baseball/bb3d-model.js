@@ -1,0 +1,813 @@
+// bb3d-model.js — Quaternius CC0 寫實比例 3D 球員模型、UV 烘焙貼身球衣外殼與寫實裝備掛載
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const SKIN_TONES = ['#c98e63', '#b87c53', '#d6a47c', '#a26b46', '#dfb18c', '#c1845a'];
+const HAIR_TONES = ['#151210', '#1f1814', '#2b221b', '#101012'];
+
+let cachedPack = null;
+let sharedShellGeos = null;
+let sharedClothNormalMap = null;
+const jerseyTexCache = new Map();
+const pantsTexCache = new Map();
+
+function hashStr(s) {
+  let h = 2166136261;
+  const str = String(s || 'p');
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+function resolveModelUrl(filename) {
+  if (typeof window !== 'undefined' && window.__BB_MODEL_URLS__ && window.__BB_MODEL_URLS__[filename]) {
+    return window.__BB_MODEL_URLS__[filename];
+  }
+  return `./assets/baseball/models/${filename}`;
+}
+
+export async function loadCC0ModelPack(onProgress) {
+  if (cachedPack) return cachedPack;
+  const loader = new GLTFLoader();
+  const files = [
+    ['player', 'player.glb', '載入球員模型'],
+    ['anims', 'anims.glb', '載入動作骨架'],
+    ['buzzed', 'hair_buzzed.glb', '載入平頭造型'],
+    ['parted', 'hair_parted.glb', '載入旁分造型'],
+    ['beard', 'hair_beard.glb', '載入鬍鬚造型']
+  ];
+  const out = {};
+  for (let i = 0; i < files.length; i++) {
+    const [key, fname, label] = files[i];
+    if (onProgress) onProgress(i + 1, files.length, `${label} ${i + 1}/${files.length}`);
+    out[key] = await loader.loadAsync(resolveModelUrl(fname));
+  }
+  const clips = {};
+  (out.anims.animations || []).forEach((c) => { clips[c.name] = c; });
+  cachedPack = {
+    playerScene: out.player.scene,
+    hairBuzzed: out.buzzed.scene,
+    hairParted: out.parted.scene,
+    hairBeard: out.beard.scene,
+    clips
+  };
+  return cachedPack;
+}
+
+// 柔和布料皺褶法線貼圖（以貼圖表現自然垂墜與織紋，不靠網格膨脹）
+function getClothNormalMap() {
+  if (sharedClothNormalMap) return sharedClothNormalMap;
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(256, 256);
+  for (let y = 0; y < 256; y++) {
+    for (let x = 0; x < 256; x++) {
+      const i = (y * 256 + x) * 4;
+      const weaveX = Math.sin(x * 0.65) * 4 + Math.sin((x + y * 0.35) * 0.12) * 8;
+      const weaveY = Math.cos(y * 0.65) * 4 + Math.sin(y * 0.18 + Math.sin(x * 0.08) * 2) * 7;
+      img.data[i] = Math.max(0, Math.min(255, Math.round(128 + weaveX)));
+      img.data[i + 1] = Math.max(0, Math.min(255, Math.round(128 + weaveY)));
+      img.data[i + 2] = 248;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  sharedClothNormalMap = tex;
+  return tex;
+}
+
+// 依原始身體 SkinnedMesh 建構貼身球衣／球褲／長襪外殼（僅外推 0.6–0.9cm，無鼓脹背包感，並重建乾淨 UV）
+function buildClothingShellGeometries(bodyGeo) {
+  if (sharedShellGeos) return sharedShellGeos;
+  const posAttr = bodyGeo.attributes.position;
+  const normAttr = bodyGeo.attributes.normal;
+  const idxAttr = bodyGeo.index;
+  const vCount = posAttr.count;
+
+  const adj = Array.from({ length: vCount }, () => new Set());
+  const triCount = idxAttr ? idxAttr.count / 3 : vCount / 3;
+  const getIdx = (k) => (idxAttr ? idxAttr.getX(k) : k);
+  for (let t = 0; t < triCount; t++) {
+    const a = getIdx(t * 3), b = getIdx(t * 3 + 1), c = getIdx(t * 3 + 2);
+    adj[a].add(b); adj[a].add(c);
+    adj[b].add(a); adj[b].add(c);
+    adj[c].add(a); adj[c].add(b);
+  }
+
+  // 貼身外推 0.65–0.90 cm（僅微調 1 次平滑，避免肩膀鼓起或關節破洞）
+  let pts = new Float32Array(vCount * 3);
+  for (let i = 0; i < vCount; i++) {
+    const x = posAttr.getX(i), y = posAttr.getY(i), z = posAttr.getZ(i);
+    const nx = normAttr.getX(i), ny = normAttr.getY(i), nz = normAttr.getZ(i);
+    const push = (y > 0.90 && y < 1.56) ? 0.0088 : (y >= 0.34 ? 0.0078 : 0.0065);
+    pts[i * 3] = x + nx * push;
+    pts[i * 3 + 1] = y + ny * push * 0.35;
+    pts[i * 3 + 2] = z + nz * push;
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const next = new Float32Array(pts);
+    for (let i = 0; i < vCount; i++) {
+      const y = posAttr.getY(i);
+      if (y > 1.54 || y < 0.06) continue;
+      const nb = adj[i];
+      if (!nb.size) continue;
+      let sx = 0, sy = 0, sz = 0;
+      nb.forEach((j) => { sx += pts[j * 3]; sy += pts[j * 3 + 1]; sz += pts[j * 3 + 2]; });
+      const inv = 1 / nb.size;
+      next[i * 3] = pts[i * 3] * 0.72 + sx * inv * 0.28;
+      next[i * 3 + 1] = pts[i * 3 + 1] * 0.78 + sy * inv * 0.22;
+      next[i * 3 + 2] = pts[i * 3 + 2] * 0.72 + sz * inv * 0.28;
+    }
+    pts = next;
+  }
+
+  // 抽出指定區塊並建立獨立頂點緩衝以寫入無縫 UV（避免正面與背面共用邊界頂點時 UV 拉伸）
+  function extractCleanUVGeo(predicate, uvFn) {
+    const tris = [];
+    for (let t = 0; t < triCount; t++) {
+      const a = getIdx(t * 3), b = getIdx(t * 3 + 1), c = getIdx(t * 3 + 2);
+      const cy = (posAttr.getY(a) + posAttr.getY(b) + posAttr.getY(c)) / 3;
+      const cx = (posAttr.getX(a) + posAttr.getX(b) + posAttr.getX(c)) / 3;
+      const cz = (posAttr.getZ(a) + posAttr.getZ(b) + posAttr.getZ(c)) / 3;
+      if (predicate(cx, cy, cz)) tris.push([a, b, c, cx, cy, cz]);
+    }
+    const nV = tris.length * 3;
+    const outPos = new Float32Array(nV * 3);
+    const outUv = new Float32Array(nV * 2);
+    const skinIdxAttr = bodyGeo.attributes.skinIndex;
+    const skinWAttr = bodyGeo.attributes.skinWeight;
+    const outSI = new Uint16Array(nV * 4);
+    const outSW = new Float32Array(nV * 4);
+    const outN = new Float32Array(nV * 3);
+
+    let k = 0;
+    for (const [a, b, c, cx, cy, cz] of tris) {
+      for (const vi of [a, b, c]) {
+        const px = pts[vi * 3], py = pts[vi * 3 + 1], pz = pts[vi * 3 + 2];
+        outPos[k * 3] = px; outPos[k * 3 + 1] = py; outPos[k * 3 + 2] = pz;
+        // 沿用身體的平滑法線（每個三角形各自一份頂點時，computeVertexNormals 會變成一面一面的）
+        outN[k * 3] = normAttr.getX(vi); outN[k * 3 + 1] = normAttr.getY(vi); outN[k * 3 + 2] = normAttr.getZ(vi);
+        const [u, v] = uvFn(px, py, pz, cx, cy, cz);
+        outUv[k * 2] = u; outUv[k * 2 + 1] = v;
+        for (let j = 0; j < 4; j++) {
+          outSI[k * 4 + j] = skinIdxAttr.getComponent(vi, j);
+          outSW[k * 4 + j] = skinWAttr.getComponent(vi, j);
+        }
+        k++;
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(outPos, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(outUv, 2));
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(outSI, 4));
+    g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(outSW, 4));
+    g.setAttribute('normal', new THREE.BufferAttribute(outN, 3));
+    return g;
+  }
+
+  // 球衣 UV 配置（1024×1024）：
+  // - v ∈ [0.24, 0.98], u ∈ [0.02, 0.48]：前胸（隊名＋門襟＋紋飾）
+  // - v ∈ [0.24, 0.98], u ∈ [0.52, 0.98]：後背（中文姓名＋大背號＋阿美族菱紋）
+  // - v ∈ [0.02, 0.20]：短袖與袖口菱紋飾邊
+  const jerseyGeo = extractCleanUVGeo(
+    (x, y) => y >= 0.86 && y <= 1.55 && Math.abs(x) <= 0.47,
+    (x, y, z, cx, cy, cz) => {
+      const isSleeve = Math.abs(cx) > 0.22;
+      if (isSleeve) {
+        const dist = Math.min(1, Math.max(0, (Math.abs(x) - 0.21) / 0.23));
+        return [0.06 + dist * 0.88, 0.04 + ((y - 1.25) / 0.30) * 0.14];
+      }
+      const v = 0.24 + Math.min(1, Math.max(0, (y - 0.92) / 0.62)) * 0.74;
+      const nx = Math.max(-1, Math.min(1, x / 0.23));
+      // 面向 +Z：正面看角色時，螢幕左邊是 +X、右邊是 -X -> u 由 0.04 到 0.46
+      // 背面看角色時，螢幕左邊是 -X、右邊是 +X -> u 由 0.54 到 0.96
+      if (cz >= -0.01) {
+        return [0.25 + nx * 0.21, v];
+      }
+      return [0.75 - nx * 0.21, v];
+    }
+  );
+
+  // 球褲（腰部至膝蓋下，側邊保留細條紋 UV）
+  const pantsGeo = extractCleanUVGeo(
+    (x, y) => y >= 0.30 && y <= 0.96 && Math.abs(x) <= 0.30,
+    (x, y, z) => {
+      const side = Math.min(1, Math.max(0, (Math.abs(x) - 0.04) / 0.22));
+      return [side, Math.min(1, Math.max(0, (y - 0.36) / 0.60))];
+    }
+  );
+
+  // 長襪（膝蓋下至腳踝，包覆小腿與褲腳銜接）
+  const socksGeo = extractCleanUVGeo(
+    (x, y) => y >= 0.07 && y <= 0.39 && Math.abs(x) <= 0.24,
+    (x, y) => [0.5, Math.min(1, Math.max(0, (y - 0.07) / 0.32))]
+  );
+
+  sharedShellGeos = { jerseyGeo, pantsGeo, socksGeo };
+  return sharedShellGeos;
+}
+
+// 繪製菱形織紋帶（阿美族隊專屬）
+function drawAmisTrim(ctx, x0, y0, w, h) {
+  ctx.fillStyle = '#c82b24';
+  ctx.fillRect(x0, y0, w, h);
+  ctx.fillStyle = '#ffd84d';
+  ctx.fillRect(x0, y0, w, Math.max(3, h * 0.14));
+  ctx.fillRect(x0, y0 + h - Math.max(3, h * 0.14), w, Math.max(3, h * 0.14));
+  const step = Math.max(18, h * 0.95);
+  ctx.fillStyle = '#fff8e7';
+  for (let x = x0 + step * 0.5; x < x0 + w - step * 0.3; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x, y0 + h * 0.22);
+    ctx.lineTo(x + step * 0.28, y0 + h * 0.5);
+    ctx.lineTo(x, y0 + h * 0.78);
+    ctx.lineTo(x - step * 0.28, y0 + h * 0.5);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+// 整件球衣 UV 貼圖（直接畫在貼身球衣外殼上，無浮動方板、隨骨架自然彎曲）
+function makeJerseyTexture(name, number, teamTag, jerseyHex, accentHex, isAmis, isUmpire) {
+  const key = `j|${name}|${number}|${teamTag}|${jerseyHex}|${accentHex}|${isAmis ? 1 : 0}|${isUmpire ? 1 : 0}`;
+  if (jerseyTexCache.has(key)) return jerseyTexCache.get(key);
+
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = jerseyHex;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // 注意 Canvas y=0 對應 UV v=1（頂部領口），y=778 對應 v=0.24（腰部），y=820..1024 對應 v=0..0.20（袖子）
+  // === 1. 前胸區（x: 20..490, y: 20..778）===
+  const fx = 256;
+  // 中央鈕扣門襟與細滾邊
+  ctx.strokeStyle = isUmpire ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(fx, 40); ctx.lineTo(fx, 760); ctx.stroke();
+  for (let by = 180; by <= 660; by += 92) {
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.arc(fx, by, 5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (isUmpire) {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '900 54px "Noto Sans TC", sans-serif';
+    ctx.fillText('UMP', fx, 270);
+  } else {
+    ctx.fillStyle = isAmis ? '#ffd84d' : '#ffffff';
+    ctx.font = '900 66px "Noto Sans TC", sans-serif';
+    ctx.fillText(isAmis ? 'AMIS' : String(teamTag || 'TW').slice(0, 4), fx, 265);
+    if (isAmis) {
+      drawAmisTrim(ctx, 50, 326, 412, 34);
+    } else {
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(88, 322, 336, 16);
+    }
+    // 胸前小背號
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 52px "Noto Sans TC", sans-serif';
+    ctx.fillText(String(number ?? ''), fx + 92, 420);
+  }
+
+  // === 2. 後背區（x: 534..1004, y: 20..778）===
+  const bx = 768;
+  if (isUmpire) {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '900 60px "Noto Sans TC", sans-serif';
+    ctx.fillText('UMP', bx, 280);
+  } else {
+    // 背後中文姓名
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 66px "Noto Sans TC", sans-serif';
+    ctx.fillText(String(name || '').slice(0, 4), bx, 218);
+    // 背後大背號（帶微描邊提高遠景辨識度）
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.font = '900 185px "Noto Sans TC", sans-serif';
+    ctx.strokeText(String(number ?? ''), bx, 390);
+    ctx.fillStyle = isAmis ? '#ffd84d' : '#ffffff';
+    ctx.fillText(String(number ?? ''), bx, 390);
+    if (isAmis) {
+      drawAmisTrim(ctx, 550, 520, 436, 38);
+    } else {
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(610, 526, 316, 16);
+    }
+  }
+
+  // === 3. 短袖區（y: 820..1024，u 越接近 0.94 越靠近袖口）===
+  if (!isUmpire) {
+    if (isAmis) {
+      // 袖口紅金白菱紋飾邊
+      ctx.fillStyle = '#c82b24';
+      ctx.fillRect(820, 820, 120, 204);
+      ctx.fillStyle = '#ffd84d';
+      ctx.fillRect(814, 820, 10, 204);
+      ctx.fillRect(934, 820, 10, 204);
+    } else {
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(855, 820, 65, 204);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  jerseyTexCache.set(key, tex);
+  return tex;
+}
+
+// 球褲貼圖（白褲＋褲側細飾條／阿美族紋）
+function makePantsTexture(pantsHex, stripeHex, isAmis, isUmpire) {
+  const key = `p|${pantsHex}|${stripeHex}|${isAmis ? 1 : 0}|${isUmpire ? 1 : 0}`;
+  if (pantsTexCache.has(key)) return pantsTexCache.get(key);
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = pantsHex;
+  ctx.fillRect(0, 0, 256, 256);
+  if (!isUmpire) {
+    // 褲外側細直條紋（u 接近 0.85..0.98）
+    ctx.fillStyle = isAmis ? '#c82b24' : stripeHex;
+    ctx.fillRect(216, 0, 14, 256);
+    if (isAmis) {
+      ctx.fillStyle = '#ffd84d';
+      ctx.fillRect(212, 0, 4, 256);
+      ctx.fillRect(230, 0, 4, 256);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  pantsTexCache.set(key, tex);
+  return tex;
+}
+
+// 貼合頭型的棒球帽（帽簷朝前、不浮在頭上）
+function buildBaseballCap(colorHex, accentHex) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.62, metalness: 0.05 });
+  const accMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.5 });
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.112, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), mat);
+  crown.scale.set(0.95, 0.88, 1.05);
+  crown.castShadow = true;
+  g.add(crown);
+  const btn = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), accMat);
+  btn.position.set(0, 0.098, 0);
+  g.add(btn);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.098, 0.009, 20, 1, false, -Math.PI * 0.48, Math.PI * 0.96), mat);
+  brim.scale.set(1.0, 1.0, 1.42);
+  brim.position.set(0, 0.012, 0.052);
+  brim.rotation.x = 0.14;
+  brim.castShadow = true;
+  g.add(brim);
+  const emblem = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.024, 0.006), accMat);
+  emblem.position.set(0, 0.048, 0.112);
+  g.add(emblem);
+  return g;
+}
+
+// 貼合頭型的打擊頭盔（右打護左耳 +X、左打護右耳 -X，護耳面向投手）
+function buildBattingHelmet(colorHex, accentHex, batsLeft) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.24, metalness: 0.16 });
+  const padMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 });
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), mat);
+  shell.scale.set(0.96, 0.92, 1.07);
+  shell.castShadow = true;
+  g.add(shell);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.090, 0.098, 0.011, 18, 1, false, -Math.PI * 0.46, Math.PI * 0.92), mat);
+  brim.scale.set(1.0, 1.0, 1.34);
+  brim.position.set(0, 0.014, 0.055);
+  brim.rotation.x = 0.11;
+  g.add(brim);
+  const side = batsLeft ? -1 : 1;
+  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.096, 0.088), mat);
+  flap.position.set(side * 0.110, -0.026, 0.008);
+  flap.rotation.z = side * 0.12;
+  g.add(flap);
+  const earHole = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.022, 12), padMat);
+  earHole.rotation.z = Math.PI / 2;
+  earHole.position.set(side * 0.112, -0.030, 0.006);
+  g.add(earHole);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.020, 0.006), new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3 }));
+  stripe.position.set(0, 0.052, 0.122);
+  g.add(stripe);
+  return g;
+}
+
+
+// 棒球釘鞋（包覆全腳掌）
+function buildCleat(primaryHex, accentHex) {
+  const g = new THREE.Group();
+  const upperMat = new THREE.MeshStandardMaterial({ color: primaryHex, roughness: 0.55 });
+  const soleMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.7 });
+  const studMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.5, metalness: 0.35 });
+  const stripeMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.5 });
+
+  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.135, 6, 12), upperMat);
+  upper.rotation.x = Math.PI / 2;
+  upper.scale.set(0.94, 1.0, 0.76);
+  upper.position.set(0, 0.044, 0.042);
+  upper.castShadow = true;
+  g.add(upper);
+
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.022, 0.24), soleMat);
+  sole.position.set(0, 0.015, 0.045);
+  g.add(sole);
+
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.100, 0.016, 0.11), stripeMat);
+  stripe.position.set(0, 0.044, 0.032);
+  g.add(stripe);
+
+  for (const [sx, sz] of [[-0.028, -0.028], [0.028, -0.028], [-0.028, 0.085], [0.028, 0.085], [0, 0.132]]) {
+    const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.004, 0.013, 6), studMat);
+    stud.position.set(sx, 0.0, sz);
+    g.add(stud);
+  }
+  return g;
+}
+
+// 寫實皮革棒球手套（約手掌 1.6 倍：彎曲掌面＋四指套＋拇指＋網擋，絕非圓球）
+function buildGlove(throwsLeft) {
+  const g = new THREE.Group();
+  const leather = new THREE.MeshStandardMaterial({ color: '#8b4513', roughness: 0.70 });
+  const pocket = new THREE.MeshStandardMaterial({ color: '#5c2d0c', roughness: 0.84 });
+  const lace = new THREE.MeshStandardMaterial({ color: '#d4a373', roughness: 0.8 });
+
+  // 掌心背殼（微彎扁形）
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.115, 0.032), leather);
+  back.position.set(0, 0.04, -0.008);
+  back.castShadow = true;
+  g.add(back);
+
+  // 凹陷接球袋
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.042, 0.016, 12), pocket);
+  cup.rotation.x = Math.PI / 2;
+  cup.position.set(0, 0.055, 0.012);
+  g.add(cup);
+
+  // 四根指套（自然略彎曲）
+  const fingerX = [-0.036, -0.012, 0.013, 0.037];
+  const fingerLen = [0.068, 0.078, 0.074, 0.062];
+  for (let i = 0; i < 4; i++) {
+    const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, fingerLen[i], 4, 8), leather);
+    f.position.set(fingerX[i], 0.112 + (i === 1 ? 0.005 : 0), 0.006);
+    f.rotation.x = 0.24;
+    f.castShadow = true;
+    g.add(f);
+  }
+
+  // 拇指＋網擋（依左右手鏡像）
+  const s = throwsLeft ? -1 : 1;
+  const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.065, 4, 8), leather);
+  thumb.position.set(s * 0.060, 0.078, 0.018);
+  thumb.rotation.z = -s * 0.42;
+  thumb.rotation.x = 0.28;
+  g.add(thumb);
+
+  const web = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.052, 0.010), lace);
+  web.position.set(s * 0.042, 0.098, 0.016);
+  web.rotation.z = -s * 0.22;
+  g.add(web);
+
+  return g;
+}
+
+function buildBat() {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ color: '#d2a266', roughness: 0.45 });
+  const grip = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 });
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.015, 0.86, 12), wood);
+  barrel.position.set(0, 0.43, 0);
+  barrel.castShadow = true;
+  g.add(barrel);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.014, 0.24, 10), grip);
+  handle.position.set(0, 0.11, 0);
+  g.add(handle);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 8), grip);
+  knob.position.set(0, -0.01, 0);
+  g.add(knob);
+  return g;
+}
+
+function buildCatcherChest(colorHex) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55 });
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.40, 0.075), mat);
+  pad.position.set(0, 0.02, 0.135);
+  pad.castShadow = true;
+  g.add(pad);
+  return g;
+}
+
+function buildCatcherMask() {
+  const g = new THREE.Group();
+  const barMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.6 });
+  for (let i = -2; i <= 2; i++) {
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.15, 6), barMat);
+    bar.rotation.z = Math.PI / 2;
+    bar.position.set(0, -0.01 + i * 0.026, 0.125);
+    g.add(bar);
+  }
+  return g;
+}
+
+// 衣服邊緣：用「綁定姿勢的高度」在像素上裁切，衣襬、袖口、褲管是平滑的直線，不會一格一格鋸齒
+function clipShell(mat, key, cond) {
+  mat.customProgramCacheKey = () => key;
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBindPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBindPos = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBindPos;')
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (${cond}) discard;`);
+  };
+  return mat;
+}
+
+// 建立一位完整的 CC0 3D 寫實比例棒球員實例
+export function createCC0PlayerRig(pack, opts = {}) {
+  const role = opts.role || 'fielder';
+  const name = opts.name || '';
+  const number = opts.number ?? '';
+  const isAmis = Boolean(opts.isAmis);
+  const isUmpire = role === 'umpire';
+  const batsLeft = Boolean(opts.batsLeft);
+  const throwsLeft = Boolean(opts.throwsLeft);
+
+  const jerseyColor = isUmpire ? '#1a2333' : (opts.jerseyBg || (isAmis ? '#10254a' : '#1d4ed8'));
+  const accentColor = isUmpire ? '#94a3b8' : (opts.jerseyAccent || (isAmis ? '#ffd84d' : '#e11d48'));
+  const pantsColor = isUmpire ? '#2b3342' : '#f4f6fa';
+  const h = hashStr(`${name}_${number}_${role}`);
+  const skinHex = SKIN_TONES[h % SKIN_TONES.length];
+  const hairHex = HAIR_TONES[(h >> 3) % HAIR_TONES.length];
+
+  const root = new THREE.Group();
+  root.userData.isCC0 = true;
+  root.userData.role = role;
+  root.userData.throwsLeft = throwsLeft;
+  root.userData.batsLeft = batsLeft;
+
+  const model = SkeletonUtils.clone(pack.playerScene);
+  root.add(model);
+
+  const bones = {};
+  let bodyMesh = null;
+  model.traverse((obj) => {
+    if (obj.isBone) bones[obj.name] = obj;
+    if (obj.isSkinnedMesh) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      obj.frustumCulled = false;
+      if (obj.name === 'Eyebrows' && obj.material) {
+        obj.material = obj.material.clone();
+        obj.material.color = new THREE.Color(hairHex).multiplyScalar(0.8);
+      }
+      if (obj.material && /Superhero/i.test(obj.material.name || '')) {
+        bodyMesh = obj;
+      }
+    }
+  });
+
+  // 記錄 T-pose 原始局部與世界四元數（供世界座標軸無關之關鍵幀動畫轉換使用）
+  root.updateMatrixWorld(true);
+  const bindQuats = {};
+  const bindWorldQuats = {};
+  const bindWorldQuatInvs = {};
+  const bindPelvisPos = bones.pelvis ? bones.pelvis.position.clone() : new THREE.Vector3();
+  for (const [bName, b] of Object.entries(bones)) {
+    bindQuats[bName] = b.quaternion.clone();
+    const wq = b.getWorldQuaternion(new THREE.Quaternion());
+    bindWorldQuats[bName] = wq;
+    bindWorldQuatInvs[bName] = wq.clone().invert();
+  }
+
+  // 手掌縮小一點（Superhero 比例的手偏大）
+  if (bones.hand_l) bones.hand_l.scale.setScalar(0.86);
+  if (bones.hand_r) bones.hand_r.scale.setScalar(0.86);
+
+  // 1. 底層身體材質：覆蓋區塗成深色內搭衣褲（彎曲處絕不露皮膚）
+  if (bodyMesh) {
+    const skinMat = bodyMesh.material.clone();
+    skinMat.color = new THREE.Color(skinHex);
+    skinMat.roughness = 0.72;
+    skinMat.metalness = 0.02;
+    const underColor = new THREE.Color(jerseyColor);
+    const sockUnder = new THREE.Color(isUmpire ? '#1e293b' : jerseyColor);
+    const pantsUnder = new THREE.Color(pantsColor).multiplyScalar(0.92);
+    const cacheKey = 'bb_skin_v6';
+    skinMat.customProgramCacheKey = () => cacheKey;
+    skinMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uUnderJersey = { value: underColor };
+      shader.uniforms.uUnderPants = { value: pantsUnder };
+      shader.uniforms.uUnderSock = { value: sockUnder };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLocalPos;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocalPos = position;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLocalPos;\nuniform vec3 uUnderJersey;\nuniform vec3 uUnderPants;\nuniform vec3 uUnderSock;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          if (vLocalPos.y > 0.93 && vLocalPos.y < 1.54 && abs(vLocalPos.x) < 0.43) {
+            diffuseColor.rgb = uUnderJersey;
+          } else if (vLocalPos.y >= 0.375 && vLocalPos.y <= 0.93) {
+            diffuseColor.rgb = uUnderPants;
+          } else if (vLocalPos.y >= 0.05 && vLocalPos.y < 0.375) {
+            diffuseColor.rgb = uUnderSock;
+          } else if (vLocalPos.y < 0.05) {
+            diffuseColor.rgb = vec3(0.08, 0.09, 0.11);
+          }`);
+    };
+    bodyMesh.material = skinMat;
+
+    // 2. 掛載貼身球衣／球褲／長襪 SkinnedMesh（背號、姓名、隊徽、菱紋全部烘焙在球衣 UV 貼圖上）
+    const shells = buildClothingShellGeometries(bodyMesh.geometry);
+    const clothNormal = getClothNormalMap();
+    const teamTag = isUmpire ? 'UMP' : (opts.teamTag || (isAmis ? 'AMIS' : 'PRO'));
+    const jerseyTex = makeJerseyTexture(name, number, teamTag, jerseyColor, accentColor, isAmis, isUmpire);
+    const pantsTex = makePantsTexture(pantsColor, accentColor, isAmis, isUmpire);
+
+    const jerseyMat = new THREE.MeshStandardMaterial({
+      map: jerseyTex,
+      normalMap: clothNormal,
+      normalScale: new THREE.Vector2(0.18, 0.18),
+      roughness: 0.78,
+      metalness: 0.03,
+      side: THREE.DoubleSide
+    });
+    const pantsMat = new THREE.MeshStandardMaterial({
+      map: pantsTex,
+      normalMap: clothNormal,
+      normalScale: new THREE.Vector2(0.14, 0.14),
+      roughness: 0.80,
+      metalness: 0.02,
+      side: THREE.DoubleSide
+    });
+    const socksMat = new THREE.MeshStandardMaterial({
+      color: isUmpire ? '#1e293b' : jerseyColor,
+      roughness: 0.82,
+      side: THREE.DoubleSide
+    });
+
+    const addShell = (geo, mat, label) => {
+      const sm = new THREE.SkinnedMesh(geo, mat);
+      sm.name = label;
+      sm.castShadow = true;
+      sm.receiveShadow = true;
+      sm.frustumCulled = false;
+      sm.bind(bodyMesh.skeleton, bodyMesh.bindMatrix);
+      bodyMesh.parent.add(sm);
+      return sm;
+    };
+    clipShell(jerseyMat, 'bb_jersey_clip', 'vBindPos.y < 0.925 || abs(vBindPos.x) > 0.415');
+    clipShell(socksMat, 'bb_socks_clip', 'vBindPos.y > 0.372');
+    clipShell(pantsMat, 'bb_pants_clip', 'vBindPos.y < 0.375 || vBindPos.y > 0.94');
+    addShell(shells.jerseyGeo, jerseyMat, 'JerseyShell');
+    addShell(shells.pantsGeo, pantsMat, 'PantsShell');
+    addShell(shells.socksGeo, socksMat, 'SocksShell');
+  }
+
+  // 3. 體型差異＋頭部微放大 12%
+  const heightScale = isUmpire ? 0.98 : (0.94 + (h % 13) * 0.011);
+  const widthScale = isUmpire ? 1.04 : (0.93 + ((h >> 4) % 11) * 0.012);
+  model.scale.set(widthScale, heightScale, widthScale);
+  if (bones.Head) bones.Head.scale.setScalar(1.12);
+
+  // 4. 頭髮／鬍子與貼合頭型的帽子／打擊頭盔
+  if (bones.Head) {
+    const hairSrc = (h % 2 === 0) ? pack.hairBuzzed : pack.hairParted;
+    const hairClone = hairSrc.clone(true);
+    hairClone.traverse((m) => {
+      if (m.isMesh) {
+        m.material = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.85 });
+        m.castShadow = true;
+      }
+    });
+    hairClone.position.set(0, -1.61, 0);
+    bones.Head.add(hairClone);
+
+    if ((h % 5 === 0) && !isUmpire) {
+      const beard = pack.hairBeard.clone(true);
+      beard.traverse((m) => {
+        if (m.isMesh) m.material = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.88 });
+      });
+      beard.position.set(0, -1.61, 0);
+      bones.Head.add(beard);
+    }
+
+    const cap = buildBaseballCap(jerseyColor, accentColor);
+    cap.position.set(0, 0.142, 0.005);
+    cap.scale.set(1.06, 1.14, 1.08);
+    const helmet = buildBattingHelmet(jerseyColor, accentColor, batsLeft);
+    helmet.position.set(0, 0.140, 0.004);
+    helmet.scale.set(1.08, 1.16, 1.10);
+    bones.Head.add(cap);
+    bones.Head.add(helmet);
+    const useHelmet = role === 'batter' || role === 'runner';
+    cap.visible = !useHelmet;
+    helmet.visible = useHelmet;
+    root.userData.cap = cap;
+    root.userData.helmet = helmet;
+
+    if (role === 'catcher') {
+      const mask = buildCatcherMask();
+      mask.position.set(0, 0.015, 0);
+      bones.Head.add(mask);
+    }
+  }
+
+  // 5. 細皮帶環掛到 pelvis，捕手護胸掛到 spine_03（不再有任何浮動背板／胸板）
+  // （皮帶拿掉：掛在骨盆骨頭上會跑到褲襠位置；球衣下緣已經是平滑直線）
+  if (bones.spine_03 && role === 'catcher') {
+    bones.spine_03.add(buildCatcherChest(jerseyColor));
+  }
+
+  // 6. 雙腳釘鞋
+  const cleatColor = isUmpire ? '#111827' : '#182030';
+  if (bones.foot_l) {
+    const cl = buildCleat(cleatColor, accentColor);
+    cl.position.set(0, 0.02, 0.03);
+    cl.rotation.x = -Math.PI * 0.42;
+    bones.foot_l.add(cl);
+  }
+  if (bones.foot_r) {
+    const cr = buildCleat(cleatColor, accentColor);
+    cr.position.set(0, 0.02, 0.03);
+    cr.rotation.x = -Math.PI * 0.42;
+    bones.foot_r.add(cr);
+  }
+
+  // 7. 寫實手套與木棒
+  const gloveBone = throwsLeft ? bones.hand_r : bones.hand_l;
+  const batBone = batsLeft ? bones.hand_l : bones.hand_r;
+  let gloveMesh = null;
+  let batMesh = null;
+
+  if (gloveBone && role !== 'batter' && role !== 'runner' && role !== 'umpire') {
+    gloveMesh = buildGlove(throwsLeft);
+    gloveMesh.position.set(0, 0.05, 0.015);
+    gloveBone.add(gloveMesh);
+  }
+  if (batBone && (role === 'batter' || role === 'runner')) {
+    batMesh = buildBat();
+    batMesh.position.set(0, 0.04, 0.02);
+    batMesh.rotation.set(Math.PI * 0.48, 0, batsLeft ? 0.25 : -0.25);
+    batMesh.visible = role === 'batter';
+    batBone.add(batMesh);
+  }
+
+  const mixer = new THREE.AnimationMixer(model);
+
+  return {
+    root,
+    model,
+    bones,
+    bindQuats,
+    bindWorldQuats,
+    bindWorldQuatInvs,
+    bindPelvisPos,
+    mixer,
+    clips: pack.clips,
+    activeAction: null,
+    activeClipName: '',
+    isCC0: true,
+    gloveBone,
+    batMesh,
+    gloveMesh,
+    setBatVisible(v) { if (batMesh) batMesh.visible = Boolean(v); },
+    setHeadgear(mode) {
+      if (root.userData.cap) root.userData.cap.visible = mode !== 'helmet';
+      if (root.userData.helmet) root.userData.helmet.visible = mode === 'helmet';
+    },
+    setOpacityFade(alpha) {
+      // 半透明（例如 1P 打擊時的捕手，不擋住好球帶）；只在數值改變時才改材質
+      root.visible = alpha >= 0.15;
+      const a = Math.round(Math.min(1, Math.max(0, alpha)) * 20) / 20;
+      if (root.userData.fadeAlpha === a) return;
+      root.userData.fadeAlpha = a;
+      root.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach((m) => {
+          if (m.userData.baseTransparent === undefined) m.userData.baseTransparent = m.transparent;
+          m.transparent = a < 1 || m.userData.baseTransparent;
+          m.opacity = a;
+          m.depthWrite = a >= 1;
+          m.needsUpdate = true;
+        });
+      });
+    },
+    setExpr() {},
+    setExpression() {}
+  };
+}

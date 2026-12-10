@@ -1,0 +1,3631 @@
+[
+ {
+  "id": "kuo_yc",
+  "name": "郭源治",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 92,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://ja.wikid.org/%E9%83%AD%E6%BA%90%E6%B2%BB（日文維基百科鏡像）：右投右打、最速151km/h、速球・滑球・伸卡・指叉"
+  ],
+  "pitching": {
+   "最快球速": 151,
+   "控球": 87,
+   "體力": 99,
+   "守備": 96,
+   "三振": 95
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "伸卡球": 6,
+   "指叉球": 4
+  },
+  "pitchingGrade": {
+   "最快球速": "151",
+   "控球": "A 87",
+   "體力": "S 99",
+   "守備": "S 96",
+   "三振": "S 95"
+  }
+ },
+ {
+  "id": "chen_ys",
+  "name": "陳義信",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 80,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E7%BE%A9%E4%BF%A1",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%99%B3%E7%BE%A9%E4%BF%A1(1963)"
+  ],
+  "pitching": {
+   "最快球速": 147,
+   "控球": 78,
+   "體力": 82,
+   "守備": 87,
+   "三振": 79
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 5,
+   "指叉球": 4,
+   "伸卡球": 4
+  },
+  "pitchingGrade": {
+   "最快球速": "147",
+   "控球": "B 78",
+   "體力": "A 82",
+   "守備": "A 87",
+   "三振": "B 79"
+  }
+ },
+ {
+  "id": "tsao_ch",
+  "name": "曹錦輝",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 79,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/players/t/tsaoch01.shtml"
+  ],
+  "pitching": {
+   "最快球速": 161,
+   "控球": 80,
+   "體力": 67,
+   "守備": 68,
+   "三振": 79
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 5,
+   "伸卡球": 4
+  },
+  "pitchingGrade": {
+   "最快球速": "161",
+   "控球": "A 80",
+   "體力": "C 67",
+   "守備": "C 68",
+   "三振": "B 79"
+  }
+ },
+ {
+  "id": "yang_cf",
+  "name": "陽建福",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 77,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/bullpen/Chien-Fu_Yang"
+  ],
+  "pitching": {
+   "最快球速": 151,
+   "控球": 71,
+   "體力": 91,
+   "守備": 70,
+   "三振": 77
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4
+  },
+  "pitchingGrade": {
+   "最快球速": "151",
+   "控球": "B 71",
+   "體力": "S 91",
+   "守備": "B 70",
+   "三振": "B 77"
+  }
+ },
+ {
+  "id": "lin_ym",
+  "name": "林昱珉",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 78,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://news.tvbs.com.tw/sports/3095544",
+   "https://www.baseball-reference.com/register/player.fcgi?id=lin---001yu-"
+  ],
+  "pitching": {
+   "最快球速": 153,
+   "控球": 74,
+   "體力": 73,
+   "守備": 80,
+   "三振": 81
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "曲球": 4,
+   "滑球": 4,
+   "卡特球": 3,
+   "變速球": 5
+  },
+  "pitchingGrade": {
+   "最快球速": "153",
+   "控球": "B 74",
+   "體力": "B 73",
+   "守備": "A 80",
+   "三振": "A 81"
+  }
+ },
+ {
+  "id": "sung_ch",
+  "name": "宋家豪",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 91,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://ja.wikipedia.org/wiki/%E5%AE%8B%E5%AE%B6%E8%B1%AA：右投左打、最速156km/h、滑球・曲球・變速球・二縫線"
+  ],
+  "pitching": {
+   "最快球速": 156,
+   "控球": 85,
+   "體力": 99,
+   "守備": 95,
+   "三振": 85
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 5,
+   "曲球": 3,
+   "變速球": 3,
+   "二縫線速球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "156",
+   "控球": "A 85",
+   "體力": "S 99",
+   "守備": "S 95",
+   "三振": "A 85"
+  }
+ },
+ {
+  "id": "kao_yc",
+  "name": "高宇杰",
+  "team": "amis",
+  "pos": "C",
+  "positions": [
+   "C"
+  ],
+  "ovr": 60,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%AB%98%E5%AE%87%E6%9D%B0"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 54,
+   "長打": 56,
+   "跑速": 58,
+   "臂力": 75,
+   "守備": 73,
+   "接球": 70
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "D 54",
+   "長打": "D 56",
+   "跑速": "D 58",
+   "臂力": "B 75",
+   "守備": "B 73",
+   "接球": "B 70"
+  }
+ },
+ {
+  "id": "cheng_th",
+  "name": "鄭達鴻",
+  "team": "amis",
+  "pos": "C",
+  "positions": [
+   "C"
+  ],
+  "ovr": 71,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%84%AD%E9%81%94%E9%B4%BB_(%E8%87%BA%E7%81%A3)"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 73,
+   "長打": 58,
+   "跑速": 83,
+   "臂力": 73,
+   "守備": 70,
+   "接球": 67
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "B 73",
+   "長打": "D 58",
+   "跑速": "A 83",
+   "臂力": "B 73",
+   "守備": "B 70",
+   "接球": "C 67"
+  }
+ },
+ {
+  "id": "jhang_jd",
+  "name": "張進德",
+  "team": "amis",
+  "pos": "C",
+  "positions": [
+   "C"
+  ],
+  "ovr": 66,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E9%80%B2%E5%BE%B7"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 74,
+   "長打": 58,
+   "跑速": 59,
+   "臂力": 77,
+   "守備": 75,
+   "接球": 72
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "B 74",
+   "長打": "D 58",
+   "跑速": "D 59",
+   "臂力": "B 77",
+   "守備": "B 75",
+   "接球": "B 72"
+  }
+ },
+ {
+  "id": "wang_kh",
+  "name": "王光輝",
+  "team": "amis",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "DH"
+  ],
+  "ovr": 73,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E5%85%89%E8%BC%9D_(%E6%A3%92%E7%90%83%E9%81%8B%E5%8B%95%E5%93%A1)"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 68,
+   "長打": 73,
+   "跑速": 66,
+   "臂力": 85,
+   "守備": 94,
+   "接球": 98
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "C 68",
+   "長打": "B 73",
+   "跑速": "C 66",
+   "臂力": "A 85",
+   "守備": "S 94",
+   "接球": "S 98"
+  }
+ },
+ {
+  "id": "chen_ch",
+  "name": "陳俊秀",
+  "team": "amis",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "DH"
+  ],
+  "ovr": 81,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E4%BF%8A%E7%A7%80"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 79,
+   "長打": 82,
+   "跑速": 73,
+   "臂力": 82,
+   "守備": 91,
+   "接球": 92
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 79",
+   "長打": "A 82",
+   "跑速": "B 73",
+   "臂力": "A 82",
+   "守備": "S 91",
+   "接球": "S 92"
+  }
+ },
+ {
+  "id": "lin_cs",
+  "name": "林智勝",
+  "team": "amis",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "DH",
+   "SS"
+  ],
+  "ovr": 87,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E6%99%BA%E5%8B%9D"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 77,
+   "長打": 99,
+   "跑速": 87,
+   "臂力": 79,
+   "守備": 87,
+   "接球": 85
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "B 77",
+   "長打": "S 99",
+   "跑速": "A 87",
+   "臂力": "B 79",
+   "守備": "A 87",
+   "接球": "A 85"
+  }
+ },
+ {
+  "id": "li_kw",
+  "name": "李凱威",
+  "team": "amis",
+  "pos": "2B",
+  "positions": [
+   "2B",
+   "DH"
+  ],
+  "ovr": 73,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9D%8E%E5%87%B1%E5%A8%81"
+  ],
+  "batting": {
+   "彈道": 1,
+   "巧打": 69,
+   "長打": 54,
+   "跑速": 80,
+   "臂力": 89,
+   "守備": 99,
+   "接球": 99
+  },
+  "battingGrade": {
+   "彈道": "1",
+   "巧打": "C 69",
+   "長打": "D 54",
+   "跑速": "A 80",
+   "臂力": "A 89",
+   "守備": "S 99",
+   "接球": "S 99"
+  }
+ },
+ {
+  "id": "huang_cy",
+  "name": "黃忠義",
+  "team": "amis",
+  "pos": "2B",
+  "positions": [
+   "2B",
+   "DH"
+  ],
+  "ovr": 79,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E5%BF%A0%E7%BE%A9"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 73,
+   "長打": 75,
+   "跑速": 87,
+   "臂力": 79,
+   "守備": 87,
+   "接球": 91
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 73",
+   "長打": "B 75",
+   "跑速": "A 87",
+   "臂力": "B 79",
+   "守備": "A 87",
+   "接球": "S 91"
+  }
+ },
+ {
+  "id": "lin_li",
+  "name": "林立",
+  "team": "amis",
+  "pos": "2B",
+  "positions": [
+   "2B",
+   "DH"
+  ],
+  "ovr": 78,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E7%AB%8B_(%E6%A3%92%E7%90%83%E5%93%A1)"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 88,
+   "長打": 74,
+   "跑速": 85,
+   "臂力": 59,
+   "守備": 63,
+   "接球": 61
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "A 88",
+   "長打": "B 74",
+   "跑速": "A 85",
+   "臂力": "D 59",
+   "守備": "C 63",
+   "接球": "C 61"
+  }
+ },
+ {
+  "id": "wang_wc",
+  "name": "王威晨",
+  "team": "amis",
+  "pos": "3B",
+  "positions": [
+   "3B",
+   "DH"
+  ],
+  "ovr": 76,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E5%A8%81%E6%99%A8"
+  ],
+  "batting": {
+   "彈道": 1,
+   "巧打": 78,
+   "長打": 54,
+   "跑速": 87,
+   "臂力": 88,
+   "守備": 92,
+   "接球": 99
+  },
+  "battingGrade": {
+   "彈道": "1",
+   "巧打": "B 78",
+   "長打": "D 54",
+   "跑速": "A 87",
+   "臂力": "A 88",
+   "守備": "S 92",
+   "接球": "S 99"
+  }
+ },
+ {
+  "id": "chang_ts",
+  "name": "張泰山",
+  "team": "amis",
+  "pos": "3B",
+  "positions": [
+   "3B",
+   "DH"
+  ],
+  "ovr": 82,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E6%B3%B0%E5%B1%B1"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 77,
+   "長打": 97,
+   "跑速": 58,
+   "臂力": 77,
+   "守備": 79,
+   "接球": 84
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "B 77",
+   "長打": "S 97",
+   "跑速": "D 58",
+   "臂力": "B 77",
+   "守備": "B 79",
+   "接球": "A 84"
+  }
+ },
+ {
+  "id": "chen_yk",
+  "name": "陳鏞基",
+  "team": "amis",
+  "pos": "3B",
+  "positions": [
+   "3B",
+   "DH"
+  ],
+  "ovr": 73,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E9%8F%9E%E5%9F%BA"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 75,
+   "長打": 80,
+   "跑速": 58,
+   "臂力": 65,
+   "守備": 65,
+   "接球": 63
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 75",
+   "長打": "A 80",
+   "跑速": "D 58",
+   "臂力": "C 65",
+   "守備": "C 65",
+   "接球": "C 63"
+  }
+ },
+ {
+  "id": "wang_sw",
+  "name": "王勝偉",
+  "team": "amis",
+  "pos": "SS",
+  "positions": [
+   "SS",
+   "DH"
+  ],
+  "ovr": 76,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E5%8B%9D%E5%81%89"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 63,
+   "長打": 67,
+   "跑速": 97,
+   "臂力": 91,
+   "守備": 92,
+   "接球": 99
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "C 63",
+   "長打": "C 67",
+   "跑速": "S 97",
+   "臂力": "S 91",
+   "守備": "S 92",
+   "接球": "S 99"
+  }
+ },
+ {
+  "id": "chang_yu",
+  "name": "張育成",
+  "team": "amis",
+  "pos": "SS",
+  "positions": [
+   "SS",
+   "DH"
+  ],
+  "ovr": 83,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E8%82%B2%E6%88%90"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 86,
+   "長打": 85,
+   "跑速": 67,
+   "臂力": 88,
+   "守備": 88,
+   "接球": 83
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "A 86",
+   "長打": "A 85",
+   "跑速": "C 67",
+   "臂力": "A 88",
+   "守備": "A 88",
+   "接球": "A 83"
+  }
+ },
+ {
+  "id": "cheng_ch",
+  "name": "鄭兆行",
+  "team": "amis",
+  "pos": "SS",
+  "positions": [
+   "SS",
+   "DH"
+  ],
+  "ovr": 70,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%84%AD%E5%85%86%E8%A1%8C"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 66,
+   "長打": 65,
+   "跑速": 80,
+   "臂力": 75,
+   "守備": 73,
+   "接球": 73
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "C 66",
+   "長打": "C 65",
+   "跑速": "A 80",
+   "臂力": "B 75",
+   "守備": "B 73",
+   "接球": "B 73"
+  }
+ },
+ {
+  "id": "su_cc",
+  "name": "蘇智傑",
+  "team": "amis",
+  "pos": "LF",
+  "positions": [
+   "LF",
+   "DH"
+  ],
+  "ovr": 74,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E8%98%87%E6%99%BA%E5%82%91"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 72,
+   "長打": 79,
+   "跑速": 58,
+   "臂力": 78,
+   "守備": 86,
+   "接球": 87
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 72",
+   "長打": "B 79",
+   "跑速": "D 58",
+   "臂力": "B 78",
+   "守備": "A 86",
+   "接球": "A 87"
+  }
+ },
+ {
+  "id": "kao_kh",
+  "name": "高國輝",
+  "team": "amis",
+  "pos": "LF",
+  "positions": [
+   "LF",
+   "DH"
+  ],
+  "ovr": 70,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%AB%98%E5%9C%8B%E8%BC%9D"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 70,
+   "長打": 84,
+   "跑速": 58,
+   "臂力": 56,
+   "守備": 60,
+   "接球": 58
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 70",
+   "長打": "A 84",
+   "跑速": "D 58",
+   "臂力": "D 56",
+   "守備": "C 60",
+   "接球": "D 58"
+  }
+ },
+ {
+  "id": "tseng_se",
+  "name": "曾頌恩",
+  "team": "amis",
+  "pos": "LF",
+  "positions": [
+   "LF",
+   "DH"
+  ],
+  "ovr": 61,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9B%BE%E9%A0%8C%E6%81%A9"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 66,
+   "長打": 57,
+   "跑速": 58,
+   "臂力": 56,
+   "守備": 60,
+   "接球": 58
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "C 66",
+   "長打": "D 57",
+   "跑速": "D 58",
+   "臂力": "D 56",
+   "守備": "C 60",
+   "接球": "D 58"
+  }
+ },
+ {
+  "id": "yang_dk",
+  "name": "陽岱鋼",
+  "team": "amis",
+  "pos": "CF",
+  "positions": [
+   "CF",
+   "DH"
+  ],
+  "ovr": 86,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%99%BD%E5%B2%B1%E9%8B%BC"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 75,
+   "長打": 87,
+   "跑速": 92,
+   "臂力": 92,
+   "守備": 98,
+   "接球": 99
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "B 75",
+   "長打": "A 87",
+   "跑速": "S 92",
+   "臂力": "S 92",
+   "守備": "S 98",
+   "接球": "S 99"
+  }
+ },
+ {
+  "id": "chang_ch",
+  "name": "張志豪",
+  "team": "amis",
+  "pos": "CF",
+  "positions": [
+   "CF",
+   "DH"
+  ],
+  "ovr": 81,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E5%BF%97%E8%B1%AA_(%E6%A3%92%E7%90%83%E9%81%8B%E5%8B%95%E5%93%A1)"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 63,
+   "長打": 86,
+   "跑速": 86,
+   "臂力": 88,
+   "守備": 93,
+   "接球": 99
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "C 63",
+   "長打": "A 86",
+   "跑速": "A 86",
+   "臂力": "A 88",
+   "守備": "S 93",
+   "接球": "S 99"
+  }
+ },
+ {
+  "id": "chen_wc",
+  "name": "陳文杰",
+  "team": "amis",
+  "pos": "CF",
+  "positions": [
+   "CF",
+   "DH"
+  ],
+  "ovr": 68,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E6%96%87%E6%9D%B0_(%E6%A3%92%E7%90%83%E9%81%B8%E6%89%8B)"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 59,
+   "長打": 59,
+   "跑速": 71,
+   "臂力": 86,
+   "守備": 91,
+   "接球": 95
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "D 59",
+   "長打": "D 59",
+   "跑速": "B 71",
+   "臂力": "A 86",
+   "守備": "S 91",
+   "接球": "S 95"
+  }
+ },
+ {
+  "id": "chang_cm",
+  "name": "張建銘",
+  "team": "amis",
+  "pos": "RF",
+  "positions": [
+   "RF",
+   "DH"
+  ],
+  "ovr": 73,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E5%BB%BA%E9%8A%98"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 74,
+   "長打": 63,
+   "跑速": 58,
+   "臂力": 89,
+   "守備": 89,
+   "接球": 96
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "B 74",
+   "長打": "C 63",
+   "跑速": "D 58",
+   "臂力": "A 89",
+   "守備": "A 89",
+   "接球": "S 96"
+  }
+ },
+ {
+  "id": "chen_cw",
+  "name": "陳晨威",
+  "team": "amis",
+  "pos": "RF",
+  "positions": [
+   "RF",
+   "DH"
+  ],
+  "ovr": 76,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E6%99%A8%E5%A8%81"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 71,
+   "長打": 62,
+   "跑速": 95,
+   "臂力": 83,
+   "守備": 82,
+   "接球": 81
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "B 71",
+   "長打": "C 62",
+   "跑速": "S 95",
+   "臂力": "A 83",
+   "守備": "A 82",
+   "接球": "A 81"
+  }
+ },
+ {
+  "id": "chang_cw",
+  "name": "張正偉",
+  "team": "amis",
+  "pos": "RF",
+  "positions": [
+   "RF",
+   "DH"
+  ],
+  "ovr": 76,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E6%AD%A3%E5%81%89"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 83,
+   "長打": 55,
+   "跑速": 85,
+   "臂力": 79,
+   "守備": 78,
+   "接球": 80
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "A 83",
+   "長打": "D 55",
+   "跑速": "A 85",
+   "臂力": "B 79",
+   "守備": "B 78",
+   "接球": "A 80"
+  }
+ },
+ {
+  "id": "chou_sc",
+  "name": "周思齊",
+  "team": "amis",
+  "pos": "DH",
+  "positions": [
+   "DH"
+  ],
+  "ovr": 78,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%91%A8%E6%80%9D%E9%BD%8A"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 77,
+   "長打": 81,
+   "跑速": 78,
+   "臂力": 56,
+   "守備": 60,
+   "接球": 58
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 77",
+   "長打": "A 81",
+   "跑速": "B 78",
+   "臂力": "D 56",
+   "守備": "C 60",
+   "接球": "D 58"
+  }
+ },
+ {
+  "id": "x31",
+  "name": "王維中",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 77,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://www.baseball-reference.com/players/w/wangwe01.shtml",
+   "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E7%B6%AD%E4%B8%AD"
+  ],
+  "pitching": {
+   "最快球速": 156,
+   "控球": 77,
+   "體力": 75,
+   "守備": 72,
+   "三振": 80
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "卡特球": 4,
+   "變速球": 4,
+   "曲球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "156",
+   "控球": "B 77",
+   "體力": "B 75",
+   "守備": "B 72",
+   "三振": "A 80"
+  }
+ },
+ {
+  "id": "x32",
+  "name": "江少慶",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 72,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/register/player.fcgi?id=chiang000sha",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%B1%9F%E5%B0%91%E6%85%B6"
+  ],
+  "pitching": {
+   "最快球速": 159,
+   "控球": 74,
+   "體力": 62,
+   "守備": 70,
+   "三振": 77
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "變速球": 4,
+   "曲球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "159",
+   "控球": "B 74",
+   "體力": "C 62",
+   "守備": "B 70",
+   "三振": "B 77"
+  }
+ },
+ {
+  "id": "x33",
+  "name": "陳鴻文",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 79,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/register/player.fcgi?id=chen--001hun",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%99%B3%E9%B4%BB%E6%96%87"
+  ],
+  "pitching": {
+   "最快球速": 158,
+   "控球": 73,
+   "體力": 99,
+   "守備": 70,
+   "三振": 81
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 5,
+   "指叉球": 4,
+   "二縫線速球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "158",
+   "控球": "B 73",
+   "體力": "S 99",
+   "守備": "B 70",
+   "三振": "A 81"
+  }
+ },
+ {
+  "id": "x34",
+  "name": "黃恩賜",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 71,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E6%81%A9%E8%B3%9C_(1996%E5%B9%B4)",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%BB%83%E6%81%A9%E8%B3%9C(1996)"
+  ],
+  "pitching": {
+   "最快球速": 156,
+   "控球": 67,
+   "體力": 73,
+   "守備": 70,
+   "三振": 76
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "指叉球": 4,
+   "變速球": 3,
+   "二縫線速球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "156",
+   "控球": "C 67",
+   "體力": "B 73",
+   "守備": "B 70",
+   "三振": "B 76"
+  }
+ },
+ {
+  "id": "x35",
+  "name": "林凱威",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 76,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/register/player.fcgi?id=lin---000kai",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9E%97%E5%87%B1%E5%A8%81(1996)"
+  ],
+  "pitching": {
+   "最快球速": 155,
+   "控球": 76,
+   "體力": 88,
+   "守備": 70,
+   "三振": 75
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 5,
+   "指叉球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "155",
+   "控球": "B 76",
+   "體力": "A 88",
+   "守備": "B 70",
+   "三振": "B 75"
+  }
+ },
+ {
+  "id": "x36",
+  "name": "高國慶",
+  "team": "amis",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "DH"
+  ],
+  "ovr": 78,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%AB%98%E5%9C%8B%E6%85%B6"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 74,
+   "長打": 80,
+   "跑速": 64,
+   "臂力": 86,
+   "守備": 95,
+   "接球": 99
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 74",
+   "長打": "A 80",
+   "跑速": "C 64",
+   "臂力": "A 86",
+   "守備": "S 95",
+   "接球": "S 99"
+  }
+ },
+ {
+  "id": "x37",
+  "name": "潘傑楷",
+  "team": "amis",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "3B",
+   "DH"
+  ],
+  "ovr": 62,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%BD%98%E5%82%91%E6%A5%B7"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 66,
+   "長打": 57,
+   "跑速": 69,
+   "臂力": 52,
+   "守備": 55,
+   "接球": 54
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "C 66",
+   "長打": "D 57",
+   "跑速": "C 69",
+   "臂力": "D 52",
+   "守備": "D 55",
+   "接球": "D 54"
+  }
+ },
+ {
+  "id": "x38",
+  "name": "余德龍",
+  "team": "amis",
+  "pos": "2B",
+  "positions": [
+   "2B",
+   "SS",
+   "CF",
+   "DH"
+  ],
+  "ovr": 65,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E4%BD%99%E5%BE%B7%E9%BE%8D"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 63,
+   "長打": 55,
+   "跑速": 77,
+   "臂力": 68,
+   "守備": 74,
+   "接球": 74
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "C 63",
+   "長打": "D 55",
+   "跑速": "B 77",
+   "臂力": "C 68",
+   "守備": "B 74",
+   "接球": "B 74"
+  }
+ },
+ {
+  "id": "x39",
+  "name": "林智平",
+  "team": "amis",
+  "pos": "2B",
+  "positions": [
+   "2B",
+   "3B",
+   "DH"
+  ],
+  "ovr": 70,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E6%99%BA%E5%B9%B3"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 69,
+   "長打": 56,
+   "跑速": 88,
+   "臂力": 67,
+   "守備": 73,
+   "接球": 76
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "C 69",
+   "長打": "D 56",
+   "跑速": "A 88",
+   "臂力": "C 67",
+   "守備": "B 73",
+   "接球": "B 76"
+  }
+ },
+ {
+  "id": "x40",
+  "name": "李宗賢",
+  "team": "amis",
+  "pos": "3B",
+  "positions": [
+   "3B",
+   "SS",
+   "DH"
+  ],
+  "ovr": 67,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9D%8E%E5%8A%9B%E9%A3%9B"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 63,
+   "長打": 55,
+   "跑速": 79,
+   "臂力": 78,
+   "守備": 80,
+   "接球": 79
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "C 63",
+   "長打": "D 55",
+   "跑速": "B 79",
+   "臂力": "B 78",
+   "守備": "A 80",
+   "接球": "B 79"
+  }
+ },
+ {
+  "id": "x41",
+  "name": "蔣智賢",
+  "team": "amis",
+  "pos": "3B",
+  "positions": [
+   "3B",
+   "2B",
+   "DH"
+  ],
+  "ovr": 70,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E8%94%A3%E6%99%BA%E8%B3%A2"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 83,
+   "長打": 74,
+   "跑速": 53,
+   "臂力": 57,
+   "守備": 55,
+   "接球": 54
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "A 83",
+   "長打": "B 74",
+   "跑速": "D 53",
+   "臂力": "D 57",
+   "守備": "D 55",
+   "接球": "D 54"
+  }
+ },
+ {
+  "id": "x42",
+  "name": "林承飛",
+  "team": "amis",
+  "pos": "SS",
+  "positions": [
+   "SS",
+   "DH"
+  ],
+  "ovr": 64,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E6%89%BF%E9%A3%9B"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 62,
+   "長打": 71,
+   "跑速": 61,
+   "臂力": 65,
+   "守備": 61,
+   "接球": 59
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "C 62",
+   "長打": "B 71",
+   "跑速": "C 61",
+   "臂力": "C 65",
+   "守備": "C 61",
+   "接球": "D 59"
+  }
+ },
+ {
+  "id": "x43",
+  "name": "張政禹",
+  "team": "amis",
+  "pos": "SS",
+  "positions": [
+   "SS",
+   "DH"
+  ],
+  "ovr": 60,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%BC%B5%E6%94%BF%E7%A6%B9"
+  ],
+  "batting": {
+   "彈道": 1,
+   "巧打": 57,
+   "長打": 49,
+   "跑速": 75,
+   "臂力": 71,
+   "守備": 68,
+   "接球": 65
+  },
+  "battingGrade": {
+   "彈道": "1",
+   "巧打": "D 57",
+   "長打": "E 49",
+   "跑速": "B 75",
+   "臂力": "B 71",
+   "守備": "C 68",
+   "接球": "C 65"
+  }
+ },
+ {
+  "id": "x44",
+  "name": "詹智堯",
+  "team": "amis",
+  "pos": "CF",
+  "positions": [
+   "CF",
+   "DH"
+  ],
+  "ovr": 71,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E8%A9%B9%E6%99%BA%E5%A0%AF"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 65,
+   "長打": 60,
+   "跑速": 74,
+   "臂力": 93,
+   "守備": 99,
+   "接球": 99
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "C 65",
+   "長打": "C 60",
+   "跑速": "B 74",
+   "臂力": "S 93",
+   "守備": "S 99",
+   "接球": "S 99"
+  }
+ },
+ {
+  "id": "x45",
+  "name": "莊陳仲敖",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 77,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.mlb.com/milb/prospects/2025/athletics/chen-zhong-ao-zhuang-800018",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E8%8E%8A%E9%99%B3%E4%BB%B2%E6%95%96"
+  ],
+  "pitching": {
+   "最快球速": 156,
+   "控球": 81,
+   "體力": 68,
+   "守備": 62,
+   "三振": 89
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "變速球": 6,
+   "滑球": 4,
+   "曲球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "156",
+   "控球": "A 81",
+   "體力": "C 68",
+   "守備": "C 62",
+   "三振": "A 89"
+  }
+ },
+ {
+  "id": "x46",
+  "name": "王躍霖",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 75,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/register/player.fcgi?id=wang--001yao",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E7%8E%8B%E8%BA%8D%E9%9C%96"
+  ],
+  "pitching": {
+   "最快球速": 154,
+   "控球": 66,
+   "體力": 90,
+   "守備": 70,
+   "三振": 82
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "曲球": 3,
+   "變速球": 3,
+   "卡特球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "154",
+   "控球": "C 66",
+   "體力": "S 90",
+   "守備": "B 70",
+   "三振": "A 82"
+  }
+ },
+ {
+  "id": "x47",
+  "name": "黃浩然",
+  "team": "amis",
+  "pos": "C",
+  "positions": [
+   "C"
+  ],
+  "ovr": 59,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E6%B5%A9%E7%84%B6_(%E6%A3%92%E7%90%83%E9%81%8B%E5%8B%95%E5%93%A1)"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 53,
+   "長打": 57,
+   "跑速": 54,
+   "臂力": 83,
+   "守備": 82,
+   "接球": 81
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "D 53",
+   "長打": "D 57",
+   "跑速": "D 54",
+   "臂力": "A 83",
+   "守備": "A 82",
+   "接球": "A 81"
+  }
+ },
+ {
+  "id": "x48",
+  "name": "陽耀勳",
+  "team": "amis",
+  "pos": "RF",
+  "positions": [
+   "RF",
+   "LF",
+   "P"
+  ],
+  "ovr": 69,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://www.baseball-reference.com/register/player.fcgi?id=yang--001yao",
+   "https://ja.wikipedia.org/wiki/%E9%99%BD%E8%80%80%E5%8B%B2"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 78,
+   "長打": 66,
+   "跑速": 69,
+   "臂力": 62,
+   "守備": 58,
+   "接球": 56
+  },
+  "note": "二刀流：原頁只有打擊雷達，投手能力暫估",
+  "pitching": {
+   "最快球速": 155,
+   "控球": 65,
+   "體力": 65,
+   "守備": 58,
+   "三振": 65
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "快速指叉球": 4,
+   "曲球": 3
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "B 78",
+   "長打": "C 66",
+   "跑速": "C 69",
+   "臂力": "C 62",
+   "守備": "D 58",
+   "接球": "D 56"
+  },
+  "pitchingGrade": {
+   "最快球速": "155",
+   "控球": "C 65",
+   "體力": "C 65",
+   "守備": "D 58",
+   "三振": "C 65"
+  }
+ },
+ {
+  "id": "x49",
+  "name": "陳子豪",
+  "team": "amis",
+  "pos": "LF",
+  "positions": [
+   "LF",
+   "RF",
+   "DH"
+  ],
+  "ovr": 74,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%AD%90%E8%B1%AA"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 65,
+   "長打": 80,
+   "跑速": 67,
+   "臂力": 76,
+   "守備": 84,
+   "接球": 83
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "C 65",
+   "長打": "A 80",
+   "跑速": "C 67",
+   "臂力": "B 76",
+   "守備": "A 84",
+   "接球": "A 83"
+  }
+ },
+ {
+  "id": "x50",
+  "name": "蘇緯達",
+  "team": "amis",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "3B",
+   "DH"
+  ],
+  "ovr": 59,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E8%98%87%E7%B7%AF%E9%81%94"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 57,
+   "長打": 63,
+   "跑速": 52,
+   "臂力": 56,
+   "守備": 60,
+   "接球": 58
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "D 57",
+   "長打": "C 63",
+   "跑速": "D 52",
+   "臂力": "D 56",
+   "守備": "C 60",
+   "接球": "D 58"
+  }
+ },
+ {
+  "id": "x51",
+  "name": "羅道厚",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P",
+   "RF"
+  ],
+  "ovr": 72,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://ja.wikipedia.org/wiki/%E4%BC%8A%E8%97%A4%E6%AC%A1%E9%83%8E（戰前 1936–1939 年無測速與球種紀錄）"
+  ],
+  "pitching": {
+   "最快球速": 140,
+   "控球": 80,
+   "體力": 68,
+   "守備": 74,
+   "三振": 63
+  },
+  "veloSource": "估算（待查）",
+  "pitches": null,
+  "pitchingGrade": {
+   "最快球速": "140",
+   "控球": "A 80",
+   "體力": "C 68",
+   "守備": "B 74",
+   "三振": "C 63"
+  }
+ },
+ {
+  "id": "x52",
+  "name": "葉天送",
+  "team": "amis",
+  "pos": "RF",
+  "positions": [
+   "LF",
+   "RF"
+  ],
+  "ovr": 68,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/bis/players/01303878.html"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 58,
+   "長打": 59,
+   "跑速": 82,
+   "臂力": 72,
+   "守備": 69,
+   "接球": 66
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "D 58",
+   "長打": "D 59",
+   "跑速": "A 82",
+   "臂力": "B 72",
+   "守備": "C 69",
+   "接球": "C 66"
+  }
+ },
+ {
+  "id": "x53",
+  "name": "陽介仁",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 70,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%99%BD%E4%BB%8B%E4%BB%81",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%99%BD%E4%BB%8B%E4%BB%81"
+  ],
+  "pitching": {
+   "最快球速": 136,
+   "控球": 73,
+   "體力": 76,
+   "守備": 70,
+   "三振": 64
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "伸卡球": 4,
+   "滑球": 4,
+   "變速球": 3,
+   "曲球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "136",
+   "控球": "B 73",
+   "體力": "B 76",
+   "守備": "B 70",
+   "三振": "C 64"
+  }
+ },
+ {
+  "id": "x54",
+  "name": "劉義傳",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 80,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%8A%89%E7%BE%A9%E5%82%B3",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%8A%89%E7%BE%A9%E5%82%B3（未記載最快球速）"
+  ],
+  "pitching": {
+   "最快球速": 142,
+   "控球": 76,
+   "體力": 99,
+   "守備": 83,
+   "三振": 75
+  },
+  "veloSource": "估算（待查）",
+  "pitches": {
+   "滑球": 4,
+   "指叉球": 4,
+   "曲球": 3,
+   "伸卡球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "142",
+   "控球": "B 76",
+   "體力": "S 99",
+   "守備": "A 83",
+   "三振": "B 75"
+  }
+ },
+ {
+  "id": "x55",
+  "name": "林志祥",
+  "team": "amis",
+  "pos": "2B",
+  "positions": [
+   "2B",
+   "DH"
+  ],
+  "ovr": 70,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E5%BF%97%E7%A5%A5"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 74,
+   "長打": 58,
+   "跑速": 77,
+   "臂力": 74,
+   "守備": 81,
+   "接球": 86
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "B 74",
+   "長打": "D 58",
+   "跑速": "B 77",
+   "臂力": "B 74",
+   "守備": "A 81",
+   "接球": "A 86"
+  }
+ },
+ {
+  "id": "x56",
+  "name": "林英傑",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 78,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/exhibition/relief/2012/roster_cpbl.html",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9E%97%E8%8B%B1%E5%82%91"
+  ],
+  "pitching": {
+   "最快球速": 147,
+   "控球": 77,
+   "體力": 85,
+   "守備": 71,
+   "三振": 83
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "快速指叉球": 4,
+   "變速球": 4,
+   "滑球": 4,
+   "曲球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "147",
+   "控球": "B 77",
+   "體力": "A 85",
+   "守備": "B 71",
+   "三振": "A 83"
+  }
+ },
+ {
+  "id": "x57",
+  "name": "張奕",
+  "team": "amis",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 76,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://npb.jp/bis/players/41245134.html",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%BC%B5%E5%A5%95"
+  ],
+  "pitching": {
+   "最快球速": 158,
+   "控球": 73,
+   "體力": 75,
+   "守備": 71,
+   "三振": 81
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "指叉球": 5,
+   "滑球": 4,
+   "彈指曲球": 3,
+   "卡特球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "158",
+   "控球": "B 73",
+   "體力": "B 75",
+   "守備": "B 71",
+   "三振": "A 81"
+  }
+ },
+ {
+  "id": "x58",
+  "name": "宋晟睿",
+  "team": "amis",
+  "pos": "RF",
+  "positions": [
+   "RF",
+   "CF",
+   "LF"
+  ],
+  "ovr": 62,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%AE%8B%E6%99%9F%E7%9D%BF"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 58,
+   "長打": 57,
+   "跑速": 70,
+   "臂力": 76,
+   "守備": 74,
+   "接球": 74
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "D 58",
+   "長打": "D 57",
+   "跑速": "B 70",
+   "臂力": "B 76",
+   "守備": "B 74",
+   "接球": "B 74"
+  }
+ },
+ {
+  "id": "opp_chen_jh",
+  "name": "陳傑憲",
+  "team": "p12",
+  "pos": "CF",
+  "positions": [
+   "CF",
+   "LF",
+   "RF"
+  ],
+  "ovr": 78,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%82%91%E6%86%B2"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 88,
+   "長打": 62,
+   "跑速": 82,
+   "臂力": 81,
+   "守備": 85,
+   "接球": 93
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "A 88",
+   "長打": "C 62",
+   "跑速": "A 82",
+   "臂力": "A 81",
+   "守備": "A 85",
+   "接球": "S 93"
+  }
+ },
+ {
+  "id": "opp_lin_ak",
+  "name": "林安可",
+  "team": "p12",
+  "pos": "DH",
+  "positions": [
+   "RF",
+   "DH",
+   "LF"
+  ],
+  "ovr": 69,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E5%AE%89%E5%8F%AF"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 69,
+   "長打": 76,
+   "跑速": 66,
+   "臂力": 56,
+   "守備": 60,
+   "接球": 58
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "C 69",
+   "長打": "B 76",
+   "跑速": "C 66",
+   "臂力": "D 56",
+   "守備": "C 60",
+   "接球": "D 58"
+  }
+ },
+ {
+  "id": "opp_chiang_ky",
+  "name": "江坤宇",
+  "team": "p12",
+  "pos": "SS",
+  "positions": [
+   "SS"
+  ],
+  "ovr": 69,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%B1%9F%E5%9D%A4%E5%AE%87"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 69,
+   "長打": 56,
+   "跑速": 69,
+   "臂力": 90,
+   "守備": 90,
+   "接球": 97
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "C 69",
+   "長打": "D 56",
+   "跑速": "C 69",
+   "臂力": "S 90",
+   "守備": "S 90",
+   "接球": "S 97"
+  }
+ },
+ {
+  "id": "opp_yueh_th",
+  "name": "岳東華",
+  "team": "p12",
+  "pos": "2B",
+  "positions": [
+   "2B",
+   "SS",
+   "3B"
+  ],
+  "ovr": 58,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%B2%B3%E6%9D%B1%E8%8F%AF"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 51,
+   "長打": 59,
+   "跑速": 64,
+   "臂力": 56,
+   "守備": 60,
+   "接球": 58
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "D 51",
+   "長打": "D 59",
+   "跑速": "C 64",
+   "臂力": "D 56",
+   "守備": "C 60",
+   "接球": "D 58"
+  }
+ },
+ {
+  "id": "opp_lin_cc",
+  "name": "林家正",
+  "team": "p12",
+  "pos": "C",
+  "positions": [
+   "C",
+   "1B"
+  ],
+  "ovr": 56,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/register/player.fcgi?id=lin---000lyl"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 50,
+   "長打": 55,
+   "跑速": 52,
+   "臂力": 69,
+   "守備": 66,
+   "接球": 63
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "D 50",
+   "長打": "D 55",
+   "跑速": "D 52",
+   "臂力": "C 69",
+   "守備": "C 66",
+   "接球": "C 63"
+  }
+ },
+ {
+  "id": "opp_chen_ky",
+  "name": "陳冠宇",
+  "team": "p12",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 81,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/bis/players/23525133.html",
+   "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%AE%87"
+  ],
+  "pitching": {
+   "最快球速": 152,
+   "控球": 79,
+   "體力": 74,
+   "守備": 74,
+   "三振": 86
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 5,
+   "曲球": 3,
+   "指叉球": 3,
+   "變速球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "152",
+   "控球": "B 79",
+   "體力": "B 74",
+   "守備": "B 74",
+   "三振": "A 86"
+  }
+ },
+ {
+  "id": "opp_huang_tp",
+  "name": "黃子鵬",
+  "team": "p12",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 74,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E5%AD%90%E9%B5%AC"
+  ],
+  "pitching": {
+   "最快球速": 139,
+   "控球": 75,
+   "體力": 89,
+   "守備": 70,
+   "三振": 73
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 5,
+   "伸卡球": 4,
+   "變速球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "139",
+   "控球": "B 75",
+   "體力": "A 89",
+   "守備": "B 70",
+   "三振": "B 73"
+  }
+ },
+ {
+  "id": "opp_yueh_ch",
+  "name": "岳政華",
+  "team": "cpbl_champ",
+  "pos": "CF",
+  "positions": [
+   "CF",
+   "LF",
+   "RF"
+  ],
+  "ovr": 63,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E5%B2%B3%E6%94%BF%E8%8F%AF"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 58,
+   "長打": 58,
+   "跑速": 68,
+   "臂力": 75,
+   "守備": 78,
+   "接球": 80
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "D 58",
+   "長打": "D 58",
+   "跑速": "C 68",
+   "臂力": "B 75",
+   "守備": "B 78",
+   "接球": "A 80"
+  }
+ },
+ {
+  "id": "opp_de_paula",
+  "name": "德保拉",
+  "team": "cpbl_champ",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 84,
+  "throws": "L",
+  "bats": "R",
+  "src": [
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%BE%B7%E4%BF%9D%E6%8B%89J.D"
+  ],
+  "pitching": {
+   "最快球速": 154,
+   "控球": 83,
+   "體力": 84,
+   "守備": 72,
+   "三振": 91
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 6,
+   "變速球": 4,
+   "曲球": 4,
+   "二縫線速球": 4
+  },
+  "pitchingGrade": {
+   "最快球速": "154",
+   "控球": "A 83",
+   "體力": "A 84",
+   "守備": "B 72",
+   "三振": "S 91"
+  }
+ },
+ {
+  "id": "opp_wu_cw",
+  "name": "吳俊偉",
+  "team": "cpbl_champ",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 80,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%90%B3%E4%BF%8A%E5%81%89"
+  ],
+  "pitching": {
+   "最快球速": 153,
+   "控球": 76,
+   "體力": 93,
+   "守備": 70,
+   "三振": 81
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "變速球": 4,
+   "曲球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "153",
+   "控球": "B 76",
+   "體力": "S 93",
+   "守備": "B 70",
+   "三振": "A 81"
+  }
+ },
+ {
+  "id": "opp_lu_yc",
+  "name": "呂彥青",
+  "team": "cpbl_champ",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 77,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%91%82%E5%BD%A5%E9%9D%92"
+  ],
+  "pitching": {
+   "最快球速": 150,
+   "控球": 73,
+   "體力": 88,
+   "守備": 70,
+   "三振": 81
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "變速球": 4,
+   "曲球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "150",
+   "控球": "B 73",
+   "體力": "A 88",
+   "守備": "B 70",
+   "三振": "A 81"
+  }
+ },
+ {
+  "id": "opp_mccarty",
+  "name": "克迪",
+  "team": "cpbl_champ",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 76,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%85%8B%E8%BF%AAK.M",
+   "https://www.sportsv.net/articles/109116"
+  ],
+  "pitching": {
+   "最快球速": 150,
+   "控球": 81,
+   "體力": 59,
+   "守備": 72,
+   "三振": 77
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "卡特球": 4,
+   "曲球": 3,
+   "變速球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "150",
+   "控球": "A 81",
+   "體力": "D 59",
+   "守備": "B 72",
+   "三振": "B 77"
+  }
+ },
+ {
+  "id": "jp_kuwahara",
+  "name": "桑原將志",
+  "team": "asia_stars",
+  "pos": "LF",
+  "positions": [
+   "LF",
+   "CF"
+  ],
+  "ovr": 81,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://npb.jp/bis/players/51755135.html"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 73,
+   "長打": 81,
+   "跑速": 86,
+   "臂力": 79,
+   "守備": 87,
+   "接球": 88
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 73",
+   "長打": "A 81",
+   "跑速": "A 86",
+   "臂力": "B 79",
+   "守備": "A 87",
+   "接球": "A 88"
+  }
+ },
+ {
+  "id": "jp_kozono",
+  "name": "小園海斗",
+  "team": "asia_stars",
+  "pos": "2B",
+  "positions": [
+   "2B",
+   "SS",
+   "3B"
+  ],
+  "ovr": 74,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/bis/players/01705138.html"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 78,
+   "長打": 70,
+   "跑速": 74,
+   "臂力": 64,
+   "守備": 69,
+   "接球": 66
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 78",
+   "長打": "B 70",
+   "跑速": "B 74",
+   "臂力": "C 64",
+   "守備": "C 69",
+   "接球": "C 66"
+  }
+ },
+ {
+  "id": "jp_tatsumi",
+  "name": "辰己涼介",
+  "team": "asia_stars",
+  "pos": "CF",
+  "positions": [
+   "CF"
+  ],
+  "ovr": 80,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/bis/players/11015138.html"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 68,
+   "長打": 77,
+   "跑速": 85,
+   "臂力": 92,
+   "守備": 98,
+   "接球": 99
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "C 68",
+   "長打": "B 77",
+   "跑速": "A 85",
+   "臂力": "S 92",
+   "守備": "S 98",
+   "接球": "S 99"
+  }
+ },
+ {
+  "id": "jp_morishita",
+  "name": "森下翔太",
+  "team": "asia_stars",
+  "pos": "RF",
+  "positions": [
+   "RF",
+   "CF"
+  ],
+  "ovr": 74,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://npb.jp/bis/players/43145157.html"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 72,
+   "長打": 76,
+   "跑速": 60,
+   "臂力": 84,
+   "守備": 83,
+   "接球": 82
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 72",
+   "長打": "B 76",
+   "跑速": "C 60",
+   "臂力": "A 84",
+   "守備": "A 83",
+   "接球": "A 82"
+  }
+ },
+ {
+  "id": "jp_kurihara",
+  "name": "栗原陵矢",
+  "team": "asia_stars",
+  "pos": "3B",
+  "positions": [
+   "3B",
+   "LF",
+   "1B"
+  ],
+  "ovr": 76,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/bis/players/01705130.html"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 70,
+   "長打": 82,
+   "跑速": 65,
+   "臂力": 81,
+   "守備": 83,
+   "接球": 82
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 70",
+   "長打": "A 82",
+   "跑速": "C 65",
+   "臂力": "A 81",
+   "守備": "A 83",
+   "接球": "A 82"
+  }
+ },
+ {
+  "id": "jp_maki",
+  "name": "牧秀悟",
+  "team": "asia_stars",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "2B"
+  ],
+  "ovr": 80,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://npb.jp/bis/players/13115153.html"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 83,
+   "長打": 88,
+   "跑速": 68,
+   "臂力": 64,
+   "守備": 69,
+   "接球": 66
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "A 83",
+   "長打": "A 88",
+   "跑速": "C 68",
+   "臂力": "C 64",
+   "守備": "C 69",
+   "接球": "C 66"
+  }
+ },
+ {
+  "id": "jp_genda",
+  "name": "源田壯亮",
+  "team": "asia_stars",
+  "pos": "SS",
+  "positions": [
+   "SS"
+  ],
+  "ovr": 82,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/bis/players/71775134.html"
+  ],
+  "batting": {
+   "彈道": 2,
+   "巧打": 72,
+   "長打": 66,
+   "跑速": 98,
+   "臂力": 97,
+   "守備": 99,
+   "接球": 99
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "B 72",
+   "長打": "C 66",
+   "跑速": "S 98",
+   "臂力": "S 97",
+   "守備": "S 99",
+   "接球": "S 99"
+  }
+ },
+ {
+  "id": "jp_sano",
+  "name": "佐野惠太",
+  "team": "asia_stars",
+  "pos": "DH",
+  "positions": [
+   "LF",
+   "1B",
+   "DH"
+  ],
+  "ovr": 77,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/bis/players/91995134.html"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 80,
+   "長打": 86,
+   "跑速": 58,
+   "臂力": 64,
+   "守備": 69,
+   "接球": 66
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "A 80",
+   "長打": "A 86",
+   "跑速": "D 58",
+   "臂力": "C 64",
+   "守備": "C 69",
+   "接球": "C 66"
+  }
+ },
+ {
+  "id": "jp_sakakura",
+  "name": "坂倉將吾",
+  "team": "asia_stars",
+  "pos": "C",
+  "positions": [
+   "C",
+   "1B"
+  ],
+  "ovr": 75,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/bis/players/11915134.html"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 77,
+   "長打": 78,
+   "跑速": 65,
+   "臂力": 72,
+   "守備": 69,
+   "接球": 66
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 77",
+   "長打": "B 78",
+   "跑速": "C 65",
+   "臂力": "B 72",
+   "守備": "C 69",
+   "接球": "C 66"
+  }
+ },
+ {
+  "id": "jp_togo",
+  "name": "戶鄉翔征",
+  "team": "asia_stars",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 87,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://npb.jp/bis/players/41045138.html",
+   "https://ja.wikipedia.org/wiki/%E6%88%B8%E9%83%B7%E7%BF%94%E5%BE%81"
+  ],
+  "pitching": {
+   "最快球速": 154,
+   "控球": 87,
+   "體力": 87,
+   "守備": 74,
+   "三振": 95
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "指叉球": 6,
+   "滑球": 4,
+   "卡特球": 3,
+   "曲球": 2
+  },
+  "pitchingGrade": {
+   "最快球速": "154",
+   "控球": "A 87",
+   "體力": "A 87",
+   "守備": "B 74",
+   "三振": "S 95"
+  }
+ },
+ {
+  "id": "jp_sumida",
+  "name": "隅田知一郎",
+  "team": "asia_stars",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 85,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://npb.jp/bis/players/21025155.html",
+   "https://ja.wikipedia.org/wiki/%E9%9A%85%E7%94%B0%E7%9F%A5%E4%B8%80%E9%83%8E"
+  ],
+  "pitching": {
+   "最快球速": 155,
+   "控球": 86,
+   "體力": 76,
+   "守備": 74,
+   "三振": 93
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "變速球": 6,
+   "曲球": 4,
+   "指叉球": 4,
+   "卡特球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "155",
+   "控球": "A 86",
+   "體力": "B 76",
+   "守備": "B 74",
+   "三振": "S 93"
+  }
+ },
+ {
+  "id": "jp_fujihira",
+  "name": "藤平尚真",
+  "team": "asia_stars",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 86,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://npb.jp/bis/players/61665134.html",
+   "https://ja.wikipedia.org/wiki/%E8%97%A4%E5%B9%B3%E5%B0%9A%E7%9C%9F"
+  ],
+  "pitching": {
+   "最快球速": 156,
+   "控球": 85,
+   "體力": 84,
+   "守備": 74,
+   "三振": 93
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "指叉球": 6,
+   "曲球": 3,
+   "滑球": 2
+  },
+  "pitchingGrade": {
+   "最快球速": "156",
+   "控球": "A 85",
+   "體力": "A 84",
+   "守備": "B 74",
+   "三振": "S 93"
+  }
+ },
+ {
+  "id": "jp_taisei",
+  "name": "大勢",
+  "team": "asia_stars",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 93,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://npb.jp/bis/players/81085155.html",
+   "https://ja.wikipedia.org/wiki/%E5%A4%A7%E5%8B%A2"
+  ],
+  "pitching": {
+   "最快球速": 160,
+   "控球": 92,
+   "體力": 98,
+   "守備": 74,
+   "三振": 98
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "指叉球": 6,
+   "滑球": 4
+  },
+  "pitchingGrade": {
+   "最快球速": "160",
+   "控球": "S 92",
+   "體力": "S 98",
+   "守備": "B 74",
+   "三振": "S 98"
+  }
+ },
+ {
+  "id": "jp_takahashi",
+  "name": "高橋宏斗",
+  "team": "asia_stars",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 88,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://npb.jp/bis/players/61265153.html",
+   "https://ja.wikipedia.org/wiki/%E9%AB%99%E6%A9%8B%E5%AE%8F%E6%96%97"
+  ],
+  "pitching": {
+   "最快球速": 158,
+   "控球": 89,
+   "體力": 78,
+   "守備": 74,
+   "三振": 95
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "指叉球": 6,
+   "卡特球": 4,
+   "曲球": 3,
+   "滑球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "158",
+   "控球": "A 89",
+   "體力": "B 78",
+   "守備": "B 74",
+   "三振": "S 95"
+  }
+ },
+ {
+  "id": "tw_wang_cm",
+  "name": "王建民",
+  "team": "all_taiwan",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 83,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/players/w/wangch01.shtml",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E7%8E%8B%E5%BB%BA%E6%B0%91(1980)"
+  ],
+  "pitching": {
+   "最快球速": 159,
+   "控球": 82,
+   "體力": 89,
+   "守備": 75,
+   "三振": 77
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "伸卡球": 5,
+   "指叉球": 4,
+   "滑球": 4,
+   "曲球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "159",
+   "控球": "A 82",
+   "體力": "A 89",
+   "守備": "B 75",
+   "三振": "B 77"
+  }
+ },
+ {
+  "id": "tw_lin_hy",
+  "name": "林泓育",
+  "team": "all_taiwan",
+  "pos": "C",
+  "positions": [
+   "C",
+   "DH"
+  ],
+  "ovr": 79,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E6%B3%93%E8%82%B2"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 83,
+   "長打": 90,
+   "跑速": 56,
+   "臂力": 76,
+   "守備": 74,
+   "接球": 74
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "A 83",
+   "長打": "S 90",
+   "跑速": "D 56",
+   "臂力": "B 76",
+   "守備": "B 74",
+   "接球": "B 74"
+  }
+ },
+ {
+  "id": "tw_peng_cm",
+  "name": "彭政閔",
+  "team": "all_taiwan",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "DH",
+   "RF"
+  ],
+  "ovr": 87,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%BD%AD%E6%94%BF%E9%96%94"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 86,
+   "長打": 87,
+   "跑速": 96,
+   "臂力": 74,
+   "守備": 81,
+   "接球": 86
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "A 86",
+   "長打": "A 87",
+   "跑速": "S 96",
+   "臂力": "B 74",
+   "守備": "A 81",
+   "接球": "A 86"
+  }
+ },
+ {
+  "id": "tw_kuo_yw",
+  "name": "郭嚴文",
+  "team": "all_taiwan",
+  "pos": "2B",
+  "positions": [
+   "2B",
+   "1B"
+  ],
+  "ovr": 73,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E9%83%AD%E5%9A%B4%E6%96%87"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 74,
+   "長打": 74,
+   "跑速": 64,
+   "臂力": 71,
+   "守備": 78,
+   "接球": 80
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 74",
+   "長打": "B 74",
+   "跑速": "C 64",
+   "臂力": "B 71",
+   "守備": "B 78",
+   "接球": "A 80"
+  }
+ },
+ {
+  "id": "tw_lin_yc",
+  "name": "林益全",
+  "team": "all_taiwan",
+  "pos": "3B",
+  "positions": [
+   "1B",
+   "3B",
+   "DH"
+  ],
+  "ovr": 82,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E7%9B%8A%E5%85%A8"
+  ],
+  "batting": {
+   "彈道": 4,
+   "巧打": 86,
+   "長打": 89,
+   "跑速": 63,
+   "臂力": 82,
+   "守備": 85,
+   "接球": 93
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "A 86",
+   "長打": "A 89",
+   "跑速": "C 63",
+   "臂力": "A 82",
+   "守備": "A 85",
+   "接球": "S 93"
+  }
+ },
+ {
+  "id": "tw_hu_cl",
+  "name": "胡金龍",
+  "team": "all_taiwan",
+  "pos": "SS",
+  "positions": [
+   "SS",
+   "LF",
+   "DH"
+  ],
+  "ovr": 81,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/players/h/huch01.shtml"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 95,
+   "長打": 77,
+   "跑速": 78,
+   "臂力": 67,
+   "守備": 64,
+   "接球": 62
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "S 95",
+   "長打": "B 77",
+   "跑速": "B 78",
+   "臂力": "C 67",
+   "守備": "C 64",
+   "接球": "C 62"
+  }
+ },
+ {
+  "id": "tw_chen_cf",
+  "name": "陳金鋒",
+  "team": "all_taiwan",
+  "pos": "LF",
+  "positions": [
+   "LF",
+   "DH"
+  ],
+  "ovr": 78,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/players/c/chench01.shtml"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 80,
+   "長打": 84,
+   "跑速": 76,
+   "臂力": 59,
+   "守備": 64,
+   "接球": 62
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "A 80",
+   "長打": "A 84",
+   "跑速": "B 76",
+   "臂力": "D 59",
+   "守備": "C 64",
+   "接球": "C 62"
+  }
+ },
+ {
+  "id": "tw_wang_pj",
+  "name": "王柏融",
+  "team": "all_taiwan",
+  "pos": "RF",
+  "positions": [
+   "RF",
+   "LF",
+   "CF",
+   "DH"
+  ],
+  "ovr": 82,
+  "throws": "R",
+  "bats": "L",
+  "src": [
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E7%8E%8B%E6%9F%8F%E8%9E%8D"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 92,
+   "長打": 76,
+   "跑速": 74,
+   "臂力": 84,
+   "守備": 83,
+   "接球": 88
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "S 92",
+   "長打": "B 76",
+   "跑速": "B 74",
+   "臂力": "A 84",
+   "守備": "A 83",
+   "接球": "A 88"
+  }
+ },
+ {
+  "id": "tw_pan_wh",
+  "name": "潘武雄",
+  "team": "all_taiwan",
+  "pos": "DH",
+  "positions": [
+   "LF",
+   "DH"
+  ],
+  "ovr": 78,
+  "throws": "L",
+  "bats": "L",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/%E6%BD%98%E6%AD%A6%E9%9B%84"
+  ],
+  "batting": {
+   "彈道": 3,
+   "巧打": 80,
+   "長打": 79,
+   "跑速": 75,
+   "臂力": 68,
+   "守備": 74,
+   "接球": 74
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "A 80",
+   "長打": "B 79",
+   "跑速": "B 75",
+   "臂力": "C 68",
+   "守備": "B 74",
+   "接球": "B 74"
+  }
+ },
+ {
+  "id": "tw_lin_yp",
+  "name": "林岳平",
+  "team": "all_taiwan",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 79,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9E%97%E5%B2%B3%E5%B9%B3"
+  ],
+  "pitching": {
+   "最快球速": 156,
+   "控球": 70,
+   "體力": 99,
+   "守備": 70,
+   "三振": 78
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 4,
+   "指叉球": 4,
+   "二縫線速球": 4,
+   "曲球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "156",
+   "控球": "B 70",
+   "體力": "S 99",
+   "守備": "B 70",
+   "三振": "B 78"
+  }
+ },
+ {
+  "id": "tw_chen_yw",
+  "name": "陳韻文",
+  "team": "all_taiwan",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 78,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E9%99%B3%E9%9F%BB%E6%96%87"
+  ],
+  "pitching": {
+   "最快球速": 155,
+   "控球": 73,
+   "體力": 79,
+   "守備": 70,
+   "三振": 87
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "指叉球": 6,
+   "滑球": 4,
+   "二縫線速球": 4,
+   "卡特球": 3
+  },
+  "pitchingGrade": {
+   "最快球速": "155",
+   "控球": "B 73",
+   "體力": "B 79",
+   "守備": "B 70",
+   "三振": "A 87"
+  }
+ },
+ {
+  "id": "tw_lee_cc",
+  "name": "李振昌",
+  "team": "all_taiwan",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 87,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://www.baseball-reference.com/players/l/leech01.shtml",
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9D%8E%E6%8C%AF%E6%98%8C"
+  ],
+  "pitching": {
+   "最快球速": 158,
+   "控球": 83,
+   "體力": 97,
+   "守備": 72,
+   "三振": 93
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 6,
+   "伸卡球": 4
+  },
+  "pitchingGrade": {
+   "最快球速": "158",
+   "控球": "A 83",
+   "體力": "S 97",
+   "守備": "B 72",
+   "三振": "S 93"
+  }
+ },
+ {
+  "id": "tw_tseng_cy",
+  "name": "曾峻岳",
+  "team": "all_taiwan",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 85,
+  "throws": "R",
+  "bats": "R",
+  "src": [
+   "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9B%BE%E5%B3%BB%E5%B2%B3"
+  ],
+  "pitching": {
+   "最快球速": 158,
+   "控球": 83,
+   "體力": 89,
+   "守備": 70,
+   "三振": 91
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "滑球": 5,
+   "卡特球": 4
+  },
+  "pitchingGrade": {
+   "最快球速": "158",
+   "控球": "A 83",
+   "體力": "A 89",
+   "守備": "B 70",
+   "三振": "S 91"
+  }
+ },
+ {
+  "id": "opp_chiu_cc",
+  "name": "邱智呈",
+  "team": "p12",
+  "pos": "LF",
+  "positions": [
+   "LF",
+   "CF",
+   "RF"
+  ],
+  "ovr": 63,
+  "throws": "L",
+  "bats": "L",
+  "src": "https://zh.wikipedia.org/zh-tw/%E9%82%B1%E6%99%BA%E5%91%88",
+  "batting": {
+   "彈道": 2,
+   "巧打": 70,
+   "長打": 55,
+   "跑速": 67,
+   "臂力": 56,
+   "守備": 60,
+   "接球": 58
+  },
+  "battingGrade": {
+   "彈道": "2",
+   "巧打": "B 70",
+   "長打": "D 55",
+   "跑速": "C 67",
+   "臂力": "D 56",
+   "守備": "C 60",
+   "接球": "D 58"
+  }
+ },
+ {
+  "id": "opp_chu_yh",
+  "name": "朱育賢",
+  "team": "p12",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "LF",
+   "DH"
+  ],
+  "ovr": 73,
+  "throws": "L",
+  "bats": "L",
+  "src": "https://zh.wikipedia.org/zh-tw/%E6%9C%B1%E8%82%B2%E8%B3%A2",
+  "batting": {
+   "彈道": 4,
+   "巧打": 77,
+   "長打": 86,
+   "跑速": 54,
+   "臂力": 56,
+   "守備": 60,
+   "接球": 58
+  },
+  "battingGrade": {
+   "彈道": "4",
+   "巧打": "B 77",
+   "長打": "A 86",
+   "跑速": "D 54",
+   "臂力": "D 56",
+   "守備": "C 60",
+   "接球": "D 58"
+  }
+ },
+ {
+  "id": "opp_tai_pf",
+  "name": "戴培峰",
+  "team": "p12",
+  "pos": "C",
+  "positions": [
+   "C"
+  ],
+  "ovr": 57,
+  "throws": "R",
+  "bats": "L",
+  "src": "https://zh.wikipedia.org/zh-tw/%E6%88%B4%E5%9F%B9%E5%B3%B0",
+  "batting": {
+   "彈道": 1,
+   "巧打": 51,
+   "長打": 54,
+   "跑速": 57,
+   "臂力": 76,
+   "守備": 74,
+   "接球": 74
+  },
+  "battingGrade": {
+   "彈道": "1",
+   "巧打": "D 51",
+   "長打": "D 54",
+   "跑速": "D 57",
+   "臂力": "B 76",
+   "守備": "B 74",
+   "接球": "B 74"
+  }
+ },
+ {
+  "id": "opp_hsu_ch",
+  "name": "許基宏",
+  "team": "cpbl_champ",
+  "pos": "1B",
+  "positions": [
+   "1B",
+   "3B",
+   "DH"
+  ],
+  "ovr": 74,
+  "throws": "R",
+  "bats": "L",
+  "src": "https://zh.wikipedia.org/zh-tw/%E8%A8%B1%E5%9F%BA%E5%AE%8F",
+  "batting": {
+   "彈道": 3,
+   "巧打": 72,
+   "長打": 77,
+   "跑速": 63,
+   "臂力": 74,
+   "守備": 81,
+   "接球": 86
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 72",
+   "長打": "B 77",
+   "跑速": "C 63",
+   "臂力": "B 74",
+   "守備": "A 81",
+   "接球": "A 86"
+  }
+ },
+ {
+  "id": "opp_chan_th",
+  "name": "詹子賢",
+  "team": "cpbl_champ",
+  "pos": "LF",
+  "positions": [
+   "LF",
+   "RF",
+   "DH"
+  ],
+  "ovr": 73,
+  "throws": "R",
+  "bats": "R",
+  "src": "https://zh.wikipedia.org/zh-tw/%E8%A9%B9%E5%AD%90%E8%B3%A2",
+  "batting": {
+   "彈道": 3,
+   "巧打": 75,
+   "長打": 75,
+   "跑速": 64,
+   "臂力": 71,
+   "守備": 78,
+   "接球": 80
+  },
+  "battingGrade": {
+   "彈道": "3",
+   "巧打": "B 75",
+   "長打": "B 75",
+   "跑速": "C 64",
+   "臂力": "B 71",
+   "守備": "B 78",
+   "接球": "A 80"
+  }
+ },
+ {
+  "id": "opp_chen_kw",
+  "name": "陳冠偉",
+  "team": "p12",
+  "pos": "P",
+  "positions": [
+   "P"
+  ],
+  "ovr": 74,
+  "throws": "R",
+  "bats": "R",
+  "src": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%81%89",
+  "pitching": {
+   "最快球速": 148,
+   "控球": 81,
+   "體力": 68,
+   "守備": 70,
+   "三振": 68
+  },
+  "veloSource": "查證",
+  "pitches": {
+   "fourSeam": 5,
+   "fork": 6,
+   "slider": 4
+  },
+  "pitchingGrade": {
+   "最快球速": "148",
+   "控球": "A 81",
+   "體力": "C 68",
+   "守備": "B 70",
+   "三振": "C 68"
+  }
+ }
+]

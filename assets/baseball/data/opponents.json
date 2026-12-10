@@ -1,0 +1,381 @@
+{
+  "p12": {
+    "title": "2024 世界 12 強冠軍：中華隊",
+    "shortName": "12強中華",
+    "sub": "2024/11/24 冠軍賽對日本 4–0 奪冠陣容",
+    "source": "https://www.wbsc.org/en/events/2024-premier12/schedule-and-results/box-score/147704",
+    "lineup": [
+      {
+        "order": 1,
+        "pos": "LF",
+        "id": "chen_cw",
+        "name": "陳晨威"
+      },
+      {
+        "order": 2,
+        "pos": "RF",
+        "id": "lin_li",
+        "name": "林立"
+      },
+      {
+        "order": 3,
+        "pos": "CF",
+        "id": "opp_chen_jh",
+        "name": "陳傑憲"
+      },
+      {
+        "order": 4,
+        "pos": "DH",
+        "id": "opp_lin_ak",
+        "name": "林安可"
+      },
+      {
+        "order": 5,
+        "pos": "1B",
+        "id": "x37",
+        "name": "潘傑楷"
+      },
+      {
+        "order": 6,
+        "pos": "SS",
+        "id": "opp_chiang_ky",
+        "name": "江坤宇"
+      },
+      {
+        "order": 7,
+        "pos": "2B",
+        "id": "opp_yueh_th",
+        "name": "岳東華"
+      },
+      {
+        "order": 8,
+        "pos": "C",
+        "id": "opp_lin_cc",
+        "name": "林家正"
+      },
+      {
+        "order": 9,
+        "pos": "3B",
+        "id": "x43",
+        "name": "張政禹"
+      }
+    ],
+    "pitchers": [
+      {
+        "role": "SP",
+        "id": "lin_ym",
+        "name": "林昱珉"
+      },
+      {
+        "role": "RP",
+        "id": "x57",
+        "name": "張奕"
+      },
+      {
+        "role": "RP",
+        "id": "opp_chen_ky",
+        "name": "陳冠宇"
+      },
+      {
+        "role": "CP",
+        "id": "x35",
+        "name": "林凱威"
+      },
+      {
+        "role": "RP",
+        "id": "opp_huang_tp",
+        "name": "黃子鵬"
+      }
+    ],
+    "reserves": [
+      "opp_chiu_cc",
+      "opp_chu_yh",
+      "opp_tai_pf",
+      "opp_yueh_ch"
+    ],
+    "pitcherReserves": [
+      "opp_chen_kw",
+      "opp_wu_cw",
+      "opp_lu_yc"
+    ]
+  },
+  "cpbl_champ": {
+    "title": "2024 中職總冠軍：中信兄弟",
+    "shortName": "中信兄弟",
+    "sub": "2024/10/25 台灣大賽第 5 戰封王陣容",
+    "source": "https://zh.wikipedia.org/zh-tw/2024%E5%B9%B4%E5%8F%B0%E7%81%A3%E5%A4%A7%E8%B3%BD",
+    "lineup": [
+      {
+        "order": 1,
+        "pos": "RF",
+        "id": "x58",
+        "name": "宋晟睿"
+      },
+      {
+        "order": 2,
+        "pos": "CF",
+        "id": "opp_yueh_ch",
+        "name": "岳政華"
+      },
+      {
+        "order": 3,
+        "pos": "1B",
+        "id": "chen_ch",
+        "name": "陳俊秀"
+      },
+      {
+        "order": 4,
+        "pos": "DH",
+        "id": "x49",
+        "name": "陳子豪"
+      },
+      {
+        "order": 5,
+        "pos": "3B",
+        "id": "wang_wc",
+        "name": "王威晨"
+      },
+      {
+        "order": 6,
+        "pos": "LF",
+        "id": "tseng_se",
+        "name": "曾頌恩"
+      },
+      {
+        "order": 7,
+        "pos": "SS",
+        "id": "opp_chiang_ky",
+        "name": "江坤宇"
+      },
+      {
+        "order": 8,
+        "pos": "2B",
+        "id": "opp_yueh_th",
+        "name": "岳東華"
+      },
+      {
+        "order": 9,
+        "pos": "C",
+        "id": "kao_yc",
+        "name": "高宇杰"
+      }
+    ],
+    "pitchers": [
+      {
+        "role": "SP",
+        "id": "opp_de_paula",
+        "name": "德保拉"
+      },
+      {
+        "role": "CP",
+        "id": "opp_wu_cw",
+        "name": "吳俊偉"
+      },
+      {
+        "role": "RP",
+        "id": "opp_lu_yc",
+        "name": "呂彥青"
+      },
+      {
+        "role": "RP",
+        "id": "x34",
+        "name": "黃恩賜"
+      },
+      {
+        "role": "RP",
+        "id": "opp_mccarty",
+        "name": "克迪"
+      }
+    ],
+    "reserves": [
+      "opp_hsu_ch",
+      "opp_chan_th",
+      "opp_chu_yh",
+      "opp_chiu_cc",
+      "opp_tai_pf",
+      "opp_lin_ak"
+    ],
+    "pitcherReserves": [
+      "opp_chen_kw",
+      "opp_chen_ky"
+    ]
+  },
+  "asia_stars": {
+    "title": "2024 世界 12 強亞軍：日本隊",
+    "shortName": "12強日本",
+    "sub": "2024/11/24 冠軍賽日本一軍全明星打線",
+    "source": "https://www.wbsc.org/en/events/2024-premier12/schedule-and-results/box-score/147704",
+    "lineup": [
+      {
+        "order": 1,
+        "pos": "LF",
+        "id": "jp_kuwahara",
+        "name": "桑原將志"
+      },
+      {
+        "order": 2,
+        "pos": "2B",
+        "id": "jp_kozono",
+        "name": "小園海斗"
+      },
+      {
+        "order": 3,
+        "pos": "CF",
+        "id": "jp_tatsumi",
+        "name": "辰己涼介"
+      },
+      {
+        "order": 4,
+        "pos": "RF",
+        "id": "jp_morishita",
+        "name": "森下翔太"
+      },
+      {
+        "order": 5,
+        "pos": "3B",
+        "id": "jp_kurihara",
+        "name": "栗原陵矢"
+      },
+      {
+        "order": 6,
+        "pos": "1B",
+        "id": "jp_maki",
+        "name": "牧秀悟"
+      },
+      {
+        "order": 7,
+        "pos": "SS",
+        "id": "jp_genda",
+        "name": "源田壯亮"
+      },
+      {
+        "order": 8,
+        "pos": "DH",
+        "id": "jp_sano",
+        "name": "佐野惠太"
+      },
+      {
+        "order": 9,
+        "pos": "C",
+        "id": "jp_sakakura",
+        "name": "坂倉將吾"
+      }
+    ],
+    "pitchers": [
+      {
+        "role": "SP",
+        "id": "jp_togo",
+        "name": "戶鄉翔征"
+      },
+      {
+        "role": "RP",
+        "id": "jp_sumida",
+        "name": "隅田知一郎"
+      },
+      {
+        "role": "RP",
+        "id": "jp_fujihira",
+        "name": "藤平尚真"
+      },
+      {
+        "role": "CP",
+        "id": "jp_taisei",
+        "name": "大勢"
+      },
+      {
+        "role": "RP",
+        "id": "jp_takahashi",
+        "name": "高橋宏斗"
+      }
+    ]
+  },
+  "all_taiwan": {
+    "title": "非阿美族百年全明星",
+    "shortName": "非阿美明星",
+    "sub": "台灣職棒與旅外非阿美族傳奇打線與牛棚",
+    "source": "https://zh.wikipedia.org/zh-tw/%E4%B8%AD%E8%8F%AF%E8%81%B7%E6%A5%AD%E6%A3%92%E7%90%83%E5%A4%A7%E8%81%AF%E7%9B%9F",
+    "lineup": [
+      {
+        "order": 1,
+        "pos": "CF",
+        "id": "opp_chen_jh",
+        "name": "陳傑憲"
+      },
+      {
+        "order": 2,
+        "pos": "SS",
+        "id": "tw_hu_cl",
+        "name": "胡金龍"
+      },
+      {
+        "order": 3,
+        "pos": "1B",
+        "id": "tw_peng_cm",
+        "name": "彭政閔"
+      },
+      {
+        "order": 4,
+        "pos": "LF",
+        "id": "tw_chen_cf",
+        "name": "陳金鋒"
+      },
+      {
+        "order": 5,
+        "pos": "C",
+        "id": "tw_lin_hy",
+        "name": "林泓育"
+      },
+      {
+        "order": 6,
+        "pos": "3B",
+        "id": "tw_lin_yc",
+        "name": "林益全"
+      },
+      {
+        "order": 7,
+        "pos": "RF",
+        "id": "tw_wang_pj",
+        "name": "王柏融"
+      },
+      {
+        "order": 8,
+        "pos": "DH",
+        "id": "tw_pan_wh",
+        "name": "潘武雄"
+      },
+      {
+        "order": 9,
+        "pos": "2B",
+        "id": "tw_kuo_yw",
+        "name": "郭嚴文"
+      }
+    ],
+    "pitchers": [
+      {
+        "role": "SP",
+        "id": "tw_wang_cm",
+        "name": "王建民"
+      },
+      {
+        "role": "RP",
+        "id": "tw_lee_cc",
+        "name": "李振昌"
+      },
+      {
+        "role": "RP",
+        "id": "tw_tseng_cy",
+        "name": "曾峻岳"
+      },
+      {
+        "role": "RP",
+        "id": "tw_chen_yw",
+        "name": "陳韻文"
+      },
+      {
+        "role": "CP",
+        "id": "tw_lin_yp",
+        "name": "林岳平"
+      }
+    ]
+  }
+}
