@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { loadMocapPack } from './bb3d-mocap.js';
 import { loadObmPack } from './bb3d-obm.js';
+import { naturalizeBody } from './bb3d-body.js';
 
 // 淺色乘數（因 player.glb 原始皮膚貼圖偏深 #a67350，乘以淺色並搭配著色器提亮，使實機臉頰落於 #e8c3a0～#c99670）
 const SKIN_TONES = ['#fff8f2', '#fff2e6', '#fce9d8', '#f6dfc9', '#fffaf5', '#f3dac4'];
@@ -593,6 +594,9 @@ export function createCC0PlayerRig(pack, opts = {}) {
     }
   });
 
+  // 健美體型 → 一般棒球員體型（只做一次，所有球員共用幾何）
+  if (bodyMesh) naturalizeBody(bodyMesh);
+
   // 記錄 T-pose 原始局部與世界四元數（供世界座標軸無關之關鍵幀動畫轉換使用）
   root.updateMatrixWorld(true);
   const bindQuats = {};
@@ -614,6 +618,9 @@ export function createCC0PlayerRig(pack, opts = {}) {
   if (bodyMesh) {
     const skinMat = bodyMesh.material.clone();
     skinMat.color = new THREE.Color(skinHex);
+    // 拿掉法線貼圖與粗糙度貼圖：原模型把肌肉線條畫在法線貼圖上，看起來像健美選手
+    skinMat.normalMap = null;
+    skinMat.roughnessMap = null;
     skinMat.roughness = 0.72;
     skinMat.metalness = 0.02;
     const underColor = new THREE.Color(jerseyColor);
