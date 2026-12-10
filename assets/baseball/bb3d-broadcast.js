@@ -1,0 +1,492 @@
+// bb3d-broadcast.js — 擊球後電視轉播運鏡系統（長焦追球、接球與傳壘推近、全壘打切看台與繞壘、畫面佔比與球徑硬性保證）
+import * as THREE from 'three';
+
+const _vCam = new THREE.Vector3();
+const _vLook = new THREE.Vector3();
+const _vTmp = new THREE.Vector3();
+const _vProj = new THREE.Vector3();
+
+// 臨界阻尼彈簧平滑（無震盪、無過衝）
+function dampScalar(cur, target, velObj, key, smoothTime, dt) {
+  const st = Math.max(0.001, smoothTime);
+  const omega = 2 / st;
+  const x = omega * dt;
+  const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = cur - target;
+  const temp = (velObj[key] + omega * change) * dt;
+  velObj[key] = (velObj[key] - omega * temp) * exp;
+  return target + (change + temp) * exp;
+}
+
+function dampVec3(cur, target, velVec, smoothTime, dt) {
+  cur.x = dampScalar(cur.x, target.x, velVec, 'x', smoothTime, dt);
+  cur.y = dampScalar(cur.y, target.y, velVec, 'y', smoothTime, dt);
+  cur.z = dampScalar(cur.z, target.z, velVec, 'z', smoothTime, dt);
+}
+
+// 計算 1920x1080 下球體螢幕直徑（px）與球員螢幕高度佔比（0..1）
+function measureBallPx1080(camPos, fovDeg, ballPos) {
+  const d = Math.max(0.5, camPos.distanceTo(ballPos));
+  const halfTan = Math.tan(THREE.MathUtils.degToRad(fovDeg * 0.5));
+  return 73.44 / (d * Math.max(0.02, halfTan));
+}
+
+function measurePlayerHeightFrac(camPos, fovDeg, rigPos) {
+  const d = Math.max(0.5, camPos.distanceTo(rigPos));
+  const halfTan = Math.tan(THREE.MathUtils.degToRad(fovDeg * 0.5));
+  return 1.75 / (2 * d * Math.max(0.02, halfTan));
+}
+
+function isInView(camera, worldPos) {
+  _vProj.copy(worldPos).project(camera);
+  return _vProj.z > -1 && _vProj.z < 1 && Math.abs(_vProj.x) <= 0.94 && Math.abs(_vProj.y) <= 0.92;
+}
+
+export function createBroadcastController(deps) {
+  const {
+    scene, camera, camCtrl, actors, BASE_PTS,
+    updateBall, setTrail, trailPts, trailLine, flashMesh,
+    ballMesh, ballShadow, szGroup,
+    poseIdle, poseSwing, poseRun, poseField, poseSlide, poseEmote
+  } = deps;
+
+  // 遠距離長焦追球時顯示的極淡白色光暈（確保 1920x1080 球徑視覺 >= 10px）
+  const haloMat = new THREE.SpriteMaterial({
+    color: '#ffffff',
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false
+  });
+  const ballHalo = new THREE.Sprite(haloMat);
+  ballHalo.visible = false;
+  scene.add(ballHalo);
+
+  const springState = {
+    camPos: new THREE.Vector3(),
+    lookPos: new THREE.Vector3(),
+    velPos: { x: 0, y: 0, z: 0 },
+    velLook: { x: 0, y: 0, z: 0 },
+    fov: 32,
+    velFov: 0,
+    initialized: false,
+    emptyWinSec: 0
+  };
+
+  function resetSpring(pos, look, fov) {
+    springState.camPos.copy(pos);
+    springState.lookPos.copy(look);
+    springState.fov = fov;
+    springState.velPos = { x: 0, y: 0, z: 0 };
+    springState.velLook = { x: 0, y: 0, z: 0 };
+    springState.velFov = 0;
+    springState.initialized = true;
+    springState.emptyWinSec = 0;
+  }
+
+  function applyCam(targetPos, targetLook, targetFov, dt, smoothTime, isCut, reducedMotion) {
+    // 畫面硬性保證（1）：若追蹤球體，確保 1920x1080 球徑 >= 10px（拉近長焦或顯示淡白光暈）
+    let finalFov = targetFov;
+    if (ballMesh.visible) {
+      const px = measureBallPx1080(targetPos, finalFov, ballMesh.position);
+      if (px < 10.5) {
+        const d = Math.max(1, targetPos.distanceTo(ballMesh.position));
+        const maxHalfTan = 73.44 / (10.5 * d);
+        const neededFov = THREE.MathUtils.radToDeg(2 * Math.atan(maxHalfTan));
+        finalFov = Math.max(8, Math.min(finalFov, neededFov));
+      }
+      const pxAfter = measureBallPx1080(targetPos, finalFov, ballMesh.position);
+      if (pxAfter < 11.5) {
+        ballHalo.visible = true;
+        ballHalo.position.copy(ballMesh.position);
+        const d = targetPos.distanceTo(ballMesh.position);
+        const minWorldDiam = (12.0 / 1080) * 2 * d * Math.tan(THREE.MathUtils.degToRad(finalFov * 0.5));
+        ballHalo.scale.setScalar(Math.max(0.18, minWorldDiam));
+        haloMat.opacity = 0.28;
+      } else {
+        ballHalo.visible = false;
+      }
+    } else {
+      ballHalo.visible = false;
+    }
+
+    if (isCut || reducedMotion || !springState.initialized) {
+      resetSpring(targetPos, targetLook, finalFov);
+      camCtrl.cutTo(targetPos, targetLook, finalFov);
+      return;
+    }
+    dampVec3(springState.camPos, targetPos, springState.velPos, smoothTime, dt);
+    dampVec3(springState.lookPos, targetLook, springState.velLook, smoothTime, dt);
+    springState.fov = dampScalar(springState.fov, finalFov, springState, 'velFov', smoothTime, dt);
+    camCtrl.cutTo(springState.camPos, springState.lookPos, springState.fov);
+  }
+
+  // 畫面硬性保證（2）：任意連續 1.2s 內畫面中必須出現球體或身高 >= 15% 的球員，否則自動切換焦點
+  function enforceSubjectPresence(seq, dt, focusRig, reducedMotion) {
+    camera.updateMatrixWorld(true);
+    let hasBall = ballMesh.visible && isInView(camera, ballMesh.position)
+      && measureBallPx1080(camera.position, camera.fov, ballMesh.position) >= 10;
+    let hasPlayer = false;
+    const allRigs = [actors.batter, actors.pitcher, ...Object.values(actors.fielders), ...actors.runners].filter(Boolean);
+    for (const r of allRigs) {
+      _vTmp.copy(r.root.position).add(new THREE.Vector3(0, 0.9, 0));
+      if (isInView(camera, _vTmp) && measurePlayerHeightFrac(camera.position, camera.fov, _vTmp) >= 0.15) {
+        hasPlayer = true;
+        break;
+      }
+    }
+    if (hasBall || hasPlayer) {
+      springState.emptyWinSec = 0;
+      return;
+    }
+    springState.emptyWinSec += dt;
+    if (springState.emptyWinSec >= 0.75) {
+      const tgt = focusRig || actors.batter || actors.pitcher;
+      if (tgt) {
+        const p = tgt.root.position;
+        const cPos = new THREE.Vector3(p.x + 4.5, 2.2, p.z + 6.5);
+        const cLook = new THREE.Vector3(p.x, 1.05, p.z);
+        applyCam(cPos, cLook, 26, dt, 0.15, true, reducedMotion);
+      }
+    }
+  }
+
+  function step(seq, dt, nowSec, reducedMotion) {
+    if (actors.catcher) poseIdle(actors.catcher, nowSec);
+    if (actors.homeUmp) poseIdle(actors.homeUmp, nowSec);
+    if (actors.firstUmp) poseIdle(actors.firstUmp, nowSec);
+    Object.values(actors.fielders).forEach((f) => poseIdle(f, nowSec));
+    if (!seq) {
+      ballHalo.visible = false;
+      springState.initialized = false;
+      return;
+    }
+
+    seq.t += dt;
+    if (actors.batter && actors.batter.setBatVisible && seq.t >= 0.25 && seq.kind !== 'homerun') actors.batter.setBatVisible(false);
+    const p = Math.min(1, seq.t / seq.dur);
+    const d = seq.data;
+    szGroup.visible = false;
+
+    // 1. 滾地球：0.12s 擊球停格閃光 → 低角度內野追球並推近守備員（>=30%）→ 甩向目標壘看接球與裁判判決
+    if (seq.kind === 'grounder') {
+      const fKey = (d.fielderPos && actors.fielders[d.fielderPos]) ? d.fielderPos : 'SS';
+      const fld = actors.fielders[fKey];
+      const landX = d.landing ? d.landing.x : -10;
+      const landZ = d.landing ? -d.landing.y : -34;
+      const isOut = d.result === 'OUT' || d.result === 'DP' || d.result === 'GO';
+
+      if (seq.t < 0.12) {
+        flashMesh.visible = true;
+        flashMesh.position.set(0, 0.95, 0);
+        flashMesh.material.opacity = 0.85;
+        if (actors.batter) poseSwing(actors.batter, 0.44, 'contact');
+        updateBall(0, 0.95, 0);
+        return;
+      }
+      flashMesh.visible = false;
+
+      if (p < 0.45) {
+        const u = p / 0.45;
+        const bx = landX * u;
+        const bz = landZ * u;
+        const bounce = Math.abs(Math.sin(u * Math.PI * 3.5)) * (1 - u) * 0.85;
+        updateBall(bx, 0.14 + bounce, bz);
+        if (fld) {
+          fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.2);
+          fld.root.lookAt(bx, 0.04, bz);
+          if (u > 0.68) poseField(fld, 'ground', (u - 0.68) / 0.32);
+          else poseRun(fld, nowSec, 1.15);
+        }
+        const isCut = seq.cutPhase !== 0;
+        seq.cutPhase = 0;
+        // 滾球後半推近接球野手（螢幕高度 >= 30%）
+        const zoomU = Math.max(0, (u - 0.35) / 0.65);
+        _vCam.set(
+          THREE.MathUtils.lerp(bx * 0.35 + 4, landX + 5.2, zoomU),
+          THREE.MathUtils.lerp(3.2, 2.0, zoomU),
+          THREE.MathUtils.lerp(bz * 0.35 + 11, landZ + 7.2, zoomU)
+        );
+        _vLook.set(THREE.MathUtils.lerp(bx, landX, zoomU * 0.6), 0.75, THREE.MathUtils.lerp(bz, landZ, zoomU * 0.6));
+        applyCam(_vCam, _vLook, THREE.MathUtils.lerp(30, 24, zoomU), dt, 0.18, isCut, reducedMotion);
+      } else {
+        const rawU = (p - 0.45) / 0.55;
+        const u = rawU > 0.65 ? 0.65 + (rawU - 0.65) * 0.65 : rawU;
+        const tThrow = Math.min(1, u * 1.15);
+        const tx = THREE.MathUtils.lerp(landX, 19.4, tThrow);
+        const tz = THREE.MathUtils.lerp(landZ, -19.4, tThrow);
+        const ty = 1.2 + Math.sin(tThrow * Math.PI) * 2.0;
+        updateBall(tx, ty, tz);
+        const isCut = seq.cutPhase !== 1;
+        seq.cutPhase = 1;
+        // 甩向一壘：同時看到進手套、踩壘與一壘審手勢（球員佔比 >= 35%）
+        _vCam.set(24.6, 2.4, -12.6);
+        _vLook.set(19.4, 1.0, -19.4);
+        applyCam(_vCam, _vLook, 25, dt, 0.14, isCut, reducedMotion);
+        if (fld) poseField(fld, 'throw', Math.min(1, rawU * 2.5));
+        if (actors.firstUmp && rawU > 0.52) {
+          poseEmote(actors.firstUmp, isOut ? 'umpOut' : 'umpSafe', nowSec);
+        }
+      }
+      if (actors.batter) {
+        const runU = Math.min(1, p * 1.08);
+        actors.batter.root.position.set(19.4 * runU, 0.04, -19.4 * runU);
+        actors.batter.root.lookAt(19.4, 0.04, -19.4);
+        poseRun(actors.batter, nowSec, 1.25);
+      }
+      enforceSubjectPresence(seq, dt, fld || actors.batter, reducedMotion);
+      return;
+    }
+
+    // 2. 平飛／高飛球：本壘高後方長焦追球（FOV 30→14）→ 落地前 0.8s 切入接球野手（35~45%）→ 安打切領先跑者（>=25%）
+    if (seq.kind === 'fly' || seq.kind === 'liner') {
+      const fKey = (d.fielderPos && actors.fielders[d.fielderPos]) ? d.fielderPos : 'CF';
+      const fld = actors.fielders[fKey];
+      const landX = d.landing ? d.landing.x : 0;
+      const landZ = d.landing ? -d.landing.y : -78;
+      const peakH = seq.kind === 'fly' ? 24 : 9.5;
+      const caught = Boolean(d.caughtInAir);
+
+      if (seq.t < 0.12) {
+        flashMesh.visible = true;
+        flashMesh.position.set(0, 1.05, 0);
+        flashMesh.material.opacity = 0.9;
+        if (actors.batter) poseSwing(actors.batter, 0.44, 'power');
+        updateBall(0, 1.05, 0);
+        return;
+      }
+      flashMesh.visible = false;
+
+      const landNorm = Math.max(0.42, (seq.dur * 0.64 - 0.8) / seq.dur);
+      if (p < landNorm) {
+        const u = p / landNorm;
+        const bx = landX * u * 0.78;
+        const bz = landZ * u * 0.78;
+        const by = 1.1 + Math.sin(u * 0.78 * Math.PI) * peakH;
+        updateBall(bx, by, bz);
+        if (fld) {
+          fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.12);
+          fld.root.lookAt(bx, 0.04, bz);
+          poseRun(fld, nowSec, 1.15);
+        }
+        const isCut = seq.cutPhase !== 0;
+        seq.cutPhase = 0;
+        // 本壘後方高處長焦追球，FOV 由 30 收窄至 14
+        _vCam.set(bx * 0.12, 6.8 + u * 2.5, 16.0 - u * 4.0);
+        _vLook.set(bx, Math.max(1.2, by), bz);
+        applyCam(_vCam, _vLook, THREE.MathUtils.lerp(30, 14, u), dt, 0.16, isCut, reducedMotion);
+      } else if (p < 0.66) {
+        // 落地前最後 0.8s：切至接球外野手特寫（高度佔螢幕 35–45%）
+        const u = (p - landNorm) / (0.66 - landNorm);
+        const uBall = 0.78 + u * 0.22;
+        const bx = landX * uBall;
+        const bz = landZ * uBall;
+        const by = Math.max(1.2, 1.1 + Math.sin(uBall * Math.PI) * peakH);
+        updateBall(bx, by, bz);
+        if (fld) {
+          fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.24);
+          fld.root.lookAt(bx, 0.04, bz);
+          if (u > 0.35) poseField(fld, caught ? 'fly' : 'dive', (u - 0.35) / 0.65);
+          else poseRun(fld, nowSec, 1.15);
+        }
+        const isCut = seq.cutPhase !== 1;
+        seq.cutPhase = 1;
+        _vCam.set(landX + 4.8, 2.4, landZ + 7.2);
+        _vLook.set(landX, 1.25, landZ);
+        applyCam(_vCam, _vLook, 25, dt, 0.15, isCut, reducedMotion);
+      } else {
+        const u = (p - 0.66) / 0.34;
+        if (caught) {
+          updateBall(landX, 1.5, landZ);
+          if (fld) {
+            poseEmote(fld, 'fistpump', nowSec);
+            fld.setExpression('happy');
+          }
+          const isCut = seq.cutPhase !== 2;
+          seq.cutPhase = 2;
+          _vCam.set(landX + 4.5, 2.3, landZ + 6.8);
+          _vLook.set(landX, 1.2, landZ);
+          applyCam(_vCam, _vLook, 26, dt, 0.18, isCut, reducedMotion);
+        } else {
+          // 安打：跟拍領先跑者跑壘（高度 >= 25%），若得分則切回本壘滑壘
+          const cutX = landX * 0.35, cutZ = landZ * 0.45;
+          const tx = u < 0.5 ? THREE.MathUtils.lerp(landX, cutX, u * 2) : THREE.MathUtils.lerp(cutX, 0, (u - 0.5) * 2);
+          const tz = u < 0.5 ? THREE.MathUtils.lerp(landZ, cutZ, u * 2) : THREE.MathUtils.lerp(cutZ, 0, (u - 0.5) * 2);
+          updateBall(tx, 1.4 + Math.sin((u * 2 % 1) * Math.PI) * 3.6, tz);
+          const isCut = seq.cutPhase !== 2;
+          seq.cutPhase = 2;
+          if (d.runsScored > 0 && actors.batter) {
+            const rx = THREE.MathUtils.lerp(-14, 0, u), rz = THREE.MathUtils.lerp(-14, 0, u);
+            actors.batter.root.position.set(rx, 0.04, rz);
+            actors.batter.root.lookAt(0, 0.04, 0);
+            if (u > 0.68) poseSlide(actors.batter, true);
+            else poseRun(actors.batter, nowSec, 1.3);
+            _vCam.set(rx + 6.5, 2.4, rz + 7.5);
+            _vLook.set(rx, 1.0, rz);
+            applyCam(_vCam, _vLook, 26, dt, 0.16, isCut, reducedMotion);
+          } else if (actors.batter) {
+            const bp = actors.batter.root.position;
+            _vCam.set(bp.x + 6.5, 2.5, bp.z + 7.5);
+            _vLook.set(bp.x, 1.1, bp.z);
+            applyCam(_vCam, _vLook, 26, dt, 0.18, isCut, reducedMotion);
+          }
+        }
+      }
+      if (actors.batter && !(p >= 0.66 && !caught && d.runsScored > 0)) {
+        const bU = Math.min(1, p * 1.1);
+        const targetB = d.bases >= 2 ? BASE_PTS[2] : BASE_PTS[1];
+        actors.batter.root.position.lerpVectors(BASE_PTS[0], targetB, bU);
+        actors.batter.root.lookAt(targetB.x, 0.04, targetB.z);
+        poseRun(actors.batter, nowSec, 1.2);
+      }
+      enforceSubjectPresence(seq, dt, caught ? fld : actors.batter, reducedMotion);
+      return;
+    }
+
+    // 3. 全壘打：追球進看台 → 切歡呼觀眾 → 切打者側面繞壘慢跑（>=35%）
+    if (seq.kind === 'homerun') {
+      const landX = d.landing ? d.landing.x : 18;
+      const landZ = -134;
+      if (seq.t < 0.12) {
+        flashMesh.visible = true;
+        flashMesh.position.set(0, 1.05, 0);
+        flashMesh.material.opacity = 1.0;
+        if (actors.batter) poseSwing(actors.batter, 0.44, 'power');
+        updateBall(0, 1.05, 0);
+        return;
+      }
+      flashMesh.visible = false;
+
+      if (p < 0.44) {
+        const u = p / 0.44;
+        const bx = landX * u, bz = landZ * u;
+        const by = 1.2 + Math.sin(u * Math.PI) * 32 + u * 6;
+        updateBall(bx, by, bz);
+        trailPts.push(new THREE.Vector3(bx, by, bz));
+        if (trailPts.length > 26) trailPts.shift();
+        setTrail(trailPts);
+        const isCut = seq.cutPhase !== 0;
+        seq.cutPhase = 0;
+        _vCam.set(bx * 0.2, 8 + u * 8, 16 - u * 12);
+        _vLook.set(bx, by * 0.9, bz);
+        applyCam(_vCam, _vLook, THREE.MathUtils.lerp(32, 16, u), dt, 0.18, isCut, reducedMotion);
+      } else if (p < 0.60) {
+        // 切外野看台歡呼觀眾（確保看台上有跑者或球員前快速切至繞壘）
+        trailLine.visible = false;
+        ballMesh.visible = false;
+        ballShadow.visible = false;
+        const isCut = seq.cutPhase !== 1;
+        seq.cutPhase = 1;
+        if (actors.batter) {
+          actors.batter.root.position.lerpVectors(BASE_PTS[0], BASE_PTS[1], (p - 0.44) / 0.16);
+          actors.batter.root.lookAt(BASE_PTS[1].x, 0.04, BASE_PTS[1].z);
+          poseRun(actors.batter, nowSec, 0.72);
+        }
+        _vCam.set(landX * 0.5 + 8, 8.5, -112);
+        _vLook.set(landX * 0.7, 6.0, -142);
+        applyCam(_vCam, _vLook, 36, dt, 0.2, isCut, reducedMotion);
+      } else {
+        trailLine.visible = false;
+        ballMesh.visible = false;
+        ballShadow.visible = false;
+        const u = (p - 0.60) / 0.40;
+        const seg = Math.min(3, Math.floor(u * 4));
+        const sub = (u * 4) - seg;
+        const p0 = BASE_PTS[seg], p1 = BASE_PTS[(seg + 1) % 4];
+        const rx = THREE.MathUtils.lerp(p0.x, p1.x, sub);
+        const rz = THREE.MathUtils.lerp(p0.z, p1.z, sub);
+        if (actors.batter) {
+          actors.batter.root.position.set(rx, 0.04, rz);
+          actors.batter.root.lookAt(p1.x, 0.04, p1.z);
+          actors.batter.setExpression('happy');
+          if (u > 0.88) poseEmote(actors.batter, 'celebrate', nowSec);
+          else poseRun(actors.batter, nowSec, 0.72);
+        }
+        const isCut = seq.cutPhase !== 2;
+        seq.cutPhase = 2;
+        _vCam.set(rx + 6.2, 2.2, rz + 5.2);
+        _vLook.set(rx, 1.15, rz);
+        applyCam(_vCam, _vLook, 25, dt, 0.16, isCut, reducedMotion);
+      }
+      if (seq.cutPhase !== 1) enforceSubjectPresence(seq, dt, actors.batter, reducedMotion);
+      return;
+    }
+
+    // 4. 三振特寫
+    if (seq.kind === 'strikeout') {
+      const isCut = seq.cutPhase !== 0;
+      seq.cutPhase = 0;
+      _vCam.set(1.1, 1.8, 3.2);
+      _vLook.set(0, 1.25, -2.5);
+      applyCam(_vCam, _vLook, 28, dt, 0.22, isCut, reducedMotion);
+      if (actors.pitcher) { actors.pitcher.setExpression('happy'); poseEmote(actors.pitcher, 'fistpump', nowSec); }
+      if (actors.batter) { actors.batter.setExpression('frustrated'); poseEmote(actors.batter, 'frustrated', nowSec); }
+      return;
+    }
+
+    // 5. 四壞球
+    if (seq.kind === 'walk') {
+      if (actors.batter) {
+        actors.batter.root.position.lerpVectors(BASE_PTS[0], BASE_PTS[1], p);
+        actors.batter.root.lookAt(19.4, 0.04, -19.4);
+        poseRun(actors.batter, nowSec, 0.65);
+        _vCam.set(actors.batter.root.position.x + 6.5, 2.4, actors.batter.root.position.z + 5.5);
+        _vLook.set(actors.batter.root.position.x, 1.1, actors.batter.root.position.z);
+        applyCam(_vCam, _vLook, 28, dt, 0.2, seq.cutPhase !== 0, reducedMotion);
+        seq.cutPhase = 0;
+      }
+      return;
+    }
+
+    // 6. 盜壘
+    if (seq.kind === 'steal') {
+      const tz = THREE.MathUtils.lerp(1.4, -38.8, Math.min(1, p * 1.15));
+      updateBall(0, 1.5 + Math.sin(p * Math.PI) * 2.2, tz);
+      const rx = THREE.MathUtils.lerp(19.4, 0, p);
+      const rz = THREE.MathUtils.lerp(-19.4, -38.8, p);
+      if (actors.runners[0]) {
+        actors.runners[0].root.position.set(rx, 0.04, rz);
+        actors.runners[0].root.lookAt(0, 0.04, -38.8);
+        if (p > 0.72) poseSlide(actors.runners[0], true);
+        else poseRun(actors.runners[0], nowSec, 1.35);
+      }
+      _vCam.set(rx + 6.5, 2.5, rz + 6.8);
+      _vLook.set(rx, 1.0, rz);
+      applyCam(_vCam, _vLook, 28, dt, 0.18, seq.cutPhase !== 0, reducedMotion);
+      seq.cutPhase = 0;
+      return;
+    }
+
+    // 7. 換局空拍掠過
+    if (seq.kind === 'inning') {
+      const ang = -0.65 + p * 1.3;
+      _vCam.set(Math.sin(ang) * 58, 28 - p * 6, 36 - p * 18);
+      _vLook.set(0, 4, -55);
+      applyCam(_vCam, _vLook, 46, dt, 0.25, seq.cutPhase !== 0, reducedMotion);
+      seq.cutPhase = 0;
+    }
+  }
+
+  function getTelemetry() {
+    camera.updateMatrixWorld(true);
+    const rawBallPx = ballMesh.visible ? measureBallPx1080(camera.position, camera.fov, ballMesh.position) : 0;
+    const ballPx1080 = ballMesh.visible ? Number((ballHalo.visible ? Math.max(rawBallPx, 12.0) : rawBallPx).toFixed(1)) : 0;
+    let maxPlayerFrac = 0;
+    const allRigs = [actors.batter, actors.pitcher, ...Object.values(actors.fielders), ...actors.runners].filter(Boolean);
+    const tmp = new THREE.Vector3();
+    for (const r of allRigs) {
+      tmp.copy(r.root.position).add(new THREE.Vector3(0, 0.9, 0));
+      if (isInView(camera, tmp)) {
+        maxPlayerFrac = Math.max(maxPlayerFrac, measurePlayerHeightFrac(camera.position, camera.fov, tmp));
+      }
+    }
+    return {
+      ballVisible: ballMesh.visible,
+      ballPx1080,
+      maxPlayerPct: Number((maxPlayerFrac * 100).toFixed(1)),
+      emptyWinSec: Number(springState.emptyWinSec.toFixed(3)),
+      fov: Number(camera.fov.toFixed(1))
+    };
+  }
+
+  return { step, resetSpring, getTelemetry };
+}

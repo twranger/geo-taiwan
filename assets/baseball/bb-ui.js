@@ -139,8 +139,8 @@
   }
 
   function startMatch() {
-    if (Sound) { Sound.unlock(); Sound.startCrowdAmbience(); }
-    if (Music) { Music.stopMenuBgm(); }
+    if (Sound) { Sound.unlock(); Sound.preloadGameAudio(); Sound.startCrowdAmbience(); }
+    if (Music) { Music.stopMenuBgm(); Music.preloadGameJingles(); }
     if (Log) Log.clearLog();
     ensure3DDirector().then((d3) => { if (d3 && game) draw(performance.now()); });
     const amisTeam = Data.loadSavedAmisLineup(db);
@@ -196,6 +196,7 @@
   }
   function syncHud() {
     if (!game) return;
+    if (Sound && Sound.updateCrowdSituation) Sound.updateCrowdSituation(game);
     Hud.renderScoreboard($('bbScoreboard'), game);
     Hud.renderBatterCard($('bbBatterCard'), game, st.batterExpanded);
     const pitcher = Engine.getCurrentPitcher(game);
@@ -332,7 +333,7 @@
       st.shakeT = isHR ? 1.0 : 0.6;
       if (Sound) {
         if (isHR) Sound.playHomeRun();
-        else Sound.playHit();
+        else Sound.playHit(res.swing ? res.swing.exitVelo : 140, false);
         if (isHit || runs > 0) Sound.surgeCrowd(isHR ? 1.0 : 0.65);
       }
       if (Music) {
@@ -367,8 +368,8 @@
       if (ptype === 'strikeout') { Sound.playStrikeout(); Sound.surgeCrowd(0.5); }
       else if (ptype === 'walk' || ptype === 'hbp') Sound.playWalk();
       else if (ptype === 'foul') Sound.playFoul();
-      else if (ptype === 'strike' || ptype === 'whiff') { Sound.playMittPop(); Sound.playStrike(); }
-      else { Sound.playMittPop(); Sound.playBall(); }
+      else if (ptype === 'strike' || ptype === 'whiff') Sound.playStrike();
+      else Sound.playBall();
     }
     const badgeMap = { strike: '好球', whiff: '揮空', ball: '壞球', foul: '界外', strikeout: '三振', walk: '保送', hbp: '觸身球', steal_out: '阻殺' };
     const isHighlight = ptype === 'strikeout' || ptype === 'steal_out';
@@ -408,6 +409,7 @@
   function finishMatch() {
     st.phase = 'end'; stopLoop(); setBodyInGame(false);
     if (Sound) Sound.stopCrowdAmbience();
+    if (Music && Music.playEndFanfare) Music.playEndFanfare();
     const mvp = Engine.pickMvp ? Engine.pickMvp(game) : null;
     if (director3D) {
       director3D.enterVictoryStage(game.winner === 'away' ? game.teams.away : game.teams.home);
@@ -626,6 +628,17 @@
   }
 
   function bindEvents() {
+    const wakeMenuAudio = () => {
+      if (Sound) Sound.unlock();
+      if (Music && st.phase === 'menu') Music.startMenuBgm();
+    };
+    const menuEl = $('bbMenuScreen');
+    if (menuEl) {
+      menuEl.addEventListener('pointerdown', wakeMenuAudio, { once: true });
+      menuEl.addEventListener('click', (e) => {
+        if (e.target.closest('button') && !e.target.closest('#bbStartBtn') && Sound && Sound.playUiClick) Sound.playUiClick();
+      });
+    }
     $('bbOppGrid').addEventListener('click', (e) => {
       const card = e.target.closest('[data-opp]'); if (!card) return;
       cfg.oppKey = card.dataset.opp; renderMenu();
