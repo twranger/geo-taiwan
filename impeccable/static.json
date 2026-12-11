@@ -6,7 +6,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/baseball.html",
-    "line": 128,
+    "line": 132,
     "snippet": "line-height 1.25x (need >=1.3)"
   },
   {
@@ -16,7 +16,7 @@
     "severity": "warning",
     "category": "quality",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/baseball.html",
-    "line": 128,
+    "line": 132,
     "snippet": "line-height 1.25x (need >=1.3)"
   },
   {
