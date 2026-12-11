@@ -213,7 +213,7 @@ export function createBB3DDirector(canvas, opts = {}) {
   scene.add(actorsGroup);
   const actors = {
     pitcher: null, batter: null, catcher: null, homeUmp: null, firstUmp: null,
-    fielders: {}, runners: [], celebrateSquad: []
+    fielders: {}, runners: [], celebrateSquad: [], hrGreeters: []
   };
   let rosterKey = '';
   function clearActors() {
@@ -221,6 +221,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     actors.fielders = {};
     actors.runners = [];
     actors.celebrateSquad = [];
+    actors.hrGreeters = [];
   }
   function syncActors(game) {
     if (!game || !game.teams) return;
@@ -330,12 +331,31 @@ export function createBB3DDirector(canvas, opts = {}) {
       grounder: 3.1 / mult,
       fly: 3.2 / mult,
       liner: 3.0 / mult,
-      homerun: 5.6 / mult,
+      homerun: 6.4 / mult,
       strikeout: 1.5 / mult,
       walk: 1.8 / mult,
       steal: 2.0 / mult,
       inning: 2.0 / mult
     };
+    actors.hrGreeters.forEach((g) => { if (g && g.root) { g.root.visible = false; actorsGroup.remove(g.root); } });
+    actors.hrGreeters = [];
+    if (kind === 'homerun') {
+      const isAmisBat = Boolean(data && data.isAmisBat);
+      const gPal = isAmisBat
+        ? { isAmis: true, primary: '#14213d', accent: '#c9382b', pants: '#f4f6f9', socks: '#14213d', trim: '#f2b705' }
+        : { isAmis: false, primary: '#1d4ed8', accent: '#dc2626', pants: '#f8fafc', socks: '#1d4ed8', trim: '#ffffff' };
+      const spots = [[-1.45, -0.55], [1.45, -0.55], [0.0, -1.35]];
+      spots.forEach(([gx, gz], gi) => {
+        const g = makeRig({ role: 'fielder', pos: 'DH', name: '隊友', number: String(11 + gi * 7), ...gPal });
+        if (g.setBatVisible) g.setBatVisible(false);
+        if (g.gloveMesh) g.gloveMesh.visible = false;
+        g.root.position.set(gx, 0.04, gz);
+        g.root.lookAt(-10, 0.04, -10);
+        g.root.visible = false;
+        actors.hrGreeters.push(g);
+        actorsGroup.add(g.root);
+      });
+    }
     seq = {
       kind,
       t: 0,
@@ -352,10 +372,17 @@ export function createBB3DDirector(canvas, opts = {}) {
     }
   }
 
+  function seekSequenceRatio(ratio) {
+    if (!seq) return;
+    const r = Math.max(0, Math.min(0.98, Number(ratio) || 0));
+    seq.t = Math.max(seq.t, seq.dur * r);
+  }
+
   function skipSequence() {
     seq = null;
     flashMesh.visible = false;
     trailLine.visible = false;
+    actors.hrGreeters.forEach((g) => { if (g && g.root) g.root.visible = false; });
   }
 
   function enterVictoryStage(winTeam) {
@@ -445,24 +472,42 @@ export function createBB3DDirector(canvas, opts = {}) {
     if (actors.pitcher) { actors.pitcher.root.position.set(0, 0.18, -18.44); actors.pitcher.root.rotation.set(0, 0, 0); actors.pitcher.root.visible = true; }
     if (actors.catcher) { actors.catcher.root.position.set(0, 0.04, 1.55); actors.catcher.root.rotation.set(0, Math.PI, 0); actors.catcher.root.visible = true; }
     if (actors.homeUmp) { actors.homeUmp.root.position.set(0, 0.04, 2.55); actors.homeUmp.root.rotation.set(0, Math.PI, 0); actors.homeUmp.root.visible = !is1PBat; }
+    actors.hrGreeters.forEach((g) => { if (g && g.root) g.root.visible = false; });
   }
 
+  const _fGlovePos = new THREE.Vector3(), _fGloveQ = new THREE.Quaternion(), _fGloveOff = new THREE.Vector3();
   function renderFieldingSession(sess, dt, nowSec) {
     szGroup.visible = false; flashMesh.visible = false; pitchTrailDots.forEach((d) => { d.visible = false; });
     const b = sess.ball;
     updateBall(b.x, Math.max(0.08, b.y), b.z);
-    sess.fielders.forEach((f) => {
+    const airProg = b.state === 'air' && b.flightDur > 0 ? Math.min(1, b.t / b.flightDur) : 0;
+    let holderRig = null;
+    sess.fielders.forEach((f, idx) => {
       const rig = f.pos === 'P' ? actors.pitcher : (f.pos === 'C' ? actors.catcher : actors.fielders[f.pos]);
       if (!rig) return;
+      if (b.state === 'held' && b.holderIdx === idx) holderRig = rig;
       rig.root.visible = true;
       rig.root.position.set(f.x, f.pos === 'P' && Math.hypot(f.x, f.z + 18.44) < 2.2 ? 0.14 : 0.04, f.z);
       rig.root.rotation.set(0, f.rotY, 0);
+      const nearFlyLand = b.state === 'air' && airProg > 0.50 && Math.hypot(f.x - b.landX, f.z - b.landZ) < 2.4;
       if (f.animState === 'dive') { const p = 1 - Math.max(0, Math.min(1, f.diveT / 0.52)); if (rig.isCC0) poseCC0Dive(rig, p, ballMesh.position); else poseField(rig, 'dive', p, nowSec); }
       else if (f.animState === 'throw') { const p = 1 - Math.max(0, Math.min(1, f.throwAnimT / 0.42)); if (rig.isCC0) poseCC0Throw(rig, p); else poseField(rig, 'throw', p, nowSec); }
       else if (f.animState === 'grounder') { if (rig.isCC0) poseCC0Grounder(rig, 0.55, ballMesh.position); else poseField(rig, 'grounder', 0.55, nowSec); }
+      else if (nearFlyLand) { rig.root.lookAt(b.x, 0.04, b.z); poseField(rig, 'fly', Math.min(1, (airProg - 0.50) / 0.50), nowSec); }
       else if (f.animState === 'run') poseRun(rig, nowSec, { speed: 1.15, style: 'sprint' });
       else poseIdle(rig, nowSec);
     });
+    // 手動守備持球時，球每一格跟著野手手套手座標＋8cm 手掌偏移
+    if (holderRig) {
+      holderRig.root.updateMatrixWorld(true);
+      const hb = holderRig.gloveBone || (holderRig.bones && (holderRig.root.userData && holderRig.root.userData.throwsLeft ? holderRig.bones.hand_r : holderRig.bones.hand_l));
+      if (hb) {
+        hb.getWorldPosition(_fGlovePos); hb.getWorldQuaternion(_fGloveQ);
+        _fGloveOff.set(0, 0.08, 0.025).applyQuaternion(_fGloveQ);
+        _fGlovePos.add(_fGloveOff);
+        updateBall(_fGlovePos.x, Math.max(0.08, _fGlovePos.y), _fGlovePos.z);
+      }
+    }
     sess.runners.forEach((r, idx) => {
       const rig = r.isBatter ? actors.batter : actors.runners[idx % Math.max(1, actors.runners.length)];
       if (!rig) return;
@@ -515,14 +560,10 @@ export function createBB3DDirector(canvas, opts = {}) {
       camWasAway = true;
       fieldingVis.hide();
       stepSequence(dt, nowSec);
-      const checkPts = [];
-      if (ballMesh.visible) checkPts.push(ballMesh.position);
-      if (actors.batter && actors.batter.root.visible) checkPts.push(actors.batter.root.position);
-      if (actors.pitcher && actors.pitcher.root.visible) checkPts.push(actors.pitcher.root.position);
-      if (checkPts.length && !camCtrl.isAnyPointInView(checkPts, 0.96)) {
-        camCtrl.trackPreset(seq.kind === 'fly' || seq.kind === 'homerun' ? 'outfieldHigh' : 'infieldHigh', 0.16);
+      if (seq && seq.t >= seq.dur) {
+        seq = null;
+        actors.hrGreeters.forEach((g) => { if (g && g.root) g.root.visible = false; });
       }
-      if (seq && seq.t >= seq.dur) seq = null;
     } else if (state) {
       fieldingVis.hide();
       restorePlateActors(state.controlRole === 'bat');
@@ -601,6 +642,8 @@ export function createBB3DDirector(canvas, opts = {}) {
         const relZ = -17.05;
         const posAt = (u) => {
           const cu = Math.max(0, Math.min(1, u));
+          /* BB_LAB_V8 */
+          if(p.labPitch && window.BBPitchLab)return window.BBPitchLab.world(p.labPitch,cu);
           const late = cu * cu * cu;
           // 終點對準物理計算的進壘點（y 正值＝偏高）；變化量在最後一段才出現
           const x = THREE.MathUtils.lerp(relX, (p.endX || 0) * 0.36, cu) + breakX * (late - cu);
@@ -686,8 +729,8 @@ export function createBB3DDirector(canvas, opts = {}) {
     fieldingVis.hide(); flashMesh.visible = false; pitchTrailDots.forEach((d) => { d.visible = false; });
     // 打出去的球：擊球前到擊球後 0.4 秒用打者正面的側拍（看得到球碰到球棒），之後用當時的轉播鏡頭
     const isBattedClip = rep.angle === 'replaySide';
-    const sideShot = isBattedClip && (rep.sinceContact == null || rep.sinceContact < 0.4);
-    const useRecCam = f.phase === 'fielding' && !sideShot;
+    const useRecCam = isBattedClip && Boolean(rep.recCamLocked || (f.phase === 'fielding' && rep.sinceContact != null && rep.sinceContact >= 0.4));
+    const sideShot = isBattedClip && !useRecCam;
     const ball = replayCap.apply(f, useRecCam, rep.next, rep.alpha);
     szGroup.visible = !isBattedClip; szMat.opacity = 0.6;
     if (ball && ball.vis) updateBall(ball.x, ball.y, ball.z); else { ballMesh.visible = false; ballShadow.visible = false; }
@@ -754,7 +797,9 @@ export function createBB3DDirector(canvas, opts = {}) {
     stageToZone,
     zoneScreenSignX,
     startSequence,
+    seekSequenceRatio,
     getBroadcastTelemetry: () => getBroadcastCtrl().getTelemetry(),
+    getCameraState: () => ({ pos: [camera.position.x, camera.position.y, camera.position.z], quat: [camera.quaternion.x, camera.quaternion.y, camera.quaternion.z, camera.quaternion.w], fov: camera.fov }),
     skipSequence,
     isSequenceActive: () => Boolean(seq),
     getSequenceDuration: () => (seq ? seq.dur : 0),

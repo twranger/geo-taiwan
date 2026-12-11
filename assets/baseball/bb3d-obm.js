@@ -186,6 +186,15 @@ function applyFrame(rig, J, clip, opts) {
     const elMid = pelPos.clone().add(J.elL.clone().add(J.elR).multiplyScalar(0.5).sub(midHip).multiplyScalar(s));
     const away = mid.clone().sub(elMid); away.addScaledVector(dir, -away.dot(dir));
     if (away.lengthSq() > 1e-6) mid.addScaledVector(away.normalize(), 0.06);
+    // 打擊預備姿勢：雙手略微往後肩抬高、球棒更立起，兩手仍由下方 IK 牢牢握在握把上
+    const sw = opts.stanceWeight || 0;
+    if (sw > 0) {
+      mid.y += 0.075 * sw;
+      mid.x += (opts.mirror ? 0.035 : -0.035) * sw;
+      mid.z -= 0.03 * sw;
+      dir.y += 0.24 * sw;
+      dir.normalize();
+    }
     const knob = mid.addScaledVector(dir, -0.0975);
     mesh.position.copy(knob);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
@@ -218,7 +227,8 @@ export function applyObmPitch(rig, progress, mirror) {
 }
 export function applyObmSwing(rig, progress, mirror) {
   const c = clips.swing; if (!c) return false;
-  applyFrame(rig, sample(c, mapTime(c, progress), mirror), c, { mirror, withBat: true, look: new THREE.Vector3(20, 1.4, 0.5) });
+  const stanceWeight = progress < 0.18 ? Math.max(0, 1 - progress / 0.18) : 0;
+  applyFrame(rig, sample(c, mapTime(c, progress), mirror), c, { mirror, withBat: true, stanceWeight, look: new THREE.Vector3(20, 1.4, 0.5) });
   return true;
 }
 // 待機：投手的固定式、打者的預備姿勢＝片段第一格，加一點呼吸
@@ -227,6 +237,6 @@ export function applyObmStance(rig, kind, mirror, timeSec) {
   const J = sample(c, 0, mirror);
   const b = Math.sin((timeSec || 0) * 2.2) * 0.004;
   for (const k of Object.keys(J)) J[k].y += b;
-  applyFrame(rig, J, c, { mirror, withBat: kind === 'swing', look: kind === 'pitch' ? new THREE.Vector3(0, 1.0, 19) : new THREE.Vector3(20, 1.4, 0.5) });
+  applyFrame(rig, J, c, { mirror, withBat: kind === 'swing', stanceWeight: kind === 'swing' ? 1 : 0, look: kind === 'pitch' ? new THREE.Vector3(0, 1.0, 19) : new THREE.Vector3(20, 1.4, 0.5) });
   return true;
 }

@@ -98,12 +98,23 @@ export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs }) {
       }
     }
     if (useCam && snap.cam) {
-      const c = snap.cam, c1 = a > 0 && next.cam ? next.cam : c;
-      camera.position.set(c[0] + (c1[0] - c[0]) * a, c[1] + (c1[1] - c[1]) * a, c[2] + (c1[2] - c[2]) * a);
+      const c = snap.cam, c1 = a > 0 && next && next.cam ? next.cam : c;
+      const posJump = Math.hypot(c1[0] - c[0], c1[1] - c[1], c1[2] - c[2]);
       _qa.set(c[3], c[4], c[5], c[6]); _qb.set(c1[3], c1[4], c1[5], c1[6]);
-      camera.quaternion.copy(_qa.slerp(_qb, a));
-      const fov = c[7] + (c1[7] - c[7]) * a;
-      if (Math.abs(camera.fov - fov) > 1e-4) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      const qDot = Math.abs(_qa.dot(_qb));
+      const fovJump = Math.abs(c1[7] - c[7]);
+      const isHardCut = posJump > 2.5 || qDot < 0.96 || fovJump > 8 || (next && snap.phase !== next.phase);
+      if (isHardCut) {
+        const pick = a < 0.5 ? c : c1;
+        camera.position.set(pick[0], pick[1], pick[2]);
+        camera.quaternion.set(pick[3], pick[4], pick[5], pick[6]);
+        if (Math.abs(camera.fov - pick[7]) > 1e-4) { camera.fov = pick[7]; camera.updateProjectionMatrix(); }
+      } else {
+        camera.position.set(c[0] + (c1[0] - c[0]) * a, c[1] + (c1[1] - c[1]) * a, c[2] + (c1[2] - c[2]) * a);
+        camera.quaternion.copy(_qa.slerp(_qb, a));
+        const fov = c[7] + (c1[7] - c[7]) * a;
+        if (Math.abs(camera.fov - fov) > 1e-4) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      }
     }
     const b0 = snap.ball, b1 = a > 0 ? next.ball : null;
     if (b1 && b0.vis && b1.vis) return { vis: true, x: b0.x + (b1.x - b0.x) * a, y: b0.y + (b1.y - b0.y) * a, z: b0.z + (b1.z - b0.z) * a };

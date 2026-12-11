@@ -124,6 +124,24 @@ export function createBroadcastController(deps) {
     emptyWinSec: 0
   };
 
+  const _gPos = new THREE.Vector3();
+  const _gQuat = new THREE.Quaternion();
+  const _gOff = new THREE.Vector3();
+  function getGloveBallPos(rig, out) {
+    if (!rig || !rig.root) return null;
+    rig.root.updateMatrixWorld(true);
+    const hand = rig.gloveBone || (rig.bones && (rig.root.userData && rig.root.userData.throwsLeft ? rig.bones.hand_r : rig.bones.hand_l));
+    if (hand) {
+      hand.getWorldPosition(out);
+      hand.getWorldQuaternion(_gQuat);
+      _gOff.set(0, 0.08, 0.025).applyQuaternion(_gQuat);
+      out.add(_gOff);
+      return out;
+    }
+    if (rig.gloveMesh) { rig.gloveMesh.getWorldPosition(out); return out; }
+    return out.set(rig.root.position.x, 1.35, rig.root.position.z);
+  }
+
   function resetSpring(pos, look, fov) {
     springState.camPos.copy(pos);
     springState.lookPos.copy(look);
@@ -178,7 +196,7 @@ export function createBroadcastController(deps) {
     let hasBall = ballMesh.visible && isInView(camera, ballMesh.position)
       && measureBallPx1080(camera.position, camera.fov, ballMesh.position) >= 10;
     let hasPlayer = false;
-    const allRigs = [actors.batter, actors.pitcher, ...Object.values(actors.fielders), ...actors.runners].filter(Boolean);
+    const allRigs = [actors.batter, actors.pitcher, ...Object.values(actors.fielders), ...actors.runners, ...(actors.hrGreeters || [])].filter(Boolean);
     for (const r of allRigs) {
       _vTmp.copy(r.root.position).add(new THREE.Vector3(0, 0.9, 0));
       if (isInView(camera, _vTmp) && measurePlayerHeightFrac(camera.position, camera.fov, _vTmp) >= 0.15) {
@@ -191,13 +209,14 @@ export function createBroadcastController(deps) {
       return;
     }
     springState.emptyWinSec += dt;
-    if (springState.emptyWinSec >= 0.75) {
+    if (springState.emptyWinSec >= 1.15) {
       const tgt = focusRig || actors.batter || actors.pitcher;
       if (tgt) {
         const p = tgt.root.position;
         const cPos = new THREE.Vector3(p.x + 4.5, 2.2, p.z + 6.5);
         const cLook = new THREE.Vector3(p.x, 1.05, p.z);
-        applyCam(cPos, cLook, 26, dt, 0.15, true, reducedMotion);
+        // 平滑拉向焦點（不硬切），避免與主鏡頭每格互相拉扯造成閃爍
+        applyCam(cPos, cLook, 26, dt, 0.25, false, reducedMotion);
       }
     }
   }
@@ -346,9 +365,11 @@ export function createBroadcastController(deps) {
         const by = Math.max(1.2, 1.1 + Math.sin(uBall * Math.PI) * peakH);
         updateBall(bx, by, bz);
         if (fld) {
-          fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.24);
-          fld.root.lookAt(bx, 0.04, bz);
-          if (u > 0.35) poseField(fld, caught ? 'fly' : 'dive', (u - 0.35) / 0.65);
+          fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.28);
+          // 面向來球方向（若球幾乎到頭頂則面向本壘來球方向）
+          const dHoriz = Math.hypot(bx - fld.root.position.x, bz - fld.root.position.z);
+          fld.root.lookAt(dHoriz > 0.35 ? bx : 0, 0.04, dHoriz > 0.35 ? bz : 0);
+          if (u > 0.22) poseField(fld, caught ? 'fly' : 'dive', Math.min(1, (u - 0.22) / 0.78));
           else poseRun(fld, nowSec, 1.15);
         }
         const isCut = seq.cutPhase !== 1;
@@ -360,10 +381,22 @@ export function createBroadcastController(deps) {
         const u = (p - 0.66) / 0.34;
         if (caught) fire(seq, 'catchFly');
         if (caught) {
-          updateBall(landX, 1.5, landZ);
+          const catchElapsed = (p - 0.66) * seq.dur;
           if (fld) {
-            poseEmote(fld, 'fistpump', nowSec);
-            fld.setExpression('happy');
+            fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.35);
+            fld.root.lookAt(0, 0.04, 0);
+            // 接到球後先停頓 0.3 秒維持舉手套接球姿勢，再做慶祝動作
+            if (catchElapsed < 0.30) {
+              poseField(fld, 'fly', 1.0);
+            } else {
+              poseEmote(fld, 'fistpump', nowSec);
+              fld.setExpression('happy');
+            }
+            const gp = getGloveBallPos(fld, _gPos);
+            if (gp) updateBall(gp.x, gp.y, gp.z);
+            else updateBall(landX, 1.5, landZ);
+          } else {
+            updateBall(landX, 1.5, landZ);
           }
           const isCut = seq.cutPhase !== 2;
           seq.cutPhase = 2;
@@ -382,7 +415,7 @@ export function createBroadcastController(deps) {
             const rx = THREE.MathUtils.lerp(-14, 0, u), rz = THREE.MathUtils.lerp(-14, 0, u);
             actors.batter.root.position.set(rx, 0.04, rz);
             actors.batter.root.lookAt(0, 0.04, 0);
-            if (u > 0.68) poseSlide(actors.batter, true);
+            if (u > 0.68) poseSlide(actors.batter, Math.min(1, (u - 0.68) / 0.32));
             else poseRun(actors.batter, nowSec, 1.3);
             _vCam.set(rx + 6.5, 2.4, rz + 7.5);
             _vLook.set(rx, 1.0, rz);
@@ -443,6 +476,7 @@ export function createBroadcastController(deps) {
         const isCut = seq.cutPhase !== 1;
         seq.cutPhase = 1;
         if (actors.batter) {
+          if (actors.batter.setBatVisible) actors.batter.setBatVisible(false);
           actors.batter.root.position.lerpVectors(BASE_PTS[0], BASE_PTS[1], (p - 0.44) / 0.16);
           actors.batter.root.lookAt(BASE_PTS[1].x, 0.04, BASE_PTS[1].z);
           poseRun(actors.batter, nowSec, 0.72);
@@ -455,23 +489,51 @@ export function createBroadcastController(deps) {
         ballMesh.visible = false;
         ballShadow.visible = false;
         const u = (p - 0.60) / 0.40;
-        const seg = Math.min(3, Math.floor(u * 4));
-        const sub = (u * 4) - seg;
-        const p0 = BASE_PTS[seg], p1 = BASE_PTS[(seg + 1) % 4];
-        const rx = THREE.MathUtils.lerp(p0.x, p1.x, sub);
-        const rz = THREE.MathUtils.lerp(p0.z, p1.z, sub);
-        if (actors.batter) {
-          actors.batter.root.position.set(rx, 0.04, rz);
-          actors.batter.root.lookAt(p1.x, 0.04, p1.z);
-          actors.batter.setExpression('happy');
-          if (u > 0.88) poseEmote(actors.batter, 'celebrate', nowSec);
-          else poseRun(actors.batter, nowSec, 0.72);
-        }
         const isCut = seq.cutPhase !== 2;
         seq.cutPhase = 2;
-        _vCam.set(rx + 6.2, 2.2, rz + 5.2);
-        _vLook.set(rx, 1.15, rz);
-        applyCam(_vCam, _vLook, 25, dt, 0.16, isCut, reducedMotion);
+        let rx = 0, rz = 0.25;
+        if (u < 0.78) {
+          const trotU = u / 0.78;
+          const seg = Math.min(3, Math.floor(trotU * 4));
+          const sub = (trotU * 4) - seg;
+          const p0 = BASE_PTS[seg], p1 = BASE_PTS[(seg + 1) % 4];
+          rx = THREE.MathUtils.lerp(p0.x, p1.x, sub);
+          rz = THREE.MathUtils.lerp(p0.z, p1.z, sub);
+          if (actors.batter) {
+            if (actors.batter.setBatVisible) actors.batter.setBatVisible(false);
+            actors.batter.root.position.set(rx, 0.04, rz);
+            actors.batter.root.lookAt(p1.x, 0.04, p1.z);
+            actors.batter.setExpression('happy');
+            poseRun(actors.batter, nowSec, 0.72);
+          }
+          // 緊密追蹤跑壘中的打者（避免彈簧延遲把跑者甩出畫面）
+          _vCam.set(rx + 6.4, 2.5, rz + 6.2);
+          _vLook.set(rx, 1.15, rz);
+          applyCam(_vCam, _vLook, 32, dt, 0.04, isCut, reducedMotion);
+        } else {
+          // 踏回本壘慶祝：與本壘旁迎接隊友同框歡呼
+          const celU = Math.min(1, (u - 0.78) / 0.22);
+          rx = 0; rz = 0.25;
+          if (actors.batter) {
+            if (actors.batter.setBatVisible) actors.batter.setBatVisible(false);
+            actors.batter.root.position.set(rx, 0.04, rz);
+            actors.batter.root.lookAt(0.8, 0.04, 6.0);
+            actors.batter.setExpression('happy');
+            poseEmote(actors.batter, 'celebrate', nowSec);
+          }
+          _vCam.set(THREE.MathUtils.lerp(5.2, 1.4, celU), 2.15, THREE.MathUtils.lerp(6.4, 6.8, celU));
+          _vLook.set(0, 1.15, -0.35);
+          applyCam(_vCam, _vLook, 34, dt, 0.09, isCut, reducedMotion);
+        }
+        // 本壘迎接隊友：打者繞壘時在本壘旁歡呼迎接
+        if (actors.hrGreeters && actors.hrGreeters.length) {
+          actors.hrGreeters.forEach((g) => {
+            g.root.visible = true;
+            g.root.lookAt(rx, 0.04, rz);
+            g.setExpression('happy');
+            poseEmote(g, 'celebrate', nowSec);
+          });
+        }
       }
       if (seq.cutPhase !== 1) enforceSubjectPresence(seq, dt, actors.batter, reducedMotion);
       return;

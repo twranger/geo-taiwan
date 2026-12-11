@@ -33,7 +33,15 @@ export function drawStageOverlay2D(ctx, st, zoneToStage) {
     ctx.strokeStyle = '#ffd84d';
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.ellipse(zx, zy, 44, 28, 0, 0, Math.PI * 2);
+    /* BB_LAB_V7 */
+    if(st.labBatDimensions){
+      const d=st.labBatDimensions;
+      for(let i=0;i<=48;i++){
+        const a=i*Math.PI*2/48,p=zoneToStage((st.cursorX||0)+d.rx*Math.cos(a),(st.cursorY||0)+d.ry*Math.sin(a));
+        if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
+      }
+      ctx.closePath();
+    }else ctx.ellipse(zx, zy, 44, 28, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = '#fff';
     ctx.beginPath();

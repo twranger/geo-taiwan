@@ -266,7 +266,7 @@
   }
 
   // 推進跑者（安打／全壘打／失誤）
-  function advanceRunnersOnHit(g, basesToAdvance, batter, extraBaseBias) {
+  function advanceRunnersOnHitLegacy(g, basesToAdvance, batter, extraBaseBias) {
     let runs = 0;
     const next = [null, null, null];
     for (let i = 2; i >= 0; i--) {
@@ -282,7 +282,9 @@
       } else if (basesToAdvance === 2 && i === 0) {
         if (g.rng() < 0.50 + (rSpd - 60) * 0.008) move = 3;
       }
-      const dest = i + move;
+      // 領先跑者先結算；後方跑者不得占用已有人停留的壘包。
+      let dest = i + move;
+      while (dest < 3 && dest > i + basesToAdvance && next[dest]) dest -= 1;
       if (dest >= 3) runs += 1;
       else next[dest] = r;
     }
@@ -293,6 +295,31 @@
     }
     g.bases = next;
     return runs;
+  }
+
+  /* BB_LAB_V4_HITS */
+  function advanceRunnersOnHit(g, basesToAdvance, batter, extraBaseBias) {
+    if (!root.BBRules || !root.BBLabBridge || ![4,5].includes(root.BBLabBridge.mode())) {
+      return advanceRunnersOnHitLegacy(g, basesToAdvance, batter, extraBaseBias);
+    }
+    const oldBases = g.bases.slice();
+    const plan = root.BBRules.hitPlan({
+      bases: oldBases.map((r,i) => r ? 'R'+(i+1) : null),
+      batter: 'B', outs: g.outs, hitBases: basesToAdvance,
+      extra(i) {
+        const r = oldBases[i-1];
+        const speed = (r.batting && r.batting.spd) || 60;
+        if (basesToAdvance === 1 && i === 2 && (extraBaseBias || g.outs === 2)) return g.rng() < 0.52 + (speed-60)*0.008 ? 1 : 0;
+        if (basesToAdvance === 1 && i === 1 && extraBaseBias) return g.rng() < 0.34 + (speed-60)*0.007 ? 1 : 0;
+        if (basesToAdvance === 2 && i === 1) return g.rng() < 0.50 + (speed-60)*0.008 ? 1 : 0;
+        return 0;
+      }
+    });
+    const result = root.BBRules.settle(plan);
+    g.bases = result.bases.map(id => id === null ? null : id === 'B' ? batter : oldBases[Number(id[1])-1]);
+    // Preserve legacy scoring API; on non-HR walk-off only winning runs count.
+    const needed = g.half === 'bottom' && g.inning >= g.totalInnings ? g.teams.away.score - g.teams.home.score + 1 : Infinity;
+    return basesToAdvance === 4 ? result.runs : Math.min(result.runs, Math.max(1,needed));
   }
 
   // 投球與打擊結算入口
@@ -446,6 +473,18 @@
     // 打進場內：守備判定
     const defMap = getDefenseMap(g);
     const field = Phys.resolveFielding(swing, batter, defMap, g.rng);
+    /* BB_LAB_V5 */
+    if (root.BBLabBridge && root.BBLabBridge.mode() === 5 && swing.labLiveBall && swing.labLiveBall.reason === 'ground_rule_double') {
+      Object.assign(field, {result:'2B',label:'場地規則二壘安打',bases:2,caughtInAir:false,error:false});
+    }
+    let committed = false;
+    function finishBattedBall() {
+    if (committed) throw new Error('Batted ball already settled');
+    committed = true;
+    if(root.BBLabBridge && root.BBLabBridge.mode() === 5 && root.BBManual){
+      const c=root.BBManual.autoCommit(g,field,swing,BBEngine);
+      return {pitch,swing,field,play:{type:field.result,runs:c.runs,text:c.text,halfEnded:c.halfEnded,walkOff:g.walkOff},stealResult};
+    }
     let runs = 0;
     let text = '';
 
@@ -532,6 +571,11 @@
       play: { type: field.result, runs, text, halfEnded, walkOff: g.walkOff },
       stealResult
     };
+    }
+    if (swingInput && swingInput.deferFielding && field.result !== 'HR' && !(swing.labLiveBall && swing.labLiveBall.reason === 'ground_rule_double')) {
+      return {pitch,swing,field,play:{type:'pending',runs:0,text:'場內球',halfEnded:false},stealResult,deferred:true,commitFallback:finishBattedBall};
+    }
+    return finishBattedBall();
   }
 
   // 換投（9 局模式或體力不足時使用）
@@ -608,6 +652,8 @@
 
   const BBEngine = {
     createGame,
+    advanceBatter,
+    checkHalfInningEnd,
     getOffenseKey,
     getDefenseKey,
     getOffense,

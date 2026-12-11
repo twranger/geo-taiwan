@@ -961,3 +961,32 @@
 @keyframes bb-banner-in { from { opacity: 0; transform: scaleY(0.4); } to { opacity: 1; transform: none; } }
 @keyframes bb-banner-slide { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bb-banner { animation: none !important; } }
+
+
+/* ── V9 進階玩法 UI（全壘打大賽、捕手模式、ABS 挑戰、牽制與戰術列；1600x900 >= 18px） ── */
+.bb-seg-v9-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bb-select {
+  width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(15, 23, 42, 0.9); color: #f8fafc; font-size: 16px; font-weight: 600;
+}
+.bb-v9-challenge-btn {
+  position: absolute; right: 24px; bottom: 132px; z-index: 26;
+  padding: 12px 22px; border-radius: 12px; border: 2px solid #facc15;
+  background: rgba(15, 23, 42, 0.94); color: #fde047; font-size: 20px; font-weight: 800;
+  cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.bb-v9-challenge-btn:hover { background: #facc15; color: #0f172a; }
+.bb-opt-row[hidden], .bb-v9-def-tactics[hidden], .bb-v9-status-bar[hidden], .bb-v9-challenge-btn[hidden] { display: none !important; }
+.bb-v9-def-tactics {
+  position: absolute; left: 24px; top: 276px; z-index: 24;
+  display: flex; flex-wrap: wrap; gap: 8px; max-width: 560px;
+}
+.bb-v9-def-tactics .bb-hud-btn { font-size: 18px; padding: 8px 14px; }
+.bb-v9-status-bar {
+  position: absolute; left: 50%; top: 18px; transform: translateX(-50%); z-index: 24;
+  padding: 10px 22px; border-radius: 12px; background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(250, 204, 21, 0.55); color: #f8fafc;
+  font-size: 20px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+.bb-v9-derby-bar { border-color: #f97316; color: #ffedd5; }

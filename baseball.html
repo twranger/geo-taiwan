@@ -47,10 +47,25 @@
           <h2 id="bbSetHeading" class="bb-panel-title">比賽設定</h2>
           <div class="bb-opt-row">
             <span class="bb-opt-label" id="lblMode">怎麼玩</span>
-            <div class="bb-seg-row" data-group="mode" role="group" aria-labelledby="lblMode">
-              <button type="button" class="bb-seg is-active" data-val="1p" aria-pressed="true">一個人<small>對電腦</small></button>
-              <button type="button" class="bb-seg" data-val="2p" aria-pressed="false">兩個人<small>輪流打</small></button>
-              <button type="button" class="bb-seg" data-val="cpu" aria-pressed="false">看電腦打<small>不用操作</small></button>
+            <div class="bb-seg-row bb-seg-v9-modes" data-group="mode" role="group" aria-labelledby="lblMode">
+              <button type="button" class="bb-seg is-active" data-val="1p" aria-pressed="true">一個人<small>投＋打</small></button>
+              <button type="button" class="bb-seg" data-val="catcher" aria-pressed="false">捕手模式<small>配球＋接捕</small></button>
+              <button type="button" class="bb-seg" data-val="lock" aria-pressed="false">球員鎖定<small>專扮球星</small></button>
+              <button type="button" class="bb-seg" data-val="derby" aria-pressed="false">全壘打大賽<small>10出局制</small></button>
+              <button type="button" class="bb-seg" data-val="2p" aria-pressed="false">兩個人<small>輪流對戰</small></button>
+              <button type="button" class="bb-seg" data-val="cpu" aria-pressed="false">看電腦打<small>觀戰模擬</small></button>
+            </div>
+          </div>
+          <div class="bb-opt-row" id="bbLockRow" hidden>
+            <span class="bb-opt-label" id="lblLock">鎖定球員</span>
+            <select id="bbLockPlayerSel" class="bb-select" aria-labelledby="lblLock"></select>
+          </div>
+          <div class="bb-opt-row" id="bbUmpRow">
+            <span class="bb-opt-label" id="lblUmp">好球帶判決</span>
+            <div class="bb-seg-row" data-group="umpireMode" role="group" aria-labelledby="lblUmp">
+              <button type="button" class="bb-seg is-active" data-val="challenge" aria-pressed="true">電子挑戰<small>C鍵挑戰×2</small></button>
+              <button type="button" class="bb-seg" data-val="abs" aria-pressed="false">電子好球帶<small>100%精準</small></button>
+              <button type="button" class="bb-seg" data-val="human" aria-pressed="false">人類主審<small>邊角浮動</small></button>
             </div>
           </div>
           <div class="bb-opt-row">
@@ -102,6 +117,8 @@
                 <dt>視角</dt><dd>C 切換鏡頭、R 重播上一球、L 逐球紀錄、B 成績表。</dd>
               </dl>
             </details>
+            <a href="baseball-practice.html" class="bb-link-btn">打擊練習室</a>
+            <a href="baseball-pitching.html" class="bb-link-btn">投捕實驗室</a>
             <button type="button" id="bbMenuPitchGuideBtn" class="bb-link-btn">球種圖鑑</button>
             <button type="button" id="bbMenuTimingBtn" class="bb-link-btn" aria-pressed="true">時機圈：開</button>
           </div>
@@ -138,6 +155,23 @@
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" fill="currentColor"/></svg>
         <span>重播 (R)</span>
       </button>
+
+      <!-- V9：ABS 電子好球帶挑戰按鈕（判決後顯示 3.5 秒） -->
+      <button type="button" id="bbChallengeBtn" class="bb-v9-challenge-btn" hidden>電子好球帶挑戰 (C)</button>
+
+      <!-- V9：守備戰術列（牽制一二三壘與故意四壞） -->
+      <div id="bbDefTactics" class="bb-v9-def-tactics" hidden>
+        <button type="button" class="bb-hud-btn" data-pickoff="0" hidden>牽制一壘 (Shift+1)</button>
+        <button type="button" class="bb-hud-btn" data-pickoff="1" hidden>牽制二壘 (Shift+2)</button>
+        <button type="button" class="bb-hud-btn" data-pickoff="2" hidden>牽制三壘 (Shift+3)</button>
+        <button type="button" class="bb-hud-btn bb-hud-accent" id="bbIbbBtn">故意四壞 (I)</button>
+      </div>
+
+      <!-- V9：捕手模式配球與接捕狀態列 -->
+      <div id="bbCatcherBar" class="bb-v9-status-bar" hidden aria-live="polite"></div>
+
+      <!-- V9：全壘打大賽專屬記分列 -->
+      <div id="bbDerbyBar" class="bb-v9-status-bar bb-v9-derby-bar" hidden aria-live="polite"></div>
 
       <!-- 電視轉播結果字幕條（>= 28px） -->
       <div id="bbChyron" class="bb-chyron" role="status" aria-live="polite"></div>
@@ -254,6 +288,8 @@
             <button type="button" class="bb-btn-secondary" id="bbPauseReplayBtn">上一球重播</button>
             <button type="button" class="bb-btn-secondary" id="bbPauseTimingBtn">時機圈：開</button>
             <button type="button" class="bb-btn-secondary" id="bbToggleGridBtn">九宮格輔助線：開</button>
+            <button type="button" class="bb-btn-secondary" id="bbToggleTacticsBtn">守備戰術雷達：開</button>
+            <button type="button" class="bb-btn-secondary" id="bbExportCsvBtn">匯出課堂數據 CSV</button>
             <button type="button" class="bb-btn-secondary" id="bbBackMenuBtn">返回選單</button>
           </div>
         </div>
@@ -294,7 +330,19 @@
   <script src="assets/site-nav.js"></script>
   <script src="assets/baseball/bb-data.js"></script>
   <script src="assets/baseball/bb-physics.js"></script>
+  <script src="assets/baseball/bb-lab-core.js"></script>
+  <script src="assets/baseball/bb-liveball.js"></script>
+  <script src="assets/baseball/bb-lab-bridge.js"></script>
+  <script src="assets/baseball/bb-rules.js"></script>
   <script src="assets/baseball/bb-engine.js"></script>
+  <script src="assets/baseball/bb-manual-ledger.js"></script>
+  <script src="assets/baseball/bb-fielding-2d.js"></script>
+  <script src="assets/baseball/bb-tactics.js"></script>
+  <script src="assets/baseball/bb-fixed-step.js"></script>
+  <script src="assets/baseball/bb-batting.js"></script>
+  <script src="assets/baseball/bb-relay.js"></script>
+  <script src="assets/baseball/bb-pitch-lab.js"></script>
+  <script src="assets/baseball/bb-pitch-bridge.js"></script>
   <script src="assets/baseball/bb-cpu.js"></script>
   <script src="assets/baseball/bb-sound.js"></script>
   <script src="assets/baseball/bb-music.js"></script>
@@ -305,6 +353,7 @@
   <script src="assets/baseball/bb-render-field.js"></script>
   <script src="assets/baseball/bb-render-hud.js"></script>
   <script src="assets/baseball/bb-fielding.js"></script>
+  <script src="assets/baseball/bb-v9-modes.js"></script>
   <script src="assets/baseball/bb-ui.js"></script>
 </body>
 </html>

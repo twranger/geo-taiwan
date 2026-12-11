@@ -105,6 +105,8 @@
   function shouldAutoReplay(outcome, isCpuFast) {
     if (isCpuFast || mode === 'off') return false;
     if (!buffer.length) return false;
+    const latest = buffer[buffer.length - 1];
+    if (!latest || latest.autoReplayed) return false;
     if (mode === 'all') return true;
     return Boolean(outcome && outcome.isHighlight);
   }
@@ -116,12 +118,14 @@
     if (!clip || !clip.frames.length) return false;
     const dur = Math.max(0.6, clip.frames[clip.frames.length - 1].t);
     const contactT = clip.contactT != null ? clip.contactT : -1;
+    clip.autoReplayed = true;
     playback = {
       clip,
       t: 0,
       dur,
       speed: 0.5,
       contactT,
+      recCamLocked: false,
       angle: clip.meta.batted ? 'replaySide' : 'replayCatcher',
       onDone: typeof onDone === 'function' ? onDone : null
     };
@@ -166,11 +170,16 @@
     const span = cur.t - prev.t;
     const alpha = span > 1e-6 ? Math.max(0, Math.min(1, (playback.t - prev.t) / span)) : 1;
     playback.lastFrame = cur;
+    const sinceContact = playback.contactT >= 0 ? playback.t - playback.contactT : null;
+    if (playback.angle === 'replaySide' && prev.phase === 'fielding' && sinceContact != null && sinceContact >= 0.4) {
+      playback.recCamLocked = true;
+    }
     return {
       frame: prev,
       next: cur,
       alpha,
-      sinceContact: playback.contactT >= 0 ? playback.t - playback.contactT : null,
+      sinceContact,
+      recCamLocked: playback.recCamLocked,
       meta: playback.clip.meta,
       angle: playback.angle,
       progress: playback.t / playback.dur

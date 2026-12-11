@@ -706,8 +706,9 @@
     const mode = state.swingMode || 'normal';
     const rNorm = Phys.getCursorRadius(batter, mode);
     const px = normToZonePx(state.cursorX || 0, state.cursorY || 0);
-    const rx = rNorm * ZONE.hw * (mode === 'bunt' ? 1.45 : 1.18);
-    const ry = rNorm * ZONE.hh * (mode === 'bunt' ? 0.52 : 0.72);
+    /* BB_LAB_V7 */
+    const rx = state.labBatDimensions ? state.labBatDimensions.rx * ZONE.hw : rNorm * ZONE.hw * (mode === 'bunt' ? 1.45 : 1.18);
+    const ry = state.labBatDimensions ? state.labBatDimensions.ry * ZONE.hh : rNorm * ZONE.hh * (mode === 'bunt' ? 0.52 : 0.72);
 
     const color = mode === 'power' ? '#ff7b47' : mode === 'bunt' ? '#51cf96' : '#ffd84d';
     ctx.save(); ctx.fillStyle = mode === 'power'
