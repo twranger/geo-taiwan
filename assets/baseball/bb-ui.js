@@ -319,6 +319,9 @@
     st.replayPendingAfter = onDone || null;
     Replay.startPlayback(0, () => {
       if (director3D && director3D.endReplay) director3D.endReplay();
+      if ($('bbStage')) $('bbStage').dataset.phase = st.phase || 'ready';
+      const cv = $('bbCanvas');
+      if (cv) { const c2 = cv.getContext('2d'); if (c2) c2.clearRect(0, 0, cv.width, cv.height); }
       const cb = st.replayPendingAfter;
       st.replayPendingAfter = null;
       if (cb) cb();
@@ -673,7 +676,11 @@
   }
 
   function beginPitchMeter() {
-    if (st.controlRole !== 'pitch' || st.phase !== 'ready' || st.pitchMeterActive || st.batterIntroT > 0) return;
+    if (st.controlRole !== 'pitch' || st.phase !== 'ready' || st.pitchMeterActive) return;
+    if (st.batterIntroT > 0) {
+      st.batterIntroT = 0;
+      if (st.phase !== 'transition') hideBanner();
+    }
     st.pitchMeterActive = true; st.pitchMeterPos = 0.08; st.pitchMeterDir = 1; st.pitchMeterHoldMs = 0;
   }
   function releasePitchMeter() {
@@ -838,7 +845,12 @@
       }
       if (st.phase === 'menu' || st.phase === 'end' || st.paused) return;
       if (Replay && Replay.isPlaying()) { e.preventDefault(); Replay.stopPlayback(); return; }
-      if (e.code === 'KeyC') { e.preventDefault(); cycleCamera(); return; }
+      if (e.code === 'KeyC') {
+        e.preventDefault();
+        if (st.batterIntroT > 0) { st.batterIntroT = 0; if (st.phase !== 'transition') hideBanner(); }
+        cycleCamera();
+        return;
+      }
       if (e.code === 'KeyL') { e.preventDefault(); if (Log) Log.toggle('log', game); return; }
       if (e.code === 'KeyB') { e.preventDefault(); if (Log) Log.toggle('box', game); return; }
       if (e.code === 'KeyR' && Replay && Replay.hasReplay()) { e.preventDefault(); startReplayPlayback(); return; }

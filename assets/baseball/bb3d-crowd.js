@@ -69,7 +69,7 @@ export function createStadiumCrowd(scene) {
     for (let row = 0; row < 4; row++) {
       const off = 13.6 + row * 2.25, top = 1.6 + row * 1.0;
       for (let i = 0; i < 20; i++) {
-        const a = along0 - 29 + i * 3.05 + (row % 2) * 1.2;
+        const a = along0 - 26 + i * 2.72 + (row % 2) * 0.6;
         const x = side * (a + off) * S;
         const z = (-a + off) * S;
         seats.push({

@@ -63,7 +63,11 @@ export function createBB3DDirector(canvas, opts = {}) {
   let lastDt = 0.016;
   function makeRig(cfg) {
     const rig = cc0Pack
-      ? createCC0PlayerRig(cc0Pack, { ...cfg, batsLeft: cfg.bats === 'L', throwsLeft: cfg.throws === 'L' })
+      ? createCC0PlayerRig(cc0Pack, {
+          ...cfg,
+          batsLeft: cfg.batsLeft !== undefined ? Boolean(cfg.batsLeft) : cfg.bats === 'L',
+          throwsLeft: cfg.throwsLeft !== undefined ? Boolean(cfg.throwsLeft) : cfg.throws === 'L'
+        })
       : createPlayerRig(cfg);
     rig.root.userData.rig = rig; // 重播快照用：從場上的物件找回球員
     rig.root.userData.role = cfg.role;
@@ -525,7 +529,8 @@ export function createBB3DDirector(canvas, opts = {}) {
       // 投打對決即時畫面
       const is1PBat = state.controlRole === 'bat';
       const is1PPitch = state.controlRole === 'pitch';
-      szGroup.visible = is1PBat || is1PPitch;
+      const inBatterIntro = state.batterIntroT > 0;
+      szGroup.visible = (is1PBat || is1PPitch) && !inBatterIntro;
       szMat.opacity = is1PBat ? 0.58 : 0.25;
 
       // 鏡頭定位：1P 打擊／投球穩定不自動干擾，電腦對戰採中外野轉播望遠鏡頭（蓄力極慢推近）
@@ -535,16 +540,16 @@ export function createBB3DDirector(canvas, opts = {}) {
       const camSide = actors.batter && actors.batter.root.userData.batsLeft ? -1 : 1;
       if (is1PBat || is1PPitch) camWasAway = false;
       const camOverride = CAMERA_CYCLE[cameraModeIdx].key;
-      if (state.batterIntroT > 0 && actors.batter) {
+      if (camOverride !== 'auto') {
+        const cp = CAM_PRESETS[camOverride] || CAM_PRESETS.broadcastPitch;
+        const mx = camOverride === 'broadcastPitch' ? camSide : 1;
+        camCtrl.cutTo(new THREE.Vector3(cp.pos.x * mx, cp.pos.y, cp.pos.z), new THREE.Vector3(cp.look.x * mx, cp.look.y, cp.look.z), cp.fov);
+      } else if (state.batterIntroT > 0 && actors.batter) {
         // 下一棒上場：從投手那一側拍打者上半身，慢慢推近
         const bp = actors.batter.root.position, bl = actors.batter.root.userData.batsLeft ? -1 : 1;
         const k = Math.min(1, 1 - state.batterIntroT / 2);
         camCtrl.cutTo(new THREE.Vector3(bp.x + 2.6 * bl, 1.55, bp.z - 3.4 + k * 0.5), new THREE.Vector3(bp.x, 1.45, bp.z), 30 - k * 4);
         camWasAway = true;
-      } else if (camOverride !== 'auto') {
-        const cp = CAM_PRESETS[camOverride] || CAM_PRESETS.broadcastPitch;
-        const mx = camOverride === 'broadcastPitch' ? camSide : 1;
-        camCtrl.cutTo(new THREE.Vector3(cp.pos.x * mx, cp.pos.y, cp.pos.z), new THREE.Vector3(cp.look.x * mx, cp.look.y, cp.look.z), cp.fov);
       } else if (is1PBat) {
         camCtrl.cutToPreset('bat1P');
       } else if (is1PPitch) {

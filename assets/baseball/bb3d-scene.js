@@ -449,6 +449,17 @@ export function createStadiumScene(scene) {
       step.rotation.y = side * (-Math.PI / 4);
       root.add(step);
     }
+    // 一三壘看台兩端收邊護牆，避免側拍鏡頭看到裸露深色切面
+    const railMat = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.65 });
+    const along0 = 34 * Math.SQRT2;
+    const midOff = 13.6 + 1.5 * 2.25;
+    [-31.1, 31.1].forEach((endOff) => {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(9.2, 5.0, 0.35), railMat);
+      const a = along0 + endOff;
+      cap.position.set(side * (a + midOff) * Math.SQRT1_2, 2.5, (-a + midOff) * Math.SQRT1_2);
+      cap.rotation.y = side * (-Math.PI / 4);
+      root.add(cap);
+    });
   });
   // 本壘後方護牆、安全網欄杆與明亮階梯觀眾席（觀眾由 bb3d-crowd.js 坐滿）
   const padMat = new THREE.MeshStandardMaterial({ color: '#174938', roughness: 0.72 });

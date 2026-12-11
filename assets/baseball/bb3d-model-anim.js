@@ -519,12 +519,28 @@ export function poseCC0Idle(rig, dt, opts = {}) {
   if (role === 'catcher') {
     playClip(rig, 'Crouch_Idle_Loop', { speed: 0.7 });
     stepRigMixer(rig, dt);
+    // 修正 Crouch_Idle_Loop 過度前傾埋頭：抬起胸椎與頭部直視投手
+    const B = rig.bones;
+    if (B) {
+      if (B.spine_02) B.spine_02.rotation.x -= 0.24;
+      if (B.spine_03) B.spine_03.rotation.x -= 0.22;
+      if (B.neck_01) B.neck_01.rotation.x -= 0.26;
+      if (B.Head) B.Head.rotation.x -= 0.22;
+      rig.root.updateMatrixWorld(true);
+    }
     if (opts.ballWorldPos) applyGloveIK(rig, opts.ballWorldPos, 0.65);
     return;
   }
   if (role === 'umpire') {
-    playClip(rig, 'Idle_FoldArms_Loop', { speed: 0.65 });
+    playClip(rig, 'Idle_Loop', { speed: 0.75 });
     stepRigMixer(rig, dt);
+    const B = rig.bones;
+    if (B) {
+      // 主審微前傾觀球站姿（取代雙手抱胸）
+      if (B.spine_01) B.spine_01.rotation.x += 0.08;
+      if (B.Head) B.Head.rotation.x -= 0.06;
+      rig.root.updateMatrixWorld(true);
+    }
     return;
   }
   if (role === 'batter') {
@@ -552,10 +568,14 @@ export function poseCC0Swing(rig, progress, mode, dt) {
   if (!rig || !rig.isCC0) return;
   const batsLeft = Boolean(rig.root.userData.batsLeft);
   const p = clamp(progress, 0, 1);
-  const clip = mode === 'bunt' ? 'bunt' : 'swing';
-  if (clip === 'swing' && applyObmSwing(rig, p, batsLeft)) return; // 真人打者動作捕捉
-  if (isMocapReady() && applyMocapPose(rig, clip, p, batsLeft, { withBat: true })) return;
-  poseSwingIK(rig, p, batsLeft, mode === 'bunt');
+  if (mode === 'bunt') {
+    // 短打直接使用 BUNT_SEQ IK，避免 CMU mocap 短打尾段球棒直插地面
+    poseSwingIK(rig, p, batsLeft, true);
+    return;
+  }
+  if (applyObmSwing(rig, p, batsLeft)) return; // 真人打者動作捕捉
+  if (isMocapReady() && applyMocapPose(rig, 'swing', p, batsLeft, { withBat: true })) return;
+  poseSwingIK(rig, p, batsLeft, false);
 }
 
 export function poseCC0Throw(rig, progress) {

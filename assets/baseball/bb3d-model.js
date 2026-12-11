@@ -273,22 +273,22 @@ function makeJerseyTexture(name, number, teamTag, jerseyHex, accentHex, isAmis, 
   ctx.textBaseline = 'middle';
   if (isUmpire) {
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = '900 54px "Noto Sans TC", sans-serif';
-    ctx.fillText('UMP', fx, 270);
+    ctx.font = '900 44px "Noto Sans TC", sans-serif';
+    ctx.fillText('UMP', fx, 272);
   } else {
     ctx.fillStyle = isAmis ? '#ffd84d' : '#ffffff';
-    ctx.font = '900 66px "Noto Sans TC", sans-serif';
-    ctx.fillText(isAmis ? 'AMIS' : String(teamTag || 'TW').slice(0, 4), fx, 265);
+    ctx.font = '900 50px "Noto Sans TC", sans-serif';
+    ctx.fillText(isAmis ? 'AMIS' : String(teamTag || 'TW').slice(0, 4), fx, 268);
     if (isAmis) {
-      drawAmisTrim(ctx, 50, 326, 412, 34);
+      drawAmisTrim(ctx, 118, 324, 276, 30);
     } else {
       ctx.fillStyle = accentHex;
-      ctx.fillRect(88, 322, 336, 16);
+      ctx.fillRect(136, 320, 240, 14);
     }
-    // 胸前小背號
+    // 胸前小背號（收進前胸平坦區，避免側身時裁切）
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 52px "Noto Sans TC", sans-serif';
-    ctx.fillText(String(number ?? ''), fx + 92, 420);
+    ctx.font = '900 44px "Noto Sans TC", sans-serif';
+    ctx.fillText(String(number ?? ''), fx + 64, 412);
   }
 
   // === 2. 後背區（x: 534..1004, y: 20..778）===
@@ -386,8 +386,8 @@ function buildBaseballCap(colorHex, accentHex) {
   brimShape.quadraticCurveTo(0.070, 0.060, 0, 0.078);
   brimShape.quadraticCurveTo(-0.070, 0.060, -0.078, 0);
   const brim = new THREE.Mesh(new THREE.ExtrudeGeometry(brimShape, { depth: 0.006, bevelEnabled: false, curveSegments: 12 }), mat);
-  brim.rotation.x = Math.PI / 2 + 0.22;
-  brim.position.set(0, 0.118, 0.066);
+  brim.rotation.x = Math.PI / 2 + 0.12;
+  brim.position.set(0, 0.126, 0.068);
   brim.castShadow = true;
   g.add(brim);
   const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), accMat);
@@ -578,8 +578,8 @@ export function createCC0PlayerRig(pack, opts = {}) {
   const h = hashStr(`${name}_${number}_${role}`);
   const fSkin = FOREIGN_SKIN_MAP[String(name || '').trim()];
   const skinHex = fSkin ? fSkin.hex : SKIN_TONES[h % SKIN_TONES.length];
-  const skinLift = fSkin ? fSkin.lift : (0.46 + (h % 4) * 0.05);
-  const skinTarget = fSkin ? fSkin.target : [0.91 - (h % 3) * 0.04, 0.74 - (h % 3) * 0.04, 0.59 - (h % 3) * 0.04];
+  const skinLift = fSkin ? fSkin.lift : (0.56 + (h % 4) * 0.04);
+  const skinTarget = fSkin ? fSkin.target : [0.85 - (h % 3) * 0.035, 0.64 - (h % 3) * 0.035, 0.49 - (h % 3) * 0.03];
   const hairHex = HAIR_TONES[(h >> 3) % HAIR_TONES.length];
 
   const root = new THREE.Group();
@@ -601,7 +601,8 @@ export function createCC0PlayerRig(pack, opts = {}) {
       obj.frustumCulled = false;
       if (obj.name === 'Eyebrows' && obj.material) {
         obj.material = obj.material.clone();
-        obj.material.color = new THREE.Color(hairHex).multiplyScalar(0.8);
+        obj.material.color = new THREE.Color(isUmpire ? '#3f352f' : hairHex);
+        obj.material.roughness = 0.9;
       }
       if (obj.material && /Superhero/i.test(obj.material.name || '')) {
         bodyMesh = obj;
@@ -641,11 +642,12 @@ export function createCC0PlayerRig(pack, opts = {}) {
     const underColor = new THREE.Color(jerseyColor);
     const sockUnder = new THREE.Color(isUmpire ? '#1e293b' : jerseyColor);
     const pantsUnder = new THREE.Color(pantsColor).multiplyScalar(0.92);
-    const cacheKey = 'bb_skin_v8';
+    const cacheKey = 'bb_skin_v9';
     skinMat.customProgramCacheKey = () => cacheKey;
+    const linearSkinTarget = new THREE.Color().setRGB(skinTarget[0], skinTarget[1], skinTarget[2], THREE.SRGBColorSpace);
     skinMat.onBeforeCompile = (shader) => {
       shader.uniforms.uSkinLift = { value: skinLift };
-      shader.uniforms.uSkinTarget = { value: new THREE.Color(skinTarget[0], skinTarget[1], skinTarget[2]) };
+      shader.uniforms.uSkinTarget = { value: linearSkinTarget };
       shader.uniforms.uUnderJersey = { value: underColor };
       shader.uniforms.uUnderPants = { value: pantsUnder };
       shader.uniforms.uUnderSock = { value: sockUnder };
@@ -738,14 +740,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
     hairClone.position.set(0, -1.61, 0);
     bones.Head.add(hairClone);
 
-    if ((h % 5 === 0) && !isUmpire) {
-      const beard = pack.hairBeard.clone(true);
-      beard.traverse((m) => {
-        if (m.isMesh) m.material = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.88 });
-      });
-      beard.position.set(0, -1.61, 0);
-      bones.Head.add(beard);
-    }
+    // 移除 hair_beard.glb 掛載：原偏移 (0, -1.61, 0) 在近景鏡頭下巴易穿模成鋸齒黑塊
 
     const cap = buildBaseballCap(jerseyColor, accentColor);
     const helmet = buildBattingHelmet(jerseyColor, accentColor, batsLeft);

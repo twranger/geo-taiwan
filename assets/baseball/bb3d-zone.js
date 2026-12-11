@@ -27,7 +27,7 @@ export function drawStageOverlay2D(ctx, st, zoneToStage) {
     window.BBReplay.drawOverlay2D(ctx, zoneToStage);
     return;
   }
-  if (st.controlRole === 'bat' && (st.phase === 'ready' || st.phase === 'between' || st.phase === 'windup' || st.phase === 'flight')) {
+  if (st.controlRole === 'bat' && !(st.batterIntroT > 0) && (st.phase === 'ready' || st.phase === 'between' || st.phase === 'windup' || st.phase === 'flight')) {
     const zc = zoneToStage(st.cursorX || 0, st.cursorY || 0), zx = zc.x, zy = zc.y;
     ctx.save();
     ctx.strokeStyle = '#ffd84d';
@@ -112,7 +112,7 @@ export function drawStageOverlay2D(ctx, st, zoneToStage) {
     ctx.restore();
   }
 
-  if (st.controlRole === 'pitch' && st.phase === 'ready') {
+  if (st.controlRole === 'pitch' && st.phase === 'ready' && !(st.batterIntroT > 0)) {
     if (window.BBPitchGuide && st.activePitchChoice && st.activePitcher) {
       window.BBPitchGuide.drawPitchPreview2D(ctx, {
         zoneToStage,

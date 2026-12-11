@@ -181,19 +181,19 @@
     if (!playback || !ctx) return;
     const meta = playback.clip.meta;
     ctx.save();
-    // 左上角「重播」角標與球路資訊
+    // 左上角比分條下方「重播」角標（避開右上角 #bbChyron 播報條）
     ctx.fillStyle = 'rgba(185, 28, 28, 0.92)';
     ctx.beginPath();
-    ctx.roundRect(1360, 86, 196, 48, 12);
+    ctx.roundRect(24, 118, 196, 46, 12);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(1386, 110, 7, 0, Math.PI * 2);
+    ctx.arc(50, 141, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.font = '900 24px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('重播 0.5×', 1404, 111);
+    ctx.fillText('重播 0.5×', 68, 142);
 
     // 底部資訊條（球種、球速、結果與按鍵跳過提示）
     const info = `${meta.pitchName} ${meta.speedKmh} km/h${meta.resultLabel ? '・' + meta.resultLabel : ''}｜按任意鍵跳過`;
