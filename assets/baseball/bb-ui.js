@@ -179,7 +179,13 @@
     if (Sound) { Sound.unlock(); Sound.preloadGameAudio(); Sound.startCrowdAmbience(); }
     if (Music) { Music.stopMenuBgm(); Music.preloadGameJingles(); }
     if (Log) Log.clearLog();
-    ensure3DDirector().then((d3) => { if (d3 && game) draw(performance.now()); });
+    ensure3DDirector().then((d3) => {
+      if (d3 && game) {
+        if (d3.prebakePortraits) d3.prebakePortraits(game);
+        syncHud();
+        draw(performance.now());
+      }
+    });
     const amisTeam = Data.loadSavedAmisLineup(db);
     const oppTeam = Data.buildOpponentTeam(db, cfg.oppKey, amisTeam);
     game = Engine.createGame({ awayTeam: oppTeam, homeTeam: amisTeam, innings: cfg.innings, seed: Date.now() & 0x7fffffff });
@@ -208,11 +214,18 @@
       pitchMeterActive: false, pitchMeterPos: 0.5, activePitch: null, fieldAnim: null, introTimer: 3.2,
       controlRole: getControlRole(), earlyHint: null, earlyHintShownThisPA: false, lastPaKey: '',
       showTimingRing: cfg.timingRing, easyHintDot: cfg.difficulty === 'easy', difficulty: cfg.difficulty,
-      lastIntroBatter: '', batterIntroT: 0, transT: 0, transDone: null, chyronAge: 0
+      lastIntroBatter: '', batterIntroT: 0, transT: 0, transDone: null, chyronAge: 0,
+      zoneGridCollapsed: false, zoneSelectedCell: 5, pitchHistoryByPitcher: {},
+      pitchDataCard: null, pitchDataTimer: 0
     });
+    try {
+      if (root.localStorage && root.localStorage.getItem('amis_bb_field_tutorial_seen') === '1') {
+        st.fieldTutorialShown = true;
+      }
+    } catch (e) {}
     hideBanner();
     $('bbCpuBar').hidden = cfg.mode !== 'cpu';
-    ['bbPauseOverlay', 'bbHandoffOverlay', 'bbBullpenOverlay', 'bbReplayBtn'].forEach((id) => { if ($(id)) $(id).hidden = true; });
+    ['bbPauseOverlay', 'bbHandoffOverlay', 'bbBullpenOverlay', 'bbReplayBtn', 'bbPitchDataCard'].forEach((id) => { if ($(id)) $(id).hidden = true; });
     if ($('bbChyron')) $('bbChyron').classList.remove('is-show');
     setBodyInGame(true);
     Hud.renderIntroOverlay($('bbIntroOverlay'), game);
@@ -285,9 +298,17 @@
     const defBar = $('bbDefTactics');
     if (defBar) {
       defBar.hidden = !isDefReady;
+      const baseLbl = ['一壘', '二壘', '三壘'];
       defBar.querySelectorAll('[data-pickoff]').forEach((b) => {
         const bi = Number(b.dataset.pickoff);
-        b.hidden = !Boolean(game.bases && game.bases[bi]);
+        const runner = game.bases && game.bases[bi];
+        b.hidden = !Boolean(runner);
+        if (runner) {
+          const spd = (runner.batting && runner.batting.spd) || 65;
+          const baseLead = 2.4 + ((spd - 40) / 60) * 1.4 - Math.min(2, st.pickoffAttempts || 0) * 0.45;
+          const leadM = Math.max(1.8, Math.min(4.2, baseLead)).toFixed(1);
+          b.textContent = `牽制${baseLbl[bi]}・離壘 ${leadM}m (Shift+${bi + 1})`;
+        }
       });
     }
     const catBar = $('bbCatcherBar');
@@ -308,9 +329,36 @@
       }
     }
     if ($('bbChallengeBtn')) {
-      $('bbChallengeBtn').hidden = !(st.challengeWindowT > 0 && st.lastUmpCall && st.lastUmpCall.challengeable);
+      const chalTeam = st.controlRole === 'bat' ? Engine.getOffenseKey(game) : Engine.getDefenseKey(game);
+      const remChal = (st.challengesLeft && st.challengesLeft[chalTeam] != null) ? st.challengesLeft[chalTeam] : 0;
+      const canChal = remChal > 0 && st.challengeWindowT > 0 && st.lastUmpCall && st.lastUmpCall.challengeable;
+      $('bbChallengeBtn').hidden = !canChal;
+      if (canChal) $('bbChallengeBtn').textContent = `電子挑戰・剩 ${remChal} 次 (C)`;
+    }
+    const zEl = $('bbZoneWidget');
+    if (zEl && Hud && Hud.renderZoneGridWidget) {
+      const showZone = (st.controlRole === 'pitch' || st.controlRole === 'bat') &&
+        st.phase !== 'intro' && st.phase !== 'fielding' && st.phase !== 'transition' && st.phase !== 'end' && st.phase !== 'menu';
+      zEl.hidden = !showZone;
+      if (showZone) {
+        const pid = pitcher ? pitcher.id : 'p';
+        const hist = (st.pitchHistoryByPitcher && st.pitchHistoryByPitcher[pid]) || [];
+        Hud.renderZoneGridWidget(zEl, {
+          isPitcher: st.controlRole === 'pitch',
+          collapsed: Boolean(st.zoneGridCollapsed),
+          history: hist,
+          aimX: st.aimX,
+          aimY: st.aimY,
+          selectedCell: st.zoneSelectedCell || 0
+        });
+      }
     }
     syncFieldingPads(); syncTimingAndReplayUi();
+  }
+  function markFieldTutorialSeen() {
+    st.fieldTutorialShown = true;
+    try { if (root.localStorage) root.localStorage.setItem('amis_bb_field_tutorial_seen', '1'); } catch (e) {}
+    if ($('bbFieldTutorial')) $('bbFieldTutorial').hidden = true;
   }
   function syncFieldingPads() {
     const sess = st.phase === 'fielding' ? st.fieldingSession : null;
@@ -319,8 +367,19 @@
     if ($('bbThrowPad')) $('bbThrowPad').hidden = !isDef;
     if ($('bbRunnerPad')) $('bbRunnerPad').hidden = !isOff;
     if ($('bbFieldTutorial')) $('bbFieldTutorial').hidden = !(isDef && !st.fieldTutorialShown && !sess.caughtOnce);
-    ['bbActionCluster', 'bbBatterCard', 'bbPitcherCard'].forEach((id) => { if ($(id)) $(id).hidden = isDef || isOff; });
+    ['bbActionCluster', 'bbBatterCard', 'bbPitcherCard', 'bbZoneWidget'].forEach((id) => { if ($(id)) $(id).hidden = isDef || isOff || (id === 'bbZoneWidget' && st.controlRole !== 'pitch' && st.controlRole !== 'bat'); });
     if ($('bbThrowFill') && isDef) $('bbThrowFill').style.width = `${Math.round(Math.min(1, (sess.input.chargeTime || 0) / 0.85) * 100)}%`;
+    if (isDef && Fielding && Fielding.getRecommendedThrowBase) {
+      const recBase = Fielding.getRecommendedThrowBase(sess);
+      const baseNames = { 1: '一壘', 2: '二壘', 3: '三壘', 4: '本壘' };
+      document.querySelectorAll('#bbThrowPad [data-throw-base]').forEach((btn) => {
+        const isRec = Number(btn.dataset.throwBase) === recBase;
+        btn.classList.toggle('is-recommended', isRec);
+        const tag = btn.querySelector('.bb-rec-tag');
+        if (tag) tag.hidden = !isRec;
+      });
+      if ($('bbSmartThrowBtn')) $('bbSmartThrowBtn').textContent = `傳${baseNames[recBase] || '一壘'}・建議 (空白)`;
+    }
   }
 
   function launchPitch(pitchChoice, aimX, aimY, meterAccuracyBonus) {
@@ -337,7 +396,7 @@
     const pitch = Phys.computePitch(pitcher, Object.assign({}, pitchChoice, { batterBats: batter.bats }), finalAimX, finalAimY, Engine.getPitcherStaminaRatio(game), game.rng);
     st.activePitch = pitch; st.activePitchChoice = pitchChoice; st.activePitcher = pitcher;
     st.windupT = 0.001; st.pitchFlightT = -1; st.swingAnimT = 0; st.swingTriggered = false; st.waitingImpact = false;
-    st.pendingSwingInput = null; st.phase = 'windup';
+    st.pendingSwingInput = null; st.phase = 'windup'; st.pitchDataTimer = 0; st.pitchDataCard = null; if ($('bbPitchDataCard')) $('bbPitchDataCard').hidden = true;
     if (Replay) {
       Replay.startPitch({
         pitchName: pitch.name, speedKmh: pitch.speedKmh, startX: pitch.startX, startY: pitch.startY,
@@ -415,6 +474,12 @@
       const cb = st.replayPendingAfter;
       st.replayPendingAfter = null;
       if (cb) cb();
+    }, {
+      onContact: (meta) => {
+        if (!Sound) return;
+        if (meta && meta.isHR) Sound.playHomeRun();
+        else Sound.playHit((meta && meta.exitVelo) || 140, false);
+      }
     });
     if ($('bbReplayBtn')) $('bbReplayBtn').hidden = true;
   }
@@ -441,6 +506,25 @@
       st.lastFraming = null;
     }
     const res = Engine.resolvePitch(game, st.activePitchChoice, st.activePitch.aimX, st.activePitch.aimY, swingInput);
+    if (res && res.pitch && st.activePitcher) {
+      const pid = st.activePitcher.id || 'p';
+      if (!st.pitchHistoryByPitcher) st.pitchHistoryByPitcher = {};
+      if (!st.pitchHistoryByPitcher[pid]) st.pitchHistoryByPitcher[pid] = [];
+      const arr = st.pitchHistoryByPitcher[pid];
+      arr.push({
+        seq: arr.length + 1,
+        pitchName: res.pitch.name,
+        endX: res.pitch.endX,
+        endY: res.pitch.endY,
+        isStrike: Boolean(res.pitch.isStrike),
+        speedKmh: res.pitch.speedKmh
+      });
+      if (Phys && Phys.estimatePitchTelemetry && Hud && Hud.renderPitchDataCard) {
+        st.pitchDataCard = Phys.estimatePitchTelemetry(res.pitch, st.activePitcher, game.rng);
+        st.pitchDataTimer = 3.0;
+        Hud.renderPitchDataCard($('bbPitchDataCard'), st.pitchDataCard);
+      }
+    }
     const playId = st.eventLedger ? st.eventLedger.nextPlayId(prevInning, prevHalf) : '';
     if (st.eventLedger) {
       const lp = res.pitch && res.pitch.labPitch;
@@ -509,7 +593,7 @@
         else if (runs > 0) Music.playRunFanfare();
         else if (isHit) Music.playHitFanfare();
       }
-      if (Replay) Replay.setOutcome({ label: res.deferred ? '場內球' : (isHR ? '全壘打' : res.field.label), batted: true, isHighlight: true });
+      if (Replay) Replay.setOutcome({ label: res.deferred ? '場內球' : (isHR ? '全壘打' : res.field.label), batted: true, isHighlight: true, exitVelo: res.swing.exitVelo, isHR });
       const sub = `初速 ${res.swing.exitVelo} km/h・飛行 ${res.swing.distanceM} 公尺`;
       const useInteractive = !isHR && Fielding && preSnap && cfg.mode !== 'cpu' && cfg.fieldingMode === 'manual' && (st.controlRole === 'pitch' || st.controlRole === 'bat'); // 電腦自動：守備、跑壘都交給電腦
       if (res.deferred || (!lab5 && useInteractive)) {
@@ -533,7 +617,7 @@
       if (director3D) {
         const bType = res.swing.battedType;
         const seqKind = isHR ? 'homerun' : (bType === 'grounder' ? 'grounder' : (bType === 'liner' ? 'liner' : 'fly'));
-        director3D.startSequence(seqKind, { fielderPos: res.field.fielderPos, landing: res.field.landing, result: res.field.result, bases: res.field.bases, caughtInAir: res.field.caughtInAir, runsScored: runs, isAmisBat: Engine.getOffenseKey(game) === 'home' }, cfg.mode === 'cpu' ? cfg.cpuSpeed : 1);
+        director3D.startSequence(seqKind, { fielderPos: res.field.fielderPos, landing: res.field.landing, result: res.field.result, bases: res.field.bases, caughtInAir: res.field.caughtInAir, runsScored: runs, isAmisBat: Engine.getOffenseKey(game) === 'home', exitVelo: res.swing.exitVelo, launchAngle: res.swing.launchAngle, sprayAngle: res.swing.sprayAngle, distanceM: res.swing.distanceM, hangTime: res.swing.hangTime }, cfg.mode === 'cpu' ? cfg.cpuSpeed : 1);
         // 等轉播把接球、傳球、裁判判決播完才進下一步（原本 1.75 秒就切走，接球畫面都沒播到）
         const seqDur = director3D.getSequenceDuration ? director3D.getSequenceDuration() : 0;
         if (seqDur > 0) st.fieldAnim.duration = seqDur + 0.25; // 兩邊的時間都用同一個 dt 前進
@@ -574,13 +658,23 @@
 
   // ---- 轉場字卡 ----
   const POS_ZH = { P: '投手', C: '捕手', '1B': '一壘手', '2B': '二壘手', '3B': '三壘手', SS: '游擊手', LF: '左外野手', CF: '中外野手', RF: '右外野手', DH: '指定打擊' };
-  function showBanner(kind, k, main, sub) {
+  function showBanner(kind, k, main, sub, portraitUrl) {
     const el = $('bbBanner');
     if (!el) return;
     el.className = `bb-banner is-${kind}`;
     el.querySelector('.bb-banner-k').textContent = k || '';
     el.querySelector('.bb-banner-main').textContent = main || '';
     el.querySelector('.bb-banner-sub').textContent = sub || '';
+    const pEl = $('bbBannerPortrait');
+    if (pEl) {
+      if (portraitUrl) {
+        pEl.innerHTML = `<img class="bb-portrait bb-portrait-banner" src="${portraitUrl}" alt="">`;
+        pEl.hidden = false;
+      } else {
+        pEl.innerHTML = '';
+        pEl.hidden = true;
+      }
+    }
     el.hidden = false;
   }
   function hideBanner() { if ($('bbBanner')) $('bbBanner').hidden = true; }
@@ -601,7 +695,8 @@
     const b = slot.player, order = (off.batterIdx % off.lineup.length) + 1;
     const bs = (off.batterStats || []).find((x) => x.id === b.id) || { ab: 0, h: 0, hr: 0 };
     const today = bs.ab ? `今日 ${bs.ab} 打數 ${bs.h} 安打${bs.hr ? `、${bs.hr} 支全壘打` : ''}` : '今天第一次上場打擊';
-    showBanner('batter', `第 ${order} 棒・${POS_ZH[slot.pos] || slot.pos}・${b.bats === 'L' ? '左打' : '右打'}`, `#${b.number} ${b.name}`, today);
+    const pUrl = (root.BBPortraits && b) ? root.BBPortraits.getUrl(b, off, 'batter') : '';
+    showBanner('batter', `第 ${order} 棒・${POS_ZH[slot.pos] || slot.pos}・${b.bats === 'L' ? '左打' : '右打'}`, `#${b.number} ${b.name}`, today, pUrl);
     st.batterIntroT = cfg.mode === 'cpu' && cfg.cpuSpeed > 1 ? 0.9 : 2.0;
   }
 
@@ -822,6 +917,14 @@
       const rem = Replay.stepPrompt(rawDt);
       $('bbReplayBtn').hidden = !(rem > 0 && Replay.hasReplay() && st.phase !== 'intro' && st.phase !== 'fielding');
     }
+    if (st.challengeWindowT > 0) {
+      st.challengeWindowT = Math.max(0, st.challengeWindowT - rawDt);
+      if (st.challengeWindowT <= 0 && $('bbChallengeBtn')) $('bbChallengeBtn').hidden = true;
+    }
+    if (st.pitchDataTimer > 0) {
+      st.pitchDataTimer = Math.max(0, st.pitchDataTimer - rawDt);
+      if (st.pitchDataTimer <= 0 && $('bbPitchDataCard')) $('bbPitchDataCard').hidden = true;
+    }
     // 1. 鍵盤移動游標／瞄準
     const moveSpd = 2.6 * rawDt;
     let dx = 0, dy = 0;
@@ -895,14 +998,24 @@
       st.windupT = Math.min(1, st.windupT + dt / 0.35);
       let flightDur = (st.activePitch.flightTime || 0.64) / Math.max(0.45, cfg.pitchSpeed);
       if (cfg.difficulty === 'easy') flightDur /= 0.85; // 簡單難度球速 -15%
-      st.pitchFlightT += dt / flightDur;
-      if (st.controlRole !== 'bat' && st.pendingSwingInput && st.pendingSwingInput.swung && !st.swingTriggered && st.pitchFlightT >= 0.74) {
+      // 讓投球飛行時間與揮棒擊球點（0.44 * 0.36s = 0.1584s）自然同步，不靠最後 0.15s 硬拉
+      const swingContactSec = 0.44 * 0.36;
+      const cpuSwingStart = Math.max(0.50, 1 - swingContactSec / Math.max(0.24, flightDur));
+      if (st.swingTriggered && st.swingAnimT < 0.44 && st.pitchFlightT > 0.72) {
+        const remSwingSec = Math.max(0.016, (0.44 - st.swingAnimT) * 0.36);
+        const remFlight = Math.max(0.001, 1.0 - st.pitchFlightT);
+        const syncedStep = Math.min(dt / flightDur, (remFlight / remSwingSec) * rawDt);
+        st.pitchFlightT = Math.min(0.995, st.pitchFlightT + syncedStep);
+      } else {
+        st.pitchFlightT += dt / flightDur;
+      }
+      if (st.controlRole !== 'bat' && st.pendingSwingInput && st.pendingSwingInput.swung && !st.swingTriggered && st.pitchFlightT >= cpuSwingStart) {
         st.swingTriggered = true; st.swingAnimT = 0.001;
         if (Sound) Sound.playSwing();
       }
-      if (st.pitchFlightT >= 1.0) {
-        // 若已揮棒，等待球棒到達擊球幀 (>= 0.44) 再結算
+      if (st.pitchFlightT >= 1.0 || (st.swingTriggered && st.waitingImpact && st.swingAnimT >= 0.44)) {
         if (st.swingTriggered && st.swingAnimT < 0.44) { st.waitingImpact = true; return; }
+        st.pitchFlightT = 1.0;
         settleCurrentPitch();
       }
       return;
@@ -923,7 +1036,7 @@
           Fielding.step(sess,h,game);return !sess.finished;
         });
       } else Fielding.step(sess, rawDt, game);
-      if (sess.caughtOnce && !st.fieldTutorialShown) st.fieldTutorialShown = true;
+      if (sess.caughtOnce && !st.fieldTutorialShown) markFieldTutorialSeen();
       syncFieldingPads();
       if (sess.finished) {
         let committed;
@@ -1142,10 +1255,55 @@
       else if (st.controlRole === 'pitch' && st.phase === 'ready') { st.aimX = n.x; st.aimY = n.y; }
     });
     // 平板點畫面任意處揮棒（排除所有按鈕與面板）
+    if ($('bbZoneWidget')) {
+      $('bbZoneWidget').addEventListener('click', (e) => {
+        const tog = e.target.closest('[data-toggle-zone-grid]');
+        if (tog) { st.zoneGridCollapsed = !st.zoneGridCollapsed; syncHud(); return; }
+        const cell = e.target.closest('[data-zone-cell]');
+        if (cell && st.controlRole === 'pitch' && st.phase === 'ready') {
+          st.aimX = Number(cell.dataset.zx);
+          st.aimY = Number(cell.dataset.zy);
+          st.zoneSelectedCell = Number(cell.dataset.zoneCell);
+          syncHud();
+          return;
+        }
+        const outer = e.target.closest('[data-zone-outer]');
+        if (outer && st.controlRole === 'pitch' && st.phase === 'ready') {
+          st.aimX = Number(outer.dataset.zx);
+          st.aimY = Number(outer.dataset.zy);
+          st.zoneSelectedCell = 0;
+          syncHud();
+        }
+      });
+    }
+    if ($('bbFieldTutOkBtn')) $('bbFieldTutOkBtn').addEventListener('click', markFieldTutorialSeen);
+    if ($('bbSmartThrowBtn')) {
+      $('bbSmartThrowBtn').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (st.fieldingSession && Fielding && st.fieldingSession.isPlayerDefense) {
+          const b = Fielding.getRecommendedThrowBase ? Fielding.getRecommendedThrowBase(st.fieldingSession) : 1;
+          Fielding.startThrowCharge(st.fieldingSession, b);
+          Fielding.releaseThrow(st.fieldingSession, b);
+          markFieldTutorialSeen();
+        }
+      });
+    }
     $('bbStage').addEventListener('pointerdown', (e) => {
       if (st.paused || st.phase === 'menu' || st.phase === 'end') return;
-      if (e.target.closest('button, a, input, select, summary, .bb-overlay, .bb-hud-top-right, .bb-hud-bot-left, .bb-hud-bot-right, .bb-field-pad, .bb-throw-pad, .bb-runner-pad, .bb-replay-fab')) return;
+      if (e.target.closest('button, a, input, select, summary, .bb-overlay, .bb-hud-top-right, .bb-hud-bot-left, .bb-hud-bot-right, .bb-field-pad, .bb-throw-pad, .bb-runner-pad, .bb-temp-actions, .bb-zone-widget, .bb-pitch-data-card, .bb-field-tutorial')) return;
       if (Replay && Replay.isPlaying()) { Replay.stopPlayback(); return; }
+      if (st.phase === 'fielding' && st.fieldingSession && st.fieldingSession.isPlayerDefense && st.fieldingSession.ball && st.fieldingSession.ball.state === 'held' && director3D && director3D.pickBaseAtStage && Fielding) {
+        const rect = canvas.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * 1600;
+        const sy = ((e.clientY - rect.top) / rect.height) * 900;
+        const pickedBase = director3D.pickBaseAtStage(sx, sy);
+        if (pickedBase > 0) {
+          Fielding.startThrowCharge(st.fieldingSession, pickedBase);
+          Fielding.releaseThrow(st.fieldingSession, pickedBase);
+          markFieldTutorialSeen();
+          return;
+        }
+      }
       if (st.phase === 'fielding' && st.fieldAnim && st.fieldAnim.field && st.fieldAnim.field.result === 'HR') { st.fieldAnim.t = 1; return; }
       const n = mapPointer(e);
       if (st.controlRole === 'bat') { st.targetCursorX = n.x; st.targetCursorY = n.y; triggerPlayerSwing(); }
@@ -1164,6 +1322,7 @@
       if (Replay && Replay.isPlaying()) { e.preventDefault(); Replay.stopPlayback(); return; }
       if (e.code === 'KeyC') {
         e.preventDefault();
+        if ($('bbChallengeBtn') && !$('bbChallengeBtn').hidden) { doAbsChallenge(); return; }
         if (st.batterIntroT > 0) { st.batterIntroT = 0; if (st.phase !== 'transition') hideBanner(); }
         cycleCamera();
         return;
@@ -1177,10 +1336,37 @@
       st.keysDown.add(e.code);
       if (st.phase === 'fielding' && st.fieldingSession && Fielding) {
         const sess = st.fieldingSession;
-        if ((e.code === 'Space' || e.code === 'Enter') && sess.isPlayerDefense) { e.preventDefault(); Fielding.requestDive(sess); }
-        else if (/^Digit[1-4]$/.test(e.code) && sess.isPlayerDefense && !e.repeat) { e.preventDefault(); Fielding.startThrowCharge(sess, Number(e.code.slice(-1))); }
-        else if (e.code === 'KeyE' && sess.isPlayerOffense) Fielding.commandRunners(sess, 'advance_all');
+        const holdingBall = Boolean(sess.isPlayerDefense && sess.ball && sess.ball.state === 'held');
+        if ((e.code === 'Space' || e.code === 'Enter') && sess.isPlayerDefense) {
+          e.preventDefault();
+          if (holdingBall && !e.repeat) {
+            const recB = Fielding.getRecommendedThrowBase ? Fielding.getRecommendedThrowBase(sess) : 1;
+            Fielding.startThrowCharge(sess, recB);
+            Fielding.releaseThrow(sess, recB);
+            markFieldTutorialSeen();
+          } else {
+            Fielding.requestDive(sess);
+          }
+        } else if (holdingBall && !e.repeat && (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowDown' || e.code === 'KeyS')) {
+          e.preventDefault();
+          const dirBase = (e.code === 'ArrowRight' || e.code === 'KeyD') ? 1
+            : (e.code === 'ArrowUp' || e.code === 'KeyW') ? 2
+            : (e.code === 'ArrowLeft' || e.code === 'KeyA') ? 3 : 4;
+          Fielding.startThrowCharge(sess, dirBase);
+          Fielding.releaseThrow(sess, dirBase);
+          markFieldTutorialSeen();
+        } else if (/^Digit[1-4]$/.test(e.code) && sess.isPlayerDefense && !e.repeat) {
+          e.preventDefault();
+          Fielding.startThrowCharge(sess, Number(e.code.slice(-1)));
+        } else if (e.code === 'KeyE' && sess.isPlayerOffense) Fielding.commandRunners(sess, 'advance_all');
         else if (e.code === 'KeyQ' && sess.isPlayerOffense) Fielding.commandRunners(sess, 'retreat_all');
+        return;
+      }
+      if (/^Numpad[1-9]$/.test(e.code) && st.controlRole === 'pitch' && st.phase === 'ready' && Hud && Hud.ZONE_CELL_COORDS) {
+        e.preventDefault();
+        const cellNum = Number(e.code.slice(-1));
+        const pt = Hud.ZONE_CELL_COORDS[cellNum - 1];
+        if (pt) { st.aimX = pt[0]; st.aimY = pt[1]; st.zoneSelectedCell = cellNum; syncHud(); }
         return;
       }
       if (e.code === 'Space' || e.code === 'Enter') {

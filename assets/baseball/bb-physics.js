@@ -94,7 +94,9 @@
     // 觸身球判定（偏離打者內角很遠）
     const isStrike = Math.abs(endX) <= 1.00 && Math.abs(endY) <= 1.00;
     const batterSide = (pitcher && pitchChoice && pitchChoice.batterBats === 'L') ? 1 : -1;
-    const isHbp = !isStrike && (endX * batterSide > 1.62) && Math.abs(endY) < 0.85 && rng() < 0.28;
+    const insideDepth = endX * batterSide;
+    // 保留與模擬基準一致的亂數序列；超內角直擊身體（>1.78）不分我方或對方投手皆高機率判觸身球
+    const isHbp = !isStrike && (insideDepth > 1.62) && Math.abs(endY) < 0.85 && (rng() < (insideDepth > 1.86 ? 0.55 : 0.26));
 
     return {
       name: pitchChoice.name,
@@ -432,6 +434,95 @@
     return rng() < prob;
   }
 
+
+  // 九宮格進壘位置判定：好球帶 x,y ∈ [-1, 1] 切 3×3（1–3 高、4–6 中、7–9 低；由左至右），外圈為壞球區
+  function getZoneCell(endX, endY) {
+    const x = Number(endX) || 0;
+    const y = Number(endY) || 0;
+    if (Math.abs(x) <= 1.0 && Math.abs(y) <= 1.0) {
+      const col = x < -0.333 ? 0 : (x > 0.333 ? 2 : 1);
+      const row = y > 0.333 ? 0 : (y < -0.333 ? 2 : 1);
+      const cell = row * 3 + col + 1;
+      const rowNames = ['高', '中', '低'];
+      const colNames = ['左', '中', '右'];
+      const posName = (row === 1 && col === 1) ? '紅中' : (colNames[col] + rowNames[row]);
+      return { cell, inZone: true, label: `第 ${cell} 格（${posName}）` };
+    }
+    const dir = y > 1.0 ? '偏高' : (y < -1.0 ? '偏低' : (x < -1.0 ? '偏左' : '偏右'));
+    return { cell: 0, inZone: false, label: `壞球區（${dir}）` };
+  }
+
+  // 投球數據估算（遊戲估算值；範圍依據 MLB Statcast 2023–2025 與 CPBL 公開追蹤平均區間設計）：
+  // - 四縫線直球：2100–2500 rpm（平均約 2280 rpm）、誘發垂直位移 +34～+48 cm、轉軸約 1:00–1:45（左投鏡像 10:15–11:00）
+  // - 二縫線／伸卡球：1950–2350 rpm（平均約 2140 rpm）、誘發垂直位移 +14～+28 cm、轉軸約 1:45–2:30
+  // - 卡特球：2200–2550 rpm（平均約 2380 rpm）、誘發垂直位移 +18～+30 cm、轉軸約 11:30–12:15
+  // - 滑球：2300–2750 rpm（平均約 2480 rpm）、垂直位移 -6～+10 cm、轉軸約 9:30–10:45
+  // - 曲球／彈指曲球：2300–2900 rpm（平均約 2550 rpm）、垂直位移 -38～-20 cm、轉軸約 7:00–8:00
+  // - 變速球：1500–1950 rpm（平均約 1740 rpm）、垂直位移 +8～+22 cm、轉軸約 2:00–2:45
+  // - 指叉球／快速指叉球：1000–1600 rpm（平均約 1320 rpm）、垂直位移 -12～+8 cm、轉軸約 12:30–1:30
+  // - 螺旋球：2000–2400 rpm、轉軸約 3:30–4:30
+  // - 出手延伸（Extension）：1.75–2.12 m（職棒平均約 1.95 m）
+  const PITCH_TELEMETRY_SPEC = {
+    '直球':       { spinMin: 2100, spinMax: 2500, axisMin: 75,  axisMax: 105, ivbBase: 41, hBase: 14 },
+    '二縫線速球': { spinMin: 1950, spinMax: 2350, axisMin: 105, axisMax: 145, ivbBase: 24, hBase: 28 },
+    '卡特球':     { spinMin: 2200, spinMax: 2550, axisMin: 690, axisMax: 735, ivbBase: 24, hBase: -12 },
+    '滑球':       { spinMin: 2300, spinMax: 2750, axisMin: 570, axisMax: 645, ivbBase: 2,  hBase: -26 },
+    '曲球':       { spinMin: 2300, spinMax: 2900, axisMin: 420, axisMax: 480, ivbBase: -30, hBase: -18 },
+    '彈指曲球':   { spinMin: 2300, spinMax: 2900, axisMin: 430, axisMax: 490, ivbBase: -28, hBase: -20 },
+    '變速球':     { spinMin: 1500, spinMax: 1950, axisMin: 120, axisMax: 165, ivbBase: 15, hBase: 24 },
+    '伸卡球':     { spinMin: 1950, spinMax: 2350, axisMin: 115, axisMax: 155, ivbBase: 16, hBase: 32 },
+    '指叉球':     { spinMin: 1000, spinMax: 1600, axisMin: 30,  axisMax: 90,  ivbBase: -4, hBase: 8 },
+    '快速指叉球': { spinMin: 1100, spinMax: 1600, axisMin: 35,  axisMax: 90,  ivbBase: 2,  hBase: 8 },
+    '螺旋球':     { spinMin: 2000, spinMax: 2400, axisMin: 210, axisMax: 270, ivbBase: -8, hBase: 26 }
+  };
+
+  function formatSpinClock(totalMins) {
+    let m = ((Math.round(totalMins / 15) * 15) % 720 + 720) % 720;
+    let hh = Math.floor(m / 60);
+    const mm = m % 60;
+    if (hh === 0) hh = 12;
+    return `${hh}:${String(mm).padStart(2, '0')}`;
+  }
+
+  function estimatePitchTelemetry(pitch, pitcher, rng) {
+    if (!pitch) return null;
+    const spec = PITCH_TELEMETRY_SPEC[pitch.name] || PITCH_TELEMETRY_SPEC['直球'];
+    const pt = (pitcher && pitcher.pitching) || { velo: 145, k: 70, ctl: 70 };
+    const r = typeof rng === 'function' ? rng : Math.random;
+    const skillU = clamp(((pt.k || 70) - 50) / 48 + ((pitch.level || 0) * 0.05), 0, 1);
+    const jitter = (r() - 0.5) * 0.24;
+    const spinU = clamp(skillU * 0.72 + 0.14 + jitter, 0, 1);
+    const spinRpm = Math.round(spec.spinMin + (spec.spinMax - spec.spinMin) * spinU);
+
+    // 轉軸時鐘方向（右投為基準；左投對 12:00 鏡像）
+    let axisMin = spec.axisMin + (spec.axisMax - spec.axisMin) * clamp(0.5 + (r() - 0.5) * 0.8, 0, 1);
+    const isLeft = pitcher && pitcher.throws === 'L';
+    if (isLeft) axisMin = (720 - axisMin) % 720;
+    const spinAxis = formatSpinClock(axisMin);
+
+    // 水平與垂直位移（公分）：結合球種基準與實際 breakX / breakY
+    const handSign = isLeft ? -1 : 1;
+    const hCm = Math.round(clamp(spec.hBase * handSign + (pitch.breakX || 0) * 24 + (r() - 0.5) * 4, -52, 52));
+    const vCm = Math.round(clamp(spec.ivbBase + (pitch.breakY || 0) * 18 + (r() - 0.5) * 4, -48, 54));
+
+    // 出手延伸（公尺）：依球速與投手個體微調（1.75–2.12 m）
+    const veloU = clamp(((pt.velo || 145) - 135) / 25, 0, 1);
+    const extensionM = Number(clamp(1.78 + veloU * 0.24 + (r() - 0.5) * 0.08, 1.75, 2.12).toFixed(2));
+    const zone = getZoneCell(pitch.endX, pitch.endY);
+
+    return {
+      pitchName: pitch.name || '直球',
+      speedKmh: pitch.speedKmh || 140,
+      spinRpm,
+      spinAxis,
+      horizBreakCm: hCm,
+      vertBreakCm: vCm,
+      extensionM,
+      zone,
+      isEstimate: true
+    };
+  }
+
   const BBPhysics = {
     createRng,
     randNormal,
@@ -442,6 +533,8 @@
     getPitchList,
     getCursorRadius,
     computePitch,
+    getZoneCell,
+    estimatePitchTelemetry,
     samplePitchPos,
     evaluateSwing,
     polarToField,

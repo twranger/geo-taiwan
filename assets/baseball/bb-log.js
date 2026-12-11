@@ -72,12 +72,20 @@
       </ol>`;
   }
 
+  function portraitThumb(player, team, role) {
+    const url = (root.BBPortraits && player) ? root.BBPortraits.getUrl(player, team, role) : '';
+    if (url) return `<img class="bb-portrait-sm" src="${url}" alt="">`;
+    const num = player && player.number != null ? `#${player.number}` : '';
+    const bg = (team && team.jerseyBg) || '#132f57';
+    return `<span class="bb-portrait-sm bb-portrait-fallback" style="background:${bg}">${esc(num)}</span>`;
+  }
+
   function renderTeamBatting(team) {
     const rows = (team.lineup || []).map((sl, i) => {
       const s = (team.batterStats || []).find((x) => x.id === sl.player.id) || { ab: 0, h: 0, hr: 0, rbi: 0, k: 0, bb: 0 };
       return `<tr>
         <td>${i + 1}</td>
-        <td class="bb-td-name">${esc(sl.player.name)} <small>${esc(sl.pos)}</small></td>
+        <td class="bb-td-name"><span class="bb-td-player">${portraitThumb(sl.player, team, 'batter')}<span>${esc(sl.player.name)} <small>${esc(sl.pos)}</small></span></span></td>
         <td>${s.ab || 0}</td><td>${s.h || 0}</td><td>${s.hr || 0}</td><td>${s.rbi || 0}</td><td>${s.k || 0}</td><td>${s.bb || 0}</td>
       </tr>`;
     }).join('');
@@ -97,7 +105,7 @@
       const p = (team.pitchers || []).find((x) => x.id === ps.id);
       const name = p ? p.name : (ps.name || '投手');
       return `<tr>
-        <td class="bb-td-name">${esc(name)}</td>
+        <td class="bb-td-name"><span class="bb-td-player">${portraitThumb(p, team, 'pitcher')}<span>${esc(name)}</span></span></td>
         <td>${fmtIp(ps.outs)}</td><td>${ps.pitches || 0}</td><td>${ps.h || 0}</td><td>${ps.k || 0}</td><td>${ps.bb || 0}</td><td>${ps.r || 0}</td>
       </tr>`;
     }).join('');

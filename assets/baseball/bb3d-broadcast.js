@@ -144,7 +144,8 @@ export function createBroadcastController(deps) {
     velFov: 0,
     initialized: false,
     emptyWinSec: 0,
-    sinceCutSec: 99
+    sinceCutSec: 99,
+    camCutSeq: 0
   };
 
   const _gPos = new THREE.Vector3();
@@ -225,6 +226,7 @@ export function createBroadcastController(deps) {
     }
 
     if (isCut || !springState.initialized) {
+      springState.camCutSeq += 1;
       resetSpring(targetPos, targetLook, finalFov);
       camCtrl.cutTo(targetPos, targetLook, finalFov);
       return;
@@ -309,7 +311,7 @@ export function createBroadcastController(deps) {
       const landZ = d.landing ? -d.landing.y : -34;
       const isOut = d.result === 'OUT' || d.result === 'DP' || d.result === 'GO';
 
-      if (seq.t < 0.12) {
+      if (seq.t < 0.04) {
         flashMesh.visible = true;
         flashMesh.position.copy(seq.o || sweetSpot(_pq));
         flashMesh.material.opacity = 0.85;
@@ -349,12 +351,13 @@ export function createBroadcastController(deps) {
         const rawU = (p - 0.45) / 0.55;
         if (fld) poseField(fld, 'throw', Math.min(1, rawU * 2.5));
         const u = rawU > 0.65 ? 0.65 + (rawU - 0.65) * 0.65 : rawU;
+        let tThrow = 0;
         if (rawU < 0.14 && fld) {
           // 接球後由手套手轉交至投球手，再出手傳向一壘
           const tp = rawU < 0.06 ? getGloveBallPos(fld, _gPos) : getThrowBallPos(fld, _gPos);
           if (tp) updateBall(tp.x, tp.y, tp.z);
         } else {
-          const tThrow = Math.min(1, Math.max(0, (u - 0.12) / 0.80));
+          tThrow = Math.min(1, Math.max(0, (u - 0.12) / 0.80));
           const sx = fld ? (getThrowBallPos(fld, _gPos)?.x ?? landX) : landX;
           const sz = fld ? (getThrowBallPos(fld, _gPos)?.z ?? landZ) : landZ;
           const tx = THREE.MathUtils.lerp(sx, 19.4, tThrow);
@@ -390,10 +393,13 @@ export function createBroadcastController(deps) {
       const fld = actors.fielders[fKey];
       const landX = d.landing ? d.landing.x : 0;
       const landZ = d.landing ? -d.landing.y : -78;
-      const peakH = seq.kind === 'fly' ? 24 : 9.5;
+      const distHoriz = Math.hypot(landX, landZ);
+      const laRad = THREE.MathUtils.degToRad(Math.max(6, Math.min(55, d.launchAngle != null ? d.launchAngle : (seq.kind === 'fly' ? 34 : 15))));
+      const physPeak = Math.tan(laRad) * distHoriz * 0.25;
+      const peakH = seq.kind === 'fly' ? THREE.MathUtils.clamp(physPeak, 12, 26) : THREE.MathUtils.clamp(physPeak, 4.5, 11.5);
       const caught = Boolean(d.caughtInAir);
 
-      if (seq.t < 0.12) {
+      if (seq.t < 0.04) {
         flashMesh.visible = true;
         flashMesh.position.copy(seq.o || sweetSpot(_pq));
         flashMesh.material.opacity = 0.9;
@@ -424,9 +430,11 @@ export function createBroadcastController(deps) {
         seq.cutPhase = 0;
         const len = Math.max(1, Math.hypot(landX, landZ));
         _vCam.set(-landX / len * 14, 11.5, -landZ / len * 14);
-        const pts = [new THREE.Vector3(bx, by, bz), new THREE.Vector3(landX, 0.8, landZ)];
+        // 限制追蹤焦點高度，讓外野草皮與全壘打牆留在畫面內，絕不抬頭只拍燈柱與計分板
+        const pts = [new THREE.Vector3(bx, Math.min(by, 11.5), bz), new THREE.Vector3(landX, 0.8, landZ)];
         if (fld) pts.push(fld.root.position.clone().setY(1.2));
-        const fov = fitShotCached(seq, _vCam, pts, 24, 38, _vLook, isCut);
+        const fov = fitShotCached(seq, _vCam, pts, 26, 38, _vLook, isCut);
+        _vLook.y = Math.min(_vLook.y, 5.2);
         applyCam(_vCam, _vLook, fov, dt, 0.24, isCut, reducedMotion);
       } else if (p < catchNorm) {
         // 落地前最後 0.85s：切至接球外野手特寫（球員高度 >= 40% 且球在畫面內），全程舉手套朝來球迎球
@@ -528,7 +536,7 @@ export function createBroadcastController(deps) {
     if (seq.kind === 'homerun') {
       const landX = d.landing ? d.landing.x : 18;
       const landZ = -134;
-      if (seq.t < 0.12) {
+      if (seq.t < 0.04) {
         flashMesh.visible = true;
         flashMesh.position.copy(seq.o || sweetSpot(_pq));
         flashMesh.material.opacity = 1.0;
@@ -717,5 +725,5 @@ export function createBroadcastController(deps) {
     };
   }
 
-  return { step, resetSpring, getTelemetry, hideHalo };
+  return { step, resetSpring, getTelemetry, hideHalo, getCamCutSeq: () => springState.camCutSeq };
 }

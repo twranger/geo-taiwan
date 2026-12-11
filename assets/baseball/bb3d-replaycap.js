@@ -1,4 +1,4 @@
-// bb3d-replaycap.js — 重播用的「整個畫面」快照：所有球員的位置與骨架姿勢、球、轉播鏡頭
+// bb3d-replaycap.js — 重播用的「整個畫面」快照：所有球員的位置與骨架姿勢、球、轉播鏡頭（支援鏡頭硬切標記不內插）
 // 錄下投球到守備、跑壘結束的每一格（約每秒 30 格），重播時原樣擺回去。
 // 打完之後換了打者、跑者，舊的模型還留在記憶體：重播時暫時放回場上，播完再收走。
 import * as THREE from 'three';
@@ -10,7 +10,7 @@ const NB = CORE.length;
 const SIZE = 8 + 3 + NB * 4 + 8; // 根節點 7＋顯示 1、骨盆位置 3、骨頭四元數、球棒 8
 
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _sv = new THREE.Vector3();
-export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs }) {
+export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs, getCamCutId }) {
   let live = null; // 重播開始前場上每個模型的顯示狀態
   const readded = new Set();
 
@@ -50,6 +50,7 @@ export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs }) {
       ents,
       sweet,
       batsLeft: sweetLeft,
+      camCutId: typeof getCamCutId === 'function' ? getCamCutId() : 0,
       ball: { vis: ballMesh.visible, x: ballMesh.position.x, y: ballMesh.position.y, z: ballMesh.position.z },
       cam: [camera.position.x, camera.position.y, camera.position.z,
         camera.quaternion.x, camera.quaternion.y, camera.quaternion.z, camera.quaternion.w, camera.fov]
@@ -103,7 +104,9 @@ export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs }) {
       _qa.set(c[3], c[4], c[5], c[6]); _qb.set(c1[3], c1[4], c1[5], c1[6]);
       const qDot = Math.abs(_qa.dot(_qb));
       const fovJump = Math.abs(c1[7] - c[7]);
-      const isHardCut = posJump > 2.5 || qDot < 0.96 || fovJump > 8 || (next && snap.phase !== next.phase);
+      const cutChanged = next && snap.camCutId != null && next.camCutId != null && snap.camCutId !== next.camCutId;
+      // 鏡頭硬切處絕不內插（避免從鏡頭 A 飛到鏡頭 B 拍到燈柱與計分板）
+      const isHardCut = Boolean(cutChanged || posJump > 1.8 || qDot < 0.985 || fovJump > 5 || (next && snap.phase !== next.phase));
       if (isHardCut) {
         const pick = a < 0.5 ? c : c1;
         camera.position.set(pick[0], pick[1], pick[2]);

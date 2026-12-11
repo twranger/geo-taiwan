@@ -646,18 +646,39 @@ export function poseCC0Throw(rig, progress) {
 export function poseCC0Grounder(rig, progress, ballWorldPos) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
-  // 先量骨架再套關鍵幀接滾地球＋aimBone 雙手前伸撈球＋雙腳貼地
+  const p = clamp(progress, 0, 1);
+  // 以低重心蹲姿為基底（自然開腳屈膝），搭配前傾上身＋手套低伸迎球＋空手蓋球（鱷魚夾球）
   prepRig(rig);
-  applyKeyframeSequence(rig, GROUNDER_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
-  rig.root.updateMatrixWorld(true);
-  aimBone(rig, 'upperarm_l', new THREE.Vector3(-0.08, -0.82, 0.56), new THREE.Vector3(1, 0, 0));
-  aimBone(rig, 'lowerarm_l', new THREE.Vector3(-0.18, -0.78, 0.60), new THREE.Vector3(1, 0, 0));
-  aimBone(rig, 'upperarm_r', new THREE.Vector3(0.08, -0.82, 0.56), new THREE.Vector3(-1, 0, 0));
-  aimBone(rig, 'lowerarm_r', new THREE.Vector3(0.18, -0.78, 0.60), new THREE.Vector3(-1, 0, 0));
-  rig.root.updateMatrixWorld(true);
-  groundRigFeet(rig, 0.12);
-  if (ballWorldPos && progress > 0.25 && progress < 0.72) {
-    applyGloveIK(rig, ballWorldPos, 0.72);
+  playClip(rig, 'Crouch_Idle_Loop', { speed: 0.4, fade: 0.06 });
+  stepRigMixer(rig, 0.016);
+  const B = rig.bones;
+  if (B) {
+    // 前半段壓低接球，後半段（p > 0.72）順勢起身準備傳球
+    const rise = p > 0.72 ? (p - 0.72) / 0.28 : 0;
+    if (B.spine_01) B.spine_01.rotation.x += lerp(0.28, 0.06, rise);
+    if (B.spine_02) B.spine_02.rotation.x += lerp(0.22, 0.04, rise);
+    if (B.neck_01) B.neck_01.rotation.x -= lerp(0.32, 0.08, rise);
+    if (B.Head) B.Head.rotation.x -= lerp(0.24, 0.06, rise);
+    rig.root.updateMatrixWorld(true);
+
+    const gSide = throwsLeft ? -1 : 1; // 右投戴左手套(+X側)，左投戴右手套(-X側)
+    const gUpper = throwsLeft ? 'upperarm_r' : 'upperarm_l';
+    const gLower = throwsLeft ? 'lowerarm_r' : 'lowerarm_l';
+    const tUpper = throwsLeft ? 'upperarm_l' : 'upperarm_r';
+    const tLower = throwsLeft ? 'lowerarm_l' : 'lowerarm_r';
+
+    // 手套手往前低伸迎球，空手在手套上方協防蓋球，接到後收至胸前轉交
+    aimBone(rig, gUpper, new THREE.Vector3(0.08 * gSide, lerp(-0.62, -0.35, rise), lerp(0.78, 0.92, rise)), new THREE.Vector3(gSide, 0, 0));
+    aimBone(rig, gLower, new THREE.Vector3(-0.18 * gSide, lerp(-0.42, 0.08, rise), lerp(0.88, 0.96, rise)), new THREE.Vector3(gSide, 0, 0));
+    aimBone(rig, tUpper, new THREE.Vector3(-0.14 * gSide, lerp(-0.48, -0.25, rise), lerp(0.84, 0.94, rise)), new THREE.Vector3(-gSide, 0, 0));
+    aimBone(rig, tLower, new THREE.Vector3(0.26 * gSide, lerp(-0.18, 0.14, rise), lerp(0.92, 0.94, rise)), new THREE.Vector3(-gSide, 0, 0));
+    curlFingers(rig, throwsLeft ? 'r' : 'l', 0.35);
+    curlFingers(rig, throwsLeft ? 'l' : 'r', 0.65);
+    rig.root.updateMatrixWorld(true);
+  }
+  groundRigFeet(rig, 0.11);
+  if (ballWorldPos && p > 0.18 && p < 0.78) {
+    applyGloveIK(rig, ballWorldPos, 0.68);
   }
 }
 

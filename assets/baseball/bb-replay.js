@@ -1,10 +1,10 @@
-/* bb-replay.js — 3 球環形緩衝逐球重播系統（0.5x 慢動作、換角度鏡頭、好球帶球路軌跡與重播設定） */
+/* bb-replay.js — 3 球環形緩衝逐球重播系統（擊球前後 ±0.3s 0.25x 慢動作、打擊停頓、同步音效、換角度鏡頭與好球帶球路軌跡） */
 (function (root) {
   'use strict';
 
   const STORAGE_KEY = 'amis_bb_replay_mode';
   const MAX_BUFFER = 3;
-  const MAX_FRAMES = 450; // 每秒約 30 格，最多 15 秒：投球＋整個守備跑壘
+  const MAX_FRAMES = 520; // 每秒約 30–60 格，涵蓋投球＋整個守備跑壘
 
   let mode = 'highlights'; // 'all' | 'highlights' | 'off'
   try {
@@ -14,8 +14,8 @@
 
   const buffer = [];
   let recording = null;
-  let playback = null; // { clip, t, dur, angle, onDone }
-  let promptTimer = 0; // 右下角「重播 (R)」按鈕顯示剩餘秒數（4 秒）
+  let playback = null; // { clip, t, dur, speed, contactT, hitStopDone, hitStopLeft, hitFlash, recCamLocked, angle, onDone, onContact }
+  let promptTimer = 0; // 「重播 (R)」按鈕顯示剩餘秒數（4 秒）
 
   function setMode(next) {
     if (next !== 'all' && next !== 'highlights' && next !== 'off') return;
@@ -44,18 +44,19 @@
         pitcherName: '',
         resultLabel: '',
         batted: false,
-        isHighlight: false
+        isHighlight: false,
+        exitVelo: 140,
+        isHR: false
       }, meta || {}),
       frames: [],
       t: 0
     };
   }
 
-  // dense＝每一格都存（球飛向本壘那半秒，才看得到球碰到球棒）
+  // dense＝每一格都存（球飛向本壘與擊球瞬間，確保慢動作平滑無跳格）
   function recordFrame(dt, snap, dense) {
     if (!recording || recording.frames.length >= MAX_FRAMES) return;
     recording.t += Math.max(0.004, Math.min(0.05, dt || 0.016));
-    // 平常每 1/30 秒才存一格，省記憶體；待對齊擊球點時強制錄下擊球那一格
     const last = recording.frames[recording.frames.length - 1];
     const forceContact = Boolean(recording.pendingContactAlign);
     if (!forceContact && last && recording.t - last.t < (dense ? 1 / 90 : 1 / 30)) return;
@@ -65,33 +66,63 @@
       alignContact();
     }
   }
-  // 打進場內：先記下結果，等下一格擊球姿勢渲染完畢即對齊甜蜜點（避免重複對齊把 contactT 蓋到守備結尾）
+
+  // 打進場內：記下結果與擊球資料，於擊球姿勢渲染完畢那一格對齊甜蜜點
   function setOutcome(outcome) {
-    if (recording && outcome) recording.pendingOutcome = outcome;
+    if (recording && outcome) {
+      recording.pendingOutcome = outcome;
+      if (outcome.exitVelo != null) recording.meta.exitVelo = outcome.exitVelo;
+      if (outcome.isHR != null) recording.meta.isHR = Boolean(outcome.isHR);
+    }
     if (recording && outcome && outcome.batted && !recording.contactAligned) {
       recording.pendingContactAlign = true;
     }
   }
-  // 球碰到球棒：前 0.15 秒的球路平滑收斂到「擊球那一刻的球棒甜蜜點」，擊球點記成 contactT
+
+  // 球碰到球棒：以「整個投球飛行段」平滑對齊至擊球格的球棒甜蜜點（不靠最後 0.15 秒硬拉）
   function alignContact() {
     if (!recording || recording.contactAligned) return;
     const fr = recording.frames;
     let k = fr.length - 1;
     while (k >= 0 && !fr[k].sweet) k--;
     if (k < 0) return;
-    const S = fr[k].sweet, tc = fr[k].t;
+    const S = fr[k].sweet;
+    const tc = fr[k].t;
     recording.contactT = tc;
+    recording.contactIdx = k;
     recording.contactAligned = true;
-    const WIN = 0.15;
-    for (let i = k; i >= 0 && tc - fr[i].t <= WIN; i--) {
+
+    // 找出投球出手的第一格（phase === 'flight' 且球可見）
+    let flightStart = k;
+    for (let i = k - 1; i >= 0; i--) {
+      if (fr[i].phase === 'flight' && fr[i].ball && fr[i].ball.vis) {
+        flightStart = i;
+      } else if (fr[i].phase === 'windup') {
+        break;
+      }
+    }
+
+    const bK = fr[k].ball;
+    if (!bK) return;
+    const dx = S[0] - bK.x;
+    const dy = S[1] - bK.y;
+    const dz = S[2] - bK.z;
+    const t0 = fr[flightStart].t;
+    const span = Math.max(0.05, tc - t0);
+
+    // 依飛行進度 u^2 將殘差平均分攤到整段飛行軌跡（出手點偏移=0，擊球格精準=甜蜜點）
+    for (let i = flightStart; i <= k; i++) {
       const b = fr[i].ball;
       if (!b) continue;
-      const u = Math.max(0, Math.min(1, 1 - (tc - fr[i].t) / WIN));
-      const w = i === k ? 1 : Math.pow(u, 1.5);
+      const u = Math.max(0, Math.min(1, (fr[i].t - t0) / span));
+      const w = i === k ? 1 : (u * u);
       b.vis = true;
-      b.x += (S[0] - b.x) * w; b.y += (S[1] - b.y) * w; b.z += (S[2] - b.z) * w;
+      b.x += dx * w;
+      b.y += dy * w;
+      b.z += dz * w;
     }
   }
+
   function finishPending() {
     if (recording && recording.pendingContactAlign) {
       recording.pendingContactAlign = false;
@@ -106,6 +137,8 @@
       recording.meta.resultLabel = outcome.label || recording.meta.resultLabel;
       recording.meta.batted = Boolean(outcome.batted);
       recording.meta.isHighlight = Boolean(outcome.isHighlight);
+      if (outcome.exitVelo != null) recording.meta.exitVelo = outcome.exitVelo;
+      if (outcome.isHR != null) recording.meta.isHR = Boolean(outcome.isHR);
     }
     if (recording.frames.length >= 4) {
       buffer.push(recording);
@@ -126,7 +159,7 @@
     return Boolean(outcome && outcome.isHighlight);
   }
 
-  function startPlayback(fromLatestIdx, onDone) {
+  function startPlayback(fromLatestIdx, onDone, opts) {
     if (!buffer.length) return false;
     const idx = Math.max(0, buffer.length - 1 - (fromLatestIdx || 0));
     const clip = buffer[idx];
@@ -139,10 +172,15 @@
       t: 0,
       dur,
       speed: 0.5,
+      lastSpeed: 0.5,
       contactT,
+      hitStopDone: false,
+      hitStopLeft: 0,
+      hitFlash: 0,
       recCamLocked: false,
       angle: clip.meta.batted ? 'replaySide' : 'replayCatcher',
-      onDone: typeof onDone === 'function' ? onDone : null
+      onDone: typeof onDone === 'function' ? onDone : null,
+      onContact: opts && typeof opts.onContact === 'function' ? opts.onContact : null
     };
     promptTimer = 0;
     return true;
@@ -164,36 +202,66 @@
 
   function stepPlayback(rawDt) {
     if (!playback) return null;
-    // 投球 0.5 倍慢動作；擊球前後 0.15 秒 0.25 倍（看清楚球碰到球棒）；打出去之後 0.9 倍
+    const safeDt = Math.max(0.004, Math.min(0.05, rawDt || 0.016));
     const lastF = playback.lastFrame;
-    const nearContact = playback.contactT >= 0 && Math.abs(playback.t - playback.contactT) < 0.15;
-    const sp = nearContact ? 0.25 : (lastF && lastF.phase === 'fielding' ? 0.9 : playback.speed);
-    playback.t += Math.max(0.004, Math.min(0.05, rawDt || 0.016)) * sp;
+    const inSlowWindow = playback.contactT >= 0 && Math.abs(playback.t - playback.contactT) <= 0.30;
+    const sp = inSlowWindow ? 0.25 : (lastF && lastF.phase === 'fielding' ? 0.9 : playback.speed);
+    playback.lastSpeed = sp;
+
+    let hitStopped = false;
+    if (playback.hitStopLeft > 0) {
+      // 打擊停頓：重播在擊球點停 2–3 格，讓撞擊感清晰可見
+      playback.hitStopLeft -= 1;
+      playback.t = playback.contactT;
+      playback.hitFlash = Math.max(0.45, playback.hitFlash - 0.18);
+      hitStopped = true;
+    } else {
+      const nextT = playback.t + safeDt * sp;
+      if (playback.contactT >= 0 && !playback.hitStopDone && playback.t <= playback.contactT && nextT >= playback.contactT) {
+        playback.t = playback.contactT;
+        playback.hitStopDone = true;
+        playback.hitStopLeft = 2; // 共停 3 格（本格＋接下來 2 格）
+        playback.hitFlash = 1.0;
+        hitStopped = true;
+        if (playback.onContact) {
+          try { playback.onContact(playback.clip.meta); } catch (e) {}
+        }
+      } else {
+        playback.t = nextT;
+        if (playback.hitFlash > 0) playback.hitFlash = Math.max(0, playback.hitFlash - safeDt * 4.5);
+      }
+    }
+
     if (playback.t >= playback.dur) {
       stopPlayback();
       return null;
     }
+
     const frames = playback.clip.frames;
     let lo = 0, hi = frames.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
       if (frames[mid].t < playback.t) lo = mid + 1; else hi = mid;
     }
-    // 前後兩格之間內插，畫面才不會一頓一頓
     const cur = frames[lo] || frames[frames.length - 1];
     const prev = lo > 0 ? frames[lo - 1] : cur;
     const span = cur.t - prev.t;
-    const alpha = span > 1e-6 ? Math.max(0, Math.min(1, (playback.t - prev.t) / span)) : 1;
+    const alpha = hitStopped ? 1 : (span > 1e-6 ? Math.max(0, Math.min(1, (playback.t - prev.t) / span)) : 1);
     playback.lastFrame = cur;
     const sinceContact = playback.contactT >= 0 ? playback.t - playback.contactT : null;
-    if (playback.angle === 'replaySide' && prev.phase === 'fielding' && sinceContact != null && sinceContact >= 0.4) {
+    // 擊球前後 ±0.30s 慢動作期間鏡頭完全固定不動，0.45s 後才切換至轉播鏡頭
+    if (playback.angle === 'replaySide' && prev.phase === 'fielding' && sinceContact != null && sinceContact >= 0.45) {
       playback.recCamLocked = true;
     }
     return {
-      frame: prev,
+      frame: hitStopped ? cur : prev,
       next: cur,
       alpha,
       sinceContact,
+      nearContact: inSlowWindow,
+      hitStopped,
+      hitFlash: playback.hitFlash,
+      speed: sp,
       recCamLocked: playback.recCamLocked,
       meta: playback.clip.meta,
       angle: playback.angle,
@@ -205,10 +273,11 @@
     if (!playback || !ctx) return;
     const meta = playback.clip.meta;
     ctx.save();
-    // 左上角計分板正下方「重播」角標（計分板底部約 y=236，避開計分板與右上 #bbChyron）
+    // 左上角計分板正下方「重播」角標
+    const spdTxt = playback.lastSpeed <= 0.3 ? '0.25×' : '0.5×';
     ctx.fillStyle = 'rgba(185, 28, 28, 0.94)';
     ctx.beginPath();
-    ctx.roundRect(24, 252, 196, 46, 12);
+    ctx.roundRect(24, 252, 212, 46, 12);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
@@ -217,7 +286,7 @@
     ctx.font = '900 24px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('重播 0.5×', 68, 276);
+    ctx.fillText(`重播 ${spdTxt}`, 68, 276);
 
     // 底部資訊條（球種、球速、結果與按鍵跳過提示）
     const info = `${meta.pitchName} ${meta.speedKmh} km/h${meta.resultLabel ? '・' + meta.resultLabel : ''}｜按任意鍵跳過`;
@@ -274,6 +343,7 @@
     isPlaying: () => Boolean(playback),
     hasReplay: () => buffer.length > 0,
     getPromptTimer: () => promptTimer,
-    getBufferCount: () => buffer.length
+    getBufferCount: () => buffer.length,
+    getPlaybackInfo: () => playback ? { t: playback.t, contactT: playback.contactT, hitStopped: playback.hitStopLeft > 0, hitFlash: playback.hitFlash, speed: playback.lastSpeed } : null
   };
 })(window);

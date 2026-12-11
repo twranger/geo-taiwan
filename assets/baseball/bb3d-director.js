@@ -17,6 +17,7 @@ import { createFieldingVisuals } from './bb3d-fielding-view.js';
 import { createBroadcastController } from './bb3d-broadcast.js';
 import { makeReplayCapture } from './bb3d-replaycap.js';
 import { applyUmpCall } from './bb3d-ump.js';
+import { createPortraitRenderer } from './bb3d-portrait.js';
 const FIELDER_COORDS = {
   P: [0, -18.44], C: [0, 1.35],
   '1B': [22.2, -23.5], '2B': [11.5, -35.8], SS: [-11.5, -35.8], '3B': [-22.2, -23.5],
@@ -192,10 +193,41 @@ export function createBB3DDirector(canvas, opts = {}) {
   const trailLine = new THREE.Line(trailGeo, trailMat);
   trailLine.visible = false;
   scene.add(trailLine);
-  const flashMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.55, 14, 12),
-    new THREE.MeshBasicMaterial({ color: '#fff7ad', transparent: true, opacity: 0.0 })
+  function makeImpactFlashTexture() {
+    const cv = document.createElement('canvas');
+    cv.width = 128; cv.height = 128;
+    const g = cv.getContext('2d');
+    if (g) {
+      const rg = g.createRadialGradient(64, 64, 3, 64, 64, 58);
+      rg.addColorStop(0.0, 'rgba(255, 255, 240, 0.98)');
+      rg.addColorStop(0.28, 'rgba(255, 224, 102, 0.78)');
+      rg.addColorStop(0.62, 'rgba(251, 146, 60, 0.25)');
+      rg.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, 128, 128);
+      // 8 道細短撞擊星芒
+      g.save();
+      g.translate(64, 64);
+      for (let i = 0; i < 8; i++) {
+        g.rotate(Math.PI / 4);
+        const lg = g.createLinearGradient(0, 0, 56, 0);
+        lg.addColorStop(0, 'rgba(255, 255, 245, 0.92)');
+        lg.addColorStop(1, 'rgba(255, 216, 77, 0.0)');
+        g.fillStyle = lg;
+        g.beginPath();
+        g.moveTo(4, -2.5); g.lineTo(54, 0); g.lineTo(4, 2.5); g.closePath();
+        g.fill();
+      }
+      g.restore();
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.needsUpdate = true;
+    return tex;
+  }
+  const flashMesh = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: makeImpactFlashTexture(), transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending })
   );
+  flashMesh.scale.set(0.46, 0.46, 1);
   flashMesh.visible = false;
   scene.add(flashMesh);
   // 3D 半透明細線好球帶（僅 1P 打擊明顯顯示，1P 投球淡顯示，電腦對戰隱藏）
@@ -725,8 +757,11 @@ export function createBB3DDirector(canvas, opts = {}) {
   }
 
   // 重播：每一格記下整個場面（所有球員姿勢、球、鏡頭）；投球階段從捕手後方看，打出去之後照當時的轉播鏡頭播
-  const replayCap = makeReplayCapture({ actorsGroup, ballMesh, camera,
-    getRigs: () => actorsGroup.children.map((c) => c.userData.rig).filter(Boolean) });
+  const replayCap = makeReplayCapture({
+    actorsGroup, ballMesh, camera,
+    getRigs: () => actorsGroup.children.map((c) => c.userData.rig).filter(Boolean),
+    getCamCutId: () => (broadcastCtrl && broadcastCtrl.getCamCutSeq ? broadcastCtrl.getCamCutSeq() : 0)
+  });
   function captureReplaySnap(st) {
     const snap = replayCap.capture();
     snap.phase = st.phase;
@@ -736,16 +771,24 @@ export function createBB3DDirector(canvas, opts = {}) {
     if (!rep || !rep.frame) return;
     const f = rep.frame;
     fieldingVis.hide(); flashMesh.visible = false; if (broadcastCtrl && broadcastCtrl.hideHalo) broadcastCtrl.hideHalo(); pitchTrailDots.forEach((d) => { d.visible = false; });
-    // 打出去的球：擊球前到擊球後 0.4 秒用打者正面的側拍（看得到球碰到球棒），之後用當時的轉播鏡頭
+    // 打出去的球：擊球前後 ±0.30s 慢動作期間鏡頭完全固定在打者側拍，0.45s 後再硬切至轉播鏡頭
     const isBattedClip = rep.angle === 'replaySide';
-    const useRecCam = isBattedClip && Boolean(rep.recCamLocked || (f.phase === 'fielding' && rep.sinceContact != null && rep.sinceContact >= 0.4));
+    const useRecCam = isBattedClip && Boolean(rep.recCamLocked || (f.phase === 'fielding' && rep.sinceContact != null && rep.sinceContact >= 0.45));
     const sideShot = isBattedClip && !useRecCam;
     const ball = replayCap.apply(f, useRecCam, rep.next, rep.alpha);
     szGroup.visible = !isBattedClip; szMat.opacity = 0.6;
-    if (ball && ball.vis) updateBall(ball.x, ball.y, ball.z); else { ballMesh.visible = false; ballShadow.visible = false; }
+    if (ball && ball.vis) {
+      updateBall(ball.x, ball.y, ball.z);
+      if (rep.hitFlash > 0.02) {
+        flashMesh.visible = true;
+        flashMesh.position.set(ball.x, ball.y, ball.z);
+        const s = 0.36 + (1 - rep.hitFlash) * 0.28;
+        flashMesh.scale.set(s, s, 1);
+        flashMesh.material.opacity = Math.min(0.95, rep.hitFlash);
+      }
+    } else { ballMesh.visible = false; ballShadow.visible = false; }
     if (sideShot) {
       // 打者面向本壘：右打站三壘側（x<0）、從一壘側往回拍他的正面；左打相反
-      // 用重播那一格裡的打者（場上現在已經換下一棒了）
       const side = f.batsLeft ? -1 : 1;
       camCtrl.cutTo(new THREE.Vector3(6.8 * side, 1.7, -1.2), new THREE.Vector3(-0.5 * side, 1.0, -1.4), 32);
     } else if (!useRecCam) camCtrl.cutToPreset('replayCatcher');
@@ -796,9 +839,43 @@ export function createBB3DDirector(canvas, opts = {}) {
       return { ok: false, error: String(err && err.message ? err.message : err) };
     }
   }
+  const portraitRenderer = createPortraitRenderer({ renderer, getPack: () => cc0Pack });
+  const _pickV = new THREE.Vector3();
+  // 點擊 3D 場上壘包（傳入 1600x900 stage 座標，回傳 1=一壘, 2=二壘, 3=三壘, 4=本壘, 0=未點中）
+  function pickBaseAtStage(stageX, stageY) {
+    camera.updateMatrixWorld(true);
+    const mapIdxToBase = [4, 1, 2, 3]; // BASE_PTS: [0]=本壘, [1]=一壘, [2]=二壘, [3]=三壘
+    let bestBase = 0;
+    let bestDist = 66;
+    for (let i = 0; i < BASE_PTS.length; i++) {
+      _pickV.copy(BASE_PTS[i]).setY(0.35).project(camera);
+      if (_pickV.z <= -1 || _pickV.z >= 1) continue;
+      const sx = (_pickV.x * 0.5 + 0.5) * 1600;
+      const sy = (1 - (_pickV.y * 0.5 + 0.5)) * 900;
+      const d = Math.hypot(stageX - sx, stageY - sy);
+      if (d < bestDist) {
+        bestDist = d;
+        bestBase = mapIdxToBase[i];
+      }
+    }
+    return bestBase;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.BBPortraits = {
+      getUrl: (player, team, role) => portraitRenderer.getUrl(player, team, role),
+      prebakeGame: (g) => portraitRenderer.prebakeGame(g),
+      clearCache: () => portraitRenderer.clearCache(),
+      size: () => portraitRenderer.size()
+    };
+  }
+
   const api = {
 
     loadModels,
+    getPortraitUrl: (player, team, role) => portraitRenderer.getUrl(player, team, role),
+    prebakePortraits: (g) => portraitRenderer.prebakeGame(g),
+    pickBaseAtStage,
     isUsingCC0: () => usingCC0,
     renderFrame,
     drawOverlay2D,

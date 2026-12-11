@@ -321,6 +321,31 @@
   }
 
   // 開始／放開傳球蓄力（baseNum: 1=一壘, 2=二壘, 3=三壘, 4=本壘）
+
+  // 依跑者狀況自動推薦最該傳的壘（1=一壘, 2=二壘, 3=三壘, 4=本壘）：有封殺優先傳最前方的封殺壘，否則傳一壘或領先跑者目標壘
+  function getRecommendedThrowBase(session) {
+    if (!session || !session.runners) return 1;
+    const active = session.runners.filter((r) => !r.out && !r.scored);
+    if (!active.length) return 1;
+    // 1. 檢查封殺（forced 且尚未安全到壘）
+    const forced = active.filter((r) => r.forced && !r.safe && r.targetBase >= 1 && r.targetBase <= 4);
+    if (forced.length) {
+      // 若有跑者被封殺在本壘/三壘/二壘，優先傳最領先的封殺壘（滿壘滾地抓本壘或二壘雙殺，一壘有人抓二壘）
+      forced.sort((a, b) => b.targetBase - a.targetBase);
+      return forced[0].targetBase;
+    }
+    // 2. 無封殺時，若打者跑者還沒到一壘，傳一壘最穩妥
+    const batterRunner = active.find((r) => r.fromBase === 0 && !r.safe && r.targetBase === 1);
+    if (batterRunner) return 1;
+    // 3. 否則針對最前方正在推進的跑者傳向其目標壘
+    const moving = active.filter((r) => !r.safe && r.targetBase >= 1 && r.targetBase <= 4);
+    if (moving.length) {
+      moving.sort((a, b) => b.targetBase - a.targetBase);
+      return moving[0].targetBase;
+    }
+    return 1;
+  }
+
   function startThrowCharge(session, baseNum) {
     if (!session || !session.active || !session.isPlayerDefense) return;
     if (session.ball.state !== 'held') return;
@@ -921,6 +946,7 @@
     restorePrePitchForManualFielding,
     createSession,
     requestDive,
+    getRecommendedThrowBase,
     startThrowCharge,
     releaseThrow,
     commandRunners,
