@@ -232,6 +232,8 @@ export function createBB3DDirector(canvas, opts = {}) {
     const key = `${game.half}_${batter.player.id}_${pitcher.id}_${(game.bases || []).map((b) => (b ? b.id : '-')).join(',')}`;
     stadium.updateScoreboard(game);
     if (key === rosterKey) return;
+    // 轉播演出（尤其全壘打繞壘與本壘隊友迎接）期間不重建角色，避免清掉 hrGreeters 或中途換成下一棒
+    if (seq) return;
     rosterKey = key;
     clearActors();
     const batPal = getTeamPalette(batTeam);
@@ -344,7 +346,7 @@ export function createBB3DDirector(canvas, opts = {}) {
       const gPal = isAmisBat
         ? { isAmis: true, primary: '#14213d', accent: '#c9382b', pants: '#f4f6f9', socks: '#14213d', trim: '#f2b705' }
         : { isAmis: false, primary: '#1d4ed8', accent: '#dc2626', pants: '#f8fafc', socks: '#1d4ed8', trim: '#ffffff' };
-      const spots = [[-1.45, -0.55], [1.45, -0.55], [0.0, -1.35]];
+      const spots = [[-1.55, -0.65], [1.55, -0.65], [0.0, -1.55]];
       spots.forEach(([gx, gz], gi) => {
         const g = makeRig({ role: 'fielder', pos: 'DH', name: '隊友', number: String(11 + gi * 7), ...gPal });
         if (g.setBatVisible) g.setBatVisible(false);
@@ -382,6 +384,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     seq = null;
     flashMesh.visible = false;
     trailLine.visible = false;
+    if (broadcastCtrl && broadcastCtrl.hideHalo) broadcastCtrl.hideHalo();
     actors.hrGreeters.forEach((g) => { if (g && g.root) g.root.visible = false; });
   }
 
@@ -461,6 +464,7 @@ export function createBB3DDirector(canvas, opts = {}) {
   }
 
   function restorePlateActors(is1PBat) {
+    if (broadcastCtrl && broadcastCtrl.hideHalo) broadcastCtrl.hideHalo();
     if (actors.batter) {
       const bl = Boolean(actors.batter.root.userData.batsLeft);
       actors.batter.root.position.set(bl ? 0.92 : -0.92, 0.04, 0.18);
@@ -497,13 +501,17 @@ export function createBB3DDirector(canvas, opts = {}) {
       else if (f.animState === 'run') poseRun(rig, nowSec, { speed: 1.15, style: 'sprint' });
       else poseIdle(rig, nowSec);
     });
-    // 手動守備持球時，球每一格跟著野手手套手座標＋8cm 手掌偏移
+    // 手動守備持球時，球跟著野手手套手；傳球揮臂階段改移至投球手
     if (holderRig) {
       holderRig.root.updateMatrixWorld(true);
-      const hb = holderRig.gloveBone || (holderRig.bones && (holderRig.root.userData && holderRig.root.userData.throwsLeft ? holderRig.bones.hand_r : holderRig.bones.hand_l));
+      const isThrowing = Boolean(sess.throwAnim && sess.throwAnim > 0);
+      const tLeft = Boolean(holderRig.root.userData && holderRig.root.userData.throwsLeft);
+      const hb = isThrowing
+        ? (holderRig.bones && (tLeft ? holderRig.bones.hand_l : holderRig.bones.hand_r))
+        : (holderRig.gloveBone || (holderRig.bones && (tLeft ? holderRig.bones.hand_r : holderRig.bones.hand_l)));
       if (hb) {
         hb.getWorldPosition(_fGlovePos); hb.getWorldQuaternion(_fGloveQ);
-        _fGloveOff.set(0, 0.08, 0.025).applyQuaternion(_fGloveQ);
+        _fGloveOff.set(0, isThrowing ? 0.06 : 0.08, 0.025).applyQuaternion(_fGloveQ);
         _fGlovePos.add(_fGloveOff);
         updateBall(_fGlovePos.x, Math.max(0.08, _fGlovePos.y), _fGlovePos.z);
       }
@@ -562,6 +570,7 @@ export function createBB3DDirector(canvas, opts = {}) {
       stepSequence(dt, nowSec);
       if (seq && seq.t >= seq.dur) {
         seq = null;
+        if (broadcastCtrl && broadcastCtrl.hideHalo) broadcastCtrl.hideHalo();
         actors.hrGreeters.forEach((g) => { if (g && g.root) g.root.visible = false; });
       }
     } else if (state) {
@@ -726,7 +735,7 @@ export function createBB3DDirector(canvas, opts = {}) {
   function renderReplayFrame(rep, nowSec) {
     if (!rep || !rep.frame) return;
     const f = rep.frame;
-    fieldingVis.hide(); flashMesh.visible = false; pitchTrailDots.forEach((d) => { d.visible = false; });
+    fieldingVis.hide(); flashMesh.visible = false; if (broadcastCtrl && broadcastCtrl.hideHalo) broadcastCtrl.hideHalo(); pitchTrailDots.forEach((d) => { d.visible = false; });
     // 打出去的球：擊球前到擊球後 0.4 秒用打者正面的側拍（看得到球碰到球棒），之後用當時的轉播鏡頭
     const isBattedClip = rep.angle === 'replaySide';
     const useRecCam = isBattedClip && Boolean(rep.recCamLocked || (f.phase === 'fielding' && rep.sinceContact != null && rep.sinceContact >= 0.4));

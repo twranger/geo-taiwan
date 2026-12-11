@@ -55,33 +55,48 @@
   function recordFrame(dt, snap, dense) {
     if (!recording || recording.frames.length >= MAX_FRAMES) return;
     recording.t += Math.max(0.004, Math.min(0.05, dt || 0.016));
-    // 平常每 1/30 秒才存一格，省記憶體
+    // 平常每 1/30 秒才存一格，省記憶體；待對齊擊球點時強制錄下擊球那一格
     const last = recording.frames[recording.frames.length - 1];
-    if (last && recording.t - last.t < (dense ? 1 / 90 : 1 / 30)) return;
+    const forceContact = Boolean(recording.pendingContactAlign);
+    if (!forceContact && last && recording.t - last.t < (dense ? 1 / 90 : 1 / 30)) return;
     recording.frames.push(Object.assign({ t: recording.t }, typeof snap === 'function' ? snap() : snap));
+    if (forceContact) {
+      recording.pendingContactAlign = false;
+      alignContact();
+    }
   }
-  // 打進場內：先記下結果，繼續錄守備和跑壘，等整個play結束才收進緩衝區
+  // 打進場內：先記下結果，等下一格擊球姿勢渲染完畢即對齊甜蜜點（避免重複對齊把 contactT 蓋到守備結尾）
   function setOutcome(outcome) {
     if (recording && outcome) recording.pendingOutcome = outcome;
-    if (recording && outcome && outcome.batted) alignContact();
+    if (recording && outcome && outcome.batted && !recording.contactAligned) {
+      recording.pendingContactAlign = true;
+    }
   }
-  // 球碰到球棒：最後 0.12 秒的球路往「擊球那一刻的球棒甜蜜點」收，擊球點記成 contactT
+  // 球碰到球棒：前 0.15 秒的球路平滑收斂到「擊球那一刻的球棒甜蜜點」，擊球點記成 contactT
   function alignContact() {
+    if (!recording || recording.contactAligned) return;
     const fr = recording.frames;
     let k = fr.length - 1;
     while (k >= 0 && !fr[k].sweet) k--;
     if (k < 0) return;
     const S = fr[k].sweet, tc = fr[k].t;
     recording.contactT = tc;
-    for (let i = k; i >= 0 && tc - fr[i].t <= 0.12; i--) {
+    recording.contactAligned = true;
+    const WIN = 0.15;
+    for (let i = k; i >= 0 && tc - fr[i].t <= WIN; i--) {
       const b = fr[i].ball;
       if (!b) continue;
-      const w = 1 - (tc - fr[i].t) / 0.12;
+      const u = Math.max(0, Math.min(1, 1 - (tc - fr[i].t) / WIN));
+      const w = i === k ? 1 : Math.pow(u, 1.5);
       b.vis = true;
       b.x += (S[0] - b.x) * w; b.y += (S[1] - b.y) * w; b.z += (S[2] - b.z) * w;
     }
   }
   function finishPending() {
+    if (recording && recording.pendingContactAlign) {
+      recording.pendingContactAlign = false;
+      alignContact();
+    }
     if (recording && recording.pendingOutcome) finishPitch(recording.pendingOutcome);
   }
 

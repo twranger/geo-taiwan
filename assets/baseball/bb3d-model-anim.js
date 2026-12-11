@@ -698,7 +698,34 @@ export function poseCC0Field(rig, kind, progress, dt, ballWorldPos) {
       stepRigMixer(rig, dt);
     }
     groundRigFeet(rig, 0.085);
-    if (ballWorldPos) applyGloveIK(rig, ballWorldPos, 0.85);
+    // 接高飛球：落地前 0.8s 起將手套明確舉高至頭頂前上方，並朝來球方向微調（不受 3.2m 距離門檻截斷）
+    const throwsLeft = Boolean(rig.root.userData.throwsLeft);
+    const upper = throwsLeft ? rig.bones.upperarm_r : rig.bones.upperarm_l;
+    if (upper) {
+      rig.root.updateMatrixWorld(true);
+      const shPos = upper.getWorldPosition(new THREE.Vector3());
+      const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(rig.root.quaternion).normalize();
+      const side = new THREE.Vector3(throwsLeft ? 1 : -1, 0, 0).applyQuaternion(rig.root.quaternion).normalize();
+      const target = shPos.clone().addScaledVector(fwd, 0.34).addScaledVector(side, 0.08);
+      target.y = shPos.y + 0.56;
+      if (ballWorldPos) {
+        const toBall = new THREE.Vector3().subVectors(ballWorldPos, shPos);
+        const bDist = toBall.length();
+        if (bDist > 0.05) {
+          toBall.normalize();
+          // 球在遠處高空時先以方向引導舉高，最後 1.2m 內直接對準來球進入手套
+          const directT = bDist < 1.2 ? clamp(1 - (bDist - 0.35) / 0.85, 0, 1) : 0;
+          const guided = shPos.clone().addScaledVector(toBall, 0.62);
+          guided.y = Math.max(shPos.y + 0.32, Math.min(shPos.y + 0.72, guided.y));
+          target.lerp(guided, 0.55);
+          if (directT > 0) target.lerp(ballWorldPos, directT * 0.65);
+        }
+      }
+      const raiseW = clamp(0.45 + p * 0.55, 0.45, 1.0);
+      applyGloveIK(rig, target, raiseW);
+    } else if (ballWorldPos) {
+      applyGloveIK(rig, ballWorldPos, 0.9);
+    }
   } else if (kind === 'slide') {
     poseCC0Slide(rig, p);
   } else {
