@@ -13,10 +13,12 @@ function dampStep(cur, vel, target, smoothTime, dt) {
 }
 
 export const CAMERA_CYCLE = [
-  { key: 'auto', label: '預設鏡頭' },
-  { key: 'broadcastPitch', label: '中外野長鏡頭' },
+  { key: 'auto', label: '自動轉播' },
+  { key: 'batterFpv', label: '打者第一人稱' },
+  { key: 'pitcherPov', label: '投手丘視角' },
   { key: 'bat1P', label: '捕手後方' },
-  { key: 'firstBaseSide', label: '一壘側' },
+  { key: 'broadcastPitch', label: '中外野長鏡頭' },
+  { key: 'firstBaseSide', label: '一壘側轉播' },
   { key: 'highOverview', label: '高空俯瞰' }
 ];
 
@@ -32,6 +34,18 @@ export const CAM_PRESETS = {
     pos: new THREE.Vector3(0.0, 2.1, 4.6),
     look: new THREE.Vector3(0.0, -1.9, -18.44),
     fov: 38
+  },
+  // 打者第一人稱視角（依左右打於 director 動態鏡射 X 座標）
+  batterFpv: {
+    pos: new THREE.Vector3(-0.62, 1.56, 0.42),
+    look: new THREE.Vector3(0.0, 1.48, -18.44),
+    fov: 44
+  },
+  // 投手丘肩上視角（俯瞰好球帶與捕手手套）
+  pitcherPov: {
+    pos: new THREE.Vector3(0.36, 2.02, -20.6),
+    look: new THREE.Vector3(0.0, 0.90, 0.0),
+    fov: 32
   },
   // 1P 投球鏡頭
   pitch1P: {

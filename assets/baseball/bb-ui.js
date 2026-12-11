@@ -85,9 +85,16 @@
   if (Hud && Hud.renderChyron) { const rc = Hud.renderChyron; Hud.renderChyron = (...a) => { st.chyronAge = 0; return rc(...a); }; }
   const OPP_ORDER = ['p12', 'cpbl_champ', 'asia_stars', 'all_taiwan'];
   const OPP_COLORS = { p12: '#0c4ea2', cpbl_champ: '#d4a300', asia_stars: '#a81d25', all_taiwan: '#166652' };
+  const CpblCal = root.BBCpblCal || null;
+  const onlineCtrl = (root.BBOnline && root.BBOnline.createController) ? root.BBOnline.createController() : null;
 
   function getControlRole() {
-    if (!game || cfg.mode === 'cpu') return 'watch';
+    if (!game) return 'watch';
+    if (onlineCtrl && onlineCtrl.isOnlineMatch()) {
+      const side = onlineCtrl.getPlayerSide();
+      return (side === 'home') ? (game.half === 'bottom' ? 'bat' : 'pitch') : (game.half === 'top' ? 'bat' : 'pitch');
+    }
+    if (cfg.mode === 'cpu') return 'watch';
     if (cfg.mode === 'derby') return 'bat';
     if (cfg.mode === '2p') return 'bat';
     if (cfg.mode === 'catcher') return game.half === 'bottom' ? 'bat' : 'catcher';
@@ -175,7 +182,14 @@
     syncTimingAndReplayUi();
   }
 
-  function startMatch() {
+  function startMatch(onlineOpts) {
+    if (onlineOpts && typeof onlineOpts === 'object' && !(typeof Event !== 'undefined' && onlineOpts instanceof Event)) {
+      if (onlineOpts.oppKey) cfg.oppKey = onlineOpts.oppKey;
+      if (onlineOpts.innings) cfg.innings = onlineOpts.innings;
+      if (onlineOpts.difficulty) cfg.difficulty = onlineOpts.difficulty;
+      cfg.mode = '1p';
+    }
+    st.onlineSeed = (onlineOpts && onlineOpts.seed) || null;
     if (Sound) { Sound.unlock(); Sound.preloadGameAudio(); Sound.startCrowdAmbience(); }
     if (Music) { Music.stopMenuBgm(); Music.preloadGameJingles(); }
     if (Log) Log.clearLog();
@@ -188,7 +202,9 @@
     });
     const amisTeam = Data.loadSavedAmisLineup(db);
     const oppTeam = Data.buildOpponentTeam(db, cfg.oppKey, amisTeam);
-    game = Engine.createGame({ awayTeam: oppTeam, homeTeam: amisTeam, innings: cfg.innings, seed: Date.now() & 0x7fffffff });
+    game = Engine.createGame({
+      // 線上對戰：雙方用同一個種子；平常用時間當種子（原本寫了兩次 seed，後面那個會蓋掉線上種子）
+      awayTeam: oppTeam, homeTeam: amisTeam, innings: cfg.innings, seed: st.onlineSeed || (Date.now() & 0x7fffffff) });
     game.teams.away.substitutions = oppTeam.substitutions || [];
     game.teams.home.substitutions = [];
     st.eventLedger = V9 ? V9.createEventLedger('AMIS') : null;
@@ -215,7 +231,7 @@
       controlRole: getControlRole(), earlyHint: null, earlyHintShownThisPA: false, lastPaKey: '',
       showTimingRing: cfg.timingRing, easyHintDot: cfg.difficulty === 'easy', difficulty: cfg.difficulty,
       lastIntroBatter: '', batterIntroT: 0, transT: 0, transDone: null, chyronAge: 0,
-      zoneGridCollapsed: false, zoneSelectedCell: 5, pitchHistoryByPitcher: {},
+      zoneGridCollapsed: true, zoneSelectedCell: 5, pitchHistoryByPitcher: {},
       pitchDataCard: null, pitchDataTimer: 0
     });
     try {
@@ -294,6 +310,7 @@
     $('bbPowerBtn').setAttribute('aria-pressed', String(st.swingMode === 'power'));
     $('bbBuntBtn').setAttribute('aria-pressed', String(st.swingMode === 'bunt'));
     $('bbStealBtn').disabled = !Boolean(game.bases[0] || game.bases[1]);
+    $('bbStealBtn').setAttribute('aria-pressed', String(st.stealQueued));
     const isDefReady = (st.controlRole === 'pitch' || st.controlRole === 'catcher') && st.phase === 'ready' && cfg.mode !== 'derby';
     const defBar = $('bbDefTactics');
     if (defBar) {
@@ -380,6 +397,22 @@
       });
       if ($('bbSmartThrowBtn')) $('bbSmartThrowBtn').textContent = `傳${baseNames[recBase] || '一壘'}・建議 (空白)`;
     }
+    if (isOff && $('bbRunnerSelectRow') && sess) {
+      const row = $('bbRunnerSelectRow');
+      const bLabels = ['本壘', '1B', '2B', '3B', '得分'];
+      const activeRunners = sess.runners.map((r, i) => ({ r, i })).filter(({ r }) => !r.out && !r.scored);
+      const chips = [`<button type="button" class="bb-runner-chip${sess.selectedRunnerIdx < 0 ? ' is-selected' : ''}" data-sel-runner="-1">全體跑者</button>`];
+      activeRunners.forEach(({ r, i }) => {
+        const cls = (sess.selectedRunnerIdx === i ? ' is-selected' : '') + (r.inRundown ? ' is-rundown' : '');
+        const tag = r.inRundown ? '・夾殺中!' : '';
+        chips.push(`<button type="button" class="bb-runner-chip${cls}" data-sel-runner="${i}">${bLabels[r.fromBase] || ''} ${r.name}${tag}</button>`);
+      });
+      const html = chips.join('');
+      if (row.dataset.lastHtml !== html) {
+        row.innerHTML = html;
+        row.dataset.lastHtml = html;
+      }
+    }
   }
 
   function launchPitch(pitchChoice, aimX, aimY, meterAccuracyBonus) {
@@ -405,9 +438,14 @@
       });
     }
     if (st.controlRole !== 'bat') {
-      const plan = Cpu.chooseSwing(game, pitch, cfg.difficulty);
-      plan.precomputedPitch = pitch;
-      st.pendingSwingInput = plan;
+      if (onlineCtrl && onlineCtrl.isOnlineMatch()) {
+        // 線上對手打擊中：等待遠端傳回 swing_commit，若未揮棒則進壘自動判好壞球
+        st.pendingSwingInput = null;
+      } else {
+        const plan = Cpu.chooseSwing(game, pitch, cfg.difficulty);
+        plan.precomputedPitch = pitch;
+        st.pendingSwingInput = plan;
+      }
     }
   }
 
@@ -447,6 +485,13 @@
       swung: true, cursorX: effX, cursorY: effY, rawCursorX: st.cursorX, rawCursorY: st.cursorY,
       timingError, mode: st.swingMode, steal: st.stealQueued, precomputedPitch: st.activePitch
     };
+    if (onlineCtrl && onlineCtrl.isOnlineMatch()) {
+      onlineCtrl.send({
+        type: 'swing_commit',
+        swung: true, cursorX: effX, cursorY: effY, rawCursorX: st.cursorX, rawCursorY: st.cursorY,
+        timingError, mode: st.swingMode, steal: st.stealQueued
+      });
+    }
     if (Sound) Sound.playSwing();
   }
 
@@ -695,6 +740,7 @@
     const b = slot.player, order = (off.batterIdx % off.lineup.length) + 1;
     const bs = (off.batterStats || []).find((x) => x.id === b.id) || { ab: 0, h: 0, hr: 0 };
     const today = bs.ab ? `今日 ${bs.ab} 打數 ${bs.h} 安打${bs.hr ? `、${bs.hr} 支全壘打` : ''}` : '今天第一次上場打擊';
+    // 頭像一律用遊戲裡的 3D 模型畫（不放真人照片）
     const pUrl = (root.BBPortraits && b) ? root.BBPortraits.getUrl(b, off, 'batter') : '';
     showBanner('batter', `第 ${order} 棒・${POS_ZH[slot.pos] || slot.pos}・${b.bats === 'L' ? '左打' : '右打'}`, `#${b.number} ${b.name}`, today, pUrl);
     st.batterIntroT = cfg.mode === 'cpu' && cfg.cpuSpeed > 1 ? 0.9 : 2.0;
@@ -980,6 +1026,9 @@
     }
     if (st.phase === 'intro') { st.introTimer -= rawDt; if (st.introTimer <= 0) skipIntro(); return; }
     if (st.phase === 'between') {
+      if (onlineCtrl && onlineCtrl.isOnlineMatch() && st.controlRole === 'bat') {
+        return; // 等待線上對手投球
+      }
       st.betweenTimer -= dt;
       if (st.betweenTimer <= 0) { const plan = Cpu.choosePitch(game, cfg.difficulty); launchPitch(plan.pitchChoice, plan.aimX, plan.aimY, null); }
       return;
@@ -1107,6 +1156,9 @@
     const pList = Phys.getPitchList(Engine.getCurrentPitcher(game));
     const choice = pList[st.selectedPitchIdx] || pList[0];
     const accuracyErr = st.pitchMeterHoldMs < 110 ? 0.22 : Math.abs(st.pitchMeterPos - 0.5) * 2;
+    if (onlineCtrl && onlineCtrl.isOnlineMatch()) {
+      onlineCtrl.send({ type: 'pitch_commit', pitchIdx: st.selectedPitchIdx, aimX: st.aimX, aimY: st.aimY, accuracyErr });
+    }
     launchPitch(choice, st.aimX, st.aimY, accuracyErr);
   }
 
@@ -1134,6 +1186,7 @@
     if (!director3D || !director3D.cycleCameraMode) return;
     const cm = director3D.cycleCameraMode();
     if ($('bbCamBtn')) $('bbCamBtn').textContent = `${cm.label} (C)`;
+    if ($('bbCamCycleBtn')) $('bbCamCycleBtn').textContent = `視角：${cm.label}`;
     Hud.renderChyron($('bbChyron'), '鏡頭', `切換視角：${cm.label}`, '', 'info');
   }
 
@@ -1166,7 +1219,8 @@
         syncMenuControls();
       });
     });
-    $('bbStartBtn').addEventListener('click', startMatch);
+    // 開始鈕不要把 click 事件當成線上對戰參數傳進去（否則每種模式都會被改成一個人）
+    $('bbStartBtn').addEventListener('click', () => startMatch());
     if ($('bbMenuPitchGuideBtn')) $('bbMenuPitchGuideBtn').addEventListener('click', () => { if (PitchGuide) PitchGuide.open({ all: true }); });
     const toggleTiming = () => { cfg.timingRing = !cfg.timingRing; st.showTimingRing = cfg.timingRing; syncTimingAndReplayUi(); };
     if ($('bbMenuTimingBtn')) $('bbMenuTimingBtn').addEventListener('click', toggleTiming);
@@ -1225,7 +1279,9 @@
     $('bbBuntBtn').addEventListener('click', () => { st.swingMode = st.swingMode === 'bunt' ? 'normal' : 'bunt'; syncHud(); });
     $('bbStealBtn').addEventListener('click', () => {
       st.stealQueued = !st.stealQueued;
-      Hud.renderChyron($('bbChyron'), '戰術', st.stealQueued ? '已下達盜壘暗號，下一球起跑！' : '已取消盜壘暗號', '', 'info');
+      $('bbStealBtn').setAttribute('aria-pressed', String(st.stealQueued));
+      $('bbStealBtn').blur();
+      Hud.renderChyron($('bbChyron'), '戰術', st.stealQueued ? '已下達盜壘／打帶跑暗號：不揮棒盜壘，揮擊則提前起跑！' : '已取消盜壘暗號', '', 'info');
     });
     const pBtn = $('bbPitchBtn');
     pBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); beginPitchMeter(); });
@@ -1301,6 +1357,17 @@
           Fielding.startThrowCharge(st.fieldingSession, pickedBase);
           Fielding.releaseThrow(st.fieldingSession, pickedBase);
           markFieldTutorialSeen();
+          return;
+        }
+      }
+      if (st.phase === 'fielding' && st.fieldingSession && st.fieldingSession.isPlayerOffense && director3D && director3D.pickRunnerAtStage && Fielding) {
+        const rect = canvas.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * 1600;
+        const sy = ((e.clientY - rect.top) / rect.height) * 900;
+        const rIdx = director3D.pickRunnerAtStage(sx, sy, st.fieldingSession);
+        if (rIdx >= 0) {
+          Fielding.selectRunner(st.fieldingSession, rIdx);
+          syncFieldingHud();
           return;
         }
       }
@@ -1435,15 +1502,114 @@
       btn.addEventListener('pointerup', rel); btn.addEventListener('pointercancel', rel);
     });
     document.querySelectorAll('[data-run-cmd]').forEach((btn) => {
-      btn.addEventListener('click', () => { if (st.fieldingSession && Fielding) Fielding.commandRunners(st.fieldingSession, btn.dataset.runCmd); });
+      btn.addEventListener('click', () => {
+        if (!st.fieldingSession || !Fielding) return;
+        const cmd = btn.dataset.runCmd;
+        if (cmd.startsWith('sel_') && Fielding.commandSelectedRunner) {
+          Fielding.commandSelectedRunner(st.fieldingSession, cmd.slice(4));
+        } else {
+          Fielding.commandRunners(st.fieldingSession, cmd);
+        }
+      });
     });
+    if ($('bbRunnerSelectRow')) {
+      $('bbRunnerSelectRow').addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-sel-runner]');
+        if (!chip || !st.fieldingSession || !Fielding || !Fielding.selectRunner) return;
+        Fielding.selectRunner(st.fieldingSession, Number(chip.dataset.selRunner));
+        syncFieldingHud();
+      });
+    }
+    if ($('bbCamCycleBtn')) {
+      $('bbCamCycleBtn').addEventListener('click', () => { cycleCamera(); $('bbCamCycleBtn').blur(); });
+    }
+    if ($('bbMenuCpblBtn') && CpblCal) {
+      $('bbMenuCpblBtn').addEventListener('click', () => {
+        const next = CpblCal.setEnabled(!CpblCal.isEnabled());
+        $('bbMenuCpblBtn').setAttribute('aria-pressed', String(next));
+        $('bbMenuCpblBtn').textContent = `CPBL 數據校準：${next ? '開' : '關'}`;
+      });
+    }
+    root.addEventListener('keydown', (e) => {
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.code === 'KeyV' && st.phase !== 'menu' && st.phase !== 'end') {
+        e.preventDefault();
+        cycleCamera();
+      } else if (st.phase === 'fielding' && st.fieldingSession && st.fieldingSession.isPlayerOffense && Fielding && Fielding.commandSelectedRunner) {
+        if (e.code === 'KeyE') { e.preventDefault(); Fielding.commandSelectedRunner(st.fieldingSession, 'advance'); }
+        else if (e.code === 'KeyQ') { e.preventDefault(); Fielding.commandSelectedRunner(st.fieldingSession, 'retreat'); }
+        else if (e.code === 'KeyF') { e.preventDefault(); Fielding.commandSelectedRunner(st.fieldingSession, 'feint'); }
+        else if (e.code === 'Space') { e.preventDefault(); Fielding.commandSelectedRunner(st.fieldingSession, 'dodge'); }
+      }
+    });
+
+    // === 線上 1v1 對戰彈窗與即時同步事件 ===
+    if (onlineCtrl) {
+      const updateOnlineUi = (os) => {
+        if ($('bbOnlineStatus')) $('bbOnlineStatus').textContent = os.statusText + (os.latencyMs ? `（延遲 ${os.latencyMs}ms）` : '');
+        if ($('bbOnlineStartBtn')) $('bbOnlineStartBtn').disabled = !(os.connected && os.role === 'host');
+        if ($('bbOnlineBadge')) {
+          $('bbOnlineBadge').hidden = !os.connected;
+          $('bbOnlineBadge').textContent = `線上 1v1・${os.role === 'host' ? '主場' : '客場'}${os.latencyMs ? ` ${os.latencyMs}ms` : ''}`;
+        }
+      };
+      onlineCtrl.onState(updateOnlineUi);
+      onlineCtrl.onMessage((msg) => {
+        if (msg.type === 'match_start') {
+          if ($('bbOnlineModal')) $('bbOnlineModal').hidden = true;
+          startMatch({ seed: msg.seed, oppKey: msg.oppKey, innings: msg.innings, difficulty: msg.difficulty });
+          skipIntro();
+        } else if (msg.type === 'pitch_commit' && game && st.controlRole === 'bat') {
+          const pList = Phys.getPitchList(Engine.getCurrentPitcher(game));
+          const choice = pList[msg.pitchIdx] || pList[0];
+          launchPitch(choice, msg.aimX, msg.aimY, msg.accuracyErr);
+        } else if (msg.type === 'swing_commit' && st.activePitch && st.controlRole === 'pitch') {
+          st.swingTriggered = true;
+          st.swingAnimT = 0.001;
+          st.pendingSwingInput = Object.assign({}, msg, { precomputedPitch: st.activePitch });
+          if (Sound) Sound.playSwing();
+        }
+      });
+
+      if ($('bbOnlineBtn')) $('bbOnlineBtn').addEventListener('click', () => { $('bbOnlineModal').hidden = false; });
+      if ($('bbOnlineCloseBtn')) $('bbOnlineCloseBtn').addEventListener('click', () => { $('bbOnlineModal').hidden = true; });
+      document.querySelectorAll('[data-pvp-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const key = tab.dataset.pvpTab;
+          document.querySelectorAll('[data-pvp-tab]').forEach((t) => t.classList.toggle('is-active', t.dataset.pvpTab === key));
+          document.querySelectorAll('[data-pvp-pane]').forEach((pn) => { pn.hidden = pn.dataset.pvpPane !== key; });
+        });
+      });
+      if ($('bbLocalHostBtn')) $('bbLocalHostBtn').addEventListener('click', () => onlineCtrl.connectLocal($('bbLocalRoomInput').value, 'host'));
+      if ($('bbLocalJoinBtn')) $('bbLocalJoinBtn').addEventListener('click', () => onlineCtrl.connectLocal($('bbLocalRoomInput').value, 'guest'));
+      if ($('bbWsHostBtn')) $('bbWsHostBtn').addEventListener('click', () => onlineCtrl.connectWebSocket($('bbWsUrlInput').value, $('bbWsRoomInput').value, 'host'));
+      if ($('bbWsJoinBtn')) $('bbWsJoinBtn').addEventListener('click', () => onlineCtrl.connectWebSocket($('bbWsUrlInput').value, $('bbWsRoomInput').value, 'guest'));
+      if ($('bbRtcHostBtn')) $('bbRtcHostBtn').addEventListener('click', async () => {
+        try { $('bbRtcSignalBox').value = await onlineCtrl.createWebRtcOffer(); } catch (err) { $('bbOnlineStatus').textContent = '建立失敗：' + err.message; }
+      });
+      if ($('bbRtcGuestBtn')) $('bbRtcGuestBtn').addEventListener('click', async () => {
+        try { $('bbRtcSignalBox').value = await onlineCtrl.acceptWebRtcOffer($('bbRtcSignalBox').value); } catch (err) { $('bbOnlineStatus').textContent = '加入失敗：' + err.message; }
+      });
+      if ($('bbRtcFinishBtn')) $('bbRtcFinishBtn').addEventListener('click', async () => {
+        try { await onlineCtrl.acceptWebRtcAnswer($('bbRtcSignalBox').value); } catch (err) { $('bbOnlineStatus').textContent = '完成連線失敗：' + err.message; }
+      });
+      if ($('bbOnlineStartBtn')) $('bbOnlineStartBtn').addEventListener('click', () => {
+        const seed = (Date.now() % 900000) + 100000;
+        const payload = { type: 'match_start', seed, oppKey: cfg.oppKey, innings: cfg.innings, difficulty: cfg.difficulty };
+        onlineCtrl.send(payload);
+        $('bbOnlineModal').hidden = true;
+        startMatch(payload);
+        skipIntro();
+      });
+      if ($('bbOnlineDisconnectBtn')) $('bbOnlineDisconnectBtn').addEventListener('click', () => onlineCtrl.disconnect());
+    }
   }
 
   root.__bbDebug = {
     getState: () => ({ cfg, st, game }),
     getDb: () => db,
     startMatch, skipIntro, returnToMenu, instantFinishCpuGame, triggerPlayerSwing, launchPitch,
-    startReplayPlayback, cycleCamera,
+    startReplayPlayback, cycleCamera, onlineCtrl,
     setConfig: (patch) => { Object.assign(cfg, patch); renderMenu(); },
     ensure3D: ensure3DDirector, has3D: () => Boolean(director3D), getDirector: () => director3D
   };

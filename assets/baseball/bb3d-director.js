@@ -622,9 +622,17 @@ export function createBB3DDirector(canvas, opts = {}) {
       const camSide = actors.batter && actors.batter.root.userData.batsLeft ? -1 : 1;
       if (is1PBat || is1PPitch) camWasAway = false;
       const camOverride = CAMERA_CYCLE[cameraModeIdx].key;
+      if (actors.batter) {
+        actors.batter.root.visible = camOverride !== 'batterFpv';
+        if (actors.batter.setOpacityFade) actors.batter.setOpacityFade(1);
+      }
+      if (actors.pitcher && actors.pitcher.setOpacityFade) {
+        actors.pitcher.setOpacityFade(camOverride === 'pitcherPov' ? 0.16 : 1);
+      }
       if (camOverride !== 'auto') {
         const cp = CAM_PRESETS[camOverride] || CAM_PRESETS.broadcastPitch;
-        const mx = camOverride === 'broadcastPitch' ? camSide : 1;
+        const pSide = actors.pitcher && actors.pitcher.root.userData.throwsLeft ? -1 : 1;
+        const mx = (camOverride === 'broadcastPitch' || camOverride === 'batterFpv') ? camSide : (camOverride === 'pitcherPov' ? pSide : 1);
         camCtrl.cutTo(new THREE.Vector3(cp.pos.x * mx, cp.pos.y, cp.pos.z), new THREE.Vector3(cp.look.x * mx, cp.look.y, cp.look.z), cp.fov);
       } else if (state.batterIntroT > 0 && actors.batter) {
         // 下一棒上場：從投手那一側拍打者上半身，慢慢推近
@@ -860,6 +868,24 @@ export function createBB3DDirector(canvas, opts = {}) {
     }
     return bestBase;
   }
+  function pickRunnerAtStage(stageX, stageY, session) {
+    if (!session || !session.runners || !session.runners.length) return -1;
+    camera.updateMatrixWorld(true);
+    let bestIdx = -1;
+    let bestDist = 78;
+    for (let i = 0; i < session.runners.length; i++) {
+      const r = session.runners[i];
+      if (!r || r.out || r.scored) continue;
+      _pickV.set(r.x, 1.05, r.z).project(camera);
+      if (_pickV.z < -1 || _pickV.z > 1) continue;
+      const sx = (_pickV.x * 0.5 + 0.5) * 1600;
+      const sy = (-_pickV.y * 0.5 + 0.5) * 900;
+      const d = Math.hypot(sx - stageX, sy - stageY);
+      if (d < bestDist) { bestDist = d; bestIdx = i; }
+    }
+    return bestIdx;
+  }
+
 
   if (typeof window !== 'undefined') {
     window.BBPortraits = {
@@ -876,6 +902,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     getPortraitUrl: (player, team, role) => portraitRenderer.getUrl(player, team, role),
     prebakePortraits: (g) => portraitRenderer.prebakeGame(g),
     pickBaseAtStage,
+    pickRunnerAtStage,
     isUsingCC0: () => usingCC0,
     renderFrame,
     drawOverlay2D,

@@ -348,41 +348,47 @@
     ps.pitches += 1;
     ps.stamina = Math.max(0, ps.stamina - (pitch.level > 0 ? 1.08 : 0.96));
 
-    // 盜壘嘗試（若有請求）
+    // 盜壘／打帶跑輔助：先保留隨機序列穩定度；未揮棒或揮空時結算盜壘，揮擊擊入場內則發動打帶跑（跑者提前起跑），界外球安全回壘
     let stealResult = null;
-    if (swingInput && swingInput.steal && (g.bases[0] || g.bases[1])) {
-      const defMap = getDefenseMap(g);
-      const leadIdx = g.bases[1] && !g.bases[2] ? 1 : (g.bases[0] && !g.bases[1] ? 0 : -1);
-      if (leadIdx >= 0) {
-        const runner = g.bases[leadIdx];
-        const safe = Phys.resolveSteal(runner, defMap.C, g.rng);
-        if (safe) {
-          g.bases[leadIdx + 1] = runner;
-          g.bases[leadIdx] = null;
-          const rStat = off.batterStats.find(s => s.id === runner.id);
-          if (rStat) rStat.sb += 1;
-          off.sb += 1;
-          stealResult = { safe: true, text: `${runner.name} 盜壘成功！` };
-        } else {
-          g.bases[leadIdx] = null;
-          g.outs += 1;
-          ps.outsRecorded += 1;
-          const rStatCs = off.batterStats.find(st => st.id === runner.id);
-          if (rStatCs) rStatCs.cs += 1;
-          off.cs += 1;
-          stealResult = { safe: false, text: `${runner.name} 盜壘被阻殺出局！` };
-          if (g.outs >= 3) {
-            g.lastEventText = stealResult.text;
-            g.log.push(stealResult.text);
-            const halfEnded = checkHalfInningEnd(g);
-            return { pitch, play: { type: 'steal_out', text: stealResult.text, halfEnded }, stealResult };
-          }
+    const hasStealAttempt = Boolean(swingInput && swingInput.steal && (g.bases[0] || g.bases[1]));
+    const _stealDefMap = hasStealAttempt ? getDefenseMap(g) : null;
+    const _stealLeadIdx = hasStealAttempt ? (g.bases[1] && !g.bases[2] ? 1 : (g.bases[0] && !g.bases[1] ? 0 : -1)) : -1;
+    const _stealRunner = _stealLeadIdx >= 0 ? g.bases[_stealLeadIdx] : null;
+    const _stealSafePre = _stealRunner ? Phys.resolveSteal(_stealRunner, _stealDefMap.C, g.rng) : false;
+    function runStealAttempt() {
+      if (!_stealRunner || _stealLeadIdx < 0) return null;
+      const leadIdx = _stealLeadIdx;
+      const runner = _stealRunner;
+      const safe = _stealSafePre;
+      if (safe) {
+        g.bases[leadIdx + 1] = runner;
+        g.bases[leadIdx] = null;
+        const rStat = off.batterStats.find(s => s.id === runner.id);
+        if (rStat) rStat.sb += 1;
+        off.sb += 1;
+        stealResult = { safe: true, text: `${runner.name} 盜壘成功！` };
+      } else {
+        g.bases[leadIdx] = null;
+        g.outs += 1;
+        ps.outsRecorded += 1;
+        const rStatCs = off.batterStats.find(st => st.id === runner.id);
+        if (rStatCs) rStatCs.cs += 1;
+        off.cs += 1;
+        stealResult = { safe: false, text: `${runner.name} 盜壘被阻殺出局！` };
+        if (g.outs >= 3) {
+          g.lastEventText = stealResult.text;
+          g.log.push(stealResult.text);
+          const halfEnded = checkHalfInningEnd(g);
+          return { pitch, play: { type: 'steal_out', text: stealResult.text, halfEnded }, stealResult };
         }
       }
+      return null;
     }
 
-    // 未揮棒
+    // 未揮棒：先結算盜壘再判好壞球
     if (!swingInput || !swingInput.swung) {
+      const stealEnd = runStealAttempt();
+      if (stealEnd) return stealEnd;
       if (pitch.isHbp) {
         const play = walkBatter(g, true);
         return { pitch, play, stealResult };
@@ -430,6 +436,8 @@
     );
 
     if (swing.outcome === 'whiff') {
+      const stealEnd = runStealAttempt();
+      if (stealEnd) return stealEnd;
       g.strikes += 1;
       if (g.strikes >= 3) {
         g.outs += 1;
@@ -505,9 +513,10 @@
       if (field.result === '3B') bs.triples += 1;
       off.hits += 1;
       ps.hitsAllowed += 1;
-      runs = advanceRunnersOnHit(g, field.bases, batter, field.result === '1B' && swing.distanceM >= 55);
+      const isHitAndRun = hasStealAttempt && (field.result === '1B' || field.result === '2B');
+      runs = advanceRunnersOnHit(g, field.bases, batter, (field.result === '1B' && (swing.distanceM >= 55 || isHitAndRun)));
       addRuns(g, runs, true);
-      text = `${batter.name} 擊出${field.label}！${runs ? `帶回 ${runs} 分打點！` : ''}`;
+      text = `${batter.name} ${isHitAndRun ? '打帶跑' : ''}擊出${field.label}！${runs ? `帶回 ${runs} 分打點！` : ''}`;
     } else if (field.result === 'ERR') {
       bs.ab += 1;
       def.errors += 1;

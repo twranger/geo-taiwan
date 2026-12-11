@@ -1176,3 +1176,49 @@
 @media (prefers-reduced-motion: reduce) {
   .bb-base-btn.is-recommended { box-shadow: 0 0 0 3px #facc15; }
 }
+
+/* === 第 8 輪：多視角鏡頭、單一跑者／夾殺微操、CPBL 校準與線上 1v1 對戰 === */
+.bb-online-cta { border-color: #38bdf8 !important; color: #7dd3fc !important; }
+.bb-online-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: 999px; background: rgba(14, 165, 233, 0.22); border: 1.5px solid #38bdf8;
+  color: #e0f2fe; font-size: 16px; font-weight: 800;
+}
+.bb-online-badge[hidden] { display: none !important; }
+.bb-runner-pad { flex-direction: column; gap: 8px; align-items: center; }
+.bb-runner-sel-row, .bb-runner-cmd-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.bb-runner-chip {
+  min-height: 38px; padding: 6px 12px; border-radius: 999px;
+  border: 2px solid rgba(148,163,184,0.65); background: rgba(15,23,42,0.88);
+  color: #e2e8f0; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.bb-runner-chip.is-selected { border-color: #facc15; background: rgba(250,204,21,0.22); color: #fef08a; }
+.bb-runner-chip.is-rundown { border-color: #ef4444; background: rgba(239,68,68,0.28); color: #fecaca; animation: bbPulse 0.8s infinite alternate; }
+.bb-run-btn.is-feint { border-color: #f59e0b; color: #fde68a; }
+.bb-run-btn.is-dodge { border-color: #22d3ee; color: #a5f3fc; }
+@keyframes bbPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+.bb-online-card { max-width: 680px; width: 92vw; }
+.bb-online-status {
+  padding: 10px 14px; border-radius: 10px; background: rgba(15,23,42,0.85);
+  border: 1px solid rgba(56,189,248,0.45); color: #bae6fd; font-size: 15px; margin-bottom: 12px;
+}
+.bb-online-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.bb-online-tab {
+  flex: 1; padding: 8px 10px; border-radius: 10px; border: 1.5px solid rgba(148,163,184,0.4);
+  background: rgba(15,23,42,0.7); color: #cbd5e1; font-weight: 700; cursor: pointer;
+}
+.bb-online-tab.is-active { border-color: #38bdf8; background: rgba(14,165,233,0.24); color: #fff; }
+.bb-online-hint { font-size: 14px; color: #cbd5e1; margin: 0 0 10px; }
+.bb-online-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.bb-online-row input {
+  padding: 8px 10px; border-radius: 8px; border: 1.5px solid rgba(148,163,184,0.5);
+  background: #0f172a; color: #f8fafc; font-size: 15px;
+}
+.bb-online-textarea {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px;
+  border: 1.5px solid rgba(148,163,184,0.5); background: #0f172a; color: #e2e8f0;
+  font-family: monospace; font-size: 12px;
+}
+.bb-online-footer { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+.bb-online-footer .bb-start-cta { flex: 1; margin: 0; }
+.bb-online-footer .bb-start-cta:disabled { opacity: 0.45; cursor: not-allowed; }

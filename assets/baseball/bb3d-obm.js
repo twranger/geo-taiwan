@@ -201,19 +201,24 @@ function applyFrame(rig, J, clip, opts) {
     const bottomSd = opts.mirror ? 'r' : 'l';
     for (const sd of ['l', 'r']) {
       const S = sd.toUpperCase();
-      const grip = knob.clone().addScaledVector(dir, sd === bottomSd ? 0.055 : 0.14);
+      // 雙手緊靠疊握（下手距棒尾 5.5cm、上手緊貼在 11.4cm，指關節對齊不留縫）
+      const grip = knob.clone().addScaledVector(dir, sd === bottomSd ? 0.055 : 0.114);
       const elbowData = pelPos.clone().add(J['el' + S].clone().sub(midHip).multiplyScalar(s));
       const ua = B['upperarm_' + sd], la = B['lowerarm_' + sd], hd = B['hand_' + sd];
       const wp = (b) => b.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
       const lenA = wp(ua).distanceTo(wp(la)), lenB = wp(la).distanceTo(wp(hd));
-      // 手腕在握把旁邊約 6 公分（手掌包住球棒），偏向手肘那一側
+      // 球棒深嵌入掌心紋路（手腕距棒心 4.3cm，並依左右手微旋掌面使手指完全包覆握把）
       const off = elbowData.clone().sub(grip); off.addScaledVector(dir, -off.dot(dir));
       if (off.lengthSq() < 1e-6) off.set(0, -1, 0);
-      const wrist = grip.clone().addScaledVector(off.normalize(), 0.06);
+      off.normalize();
+      const palmSide = new THREE.Vector3().crossVectors(dir, off).normalize();
+      const palmSign = sd === 'l' ? 1 : -1;
+      const wrist = grip.clone().addScaledVector(off, 0.043).addScaledVector(palmSide, palmSign * 0.014);
       solveLimb(rig, 'upperarm_' + sd, 'lowerarm_' + sd, 'hand_' + sd, wrist, elbowData, lenA, lenB);
       rig.root.updateMatrixWorld(true);
-      orientHand(rig, sd, grip.clone().sub(wrist), dir);
-      curlFingers(rig, sd, 1.0);
+      const fingerDir = grip.clone().sub(wrist).normalize();
+      orientHand(rig, sd, fingerDir, dir, palmSign * 0.24);
+      curlFingers(rig, sd, 1.0, 'bat');
     }
     rig.root.updateMatrixWorld(true);
   }

@@ -249,87 +249,166 @@ function drawAmisTrim(ctx, x0, y0, w, h) {
 
 // 整件球衣 UV 貼圖（直接畫在貼身球衣外殼上，無浮動方板、隨骨架自然彎曲）
 function makeJerseyTexture(name, number, teamTag, jerseyHex, accentHex, isAmis, isUmpire) {
-  const key = `j|${name}|${number}|${teamTag}|${jerseyHex}|${accentHex}|${isAmis ? 1 : 0}|${isUmpire ? 1 : 0}`;
+  const key = `j2|${name}|${number}|${teamTag}|${jerseyHex}|${accentHex}|${isAmis ? 1 : 0}|${isUmpire ? 1 : 0}`;
   if (jerseyTexCache.has(key)) return jerseyTexCache.get(key);
 
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 1024;
   const ctx = c.getContext('2d');
+
+  // 底布漸層：肩胸自然受光、腰側微暗增加立體皺褶感
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, 800);
+  bgGrad.addColorStop(0, jerseyHex);
+  bgGrad.addColorStop(0.55, jerseyHex);
+  bgGrad.addColorStop(1, '#09111f');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 1024, 1024);
+  ctx.globalAlpha = 0.72;
   ctx.fillStyle = jerseyHex;
   ctx.fillRect(0, 0, 1024, 1024);
+  ctx.globalAlpha = 1;
 
-  // 注意 Canvas y=0 對應 UV v=1（頂部領口），y=778 對應 v=0.24（腰部），y=820..1024 對應 v=0..0.20（袖子）
+  // 細緻球衣透氣網眼＋職棒直條紋（非主審）
+  if (!isUmpire) {
+    ctx.strokeStyle = isAmis ? 'rgba(255, 216, 77, 0.08)' : 'rgba(255, 255, 255, 0.09)';
+    ctx.lineWidth = 2;
+    for (let x = 24; x < 1024; x += 26) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 790); ctx.stroke();
+    }
+  }
+  // 側腰柔和陰影（讓身形立體不扁平）
+  for (const sx of [20, 488, 534, 1002]) {
+    const sg = ctx.createRadialGradient(sx, 420, 10, sx, 420, 110);
+    sg.addColorStop(0, 'rgba(0,0,0,0.28)');
+    sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(sx - 110, 100, 220, 680);
+  }
+
+  // 領口滾邊（頂部 v≈1）
+  ctx.fillStyle = isUmpire ? '#334155' : (isAmis ? '#c82b24' : accentHex);
+  ctx.fillRect(0, 0, 1024, 24);
+  ctx.fillStyle = isUmpire ? '#64748b' : '#ffffff';
+  ctx.fillRect(0, 24, 1024, 6);
+
   // === 1. 前胸區（x: 20..490, y: 20..778）===
   const fx = 256;
-  // 中央鈕扣門襟與細滾邊
-  ctx.strokeStyle = isUmpire ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.28)';
-  ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(fx, 40); ctx.lineTo(fx, 760); ctx.stroke();
-  for (let by = 180; by <= 660; by += 92) {
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.beginPath(); ctx.arc(fx, by, 5, 0, Math.PI * 2); ctx.fill();
+  // 雙線滾邊門襟（職棒經典扣子門襟）
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.fillRect(fx - 16, 30, 32, 740);
+  ctx.strokeStyle = isUmpire ? 'rgba(255,255,255,0.15)' : (isAmis ? '#ffd84d' : 'rgba(255,255,255,0.65)');
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(fx - 16, 30); ctx.lineTo(fx - 16, 768);
+  ctx.moveTo(fx + 16, 30); ctx.lineTo(fx + 16, 768);
+  ctx.stroke();
+  for (let by = 165; by <= 665; by += 96) {
+    ctx.fillStyle = 'rgba(15,23,42,0.75)';
+    ctx.beginPath(); ctx.arc(fx, by, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(fx - 1, by - 1, 4.5, 0, Math.PI * 2); ctx.fill();
   }
+
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (isUmpire) {
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = '#e2e8f0';
     ctx.font = '900 44px "Noto Sans TC", sans-serif';
     ctx.fillText('UMP', fx, 272);
   } else {
+    // 胸前立體描邊隊名（職棒刺繡質感）
+    const title = isAmis ? 'AMIS' : String(teamTag || 'CT').slice(0, 5);
+    ctx.save();
+    ctx.font = 'italic 900 58px "Noto Sans TC", sans-serif';
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = 'rgba(0,0,0,0.52)';
+    ctx.strokeText(title, fx, 258);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = isAmis ? '#c82b24' : accentHex;
+    ctx.strokeText(title, fx, 258);
     ctx.fillStyle = isAmis ? '#ffd84d' : '#ffffff';
-    ctx.font = '900 50px "Noto Sans TC", sans-serif';
-    ctx.fillText(isAmis ? 'AMIS' : String(teamTag || 'TW').slice(0, 4), fx, 268);
+    ctx.fillText(title, fx, 258);
+    ctx.restore();
+
     if (isAmis) {
-      drawAmisTrim(ctx, 118, 324, 276, 30);
+      drawAmisTrim(ctx, 114, 314, 284, 34);
     } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(130, 310, 252, 4);
       ctx.fillStyle = accentHex;
-      ctx.fillRect(136, 320, 240, 14);
+      ctx.fillRect(130, 316, 252, 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(130, 330, 252, 4);
     }
-    // 胸前小背號（收進前胸平坦區，避免側身時裁切）
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 44px "Noto Sans TC", sans-serif';
-    ctx.fillText(String(number ?? ''), fx + 64, 412);
+    // 胸前雙層刺繡小背號
+    ctx.font = '900 48px "Noto Sans TC", sans-serif';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+    ctx.strokeText(String(number ?? ''), fx + 74, 412);
+    ctx.fillStyle = isAmis ? '#ffd84d' : '#ffffff';
+    ctx.fillText(String(number ?? ''), fx + 74, 412);
   }
 
   // === 2. 後背區（x: 534..1004, y: 20..778）===
   const bx = 768;
   if (isUmpire) {
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = '#e2e8f0';
     ctx.font = '900 60px "Noto Sans TC", sans-serif';
     ctx.fillText('UMP', bx, 280);
   } else {
-    // 背後中文姓名
-    ctx.fillStyle = '#ffffff';
+    // 背後中文姓名（外描邊提高清晰度）
     ctx.font = '900 66px "Noto Sans TC", sans-serif';
-    ctx.fillText(String(name || '').slice(0, 4), bx, 218);
-    // 背後大背號（帶微描邊提高遠景辨識度）
     ctx.lineWidth = 8;
-    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-    ctx.font = '900 185px "Noto Sans TC", sans-serif';
-    ctx.strokeText(String(number ?? ''), bx, 390);
+    ctx.strokeStyle = 'rgba(0,0,0,0.50)';
+    ctx.strokeText(String(name || '').slice(0, 4), bx, 212);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(String(name || '').slice(0, 4), bx, 212);
+
+    // 背後雙層電繡大背號
+    ctx.font = '900 192px "Noto Sans TC", sans-serif';
+    ctx.lineWidth = 16;
+    ctx.strokeStyle = 'rgba(0,0,0,0.48)';
+    ctx.strokeText(String(number ?? ''), bx, 392);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = isAmis ? '#c82b24' : accentHex;
+    ctx.strokeText(String(number ?? ''), bx, 392);
     ctx.fillStyle = isAmis ? '#ffd84d' : '#ffffff';
-    ctx.fillText(String(number ?? ''), bx, 390);
+    ctx.fillText(String(number ?? ''), bx, 392);
+
     if (isAmis) {
-      drawAmisTrim(ctx, 550, 520, 436, 38);
+      drawAmisTrim(ctx, 548, 524, 440, 40);
     } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(606, 522, 324, 4);
       ctx.fillStyle = accentHex;
-      ctx.fillRect(610, 526, 316, 16);
+      ctx.fillRect(606, 528, 324, 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(606, 544, 324, 4);
     }
   }
 
-  // === 3. 短袖區（y: 820..1024，u 越接近 0.94 越靠近袖口）===
+  // === 3. 短袖區（y: 820..1024，含袖口雙線飾邊與圓形隊徽臂章）===
   if (!isUmpire) {
     if (isAmis) {
-      // 袖口紅金白菱紋飾邊
       ctx.fillStyle = '#c82b24';
       ctx.fillRect(820, 820, 120, 204);
       ctx.fillStyle = '#ffd84d';
-      ctx.fillRect(814, 820, 10, 204);
-      ctx.fillRect(934, 820, 10, 204);
+      ctx.fillRect(812, 820, 10, 204);
+      ctx.fillRect(936, 820, 10, 204);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(806, 820, 4, 204);
     } else {
       ctx.fillStyle = accentHex;
-      ctx.fillRect(855, 820, 65, 204);
+      ctx.fillRect(852, 820, 62, 204);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(844, 820, 6, 204);
+      ctx.fillRect(916, 820, 6, 204);
     }
+    // 圓形臂章
+    ctx.fillStyle = isAmis ? '#ffd84d' : '#ffffff';
+    ctx.beginPath(); ctx.arc(520, 920, 42, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isAmis ? '#c82b24' : accentHex;
+    ctx.beginPath(); ctx.arc(520, 920, 34, 0, Math.PI * 2); ctx.fill();
   }
 
   const tex = new THREE.CanvasTexture(c);
@@ -341,25 +420,37 @@ function makeJerseyTexture(name, number, teamTag, jerseyHex, accentHex, isAmis, 
 
 // 球褲貼圖（白褲＋褲側細飾條／阿美族紋）
 function makePantsTexture(pantsHex, stripeHex, isAmis, isUmpire) {
-  const key = `p|${pantsHex}|${stripeHex}|${isAmis ? 1 : 0}|${isUmpire ? 1 : 0}`;
+  const key = `p2|${pantsHex}|${stripeHex}|${isAmis ? 1 : 0}|${isUmpire ? 1 : 0}`;
   if (pantsTexCache.has(key)) return pantsTexCache.get(key);
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
+  c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
+  const pg = ctx.createLinearGradient(0, 0, 0, 512);
+  pg.addColorStop(0, pantsHex);
+  pg.addColorStop(0.75, pantsHex);
+  pg.addColorStop(1, isUmpire ? '#1f2937' : '#dce3ee');
+  ctx.fillStyle = pg;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // 腰帶與皮帶環（頂部 y: 0..34）
+  ctx.fillStyle = isUmpire ? '#0f172a' : (isAmis ? '#10254a' : '#0f172a');
+  ctx.fillRect(0, 0, 512, 28);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(240, 4, 32, 20); // 銀色皮帶扣
   ctx.fillStyle = pantsHex;
-  ctx.fillRect(0, 0, 256, 256);
+  for (let lx = 44; lx < 500; lx += 84) ctx.fillRect(lx, 0, 10, 30);
+
   if (!isUmpire) {
-    // 褲外側細直條紋（u 接近 0.85..0.98）
+    // 職棒褲側雙滾邊飾條
     ctx.fillStyle = isAmis ? '#c82b24' : stripeHex;
-    ctx.fillRect(216, 0, 14, 256);
-    if (isAmis) {
-      ctx.fillStyle = '#ffd84d';
-      ctx.fillRect(212, 0, 4, 256);
-      ctx.fillRect(230, 0, 4, 256);
-    }
+    ctx.fillRect(432, 28, 22, 484);
+    ctx.fillStyle = isAmis ? '#ffd84d' : '#0f172a';
+    ctx.fillRect(424, 28, 6, 484);
+    ctx.fillRect(456, 28, 6, 484);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
   pantsTexCache.set(key, tex);
   return tex;
 }
@@ -400,7 +491,7 @@ function buildBaseballCap(colorHex, accentHex) {
 // 貼合頭型的打擊頭盔（右打護左耳 +X、左打護右耳 -X，護耳面向投手）
 function buildBattingHelmet(colorHex, accentHex, batsLeft) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.22, metalness: 0.18 });
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.15, metalness: 0.14 });
   const padMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 });
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), mat);
   shell.scale.set(0.097, 0.120, 0.122);
@@ -424,8 +515,12 @@ function buildBattingHelmet(colorHex, accentHex, batsLeft) {
   earHole.rotation.y = side * Math.PI / 2;
   earHole.position.set(side * 0.101, 0.050, 0.024);
   g.add(earHole);
-  const stripe = new THREE.Mesh(new THREE.CircleGeometry(0.016, 14), new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3 }));
-  stripe.position.set(0, 0.185, 0.100);
+  const ring = new THREE.Mesh(new THREE.CircleGeometry(0.022, 18), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 }));
+  ring.position.set(0, 0.184, 0.099);
+  ring.rotation.x = -0.5;
+  g.add(ring);
+  const stripe = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.22, metalness: 0.15 }));
+  stripe.position.set(0, 0.185, 0.101);
   stripe.rotation.x = -0.5;
   g.add(stripe);
   return g;
@@ -599,8 +694,8 @@ export function createCC0PlayerRig(pack, opts = {}) {
   const h = hashStr(`${name}_${number}_${role}`);
   const fSkin = FOREIGN_SKIN_MAP[String(name || '').trim()];
   const skinHex = fSkin ? fSkin.hex : SKIN_TONES[h % SKIN_TONES.length];
-  const skinLift = fSkin ? fSkin.lift : (0.56 + (h % 4) * 0.04);
-  const skinTarget = fSkin ? fSkin.target : [0.85 - (h % 3) * 0.035, 0.64 - (h % 3) * 0.035, 0.49 - (h % 3) * 0.03];
+  const skinLift = fSkin ? fSkin.lift : (0.74 + (h % 3) * 0.03);
+  const skinTarget = fSkin ? fSkin.target : [0.98 - (h % 3) * 0.025, 0.77 - (h % 3) * 0.025, 0.61 - (h % 3) * 0.025];
   const hairHex = HAIR_TONES[(h >> 3) % HAIR_TONES.length];
 
   const root = new THREE.Group();
@@ -658,7 +753,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
     // 拿掉法線貼圖與粗糙度貼圖：原模型把肌肉線條畫在法線貼圖上，看起來像健美選手
     skinMat.normalMap = null;
     skinMat.roughnessMap = null;
-    skinMat.roughness = 0.72;
+    skinMat.roughness = 0.58;
     skinMat.metalness = 0.02;
     const underColor = new THREE.Color(jerseyColor);
     const sockUnder = new THREE.Color(isUmpire ? '#1e293b' : jerseyColor);

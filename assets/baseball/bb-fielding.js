@@ -154,7 +154,8 @@
         x: bp.x,
         z: bp.z,
         rotY: 0,
-        speed: 6.2 + (spd / 100) * 2.8,
+        speed: 5.9 + (spd / 100) * 2.4,
+        startDelay: 0.20,
         forced: false,
         out: false,
         scored: false,
@@ -174,7 +175,8 @@
       x: 0,
       z: 0,
       rotY: Math.atan2(D, -D),
-      speed: 6.3 + (bSpd / 100) * 2.8,
+      speed: 5.7 + (bSpd / 100) * 2.3,
+      startDelay: 0.55,
       forced: true,
       out: false,
       scored: false,
@@ -298,7 +300,9 @@
       outDescriptions: [],
       bannerText: '',
       doublePlay: false,
-      caughtOnce: false
+      caughtOnce: false,
+      selectedRunnerIdx: -1,
+      activeRundownIdx: -1
     };
   }
 
@@ -410,7 +414,8 @@
     b.throwTargetBase = targetBase;
     b.throwTargetFielderIdx = recIdx;
     b.throwT = 0;
-    b.throwDur = relay ? relay.time(thrower,dist,chargePower) : clamp(dist / armSpeed, 0.22, 1.35);
+    const dpQuick = (session.outsRecorded >= 1 && targetBase === 1) ? 0.68 : 1.0;
+    b.throwDur = (relay ? relay.time(thrower,dist,chargePower) : clamp(dist / armSpeed, 0.22, 1.35)) * dpQuick;
     b.wildThrow = wild;
   }
 
@@ -476,6 +481,104 @@
     });
   }
 
+  // 選取單一跑者（idx = -1 代表全體跑者）
+  function selectRunner(session, idx) {
+    if (!session || !session.runners) return -1;
+    if (idx < 0 || idx >= session.runners.length) {
+      session.selectedRunnerIdx = -1;
+      return -1;
+    }
+    const r = session.runners[idx];
+    if (!r || r.out || r.scored) {
+      session.selectedRunnerIdx = -1;
+      return -1;
+    }
+    session.selectedRunnerIdx = (session.selectedRunnerIdx === idx) ? -1 : idx;
+    if (session.selectedRunnerIdx >= 0) {
+      session.bannerText = `已鎖定跑者：${r.name}（E 衝壘・Q 退壘・F 假跑・空白鍵閃避）`;
+    }
+    return session.selectedRunnerIdx;
+  }
+
+  // 對單一（或全體）跑者下達進階指令：advance / retreat / feint / dodge
+  function commandSelectedRunner(session, action) {
+    if (!session || !session.active || !session.isPlayerOffense) return false;
+    const targets = [];
+    if (session.selectedRunnerIdx >= 0 && session.runners[session.selectedRunnerIdx]) {
+      const sel = session.runners[session.selectedRunnerIdx];
+      if (!sel.out && !sel.scored) targets.push(sel);
+    }
+    if (!targets.length) {
+      session.runners.forEach((r) => { if (!r.out && !r.scored) targets.push(r); });
+    }
+    if (!targets.length) return false;
+    const ballHeld = Boolean(session.ball && session.ball.state === 'held');
+    let acted = false;
+    targets.forEach((r) => {
+      if (action === 'advance') {
+        if (r.needsTagUp && !session.caughtInAir) return;
+        r.targetBase = Math.min(4, Math.max(r.targetBase, r.fromBase + 1));
+        r.safe = false;
+        r.retreating = false;
+        r.feintT = 0;
+        acted = true;
+      } else if (action === 'retreat') {
+        if (r.forced) return;
+        r.targetBase = Math.max(1, r.fromBase);
+        r.safe = false;
+        r.retreating = true;
+        r.feintT = 0;
+        if (ballHeld) {
+          const bpA = basePos(r.fromBase);
+          const bpB = basePos(Math.min(4, r.fromBase + 1));
+          const dA = hypot(r.x - bpA.x, r.z - bpA.z);
+          const dB = hypot(r.x - bpB.x, r.z - bpB.z);
+          if (dA > 2.2 && dB > 2.2) {
+            r.inRundown = true;
+            session.bannerText = `夾殺折返！${r.name} 急停回壘（按 E 衝前壘・空白鍵閃避）`;
+          }
+        }
+        acted = true;
+      } else if (action === 'feint') {
+        if (r.forced || r.fromBase >= 3) return;
+        // 假跑誘傳：離壘衝刺 0.45 秒後自動急停回原壘，吸引守方誤傳
+        r.feintT = 0.45;
+        r.targetBase = Math.min(4, r.fromBase + 1);
+        r.safe = false;
+        r.retreating = false;
+        session.bannerText = `${r.name} 假跑誘傳！吸引守備注意力！`;
+        acted = true;
+      } else if (action === 'dodge') {
+        if (r.dodgeCooldown > 0) return;
+        r.dodgeT = 0.48;
+        r.dodgeCooldown = 1.6;
+        session.bannerText = `${r.name} 滑壘閃避加速！`;
+        acted = true;
+      }
+    });
+    return acted;
+  }
+
+  function getRundownStatus(session) {
+    if (!session || !session.runners) return null;
+    const idx = session.runners.findIndex((r) => !r.out && !r.scored && r.inRundown);
+    if (idx < 0) return null;
+    const r = session.runners[idx];
+    const backBase = Math.max(1, r.fromBase);
+    const frontBase = Math.min(4, r.fromBase + 1);
+    const bpBack = basePos(backBase);
+    const bpFront = basePos(frontBase);
+    return {
+      runnerIdx: idx,
+      name: r.name,
+      backBase,
+      frontBase,
+      distBack: hypot(r.x - bpBack.x, r.z - bpBack.z),
+      distFront: hypot(r.x - bpFront.x, r.z - bpFront.z),
+      dodging: (r.dodgeT || 0) > 0
+    };
+  }
+
   // 記錄跑者出局並檢查是否構成雙殺
   /* BB_LAB_V5 */
   function recordRunnerOut(session, runner, desc, kind='tag', base=null) {
@@ -509,10 +612,11 @@
         });
       }
     }
-    // 2. 檢查是否直接觸殺離壘跑者
+    // 2. 檢查是否直接觸殺離壘跑者（夾殺滑壘閃避期間縮短觸殺判定半徑）
     session.runners.forEach((r) => {
       if (r.out || r.scored || r.safe) return;
-      if (hypot(fielder.x - r.x, fielder.z - r.z) <= 1.45) {
+      const tagReach = (r.dodgeT || 0) > 0 ? 0.75 : 1.45;
+      if (hypot(fielder.x - r.x, fielder.z - r.z) <= tagReach) {
         recordRunnerOut(session, r, `${fielder.name} 觸殺 ${r.name} 出局！`);
       }
     });
@@ -601,12 +705,23 @@
           if(root.BBRelay)root.BBRelay.clear(session);
         } else {
           const rec = session.fielders[b.throwTargetFielderIdx];
-          if (rec && (!session.ledger || hypot(rec.x-b.throwToX,rec.z-b.throwToZ)<=1.85)) {
+          if (rec && (!session.ledger || hypot(rec.x-b.throwToX,rec.z-b.throwToZ)<=4.2)) {
+            // 補位野手伸展接球並順勢踩壘，避免快傳二壘拼雙殺時因距離差半步誤判漏球
+            if (b.throwTargetBase >= 1 && b.throwTargetBase <= 4) {
+              rec.x = b.throwToX;
+              rec.z = b.throwToZ;
+            }
             b.state = 'held';
             b.holderIdx = b.throwTargetFielderIdx;
             rec.hasBall = true;
             session.controlledIdx = b.throwTargetFielderIdx;
+            const outsBefore = session.outsRecorded;
             if(!(root.BBRelay && root.BBRelay.received(session)))checkOutsAtFielder(session, rec);
+            // 完成第一個封殺後若打者跑者尚未上一壘，提示玩家立刻轉傳一壘拼雙殺
+            if (session.isPlayerDefense && session.outsRecorded > outsBefore && session.outsRecorded === 1 && b.throwTargetBase >= 2) {
+              const batR = session.runners.find((r) => r.isBatter && !r.out && !r.safe);
+              if (batR) session.bannerText = '封殺成功！快按 1 或空白鍵轉傳一壘拼雙殺！';
+            }
           } else {
             b.state = 'rolling';
             b.y = 0.08;
@@ -623,7 +738,43 @@
         checkOutsAtFielder(session, holder);
         const hop=root.BBRelay && root.BBRelay.pending(session);
         if(hop){if(!hop.wait)executeThrow(session,hop.base,0.72,false);}
-        else if(session.ledger){const next=root.BBManual.nextThrow(session);if(next)executeThrow(session,next.base,0.72);}
+        else if(session.ledger){
+          const next=root.BBManual.nextThrow(session);
+          if(next){executeThrow(session,next.base,0.72);}
+          else {
+            // 夾殺偵測與電腦夾殺追趕／前壘夾擊
+            let rdIdx = -1;
+            for (let ri = 0; ri < session.runners.length; ri++) {
+              const rr = session.runners[ri];
+              if (rr.out || rr.scored || rr.safe || rr.forced) continue;
+              const bpA = basePos(Math.max(1, rr.fromBase));
+              const bpB = basePos(Math.min(4, rr.fromBase + 1));
+              const dA = hypot(rr.x - bpA.x, rr.z - bpA.z);
+              const dB = hypot(rr.x - bpB.x, rr.z - bpB.z);
+              if (dA > 2.4 && dB > 2.4) { rr.inRundown = true; rdIdx = ri; break; }
+            }
+            session.activeRundownIdx = rdIdx;
+            if (rdIdx >= 0) {
+              const rr = session.runners[rdIdx];
+              const chaseBase = rr.retreating ? Math.max(1, rr.fromBase) : Math.min(4, rr.fromBase + 1);
+              if (!session.isPlayerDefense) {
+                const dHold = hypot(holder.x - rr.x, holder.z - rr.z);
+                if (dHold > 7.5) {
+                  executeThrow(session, chaseBase, 0.76);
+                } else {
+                  // 持球者直接追趕受困跑者
+                  const dx = rr.x - holder.x, dz = rr.z - holder.z, dd = hypot(dx, dz) || 1;
+                  holder.x += (dx / dd) * holder.maxSpeed * h;
+                  holder.z += (dz / dd) * holder.maxSpeed * h;
+                  holder.rotY = Math.atan2(dx, dz);
+                  holder.animState = 'run';
+                }
+              } else {
+                session.bannerText = `夾殺！追趕 ${rr.name} 或按 ${chaseBase} 鍵傳前壘夾擊！`;
+              }
+            }
+          }
+        }
       }
     }
 
@@ -692,8 +843,13 @@
         // AI 隊友補位（或電腦守備時自動追球）
         let tx = f.homeX, tz = f.homeZ;
         if (!session.isPlayerDefense && idx === session.controlledIdx && (b.state === 'air' || b.state === 'rolling')) {
-          tx = b.state === 'air' ? b.landX : b.x;
-          tz = b.state === 'air' ? b.landZ : b.z;
+          if (b.state === 'air') {
+            tx = b.landX; tz = b.landZ;
+          } else {
+            const leadT = clamp(hypot(b.x - f.x, b.z - f.z) / Math.max(4, spd + 6), 0.06, 0.42);
+            tx = b.x + (b.vx || 0) * leadT;
+            tz = b.z + (b.vz || 0) * leadT;
+          }
         } else if (b.state === 'thrown' && idx === b.throwTargetFielderIdx) {
           tx = b.throwToX; tz = b.throwToZ;
         } else if (tactics && tactics.roles[idx]) {
@@ -752,7 +908,10 @@
             if (session.ledger) session.runners.forEach(r=>{if(!r.isBatter&&!r.out&&!r.scored){r.needsTagUp=false;r.targetBase=r.fromBase;r.safe=true;}});
           } else {
             f.animState = 'grounder';
-            session.bannerText = `${f.name} 接到球！按 1・2・3・4 傳向壘包`;
+            const recB = getRecommendedThrowBase(session);
+            session.bannerText = (session.isPlayerDefense && recB >= 2)
+              ? `${f.name} 接到滾地球！按 ${recB} 或空白鍵先封殺再拼雙殺！`
+              : `${f.name} 接到球！按 1・2・3・4 或空白鍵傳向壘包`;
           }
           checkOutsAtFielder(session, f);
 
@@ -775,6 +934,11 @@
       if (r.out || r.scored) return;
       if (r.needsTagUp && !session.caughtInAir) return;
       if (r.targetBase <= r.fromBase && r.safe) return;
+      if (r.startDelay > 0) {
+        r.startDelay = Math.max(0, r.startDelay - h);
+        anyRunnerMoving = true;
+        return;
+      }
 
       const nextB = r.targetBase > r.fromBase ? r.fromBase + 1 : r.targetBase;
       const bp = basePos(nextB);
@@ -799,7 +963,17 @@
       } else {
         anyRunnerMoving = true;
         r.safe = false;
-        const stepD = Math.min(d, r.speed * h);
+        if (r.feintT > 0) {
+          r.feintT = Math.max(0, r.feintT - h);
+          if (r.feintT === 0 && !r.forced) {
+            r.targetBase = Math.max(1, r.fromBase);
+            r.retreating = true;
+          }
+        }
+        if (r.dodgeT > 0) r.dodgeT = Math.max(0, r.dodgeT - h);
+        if (r.dodgeCooldown > 0) r.dodgeCooldown = Math.max(0, r.dodgeCooldown - h);
+        const speedMult = (r.dodgeT || 0) > 0 ? 1.32 : 1.0;
+        const stepD = Math.min(d, r.speed * speedMult * h);
         r.x += (dx / d) * stepD;
         r.z += (dz / d) * stepD;
         r.rotY = Math.atan2(dx, dz);
@@ -950,6 +1124,9 @@
     startThrowCharge,
     releaseThrow,
     commandRunners,
+    selectRunner,
+    commandSelectedRunner,
+    getRundownStatus,
     step,
     commitResultToEngine
   };

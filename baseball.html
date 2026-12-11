@@ -116,11 +116,14 @@
                 <dt>守備</dt><dd>方向鍵跑向落點，空白鍵撲接；接到球後用方向鍵／WASD（→/D 一壘、↑/W 二壘、←/A 三壘、↓/S 本壘）、點右下小鑽石、直接點 3D 壘包、按空白鍵傳建議壘，或按 1–4。</dd>
                 <dt>視角</dt><dd>C 切換鏡頭（或電子挑戰）、R 重播上一球、L 逐球紀錄、B 成績表。</dd>
               </dl>
-            </details>
+                        <p>球員頭像：用本遊戲的 3D 模型即時繪製，不使用真人照片。</p>
+          </details>
             <a href="baseball-practice.html" class="bb-link-btn">打擊練習室</a>
             <a href="baseball-pitching.html" class="bb-link-btn">投捕實驗室</a>
             <button type="button" id="bbMenuPitchGuideBtn" class="bb-link-btn">球種圖鑑</button>
             <button type="button" id="bbMenuTimingBtn" class="bb-link-btn" aria-pressed="true">時機圈：開</button>
+            <button type="button" id="bbMenuCpblBtn" class="bb-link-btn" aria-pressed="true">CPBL 數據校準：開</button>
+            <button type="button" id="bbOnlineBtn" class="bb-link-btn bb-online-cta">線上 1v1 對戰</button>
           </div>
           <button type="button" id="bbStartBtn" class="bb-start-cta">開始比賽</button>
         </section>
@@ -146,6 +149,8 @@
           <button type="button" class="bb-hud-btn" data-cpu-speed="4">×4</button>
           <button type="button" class="bb-hud-btn bb-hud-accent" id="bbCpuInstantBtn">直接看結果</button>
         </div>
+        <span id="bbOnlineBadge" class="bb-online-badge" hidden>線上 1v1</span>
+        <button type="button" class="bb-hud-btn" id="bbCamCycleBtn" title="切換多視角鏡頭（V 或 C 鍵）">視角：自動轉播</button>
         <button type="button" class="bb-hud-btn" id="bbPauseBtn">暫停・設定</button>
         <button type="button" class="bb-hud-btn" id="bbFsBtn">全螢幕</button>
       </div>
@@ -216,13 +221,15 @@
         <button type="button" id="bbSmartThrowBtn" class="bb-smart-throw-btn">傳建議壘 (空白)</button>
       </div>
 
-      <!-- 1P 打擊跑壘控制列 -->
+      <!-- 1P 打擊跑壘與夾殺微操控制列 -->
       <div id="bbRunnerPad" class="bb-runner-pad" hidden>
-        <button type="button" class="bb-run-btn is-adv" data-run-cmd="advance_all">全部推進 (E)</button>
-        <button type="button" class="bb-run-btn" data-run-cmd="retreat_all">全部回壘 (Q)</button>
-        <button type="button" class="bb-run-btn" data-run-cmd="base_1">1B 跑</button>
-        <button type="button" class="bb-run-btn" data-run-cmd="base_2">2B 跑</button>
-        <button type="button" class="bb-run-btn" data-run-cmd="base_3">3B 跑</button>
+        <div id="bbRunnerSelectRow" class="bb-runner-sel-row" role="group" aria-label="點選單一跑者"></div>
+        <div class="bb-runner-cmd-row">
+          <button type="button" class="bb-run-btn is-adv" data-run-cmd="sel_advance">衝壘 (E)</button>
+          <button type="button" class="bb-run-btn" data-run-cmd="sel_retreat">急停回壘 (Q)</button>
+          <button type="button" class="bb-run-btn is-feint" data-run-cmd="sel_feint">假跑誘傳 (F)</button>
+          <button type="button" class="bb-run-btn is-dodge" data-run-cmd="sel_dodge">滑壘閃避 (空白)</button>
+        </div>
       </div>
 
       <!-- 左下角打者卡 -->
@@ -341,6 +348,53 @@
     </div>
   </div>
 
+  <!-- 線上 1v1 對戰房間彈窗（WebRTC 免伺服器 P2P / WebSocket 中繼 / 同機雙分頁） -->
+  <div id="bbOnlineModal" class="bb-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="bbOnlineTitle">
+    <div class="bb-modal-card bb-online-card">
+      <div class="bb-modal-head">
+        <h2 id="bbOnlineTitle">線上 1v1 即時對戰</h2>
+        <button type="button" class="bb-modal-close" id="bbOnlineCloseBtn" aria-label="關閉">×</button>
+      </div>
+      <div class="bb-online-status" id="bbOnlineStatus">尚未連線（支援同機雙分頁測試、WebRTC 免伺服器 P2P 與 WebSocket 中繼）</div>
+      <div class="bb-online-tabs" role="tablist">
+        <button type="button" class="bb-online-tab is-active" data-pvp-tab="local">同機雙分頁</button>
+        <button type="button" class="bb-online-tab" data-pvp-tab="webrtc">WebRTC P2P</button>
+        <button type="button" class="bb-online-tab" data-pvp-tab="ws">WebSocket 房號</button>
+      </div>
+      <div class="bb-online-pane" data-pvp-pane="local">
+        <p class="bb-online-hint">同瀏覽器開兩個分頁即可 1 秒免貼碼連線實測 1v1 投打同步對戰。</p>
+        <div class="bb-online-row">
+          <label for="bbLocalRoomInput">房號</label>
+          <input id="bbLocalRoomInput" type="text" value="AMIS-101" maxlength="16" />
+          <button type="button" class="bb-hud-btn bb-hud-accent" id="bbLocalHostBtn">建立房間（主場）</button>
+          <button type="button" class="bb-hud-btn" id="bbLocalJoinBtn">加入房間（客場）</button>
+        </div>
+      </div>
+      <div class="bb-online-pane" data-pvp-pane="webrtc" hidden>
+        <p class="bb-online-hint">無需伺服器即可跨網對戰：房主產生邀請碼貼給朋友，朋友產生回應碼貼回即可直連。</p>
+        <div class="bb-online-row">
+          <button type="button" class="bb-hud-btn bb-hud-accent" id="bbRtcHostBtn">1. 房主產生邀請碼</button>
+          <button type="button" class="bb-hud-btn" id="bbRtcGuestBtn">2. 客場貼上邀請碼並產生回應碼</button>
+          <button type="button" class="bb-hud-btn" id="bbRtcFinishBtn">3. 房主貼回回應碼完成連線</button>
+        </div>
+        <textarea id="bbRtcSignalBox" class="bb-online-textarea" rows="3" placeholder="在此複製或貼上 BBPVP1:... 邀請碼／回應碼"></textarea>
+      </div>
+      <div class="bb-online-pane" data-pvp-pane="ws" hidden>
+        <p class="bb-online-hint">搭配內附 <code>node server/bb-pvp-relay.js</code> 或自架 WebSocket 中繼伺服器，輸入同房號自動配對。</p>
+        <div class="bb-online-row">
+          <input id="bbWsUrlInput" type="text" value="ws://localhost:8787" placeholder="ws://localhost:8787" />
+          <input id="bbWsRoomInput" type="text" value="AMIS-101" maxlength="16" style="max-width:120px" />
+          <button type="button" class="bb-hud-btn bb-hud-accent" id="bbWsHostBtn">建立（主場）</button>
+          <button type="button" class="bb-hud-btn" id="bbWsJoinBtn">加入（客場）</button>
+        </div>
+      </div>
+      <div class="bb-online-footer">
+        <button type="button" class="bb-start-cta" id="bbOnlineStartBtn" disabled>開始 1v1 線上開賽（由房主發起）</button>
+        <button type="button" class="bb-hud-btn" id="bbOnlineDisconnectBtn">中斷連線</button>
+      </div>
+    </div>
+  </div>
+
   <script src="assets/site-nav.js"></script>
   <script src="assets/baseball/bb-data.js"></script>
   <script src="assets/baseball/bb-physics.js"></script>
@@ -357,6 +411,7 @@
   <script src="assets/baseball/bb-relay.js"></script>
   <script src="assets/baseball/bb-pitch-lab.js"></script>
   <script src="assets/baseball/bb-pitch-bridge.js"></script>
+  <script src="assets/baseball/bb-cpbl-cal.js"></script>
   <script src="assets/baseball/bb-cpu.js"></script>
   <script src="assets/baseball/bb-sound.js"></script>
   <script src="assets/baseball/bb-music.js"></script>
@@ -368,6 +423,7 @@
   <script src="assets/baseball/bb-render-hud.js"></script>
   <script src="assets/baseball/bb-fielding.js"></script>
   <script src="assets/baseball/bb-v9-modes.js"></script>
+  <script src="assets/baseball/bb-online.js"></script>
   <script src="assets/baseball/bb-ui.js"></script>
 </body>
 </html>

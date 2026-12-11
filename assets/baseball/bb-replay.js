@@ -104,22 +104,43 @@
 
     const bK = fr[k].ball;
     if (!bK) return;
-    const dx = S[0] - bK.x;
-    const dy = S[1] - bK.y;
-    const dz = S[2] - bK.z;
     const t0 = fr[flightStart].t;
     const span = Math.max(0.05, tc - t0);
 
-    // 依飛行進度 u^2 將殘差平均分攤到整段飛行軌跡（出手點偏移=0，擊球格精準=甜蜜點）
+    // 偵測並消除「球先到本壘板上方停住等待揮棒 (waitingImpact)」的定點影格：
+    // 收集實際移動中的投球路徑點，重新均勻取樣鋪滿整個 [t0, tc] 飛行段，最後一格精準落在球棒甜蜜點 S
+    const rawPts = [];
     for (let i = flightStart; i <= k; i++) {
       const b = fr[i].ball;
       if (!b) continue;
-      const u = Math.max(0, Math.min(1, (fr[i].t - t0) / span));
-      const w = i === k ? 1 : (u * u);
-      b.vis = true;
-      b.x += dx * w;
-      b.y += dy * w;
-      b.z += dz * w;
+      if (rawPts.length > 0) {
+        const prev = rawPts[rawPts.length - 1];
+        const moveDist = Math.hypot(b.x - prev.x, b.y - prev.y, b.z - prev.z);
+        // 球已進壘且幾乎靜止不動（waitingImpact 停頓格）→ 不納入路徑取樣
+        if (i < k && b.z < 1.8 && moveDist < 0.08) continue;
+      }
+      rawPts.push({ x: b.x, y: b.y, z: b.z });
+    }
+    if (rawPts.length >= 2) {
+      const lastRaw = rawPts[rawPts.length - 1];
+      const dx = S[0] - lastRaw.x;
+      const dy = S[1] - lastRaw.y;
+      const dz = S[2] - lastRaw.z;
+      const nLast = rawPts.length - 1;
+      for (let i = flightStart; i <= k; i++) {
+        const b = fr[i].ball;
+        if (!b) continue;
+        const u = i === k ? 1 : Math.max(0, Math.min(1, (fr[i].t - t0) / span));
+        const fIdx = u * nLast;
+        const j0 = Math.min(nLast - 1, Math.floor(fIdx));
+        const a = fIdx - j0;
+        const p0 = rawPts[j0], p1 = rawPts[j0 + 1];
+        const w = u * u;
+        b.vis = true;
+        b.x = p0.x + (p1.x - p0.x) * a + dx * w;
+        b.y = p0.y + (p1.y - p0.y) * a + dy * w;
+        b.z = p0.z + (p1.z - p0.z) * a + dz * w;
+      }
     }
   }
 
@@ -218,11 +239,11 @@
     } else {
       const nextT = playback.t + safeDt * sp;
       if (playback.contactT >= 0 && !playback.hitStopDone && playback.t <= playback.contactT && nextT >= playback.contactT) {
-        playback.t = playback.contactT;
+        playback.t = nextT;
         playback.hitStopDone = true;
-        playback.hitStopLeft = 2; // 共停 3 格（本格＋接下來 2 格）
+        playback.hitStopLeft = 0; // 0.25x 慢動作本身已清晰，不停頓定格，直接流暢擊出並閃光發聲
         playback.hitFlash = 1.0;
-        hitStopped = true;
+        hitStopped = false;
         if (playback.onContact) {
           try { playback.onContact(playback.clip.meta); } catch (e) {}
         }

@@ -85,10 +85,18 @@ function prepRig(rig) {
     lateral: {}
   };
   const Z = new THREE.Vector3(0, 0, 1);
+  const Y = new THREE.Vector3(0, 1, 0);
+  const X = new THREE.Vector3(1, 0, 0);
   for (const [n, b] of Object.entries(rig.bones)) {
     const m = /^(index|middle|ring|pinky|thumb)_0([123])_(l|r)$/.exec(n);
     if (!m || !rig.bindWorldQuatInvs[n]) continue;
-    p.fingers[m[3]].push({ bone: b, name: n, thumb: m[1] === 'thumb', seg: Number(m[2]), axis: Z.clone().applyQuaternion(rig.bindWorldQuatInvs[n]).normalize() });
+    const invQ = rig.bindWorldQuatInvs[n];
+    p.fingers[m[3]].push({
+      bone: b, name: n, finger: m[1], thumb: m[1] === 'thumb', seg: Number(m[2]),
+      axis: Z.clone().applyQuaternion(invQ).normalize(),
+      oppAxis: Y.clone().applyQuaternion(invQ).normalize(),
+      curlXAxis: X.clone().applyQuaternion(invQ).normalize()
+    });
   }
   for (const s of ['l', 'r']) p.lateral[s] = Z.clone().applyQuaternion(rig.bindWorldQuatInvs['hand_' + s]).normalize();
   rig._pose = p;
@@ -164,17 +172,30 @@ function solveLimb(rig, upper, lower, end, target, pole, lenA, lenB) {
 
 // 握拳：手指往掌心彎（左手繞 +Z 負方向、右手正方向，以 T-pose 為準）
 const _qa = new THREE.Quaternion();
-function curlFingers(rig, side, amount) {
+const _qb = new THREE.Quaternion();
+function curlFingers(rig, side, amount, mode) {
   const pp = rig._pose;
   const sign = side === 'l' ? -1 : 1;
+  const isBat = mode === 'bat' || amount >= 0.95;
   for (const f of pp.fingers[side]) {
-    const ang = f.thumb ? amount * 0.45 : amount * (f.seg === 1 ? 1.35 : f.seg === 2 ? 1.6 : 1.1);
-    _qa.setFromAxisAngle(f.axis, sign * ang);
-    f.bone.quaternion.copy(rig.bindQuats[f.name]).multiply(_qa);
+    if (f.thumb) {
+      // 握棒時拇指內收對掌並扣住握把與食指指背，非伸直張開
+      const flex = isBat ? (f.seg === 1 ? 0.68 : f.seg === 2 ? 0.92 : 0.75) : amount * 0.42;
+      const opp = isBat ? (f.seg === 1 ? 0.85 : f.seg === 2 ? 0.35 : 0.15) : amount * 0.25;
+      _qa.setFromAxisAngle(f.axis, sign * flex);
+      _qb.setFromAxisAngle(f.oppAxis, -sign * opp);
+      f.bone.quaternion.copy(rig.bindQuats[f.name]).multiply(_qb).multiply(_qa);
+    } else {
+      const grad = f.finger === 'pinky' ? 1.08 : (f.finger === 'ring' ? 1.04 : (f.finger === 'index' ? 0.96 : 1.0));
+      const base = isBat ? (f.seg === 1 ? 1.48 : f.seg === 2 ? 1.72 : 1.22) : (f.seg === 1 ? 1.32 : f.seg === 2 ? 1.55 : 1.08);
+      const ang = amount * base * grad;
+      _qa.setFromAxisAngle(f.axis, sign * ang);
+      f.bone.quaternion.copy(rig.bindQuats[f.name]).multiply(_qa);
+    }
   }
 }
-// 手掌朝向：手指（骨頭 +Y）指向 fingerDir、拇指那一側（T-pose 的 +Z）指向 thumbDir
-function orientHand(rig, side, fingerDir, thumbDir) {
+// 手掌朝向：手指（骨頭 +Y）指向 fingerDir、拇指那一側（T-pose 的 +Z）指向 thumbDir；rollRad 可微調掌心包覆角度
+function orientHand(rig, side, fingerDir, thumbDir, rollRad = 0) {
   const bone = rig.bones['hand_' + side];
   const lat = rig._pose.lateral[side];
   _y.copy(fingerDir).normalize();
@@ -189,6 +210,10 @@ function orientHand(rig, side, fingerDir, thumbDir) {
   _m2.makeBasis(lx, ly, lz).invert();
   _m.multiply(_m2);
   _q.setFromRotationMatrix(_m);
+  if (rollRad) {
+    _qa.setFromAxisAngle(_x, rollRad);
+    _q.premultiply(_qa);
+  }
   setRootQuat(rig, bone, _q);
 }
 

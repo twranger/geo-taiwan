@@ -5,6 +5,9 @@
   const Phys = (typeof module !== 'undefined' && module.exports)
     ? require('./bb-physics.js')
     : root.BBPhysics;
+  const CpblCal = (typeof module !== 'undefined' && module.exports)
+    ? require('./bb-cpbl-cal.js')
+    : root.BBCpblCal;
 
   const DIFF_CFG = {
     easy:   { aimSpread: 0.44, swingErr: 0.29, timeErr: 0.28, chaseRate: 0.38, powerRate: 0.08 },
@@ -27,14 +30,16 @@
     // 決定球種：2 好球時提高變化球比例；3 壞球時多投直球搶好球
     let choice = pitchList[0];
     if (pitchList.length > 1) {
-      const breakingProb = game.strikes === 2 ? 0.68 : (game.balls === 3 ? 0.25 : 0.48);
+      const calProb = (CpblCal && CpblCal.isEnabled()) ? CpblCal.getBreakingProb(game) : null;
+      const breakingProb = calProb !== null ? calProb : (game.strikes === 2 ? 0.68 : (game.balls === 3 ? 0.25 : 0.48));
       if (rng() < breakingProb) {
-        // 依球種等級加權挑選
+        // 依球種等級與 CPBL 兩好球決勝球權重加權挑選
         const breaking = pitchList.slice(1);
-        const totalW = breaking.reduce((s, p) => s + (p.level || 2), 0);
+        const wFn = (bp) => (CpblCal && CpblCal.isEnabled()) ? CpblCal.pitchWeight(bp, game) : (bp.level || 2);
+        const totalW = breaking.reduce((s, bp) => s + wFn(bp), 0);
         let r = rng() * totalW;
         for (const bp of breaking) {
-          r -= (bp.level || 2);
+          r -= wFn(bp);
           if (r <= 0) { choice = bp; break; }
         }
       }
@@ -58,6 +63,13 @@
     } else {
       aimX = (rng() - 0.5) * 1.85;
       aimY = (rng() - 0.5) * 1.85;
+    }
+
+    // CPBL 公開數據情境微調（得點圈壓低／初球邊角）
+    if (CpblCal && CpblCal.isEnabled()) {
+      const adj = CpblCal.adjustAim(game, aimX, aimY, rng);
+      aimX = adj.aimX;
+      aimY = adj.aimY;
     }
 
     // 低難度額外放水偏差
@@ -106,7 +118,7 @@
     }
 
     // 游標追蹤誤差：巧打越高越準
-    const conFactor = Phys.clamp(1.00 - (con - 70) * (con > 70 ? -0.0004 : 0.0052), 0.99, 1.22);
+    const conFactor = Phys.clamp(1.00 - (con - 70) * (con > 70 ? -0.0007 : 0.0052), 0.995, 1.22);
     const homeBonus = game.half === 'bottom' ? 0.974 : 1.0;
     const cursorX = pitchPreview.endX + Phys.randNormal(rng) * diff.swingErr * conFactor * homeBonus;
     const cursorY = pitchPreview.endY + Phys.randNormal(rng) * diff.swingErr * conFactor * homeBonus;
