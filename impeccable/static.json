@@ -2445,7 +2445,7 @@
     "severity": "warning",
     "category": "slop",
     "file": "/home/runner/work/geo-taiwan/geo-taiwan/assets/baseball/bb.css",
-    "line": 964,
+    "line": 965,
     "snippet": "border-left: 10px solid var(--bb-gold)"
   },
   {
