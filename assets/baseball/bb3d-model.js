@@ -528,22 +528,43 @@ function buildBat() {
 
 function buildCatcherChest(colorHex) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55 });
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.40, 0.075), mat);
-  pad.position.set(0, 0.02, 0.135);
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.68, metalness: 0.04 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.78 });
+  // 貼合胸口曲面的輕薄護胸（對齊 spine_03 局部軸向，不再斜插出大塊方板）
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.28, 0.032), mat);
+  pad.position.set(0, -0.02, 0.095);
+  pad.rotation.x = 0.12;
   pad.castShadow = true;
   g.add(pad);
+  for (let i = -1; i <= 1; i++) {
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.016, 0.036), trimMat);
+    rib.position.set(0, -0.02 + i * 0.072, 0.096);
+    rib.rotation.x = 0.12;
+    g.add(rib);
+  }
   return g;
 }
 
 function buildCatcherMask() {
   const g = new THREE.Group();
-  const barMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.6 });
+  const barMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.38, metalness: 0.55 });
+  const padMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 });
+  // 外框護墊環，緊貼臉部前緣（避免裸露橫條浮在半空）
+  const frame = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.010, 8, 20), padMat);
+  frame.scale.set(0.92, 1.12, 0.7);
+  frame.position.set(0, 0.035, 0.095);
+  g.add(frame);
   for (let i = -2; i <= 2; i++) {
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.15, 6), barMat);
+    const w = 0.135 - Math.abs(i) * 0.016;
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0038, w, 6), barMat);
     bar.rotation.z = Math.PI / 2;
-    bar.position.set(0, -0.01 + i * 0.026, 0.125);
+    bar.position.set(0, 0.035 + i * 0.024, 0.102);
     g.add(bar);
+  }
+  for (const sx of [-0.032, 0.032]) {
+    const vbar = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.15, 6), barMat);
+    vbar.position.set(sx, 0.035, 0.102);
+    g.add(vbar);
   }
   return g;
 }

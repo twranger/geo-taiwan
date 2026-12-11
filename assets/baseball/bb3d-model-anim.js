@@ -1,6 +1,6 @@
 // bb3d-model-anim.js — 角色空間四元數關鍵幀動畫系統（零翻跟斗、左右手精準鏡像）＋ CC0 AnimationMixer ＋ 雙骨手套 IK
 import * as THREE from 'three';
-import { posePitchIK, poseSwingIK, poseStanceIK, posePitcherSetIK, releaseIK } from './bb3d-pose.js';
+import { prepRig, aimBone, curlFingers, posePitchIK, poseSwingIK, poseStanceIK, posePitcherSetIK, releaseIK } from './bb3d-pose.js';
 import { applyMocapPose, isMocapReady } from './bb3d-mocap.js';
 import { applyObmPitch, applyObmSwing, applyObmStance } from './bb3d-obm.js';
 
@@ -142,12 +142,44 @@ function applyKeyframeSequence(rig, keyframes, progress, mirror = false) {
     const o0 = k0.pelvisOffset || [0, 0, 0];
     const o1 = k1.pelvisOffset || [0, 0, 0];
     const sx = mirror ? -1 : 1;
-    rig.bones.pelvis.position.set(
-      rig.bindPelvisPos.x + lerp(o0[0], o1[0], a) * sx,
-      rig.bindPelvisPos.y + lerp(o0[1], o1[1], a),
-      rig.bindPelvisPos.z + lerp(o0[2], o1[2], a)
-    );
+    // 將角色空間位移（+Y 向上、+Z 向前）正確轉換到 pelvis.parent 局部座標，避免滑壘／撲接飛到半空
+    const pel = rig.bones.pelvis;
+    pel.position.copy(rig.bindPelvisPos);
+    rig.root.updateMatrixWorld(true);
+    const ox = lerp(o0[0], o1[0], a) * sx;
+    const oy = lerp(o0[1], o1[1], a);
+    const oz = lerp(o0[2], o1[2], a);
+    if (pel.parent) {
+      const mToParent = new THREE.Matrix4().copy(pel.parent.matrixWorld).invert().multiply(rig.root.matrixWorld);
+      const bindRootPos = pel.getWorldPosition(new THREE.Vector3()).applyMatrix4(
+        new THREE.Matrix4().copy(rig.root.matrixWorld).invert()
+      );
+      bindRootPos.x += ox;
+      bindRootPos.y = Math.max(0.22, bindRootPos.y + oy);
+      bindRootPos.z += oz;
+      pel.position.copy(bindRootPos.applyMatrix4(mToParent));
+    }
+    rig.root.updateMatrixWorld(true);
   }
+}
+
+// 讓站立／蹲姿／守備動作的最低腳踝貼齊地面，杜絕雙腳陷進紅土
+function groundRigFeet(rig, targetFootY = 0.085) {
+  if (!rig || !rig.bones || !rig.bones.pelvis || !rig.bones.foot_l || !rig.bones.foot_r) return;
+  rig.root.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(rig.root.matrixWorld).invert();
+  const yl = rig.bones.foot_l.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot).y;
+  const yr = rig.bones.foot_r.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot).y;
+  const lowY = Math.min(yl, yr);
+  const dy = targetFootY - lowY;
+  if (Math.abs(dy) < 0.002 || Math.abs(dy) > 1.2) return;
+  const pel = rig.bones.pelvis;
+  if (!pel.parent) return;
+  const pelRoot = pel.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot);
+  pelRoot.y += dy;
+  const mToParent = new THREE.Matrix4().copy(pel.parent.matrixWorld).invert().multiply(rig.root.matrixWorld);
+  pel.position.copy(pelRoot.applyMatrix4(mToParent));
+  rig.root.updateMatrixWorld(true);
 }
 
 // ===== 3. 投球 6 關鍵姿勢（右投基準，左投自動左右鏡像）=====
@@ -517,30 +549,48 @@ export function poseCC0Idle(rig, dt, opts = {}) {
   if (!rig || !rig.isCC0) return;
   const role = rig.root.userData.role;
   if (role === 'catcher') {
+    prepRig(rig);
     playClip(rig, 'Crouch_Idle_Loop', { speed: 0.7 });
     stepRigMixer(rig, dt);
-    // 修正 Crouch_Idle_Loop 過度前傾埋頭：抬起胸椎與頭部直視投手
+    // 修正捕手蹲姿：抬起胸椎直視投手、以 aimBone 舉起左手手套在胸前要球、右手收在右膝側
     const B = rig.bones;
     if (B) {
       if (B.spine_02) B.spine_02.rotation.x -= 0.24;
       if (B.spine_03) B.spine_03.rotation.x -= 0.22;
-      if (B.neck_01) B.neck_01.rotation.x -= 0.26;
-      if (B.Head) B.Head.rotation.x -= 0.22;
+      if (B.neck_01) B.neck_01.rotation.x -= 0.24;
+      if (B.Head) B.Head.rotation.x -= 0.20;
+      rig.root.updateMatrixWorld(true);
+      aimBone(rig, 'upperarm_l', new THREE.Vector3(0.10, -0.30, 0.94), new THREE.Vector3(1, 0, 0));
+      aimBone(rig, 'lowerarm_l', new THREE.Vector3(-0.22, 0.18, 0.96), new THREE.Vector3(1, 0, 0));
+      aimBone(rig, 'upperarm_r', new THREE.Vector3(-0.22, -0.82, 0.52), new THREE.Vector3(-1, 0, 0));
+      aimBone(rig, 'lowerarm_r', new THREE.Vector3(0.12, -0.45, 0.88), new THREE.Vector3(-1, 0, 0));
+      curlFingers(rig, 'l', 0.45);
+      curlFingers(rig, 'r', 0.75);
       rig.root.updateMatrixWorld(true);
     }
-    if (opts.ballWorldPos) applyGloveIK(rig, opts.ballWorldPos, 0.65);
+    groundRigFeet(rig, 0.12);
+    if (opts.ballWorldPos) applyGloveIK(rig, opts.ballWorldPos, 0.55);
     return;
   }
   if (role === 'umpire') {
-    playClip(rig, 'Idle_Loop', { speed: 0.75 });
+    prepRig(rig);
+    playClip(rig, 'Idle_Loop', { speed: 0.65 });
     stepRigMixer(rig, dt);
     const B = rig.bones;
     if (B) {
-      // 主審微前傾觀球站姿（取代雙手抱胸）
+      // 主審自然下垂雙臂、微前傾觀球站姿（移除超級英雄握拳架開感）
       if (B.spine_01) B.spine_01.rotation.x += 0.08;
       if (B.Head) B.Head.rotation.x -= 0.06;
       rig.root.updateMatrixWorld(true);
+      aimBone(rig, 'upperarm_l', new THREE.Vector3(0.16, -0.96, 0.22), new THREE.Vector3(1, 0, 0));
+      aimBone(rig, 'lowerarm_l', new THREE.Vector3(-0.08, -0.84, 0.54), new THREE.Vector3(1, 0, 0));
+      aimBone(rig, 'upperarm_r', new THREE.Vector3(-0.16, -0.96, 0.22), new THREE.Vector3(-1, 0, 0));
+      aimBone(rig, 'lowerarm_r', new THREE.Vector3(0.08, -0.84, 0.54), new THREE.Vector3(-1, 0, 0));
+      curlFingers(rig, 'l', 0.55);
+      curlFingers(rig, 'r', 0.55);
+      rig.root.updateMatrixWorld(true);
     }
+    groundRigFeet(rig, 0.09);
     return;
   }
   if (role === 'batter') {
@@ -580,21 +630,32 @@ export function poseCC0Swing(rig, progress, mode, dt) {
 
 export function poseCC0Throw(rig, progress) {
   if (!rig || !rig.isCC0) return;
-  if (isMocapReady() && applyMocapPose(rig, 'throw', clamp(progress, 0, 1), Boolean(rig.root.userData.throwsLeft))) return;
+  // 優先使用原生 CC0 OverhandThrow 動畫並貼地，避免 CMU 傳球片段手掌張開與雙腳陷土
   const clip = rig.clips && rig.clips.OverhandThrow;
-  if (!clip) { applyKeyframeSequence(rig, THROW_KEYFRAMES, clamp(progress, 0, 1), Boolean(rig.root.userData.throwsLeft)); return; }
-  playClip(rig, 'OverhandThrow', { loop: false, fade: 0.08 });
-  if (rig.activeAction) { rig.activeAction.paused = true; rig.activeAction.time = clamp(progress, 0, 1) * (clip.duration - 0.01); }
-  rig.mixer.update(0);
-
+  if (clip) {
+    playClip(rig, 'OverhandThrow', { loop: false, fade: 0.08 });
+    if (rig.activeAction) { rig.activeAction.paused = true; rig.activeAction.time = clamp(progress, 0, 1) * (clip.duration - 0.01); }
+    rig.mixer.update(0);
+    groundRigFeet(rig, 0.085);
+    return;
+  }
+  applyKeyframeSequence(rig, THROW_KEYFRAMES, clamp(progress, 0, 1), Boolean(rig.root.userData.throwsLeft));
+  groundRigFeet(rig, 0.085);
 }
 
 export function poseCC0Grounder(rig, progress, ballWorldPos) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
-  if (!(isMocapReady() && applyMocapPose(rig, 'grounder', clamp(progress, 0, 1), throwsLeft))) {
-    applyKeyframeSequence(rig, GROUNDER_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
-  }
+  // 先量骨架再套關鍵幀接滾地球＋aimBone 雙手前伸撈球＋雙腳貼地
+  prepRig(rig);
+  applyKeyframeSequence(rig, GROUNDER_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
+  rig.root.updateMatrixWorld(true);
+  aimBone(rig, 'upperarm_l', new THREE.Vector3(-0.08, -0.82, 0.56), new THREE.Vector3(1, 0, 0));
+  aimBone(rig, 'lowerarm_l', new THREE.Vector3(-0.18, -0.78, 0.60), new THREE.Vector3(1, 0, 0));
+  aimBone(rig, 'upperarm_r', new THREE.Vector3(0.08, -0.82, 0.56), new THREE.Vector3(-1, 0, 0));
+  aimBone(rig, 'lowerarm_r', new THREE.Vector3(0.18, -0.78, 0.60), new THREE.Vector3(-1, 0, 0));
+  rig.root.updateMatrixWorld(true);
+  groundRigFeet(rig, 0.12);
   if (ballWorldPos && progress > 0.25 && progress < 0.72) {
     applyGloveIK(rig, ballWorldPos, 0.72);
   }
@@ -603,9 +664,8 @@ export function poseCC0Grounder(rig, progress, ballWorldPos) {
 export function poseCC0Dive(rig, progress, ballWorldPos) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
-  if (!(isMocapReady() && applyMocapPose(rig, 'dive', clamp(progress, 0, 1), throwsLeft))) {
-    applyKeyframeSequence(rig, DIVE_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
-  }
+  // 直接走 DIVE_KEYFRAMES（CMU dive 片段為原地站立未撲出）
+  applyKeyframeSequence(rig, DIVE_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
   if (ballWorldPos && progress > 0.22 && progress < 0.75) {
     applyGloveIK(rig, ballWorldPos, 0.85);
   }
@@ -637,6 +697,7 @@ export function poseCC0Field(rig, kind, progress, dt, ballWorldPos) {
       playClip(rig, 'Jump_Start', { speed: 1.0, loop: false, fade: 0.1 });
       stepRigMixer(rig, dt);
     }
+    groundRigFeet(rig, 0.085);
     if (ballWorldPos) applyGloveIK(rig, ballWorldPos, 0.85);
   } else if (kind === 'slide') {
     poseCC0Slide(rig, p);

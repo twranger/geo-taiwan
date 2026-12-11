@@ -594,13 +594,18 @@ export function createBB3DDirector(canvas, opts = {}) {
         const p = state.activePitch;
         const breakX = (p.breakX || 0) * 0.42;
         const breakY = (p.breakY || 0) * 0.36;
+        // 依左右投偏移出手點（右投從 -X 右手側、左投從 +X 左手側出手），避免球憑空出現在投手帽頂
+        const pLeft = Boolean(actors.pitcher && actors.pitcher.root.userData.throwsLeft);
+        const relX = pLeft ? 0.48 : -0.48;
+        const relY = 1.76;
+        const relZ = -17.05;
         const posAt = (u) => {
           const cu = Math.max(0, Math.min(1, u));
           const late = cu * cu * cu;
           // 終點對準物理計算的進壘點（y 正值＝偏高）；變化量在最後一段才出現
-          const x = THREE.MathUtils.lerp(0, (p.endX || 0) * 0.36, cu) + breakX * (late - cu);
-          const y = THREE.MathUtils.lerp(1.68, 0.95 + (p.endY || 0) * 0.38, cu) + Math.sin(cu * Math.PI) * 0.24 + breakY * (late - cu);
-          const z = THREE.MathUtils.lerp(-17.8, 0.05, cu);
+          const x = THREE.MathUtils.lerp(relX, (p.endX || 0) * 0.36, cu) + breakX * (late - cu);
+          const y = THREE.MathUtils.lerp(relY, 0.95 + (p.endY || 0) * 0.38, cu) + Math.sin(cu * Math.PI) * 0.20 + breakY * (late - cu);
+          const z = THREE.MathUtils.lerp(relZ, 0.05, cu);
           return [x, y, z];
         };
         const [bx, by, bz] = posAt(t);
