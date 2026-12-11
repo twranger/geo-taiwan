@@ -81,13 +81,13 @@ export function drawStageOverlay2D(ctx, st, zoneToStage) {
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(800 - tw / 2, 236, tw, 46, 23);
+    ctx.roundRect(800 - tw / 2, 148, tw, 46, 23);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#e0f2fe';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(txt, 800, 259);
+    ctx.fillText(txt, 800, 171);
     ctx.restore();
   }
 
@@ -112,7 +112,7 @@ export function drawStageOverlay2D(ctx, st, zoneToStage) {
     ctx.restore();
   }
 
-  if (st.controlRole === 'pitch' && st.phase === 'ready' && !(st.batterIntroT > 0)) {
+  if (st.controlRole === 'pitch' && st.phase === 'ready' && !st.fieldingSession && !(st.batterIntroT > 0)) {
     if (window.BBPitchGuide && st.activePitchChoice && st.activePitcher) {
       window.BBPitchGuide.drawPitchPreview2D(ctx, {
         zoneToStage,

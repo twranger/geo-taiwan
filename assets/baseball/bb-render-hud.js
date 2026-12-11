@@ -309,7 +309,7 @@
           <div class="bb-end-mvp-card">
             <span class="bb-mvp-badge">本場 MVP</span>
             <span class="bb-mvp-name">${esc(mvp.name)}</span>
-            <span class="bb-mvp-line">${esc(mvp.team)}・${esc(mvp.role)} — ${esc(mvp.summary || mvp.line || '')}</span>
+            <span class="bb-mvp-line">${esc([mvp.team || mvp.teamName, mvp.role].filter(Boolean).join('・'))} — ${esc(mvp.summary || mvp.line || '')}</span>
           </div>` : ''}
         <div class="bb-end-linescore">
           <table>

@@ -747,9 +747,9 @@
 
 /* ===== 第五輪：手動守備教學提示、虛擬搖桿、四壘傳球菱形鍵與跑壘鍵（全字體 >= 18px） ===== */
 .bb-field-tutorial {
-  position: absolute; top: 18px; left: 56%; transform: translateX(-50%); z-index: 18;
-  padding: 12px 28px; border-radius: 999px; background: rgba(12, 24, 42, 0.94);
-  border: 3px solid #ffd84d; color: #ffd84d; font-size: 26px; font-weight: 900;
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 18;
+  padding: 8px 22px; border-radius: 999px; background: rgba(12, 24, 42, 0.94);
+  border: 2.5px solid #ffd84d; color: #ffd84d; font-size: 20px; font-weight: 900;
   white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.5); pointer-events: none;
 }
 .bb-field-pad {

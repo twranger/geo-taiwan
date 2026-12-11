@@ -54,9 +54,7 @@ function prepClip(kind, raw) {
 function mapTime(clip, p) {
   const key = clip.kind === 'pitch' ? clip.events.BR_time : clip.events.contact_time;
   const at = clip.kind === 'pitch' ? 0.72 : 0.44;
-  // 揮棒尾段裁切在 0.86（避開末段手腕鬆垂導致球棒垂直朝下）；投球尾段裁切在 0.90 並搭配軀幹俯仰夾限
-  const endCap = clip.kind === 'swing' ? 0.86 : 0.90;
-  return p <= at ? (p / at) * key : key + ((p - at) / (1 - at)) * (endCap - key);
+  return p <= at ? (p / at) * key : key + ((p - at) / (1 - at)) * (1 - key);
 }
 function sample(clip, u, mirror) {
   const n = clip.frames.length;
@@ -107,23 +105,11 @@ function applyFrame(rig, J, clip, opts) {
   const pelPos = midHip.clone().multiplyScalar(s);
   pel.position.copy(pelPos).applyMatrix4(toParent);
 
-  // 骨盆、胸口朝向（投球收尾限制軀幹過度前傾，避免臉朝紅土塌陷）
-  const clampUp = (v, minYRatio) => {
-    const u = v.clone().normalize();
-    if (u.y < minYRatio) {
-      const horiz = Math.hypot(u.x, u.z) || 1;
-      const targetH = Math.sqrt(Math.max(0, 1 - minYRatio * minYRatio));
-      u.x = (u.x / horiz) * targetH;
-      u.z = (u.z / horiz) * targetH;
-      u.y = minYRatio;
-    }
-    return u;
-  };
-  const minUpY = clip.kind === 'pitch' ? 0.78 : 0.65;
-  const up0 = clampUp(J.thDist.clone().sub(midHip), minUpY);
+  // 骨盆、胸口朝向
+  const up0 = J.thDist.clone().sub(midHip);
   const qPel = basisQuat(J.hipL.clone().sub(J.hipR), up0);
   // 胸口：左右軸用兩肩連線（thorax_ap 不是正前方的點，不能拿來當前方）
-  const chUp = clampUp(J.thProx.clone().sub(J.thDist), minUpY);
+  const chUp = J.thProx.clone().sub(J.thDist);
   const qCh = basisQuat(J.shL.clone().sub(J.shR), chUp);
   // 頭：朝向目標（投手看本壘、打者看投手），只轉左右與一點點俯仰
   const look = (opts.look || new THREE.Vector3(0, 1.4, 20)).clone();
@@ -169,12 +155,6 @@ function applyFrame(rig, J, clip, opts) {
   let bat = null;
   if (opts.withBat && J.knob && J.sweet) {
     const dir = J.sweet.clone().sub(J.knob).normalize();
-    // 揮棒收尾避免球棒垂直下垂：限制棒頭最低俯角
-    if (dir.y < -0.25) {
-      const h = Math.hypot(dir.x, dir.z) || 1;
-      const th = Math.sqrt(1 - 0.25 * 0.25);
-      dir.set((dir.x / h) * th, -0.25, (dir.z / h) * th);
-    }
     // 球棒位置跟著我們的骨盆走，再依比例放大縮小
     const knob = pelPos.clone().add(J.knob.clone().sub(midHip).multiplyScalar(s));
     bat = { knob, dir };
@@ -201,6 +181,11 @@ function applyFrame(rig, J, clip, opts) {
     // 握把位置跟著手走（資料的手臂比例和我們的模型不同，直接用資料的棒尾位置手會搆不到）
     const wpos = (b) => b.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
     const mid = wpos(B.hand_l).add(wpos(B.hand_r)).multiplyScalar(0.5);
+    // 手腕留在資料的位置（打擊預備姿勢才會是雙手舉在後肩旁）：把球棒往「離開手肘」的方向移 6 公分，
+    // 讓棒子剛好穿過兩隻手掌，而不是把手拉下來找棒子
+    const elMid = pelPos.clone().add(J.elL.clone().add(J.elR).multiplyScalar(0.5).sub(midHip).multiplyScalar(s));
+    const away = mid.clone().sub(elMid); away.addScaledVector(dir, -away.dot(dir));
+    if (away.lengthSq() > 1e-6) mid.addScaledVector(away.normalize(), 0.06);
     const knob = mid.addScaledVector(dir, -0.0975);
     mesh.position.copy(knob);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);

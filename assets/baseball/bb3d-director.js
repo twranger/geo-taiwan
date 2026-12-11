@@ -535,7 +535,7 @@ export function createBB3DDirector(canvas, opts = {}) {
 
       // 鏡頭定位：1P 打擊／投球穩定不自動干擾，電腦對戰採中外野轉播望遠鏡頭（蓄力極慢推近）
       if (actors.homeUmp) actors.homeUmp.root.visible = !is1PBat;
-      if (actors.catcher && actors.catcher.setOpacityFade) actors.catcher.setOpacityFade(is1PBat ? 0.22 : 1);
+      if (actors.catcher && actors.catcher.setOpacityFade) actors.catcher.setOpacityFade(is1PBat && !inBatterIntro ? 0.22 : 1);
       // 長鏡頭的左右位置跟著打者：右打者在畫面右邊時，鏡頭往左偏，投手就出現在打者左側、不擋住
       const camSide = actors.batter && actors.batter.root.userData.batsLeft ? -1 : 1;
       if (is1PBat || is1PPitch) camWasAway = false;

@@ -479,6 +479,11 @@ export function createBroadcastController(deps) {
 
     // 4. 三振特寫
     if (seq.kind === 'strikeout') {
+      ballMesh.visible = false;
+      ballHalo.visible = false;
+      trailPts.length = 0;
+      if (trailLine) trailLine.visible = false;
+      if (setTrail) setTrail(false);
       const isCut = seq.cutPhase !== 0;
       seq.cutPhase = 0;
       _vCam.set(1.1, 1.8, 3.2);
@@ -509,11 +514,14 @@ export function createBroadcastController(deps) {
       updateBall(0, 1.5 + Math.sin(p * Math.PI) * 2.2, tz);
       const rx = THREE.MathUtils.lerp(19.4, 0, p);
       const rz = THREE.MathUtils.lerp(-19.4, -38.8, p);
-      if (actors.runners[0]) {
-        actors.runners[0].root.position.set(rx, 0.04, rz);
-        actors.runners[0].root.lookAt(0, 0.04, -38.8);
-        if (p > 0.72) poseSlide(actors.runners[0], true);
-        else poseRun(actors.runners[0], nowSec, 1.35);
+      const stealRunner = actors.runners[0] || actors.batter;
+      if (stealRunner) {
+        if (stealRunner.setBatVisible) stealRunner.setBatVisible(false);
+        stealRunner.root.visible = true;
+        stealRunner.root.position.set(rx, 0.04, rz);
+        stealRunner.root.lookAt(0, 0.04, -38.8);
+        if (p > 0.72) poseSlide(stealRunner, Math.min(1, (p - 0.72) / 0.28));
+        else poseRun(stealRunner, nowSec, 1.35);
       }
       _vCam.set(rx + 6.5, 2.5, rz + 6.8);
       _vLook.set(rx, 1.0, rz);
