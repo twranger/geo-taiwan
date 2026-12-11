@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { prepRig, aimBone, curlFingers, posePitchIK, poseSwingIK, poseStanceIK, posePitcherSetIK, releaseIK } from './bb3d-pose.js';
 import { applyMocapPose, isMocapReady } from './bb3d-mocap.js';
 import { applyObmPitch, applyObmSwing, applyObmStance } from './bb3d-obm.js';
+import { solveInfieldGrounderIK, solveFirstBaseStretchIK } from './bb3d-ik.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -643,45 +644,29 @@ export function poseCC0Throw(rig, progress) {
   groundRigFeet(rig, 0.085);
 }
 
-export function poseCC0Grounder(rig, progress, ballWorldPos) {
+export function poseCC0Grounder(rig, progress, ballWorldPos, opts = {}) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
   const p = clamp(progress, 0, 1);
-  // 以低重心蹲姿為基底（自然開腳屈膝），搭配前傾上身＋手套低伸迎球＋空手蓋球（鱷魚夾球）
-  prepRig(rig);
-  playClip(rig, 'Crouch_Idle_Loop', { speed: 0.4, fade: 0.06 });
+  // 使用 3-stage CCDIK：低重心鱷魚夾球 → 胸口雙手交球 → 側身轉傳（雙殺／傳一壘）
+  const baseClip = p > 0.62 ? 'Idle_Loop' : 'Crouch_Idle_Loop';
+  playClip(rig, baseClip, { speed: 0.22, fade: 0.06 });
   stepRigMixer(rig, 0.016);
-  const B = rig.bones;
-  if (B) {
-    // 前半段壓低接球，後半段（p > 0.72）順勢起身準備傳球
-    const rise = p > 0.72 ? (p - 0.72) / 0.28 : 0;
-    if (B.spine_01) B.spine_01.rotation.x += lerp(0.28, 0.06, rise);
-    if (B.spine_02) B.spine_02.rotation.x += lerp(0.22, 0.04, rise);
-    if (B.neck_01) B.neck_01.rotation.x -= lerp(0.32, 0.08, rise);
-    if (B.Head) B.Head.rotation.x -= lerp(0.24, 0.06, rise);
-    rig.root.updateMatrixWorld(true);
-
-    const gSide = throwsLeft ? -1 : 1; // 右投戴左手套(+X側)，左投戴右手套(-X側)
-    const gUpper = throwsLeft ? 'upperarm_r' : 'upperarm_l';
-    const gLower = throwsLeft ? 'lowerarm_r' : 'lowerarm_l';
-    const tUpper = throwsLeft ? 'upperarm_l' : 'upperarm_r';
-    const tLower = throwsLeft ? 'lowerarm_l' : 'lowerarm_r';
-
-    // 手套手往前低伸迎球，空手在手套上方協防蓋球，接到後收至胸前轉交
-    aimBone(rig, gUpper, new THREE.Vector3(0.08 * gSide, lerp(-0.62, -0.35, rise), lerp(0.78, 0.92, rise)), new THREE.Vector3(gSide, 0, 0));
-    aimBone(rig, gLower, new THREE.Vector3(-0.18 * gSide, lerp(-0.42, 0.08, rise), lerp(0.88, 0.96, rise)), new THREE.Vector3(gSide, 0, 0));
-    aimBone(rig, tUpper, new THREE.Vector3(-0.14 * gSide, lerp(-0.48, -0.25, rise), lerp(0.84, 0.94, rise)), new THREE.Vector3(-gSide, 0, 0));
-    aimBone(rig, tLower, new THREE.Vector3(0.26 * gSide, lerp(-0.18, 0.14, rise), lerp(0.92, 0.94, rise)), new THREE.Vector3(-gSide, 0, 0));
-    curlFingers(rig, throwsLeft ? 'r' : 'l', 0.35);
-    curlFingers(rig, throwsLeft ? 'l' : 'r', 0.65);
-    rig.root.updateMatrixWorld(true);
-  }
-  groundRigFeet(rig, 0.11);
-  if (ballWorldPos && p > 0.18 && p < 0.78) {
-    applyGloveIK(rig, ballWorldPos, 0.68);
-  }
+  solveInfieldGrounderIK(rig, p, throwsLeft, opts);
+  groundRigFeet(rig, 0.085);
 }
 
+export function poseCC0FirstBaseStretch(rig, progress) {
+  if (!rig || !rig.isCC0) return;
+  const throwsLeft = Boolean(rig.root.userData.throwsLeft);
+  const p = clamp(progress, 0, 1);
+  playClip(rig, 'Crouch_Idle_Loop', { speed: 0.12, fade: 0.06 });
+  stepRigMixer(rig, 0.016);
+  solveFirstBaseStretchIK(rig, p, throwsLeft);
+  groundRigFeet(rig, 0.085);
+}
+
+// 撲接、滑壘、跑步（neon 第 9–10 輪不小心刪掉，2026-12-11 從上線版補回；director 會用到）
 export function poseCC0Dive(rig, progress, ballWorldPos) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
@@ -705,6 +690,7 @@ export function poseCC0Run(rig, dt, opts = {}) {
   playClip(rig, clip, { speed: clamp(speed, 0.6, 1.45), fade: 0.14 });
   stepRigMixer(rig, dt);
 }
+
 
 export function poseCC0Field(rig, kind, progress, dt, ballWorldPos) {
   if (!rig || !rig.isCC0) return;
@@ -749,13 +735,39 @@ export function poseCC0Field(rig, kind, progress, dt, ballWorldPos) {
     }
   } else if (kind === 'slide') {
     poseCC0Slide(rig, p);
+  } else if (kind === 'pivot') {
+    poseCC0Grounder(rig, 0.42 + p * 0.58, ballWorldPos, { isPivot: true });
+  } else if (kind === 'stretch') {
+    poseCC0FirstBaseStretch(rig, p);
   } else {
-    poseCC0Grounder(rig, p, ballWorldPos);
+    poseCC0Grounder(rig, p, ballWorldPos, { isPivot: false });
   }
 }
 
 export function poseCC0Emote(rig, kind, dt) {
   if (!rig || !rig.isCC0) return;
+  if (kind === 'umpOut' || kind === 'umpSafe') {
+    playClip(rig, 'Idle_Loop', { speed: 0.2, fade: 0.05 });
+    stepRigMixer(rig, 0.016);
+    const B = rig.bones;
+    if (B) {
+      if (kind === 'umpOut') {
+        // 裁判拉弓握拳判出局（右手高舉彎肘拉弓、左手收腰）
+        if (B.upperarm_r) { B.upperarm_r.rotation.x -= 1.35; B.upperarm_r.rotation.z += 0.45; }
+        if (B.lowerarm_r) { B.lowerarm_r.rotation.x -= 1.45; }
+        if (B.upperarm_l) { B.upperarm_l.rotation.z -= 0.28; B.upperarm_l.rotation.x -= 0.15; }
+        if (B.spine_01) B.spine_01.rotation.y += 0.18;
+      } else {
+        // 裁判雙手平伸展開判 Safe
+        if (B.upperarm_r) { B.upperarm_r.rotation.z -= 1.25; B.upperarm_r.rotation.x -= 0.15; }
+        if (B.upperarm_l) { B.upperarm_l.rotation.z += 1.25; B.upperarm_l.rotation.x -= 0.15; }
+        if (B.lowerarm_r) { B.lowerarm_r.rotation.x -= 0.12; }
+        if (B.lowerarm_l) { B.lowerarm_l.rotation.x -= 0.12; }
+      }
+      rig.root.updateMatrixWorld(true);
+    }
+    return;
+  }
   if (kind === 'celebrate' || kind === 'hr') {
     playClip(rig, 'Yes', { speed: 1.0, fade: 0.16 });
   } else if (kind === 'frustrated' || kind === 'strikeout') {

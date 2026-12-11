@@ -309,7 +309,7 @@ export function createBroadcastController(deps) {
       const fld = actors.fielders[fKey];
       const landX = d.landing ? d.landing.x : -10;
       const landZ = d.landing ? -d.landing.y : -34;
-      const isOut = d.result === 'OUT' || d.result === 'DP' || d.result === 'GO';
+      const isOut = d.result === 'OUT' || d.result === 'DP' || d.result === 'GO' || String(d.result || '').startsWith('OUT_');
 
       if (seq.t < 0.04) {
         flashMesh.visible = true;
@@ -322,7 +322,89 @@ export function createBroadcastController(deps) {
       }
       flashMesh.visible = false;
 
-      if (p < 0.45) {
+      const isDP = d.result === 'DP' || d.result === 'OUT_DP' || Boolean(d.doublePlay);
+      const firstB = actors.fielders['1B'];
+      const pivotKey = (fKey === '2B' || fKey === '1B') ? 'SS' : '2B';
+      const pivotFld = actors.fielders[pivotKey];
+
+      if (isDP && pivotFld) {
+        // 雙殺完整三段轉傳（例如 6-4-3 / 4-6-3 / 5-4-3）：接滾地球 → 傳二壘補位快速轉身 → 轉傳一壘劈腿拉長刺殺
+        if (p < 0.36) {
+          const u = p / 0.36;
+          const o = seq.o || _pq.set(0, 0.95, 0);
+          const bx = o.x * (1 - u) + landX * u;
+          const bz = o.z * (1 - u) + landZ * u;
+          const bounce = Math.abs(Math.sin(u * Math.PI * 3.0)) * (1 - u) * 0.78;
+          updateBall(bx, 0.14 + bounce + Math.max(0, (o.y - 0.14) * (1 - u * 6)), bz);
+          if (fld) {
+            fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.24);
+            fld.root.lookAt(bx, 0.04, bz);
+            if (u > 0.58) poseField(fld, 'ground', ((u - 0.58) / 0.42) * 0.55);
+            else poseRun(fld, nowSec, 1.2);
+          }
+          // 二壘補位野手提前衝向二壘壘包（0, 0.04, -38.8）
+          pivotFld.root.position.lerp(new THREE.Vector3(0, 0.04, -38.8), 0.18);
+          pivotFld.root.lookAt(landX, 0.04, landZ);
+          poseRun(pivotFld, nowSec, 1.25);
+
+          const isCut = seq.cutPhase !== 0;
+          seq.cutPhase = 0;
+          _vCam.set(landX + 5.0, 2.3, landZ + 7.5);
+          _vLook.set(bx * 0.5 + landX * 0.5, 0.75, bz * 0.5 + landZ * 0.5);
+          applyCam(_vCam, _vLook, 26, dt, 0.16, isCut, reducedMotion);
+        } else if (p < 0.66) {
+          fire(seq, 'fieldGrounder');
+          const u2 = (p - 0.36) / 0.30;
+          if (fld) {
+            fld.root.lookAt(0, 0.04, -38.8);
+            poseField(fld, 'ground', 0.55 + Math.min(0.45, u2 * 0.9));
+          }
+          pivotFld.root.position.set(0, 0.04, -38.8);
+          if (u2 < 0.58) {
+            // 第一球飛向二壘
+            const t1 = Math.min(1, u2 / 0.56);
+            const sx = fld ? (getThrowBallPos(fld, _gPos)?.x ?? landX) : landX;
+            const sz = fld ? (getThrowBallPos(fld, _gPos)?.z ?? landZ) : landZ;
+            updateBall(THREE.MathUtils.lerp(sx, 0, t1), 1.25 + Math.sin(t1 * Math.PI) * 1.1, THREE.MathUtils.lerp(sz, -38.8, t1));
+            pivotFld.root.lookAt(landX, 0.04, landZ);
+            poseField(pivotFld, 'pivot', u2 * 0.45);
+          } else {
+            // 二壘手接球後快速轉體踩壘準備轉傳一壘
+            const pivU = (u2 - 0.58) / 0.42;
+            pivotFld.root.lookAt(19.4, 0.04, -19.4);
+            poseField(pivotFld, 'pivot', 0.35 + pivU * 0.65);
+            const tp = getThrowBallPos(pivotFld, _gPos);
+            if (tp) updateBall(tp.x, tp.y, tp.z);
+          }
+          const isCut = seq.cutPhase !== 1;
+          seq.cutPhase = 1;
+          _vCam.set(8.5, 3.6, -26.5);
+          _vLook.set(0, 0.95, -38.8);
+          applyCam(_vCam, _vLook, 24, dt, 0.14, isCut, reducedMotion);
+        } else {
+          const u3 = (p - 0.66) / 0.34;
+          const tRelay = Math.min(1, u3 / 0.62);
+          pivotFld.root.lookAt(19.4, 0.04, -19.4);
+          poseField(pivotFld, 'throw', Math.min(1, 0.4 + u3 * 0.9));
+          updateBall(
+            THREE.MathUtils.lerp(0, 19.4, tRelay),
+            1.35 + Math.sin(tRelay * Math.PI) * 1.6,
+            THREE.MathUtils.lerp(-38.8, -19.4, tRelay)
+          );
+          if (firstB) {
+            firstB.root.position.set(19.4, 0.04, -19.4);
+            firstB.root.lookAt(0, 0.04, -38.8);
+            poseField(firstB, 'stretch', Math.min(1, tRelay * 1.15));
+          }
+          const isCut = seq.cutPhase !== 2;
+          seq.cutPhase = 2;
+          _vCam.set(28.5, 4.8, -9.5);
+          _vLook.set(19.4, 0.85, -19.4);
+          applyCam(_vCam, _vLook, 24, dt, 0.14, isCut, reducedMotion);
+          if (tRelay >= 1) fire(seq, 'catchFirstOut');
+          if (actors.firstUmp && tRelay >= 0.95) poseEmote(actors.firstUmp, 'umpOut', nowSec);
+        }
+      } else if (p < 0.45) {
         const u = p / 0.45;
         const o = seq.o || _pq.set(0, 0.95, 0);
         const bx = o.x * (1 - u) + landX * u;
@@ -332,7 +414,7 @@ export function createBroadcastController(deps) {
         if (fld) {
           fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.2);
           fld.root.lookAt(bx, 0.04, bz);
-          if (u > 0.68) poseField(fld, 'ground', (u - 0.68) / 0.32);
+          if (u > 0.62) poseField(fld, 'ground', ((u - 0.62) / 0.38) * 0.52);
           else poseRun(fld, nowSec, 1.15);
         }
         const isCut = seq.cutPhase !== 0;
@@ -349,15 +431,20 @@ export function createBroadcastController(deps) {
       } else {
         fire(seq, 'fieldGrounder');
         const rawU = (p - 0.45) / 0.55;
-        if (fld) poseField(fld, 'throw', Math.min(1, rawU * 2.5));
-        const u = rawU > 0.65 ? 0.65 + (rawU - 0.65) * 0.65 : rawU;
+        if (fld) {
+          fld.root.lookAt(19.4, 0.04, -19.4);
+          if (rawU < 0.28) poseField(fld, 'ground', 0.52 + (rawU / 0.28) * 0.48);
+          else poseField(fld, 'throw', Math.min(1, (rawU - 0.22) * 2.4));
+        }
         let tThrow = 0;
         if (rawU < 0.14 && fld) {
-          // 接球後由手套手轉交至投球手，再出手傳向一壘
-          const tp = rawU < 0.06 ? getGloveBallPos(fld, _gPos) : getThrowBallPos(fld, _gPos);
+          // 接球後由手套手收進胸口轉交至投球手，再出手傳向一壘
+          const tp = rawU < 0.07 ? getGloveBallPos(fld, _gPos) : getThrowBallPos(fld, _gPos);
           if (tp) updateBall(tp.x, tp.y, tp.z);
         } else {
-          tThrow = Math.min(1, Math.max(0, (u - 0.12) / 0.80));
+          // 刺殺出局時球明顯先到一壘（rawU≈0.62 進手套），內野安打時球晚一步抵達（rawU≈0.86）
+          const throwSpan = isOut ? 0.48 : 0.72;
+          tThrow = Math.min(1, Math.max(0, (rawU - 0.14) / throwSpan));
           const sx = fld ? (getThrowBallPos(fld, _gPos)?.x ?? landX) : landX;
           const sz = fld ? (getThrowBallPos(fld, _gPos)?.z ?? landZ) : landZ;
           const tx = THREE.MathUtils.lerp(sx, 19.4, tThrow);
@@ -365,20 +452,24 @@ export function createBroadcastController(deps) {
           const ty = 1.35 + Math.sin(tThrow * Math.PI) * 1.9;
           updateBall(tx, ty, tz);
         }
+        if (firstB && fKey !== '1B') {
+          firstB.root.position.set(19.4, 0.04, -19.4);
+          firstB.root.lookAt(landX, 0.04, landZ);
+          poseField(firstB, 'stretch', Math.min(1, tThrow * 1.15));
+        }
         const isCut = seq.cutPhase !== 1;
         seq.cutPhase = 1;
-        // 甩向一壘：同時看到進手套、踩壘與一壘審手勢（球員佔比 >= 35%）
-        // 從一壘界外的高處往下拍，不會被一壘審的背擋住
         _vCam.set(28.5, 5.2, -9.5);
         _vLook.set(19.4, 0.8, -19.4);
         applyCam(_vCam, _vLook, 25, dt, 0.14, isCut, reducedMotion);
         if (tThrow >= 1) fire(seq, isOut ? 'catchFirstOut' : 'catchFirstSafe');
-        if (actors.firstUmp && rawU > 0.52) {
+        if (actors.firstUmp && (isOut ? tThrow >= 0.96 : rawU > 0.58)) {
           poseEmote(actors.firstUmp, isOut ? 'umpOut' : 'umpSafe', nowSec);
         }
       }
       if (actors.batter) {
-        const runU = Math.min(1, p * 1.08);
+        // 出局時跑者在球進手套後才抵達一壘（p≈0.96）；內野安打則提早踩壘（p≈0.76）
+        const runU = isOut ? Math.min(1, p * 0.96) : Math.min(1, p * 1.28);
         actors.batter.root.position.set(19.4 * runU, 0.04, -19.4 * runU);
         actors.batter.root.lookAt(19.4, 0.04, -19.4);
         poseRun(actors.batter, nowSec, 1.25);
@@ -564,8 +655,8 @@ export function createBroadcastController(deps) {
         const lookZ = THREE.MathUtils.lerp(-58, -124, Math.min(1, u * 1.15));
         _vLook.set(THREE.MathUtils.lerp(bx * 0.65, landX * 0.85, u), lookY, lookZ);
         applyCam(_vCam, _vLook, THREE.MathUtils.lerp(40, 34, u), dt, 0.24, isCut, reducedMotion);
-      } else if (p < 0.60) {
-        // 切外野看台歡呼觀眾（確保看台上有跑者或球員前快速切至繞壘）
+      } else if (p < 0.56) {
+        // 切外野看台歡呼觀眾；同時打者從本壘平順跑向一壘
         trailLine.visible = false;
         ballMesh.visible = false;
         ballShadow.visible = false;
@@ -573,7 +664,7 @@ export function createBroadcastController(deps) {
         seq.cutPhase = 1;
         if (actors.batter) {
           if (actors.batter.setBatVisible) actors.batter.setBatVisible(false);
-          actors.batter.root.position.lerpVectors(BASE_PTS[0], BASE_PTS[1], (p - 0.44) / 0.16);
+          actors.batter.root.position.lerpVectors(BASE_PTS[0], BASE_PTS[1], Math.min(1, (p - 0.44) / 0.12));
           actors.batter.root.lookAt(BASE_PTS[1].x, 0.04, BASE_PTS[1].z);
           poseRun(actors.batter, nowSec, 0.72);
         }
@@ -584,14 +675,16 @@ export function createBroadcastController(deps) {
         trailLine.visible = false;
         ballMesh.visible = false;
         ballShadow.visible = false;
-        const u = (p - 0.60) / 0.40;
+        const u = (p - 0.56) / 0.44;
         const isCut = seq.cutPhase !== 2;
         seq.cutPhase = 2;
         let rx = 0, rz = 0.25;
-        if (u < 0.70) {
-          const trotU = u / 0.70;
-          const seg = Math.min(3, Math.floor(trotU * 4));
-          const sub = (trotU * 4) - seg;
+        if (u < 0.76) {
+          // 連續繞壘：1B -> 2B -> 3B -> 本壘（絕不重頭或二壘瞬移）
+          const trotU = Math.min(1, u / 0.76);
+          const segF = trotU * 3;
+          const seg = 1 + Math.min(2, Math.floor(segF));
+          const sub = segF - Math.min(2, Math.floor(segF));
           const p0 = BASE_PTS[seg], p1 = BASE_PTS[(seg + 1) % 4];
           rx = THREE.MathUtils.lerp(p0.x, p1.x, sub);
           rz = THREE.MathUtils.lerp(p0.z, p1.z, sub);

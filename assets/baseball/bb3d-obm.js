@@ -5,6 +5,7 @@
 // 所以不管球員和模型身高差多少都不會變形；揮棒時雙手再用 IK 握到球棒上。
 import * as THREE from 'three';
 import { prepRig, aimBone, setRootQuat, solveLimb, orientHand, curlFingers, rememberBatHand } from './bb3d-pose.js';
+import { solveTwoHandBatGripIK } from './bb3d-ik.js';
 
 const clips = {};
 let loadPromise = null;
@@ -189,38 +190,20 @@ function applyFrame(rig, J, clip, opts) {
     // 打擊預備姿勢：雙手略微往後肩抬高、球棒更立起，兩手仍由下方 IK 牢牢握在握把上
     const sw = opts.stanceWeight || 0;
     if (sw > 0) {
-      mid.y += 0.075 * sw;
-      mid.x += (opts.mirror ? 0.035 : -0.035) * sw;
-      mid.z -= 0.03 * sw;
-      dir.y += 0.24 * sw;
+      // 預備姿勢雙手留在後肩前方舒適高度，避免退到頭盔後面造成手腕反折
+      mid.y += 0.038 * sw;
+      mid.z += 0.025 * sw;
+      dir.y += 0.18 * sw;
       dir.normalize();
     }
-    const knob = mid.addScaledVector(dir, -0.0975);
+    const knob = mid.addScaledVector(dir, -0.095);
     mesh.position.copy(knob);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-    const bottomSd = opts.mirror ? 'r' : 'l';
-    for (const sd of ['l', 'r']) {
-      const S = sd.toUpperCase();
-      // 雙手緊靠疊握（下手距棒尾 5.5cm、上手緊貼在 11.4cm，指關節對齊不留縫）
-      const grip = knob.clone().addScaledVector(dir, sd === bottomSd ? 0.055 : 0.114);
-      const elbowData = pelPos.clone().add(J['el' + S].clone().sub(midHip).multiplyScalar(s));
-      const ua = B['upperarm_' + sd], la = B['lowerarm_' + sd], hd = B['hand_' + sd];
-      const wp = (b) => b.getWorldPosition(new THREE.Vector3()).applyMatrix4(toRoot);
-      const lenA = wp(ua).distanceTo(wp(la)), lenB = wp(la).distanceTo(wp(hd));
-      // 球棒深嵌入掌心紋路（手腕距棒心 4.3cm，並依左右手微旋掌面使手指完全包覆握把）
-      const off = elbowData.clone().sub(grip); off.addScaledVector(dir, -off.dot(dir));
-      if (off.lengthSq() < 1e-6) off.set(0, -1, 0);
-      off.normalize();
-      const palmSide = new THREE.Vector3().crossVectors(dir, off).normalize();
-      const palmSign = sd === 'l' ? 1 : -1;
-      const wrist = grip.clone().addScaledVector(off, 0.043).addScaledVector(palmSide, palmSign * 0.014);
-      solveLimb(rig, 'upperarm_' + sd, 'lowerarm_' + sd, 'hand_' + sd, wrist, elbowData, lenA, lenB);
-      rig.root.updateMatrixWorld(true);
-      const fingerDir = grip.clone().sub(wrist).normalize();
-      orientHand(rig, sd, fingerDir, dir, palmSign * 0.24);
-      curlFingers(rig, sd, 1.0, 'bat');
-    }
-    rig.root.updateMatrixWorld(true);
+    const elbowHints = {
+      l: pelPos.clone().add(J.elL.clone().sub(midHip).multiplyScalar(s)),
+      r: pelPos.clone().add(J.elR.clone().sub(midHip).multiplyScalar(s)),
+    };
+    solveTwoHandBatGripIK(rig, knob, dir, elbowHints, { mirror: Boolean(opts.mirror) });
   }
 }
 

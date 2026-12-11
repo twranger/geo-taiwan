@@ -1100,11 +1100,14 @@
 .bb-stage[data-phase="fielding"] .bb-zone-widget,
 .bb-stage[data-phase="replay"] .bb-zone-widget,
 .bb-stage[data-phase="transition"] .bb-zone-widget,
-.bb-stage[data-intro="1"] .bb-zone-widget { display: none !important; }
+.bb-stage[data-intro="1"] .bb-zone-widget,
+.bb-stage[data-phase="fielding"] .bb-pitch-data-card,
+.bb-stage[data-phase="replay"] .bb-pitch-data-card,
+.bb-stage[data-phase="transition"] .bb-pitch-data-card { display: none !important; }
 
 /* 任務 5：每球投球數據小卡（右上角字幕下方，不擋投球按鈕與打者） */
 .bb-pitch-data-card {
-  position: absolute; right: 18px; top: 158px; z-index: 23;
+  position: absolute; right: 18px; top: 196px; z-index: 21;
   width: 444px; padding: 12px 16px; border-radius: 14px;
   background: rgba(11, 21, 36, 0.94); border: 2px solid rgba(56, 189, 248, 0.72);
   color: #f8fafc; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);

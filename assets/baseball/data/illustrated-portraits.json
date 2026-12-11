@@ -1,0 +1,130 @@
+{
+ "kuo_yc": {
+  "name": "郭源治",
+  "file": "./assets/baseball/portraits/kuo_yc.jpg"
+ },
+ "kao_yc": {
+  "name": "高宇杰",
+  "file": "./assets/baseball/portraits/kao_yc.jpg"
+ },
+ "huang_cy": {
+  "name": "黃忠義",
+  "file": "./assets/baseball/portraits/huang_cy.jpg"
+ },
+ "chen_wc": {
+  "name": "陳文杰",
+  "file": "./assets/baseball/portraits/chen_wc.jpg"
+ },
+ "chang_cw": {
+  "name": "張正偉",
+  "file": "./assets/baseball/portraits/chang_cw.jpg"
+ },
+ "x34": {
+  "name": "黃恩賜",
+  "file": "./assets/baseball/portraits/x34.jpg"
+ },
+ "x37": {
+  "name": "潘傑楷",
+  "file": "./assets/baseball/portraits/x37.jpg"
+ },
+ "x38": {
+  "name": "余德龍",
+  "file": "./assets/baseball/portraits/x38.jpg"
+ },
+ "x39": {
+  "name": "林智平",
+  "file": "./assets/baseball/portraits/x39.jpg"
+ },
+ "x42": {
+  "name": "林承飛",
+  "file": "./assets/baseball/portraits/x42.jpg"
+ },
+ "x45": {
+  "name": "莊陳仲敖",
+  "file": "./assets/baseball/portraits/x45.jpg"
+ },
+ "x46": {
+  "name": "王躍霖",
+  "file": "./assets/baseball/portraits/x46.jpg"
+ },
+ "x49": {
+  "name": "陳子豪",
+  "file": "./assets/baseball/portraits/x49.jpg"
+ },
+ "x50": {
+  "name": "蘇緯達",
+  "file": "./assets/baseball/portraits/x50.jpg"
+ },
+ "x51": {
+  "name": "羅道厚",
+  "file": "./assets/baseball/portraits/x51.jpg"
+ },
+ "x52": {
+  "name": "葉天送",
+  "file": "./assets/baseball/portraits/x52.jpg"
+ },
+ "x53": {
+  "name": "陽介仁",
+  "file": "./assets/baseball/portraits/x53.jpg"
+ },
+ "x54": {
+  "name": "劉義傳",
+  "file": "./assets/baseball/portraits/x54.jpg"
+ },
+ "x58": {
+  "name": "宋晟睿",
+  "file": "./assets/baseball/portraits/x58.jpg"
+ },
+ "opp_yueh_ch": {
+  "name": "岳政華",
+  "file": "./assets/baseball/portraits/opp_yueh_ch.jpg"
+ },
+ "opp_wu_cw": {
+  "name": "吳俊偉",
+  "file": "./assets/baseball/portraits/opp_wu_cw.jpg"
+ },
+ "opp_lu_yc": {
+  "name": "呂彥青",
+  "file": "./assets/baseball/portraits/opp_lu_yc.jpg"
+ },
+ "opp_mccarty": {
+  "name": "克迪",
+  "file": "./assets/baseball/portraits/opp_mccarty.jpg"
+ },
+ "jp_genda": {
+  "name": "源田壯亮",
+  "file": "./assets/baseball/portraits/jp_genda.jpg"
+ },
+ "jp_sakakura": {
+  "name": "坂倉將吾",
+  "file": "./assets/baseball/portraits/jp_sakakura.jpg"
+ },
+ "jp_togo": {
+  "name": "戶鄉翔征",
+  "file": "./assets/baseball/portraits/jp_togo.jpg"
+ },
+ "jp_takahashi": {
+  "name": "高橋宏斗",
+  "file": "./assets/baseball/portraits/jp_takahashi.jpg"
+ },
+ "opp_chiu_cc": {
+  "name": "邱智呈",
+  "file": "./assets/baseball/portraits/opp_chiu_cc.jpg"
+ },
+ "opp_tai_pf": {
+  "name": "戴培峰",
+  "file": "./assets/baseball/portraits/opp_tai_pf.jpg"
+ },
+ "opp_hsu_ch": {
+  "name": "許基宏",
+  "file": "./assets/baseball/portraits/opp_hsu_ch.jpg"
+ },
+ "opp_chan_th": {
+  "name": "詹子賢",
+  "file": "./assets/baseball/portraits/opp_chan_th.jpg"
+ },
+ "opp_chen_kw": {
+  "name": "陳冠偉",
+  "file": "./assets/baseball/portraits/opp_chen_kw.jpg"
+ }
+}

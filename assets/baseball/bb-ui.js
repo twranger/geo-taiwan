@@ -304,9 +304,15 @@
     const pList = Phys.getPitchList(pitcher);
     const sel = pList[st.selectedPitchIdx] || pList[0];
     st.activePitchChoice = sel;
-    Hud.renderPitcherCard($('bbPitcherCard'), game, sel ? sel.name : '直球', st.controlRole === 'pitch');
+    const isPitchOrCatcher = st.controlRole === 'pitch' || st.controlRole === 'catcher';
+    Hud.renderPitcherCard($('bbPitcherCard'), game, sel ? sel.name : '直球', isPitchOrCatcher);
     $('bbBatActions').hidden = st.controlRole !== 'bat';
-    $('bbPitchActions').hidden = st.controlRole !== 'pitch';
+    $('bbPitchActions').hidden = !isPitchOrCatcher;
+    if ($('bbPitchBtn')) {
+      $('bbPitchBtn').textContent = st.controlRole === 'catcher'
+        ? (st.catcherSigned ? '移動滑鼠接捕 Framing' : '下達配球暗號 (空白鍵)')
+        : '按住投球 (空白鍵)';
+    }
     $('bbPowerBtn').setAttribute('aria-pressed', String(st.swingMode === 'power'));
     $('bbBuntBtn').setAttribute('aria-pressed', String(st.swingMode === 'bunt'));
     $('bbStealBtn').disabled = !Boolean(game.bases[0] || game.bases[1]);
@@ -1284,7 +1290,7 @@
       Hud.renderChyron($('bbChyron'), '戰術', st.stealQueued ? '已下達盜壘／打帶跑暗號：不揮棒盜壘，揮擊則提前起跑！' : '已取消盜壘暗號', '', 'info');
     });
     const pBtn = $('bbPitchBtn');
-    pBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); beginPitchMeter(); });
+    pBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (st.controlRole === 'catcher') triggerCatcherSign(); else beginPitchMeter(); });
     pBtn.addEventListener('pointerup', releasePitchMeter);
     pBtn.addEventListener('pointerleave', () => { if (st.pitchMeterActive) releasePitchMeter(); });
     $('bbChangePitcherBtn').addEventListener('click', openBullpen);
@@ -1309,6 +1315,7 @@
       const n = mapPointer(e);
       if (st.controlRole === 'bat') { st.targetCursorX = n.x; st.targetCursorY = n.y; }
       else if (st.controlRole === 'pitch' && st.phase === 'ready') { st.aimX = n.x; st.aimY = n.y; }
+      else if (st.controlRole === 'catcher') { st.targetCursorX = n.x; st.targetCursorY = n.y; if (st.phase === 'ready' && !st.catcherSigned) { st.aimX = n.x; st.aimY = n.y; } }
     });
     // 平板點畫面任意處揮棒（排除所有按鈕與面板）
     if ($('bbZoneWidget')) {
@@ -1367,7 +1374,7 @@
         const rIdx = director3D.pickRunnerAtStage(sx, sy, st.fieldingSession);
         if (rIdx >= 0) {
           Fielding.selectRunner(st.fieldingSession, rIdx);
-          syncFieldingHud();
+          syncFieldingPads(); // 原本呼叫不存在的 syncFieldingHud，點跑者會出錯
           return;
         }
       }
@@ -1375,6 +1382,7 @@
       const n = mapPointer(e);
       if (st.controlRole === 'bat') { st.targetCursorX = n.x; st.targetCursorY = n.y; triggerPlayerSwing(); }
       else if (st.controlRole === 'pitch' && st.phase === 'ready') { st.aimX = n.x; st.aimY = n.y; beginPitchMeter(); }
+      else if (st.controlRole === 'catcher' && st.phase === 'ready') { st.aimX = n.x; st.aimY = n.y; triggerCatcherSign(); }
     });
     root.addEventListener('pointerup', () => { if (st.pitchMeterActive) releasePitchMeter(); });
 
@@ -1440,6 +1448,7 @@
         e.preventDefault();
         if (st.controlRole === 'bat') triggerPlayerSwing();
         else if (st.controlRole === 'pitch' && !e.repeat) beginPitchMeter();
+        else if (st.controlRole === 'catcher' && !e.repeat) triggerCatcherSign();
       } else if (e.code === 'KeyZ' && !e.repeat) { st.swingMode = st.swingMode === 'power' ? 'normal' : 'power'; syncHud(); }
       else if (e.code === 'KeyX' && !e.repeat) { st.swingMode = st.swingMode === 'bunt' ? 'normal' : 'bunt'; syncHud(); }
       else if (e.code === 'KeyS' && st.controlRole === 'bat' && !e.repeat) { st.stealQueued = !st.stealQueued; }
@@ -1451,9 +1460,10 @@
         } else if (st.controlRole === 'bat') {
           const modes = ['normal', 'power', 'bunt']; st.swingMode = modes[(modes.indexOf(st.swingMode) + 1) % modes.length]; syncHud();
         }
-      } else if (/^Digit[1-5]$/.test(e.code) && st.controlRole === 'pitch') {
+      } else if (/^Digit[1-5]$/.test(e.code) && (st.controlRole === 'pitch' || st.controlRole === 'catcher')) {
         const idx = Number(e.code.slice(-1)) - 1;
-        if (idx < Phys.getPitchList(Engine.getCurrentPitcher(game)).length) { st.selectedPitchIdx = idx; syncHud(); }
+        const pList = Phys.getPitchList(Engine.getCurrentPitcher(game));
+        if (idx < pList.length) { st.selectedPitchIdx = idx; if (st.catcherPlan) { st.catcherPlan.pitchIdx = idx; st.catcherPlan.pitchName = pList[idx].name; } syncHud(); }
       }
     });
     root.addEventListener('keyup', (e) => {
@@ -1517,7 +1527,7 @@
         const chip = e.target.closest('[data-sel-runner]');
         if (!chip || !st.fieldingSession || !Fielding || !Fielding.selectRunner) return;
         Fielding.selectRunner(st.fieldingSession, Number(chip.dataset.selRunner));
-        syncFieldingHud();
+        syncFieldingPads(); // 原本呼叫不存在的 syncFieldingHud，點跑者會出錯
       });
     }
     if ($('bbCamCycleBtn')) {

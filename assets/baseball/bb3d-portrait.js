@@ -156,8 +156,24 @@ export function createPortraitRenderer({ renderer, getPack }) {
     return url;
   }
 
+  // 畫的卡通頭像（不是照片）優先；沒有的球員才用 3D 模型拍
+  let drawn = {};
+  if (typeof fetch === 'function') {
+    fetch('./assets/baseball/data/illustrated-portraits.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m) => {
+        if (!m) return;
+        const map = {};
+        Object.keys(m).forEach((id) => { map[id] = m[id].file; if (m[id].name) map[m[id].name] = m[id].file; });
+        drawn = map;
+      })
+      .catch(() => {});
+  }
+
   function getUrl(player, team, role) {
     if (!player) return '';
+    const own = drawn[player.id] || drawn[player.name];
+    if (own) return own;
     const keyStr = makeKey(player, team, role);
     if (cache.has(keyStr)) return cache.get(keyStr);
     return renderOne(player, team, role);
