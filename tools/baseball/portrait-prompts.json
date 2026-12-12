@@ -1,0 +1,730 @@
+{
+  "kuo_yc": {
+    "team": "amis",
+    "pos": "P",
+    "number": 75,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 75 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium-tan, short black hair, thick eyebrows, confident smile, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chen_ys": {
+    "team": "amis",
+    "pos": "P",
+    "number": 5,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 5 on the chest. No logos, no lettering except the number.\nFace: round, medium, slightly long hair under the cap, thick eyebrows, big grin, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tsao_ch": {
+    "team": "amis",
+    "pos": "P",
+    "number": 75,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 75 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium-tan, short hair with sideburns, thick eyebrows, determined look, light stubble.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "yang_cf": {
+    "team": "amis",
+    "pos": "P",
+    "number": 86,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 86 on the chest. No logos, no lettering except the number.\nFace: long, tan, slightly long hair under the cap, straight eyebrows, calm focus, freckles.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "lin_ym": {
+    "team": "amis",
+    "pos": "P",
+    "number": 34,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 34 on the chest. No logos, no lettering except the number.\nFace: oval, medium, buzz cut, straight eyebrows, determined look, none.\nPose hint for a pitcher who throws left-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "sung_ch": {
+    "team": "amis",
+    "pos": "P",
+    "number": 87,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 87 on the chest. No logos, no lettering except the number.\nFace: square-jawed, deep tan, short black hair, straight eyebrows, calm focus, light stubble.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "kao_yc": {
+    "team": "amis",
+    "pos": "C",
+    "number": 85,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 85 on the chest. No logos, no lettering except the number.\nFace: oval, light-medium, short black hair, thin eyebrows, calm focus, none.\nPose hint for a catcher who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "cheng_th": {
+    "team": "amis",
+    "pos": "C",
+    "number": 59,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 59 on the chest. No logos, no lettering except the number.\nFace: round, medium-tan, slightly long hair under the cap, thick eyebrows, calm focus, none.\nPose hint for a catcher who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jhang_jd": {
+    "team": "amis",
+    "pos": "C",
+    "number": 33,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 33 on the chest. No logos, no lettering except the number.\nFace: round, light, slightly long hair under the cap, straight eyebrows, confident smile, light stubble.\nPose hint for a catcher who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "wang_kh": {
+    "team": "amis",
+    "pos": "1B",
+    "number": 10,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 10 on the chest. No logos, no lettering except the number.\nFace: square-jawed, tan, short hair with sideburns, thin eyebrows, big grin, small mustache.\nPose hint for a first baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chen_ch": {
+    "team": "amis",
+    "pos": "1B",
+    "number": 5,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 5 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light-medium, buzz cut, thick eyebrows, confident smile, light stubble.\nPose hint for a first baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "lin_cs": {
+    "team": "amis",
+    "pos": "1B",
+    "number": 51,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 51 on the chest. No logos, no lettering except the number.\nFace: long, light-medium, buzz cut, thin eyebrows, determined look, small mustache.\nPose hint for a first baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "li_kw": {
+    "team": "amis",
+    "pos": "2B",
+    "number": 85,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 85 on the chest. No logos, no lettering except the number.\nFace: round, medium-tan, buzz cut, thick eyebrows, calm focus, light stubble.\nPose hint for a second baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "huang_cy": {
+    "team": "amis",
+    "pos": "2B",
+    "number": 67,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 67 on the chest. No logos, no lettering except the number.\nFace: square-jawed, tan, short black hair, straight eyebrows, determined look, freckles.\nPose hint for a second baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "lin_li": {
+    "team": "amis",
+    "pos": "2B",
+    "number": 23,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 23 on the chest. No logos, no lettering except the number.\nFace: oval, medium-tan, short black hair, straight eyebrows, calm focus, freckles.\nPose hint for a second baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "wang_wc": {
+    "team": "amis",
+    "pos": "3B",
+    "number": 80,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 80 on the chest. No logos, no lettering except the number.\nFace: long, medium-tan, buzz cut, thin eyebrows, calm focus, small mustache.\nPose hint for a third baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chang_ts": {
+    "team": "amis",
+    "pos": "3B",
+    "number": 33,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 33 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium-tan, slightly long hair under the cap, thin eyebrows, calm focus, none.\nPose hint for a third baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chen_yk": {
+    "team": "amis",
+    "pos": "3B",
+    "number": 96,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 96 on the chest. No logos, no lettering except the number.\nFace: square-jawed, tan, slightly long hair under the cap, thick eyebrows, determined look, none.\nPose hint for a third baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "wang_sw": {
+    "team": "amis",
+    "pos": "SS",
+    "number": 75,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 75 on the chest. No logos, no lettering except the number.\nFace: oval, tan, slightly long hair under the cap, thick eyebrows, determined look, small mustache.\nPose hint for a shortstop who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chang_yu": {
+    "team": "amis",
+    "pos": "SS",
+    "number": 91,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 91 on the chest. No logos, no lettering except the number.\nFace: round, light-medium, buzz cut, thick eyebrows, calm focus, none.\nPose hint for a shortstop who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "cheng_ch": {
+    "team": "amis",
+    "pos": "SS",
+    "number": 27,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 27 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium, short hair with sideburns, thin eyebrows, confident smile, freckles.\nPose hint for a shortstop who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "su_cc": {
+    "team": "amis",
+    "pos": "LF",
+    "number": 64,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 64 on the chest. No logos, no lettering except the number.\nFace: long, deep tan, slightly long hair under the cap, thick eyebrows, big grin, none.\nPose hint for a left fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "kao_kh": {
+    "team": "amis",
+    "pos": "LF",
+    "number": 52,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 52 on the chest. No logos, no lettering except the number.\nFace: long, medium, slightly long hair under the cap, thin eyebrows, confident smile, freckles.\nPose hint for a left fielder who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tseng_se": {
+    "team": "amis",
+    "pos": "LF",
+    "number": 5,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 5 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium-tan, short black hair, thick eyebrows, confident smile, light stubble.\nPose hint for a left fielder who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "yang_dk": {
+    "team": "amis",
+    "pos": "CF",
+    "number": 23,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 23 on the chest. No logos, no lettering except the number.\nFace: oval, light, short black hair, straight eyebrows, calm focus, none.\nPose hint for a center fielder who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chang_ch": {
+    "team": "amis",
+    "pos": "CF",
+    "number": 89,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 89 on the chest. No logos, no lettering except the number.\nFace: oval, light, slightly long hair under the cap, straight eyebrows, confident smile, freckles.\nPose hint for a center fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chen_wc": {
+    "team": "amis",
+    "pos": "CF",
+    "number": 26,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 26 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light-medium, slightly long hair under the cap, thick eyebrows, confident smile, none.\nPose hint for a center fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chang_cm": {
+    "team": "amis",
+    "pos": "RF",
+    "number": 94,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 94 on the chest. No logos, no lettering except the number.\nFace: oval, medium-tan, short hair with sideburns, thin eyebrows, calm focus, none.\nPose hint for a right fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chen_cw": {
+    "team": "amis",
+    "pos": "RF",
+    "number": 20,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 20 on the chest. No logos, no lettering except the number.\nFace: long, tan, short hair with sideburns, thin eyebrows, calm focus, small mustache.\nPose hint for a right fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chang_cw": {
+    "team": "amis",
+    "pos": "RF",
+    "number": 5,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 5 on the chest. No logos, no lettering except the number.\nFace: long, light, buzz cut, thin eyebrows, big grin, freckles.\nPose hint for a right fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "chou_sc": {
+    "team": "amis",
+    "pos": "DH",
+    "number": 39,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 39 on the chest. No logos, no lettering except the number.\nFace: round, medium-tan, short black hair, thin eyebrows, confident smile, light stubble.\nPose hint for a designated hitter who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x31": {
+    "team": "amis",
+    "pos": "P",
+    "number": 32,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 32 on the chest. No logos, no lettering except the number.\nFace: long, deep tan, short hair with sideburns, straight eyebrows, determined look, freckles.\nPose hint for a pitcher who throws left-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x32": {
+    "team": "amis",
+    "pos": "P",
+    "number": 33,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 33 on the chest. No logos, no lettering except the number.\nFace: oval, light-medium, slightly long hair under the cap, thick eyebrows, calm focus, light stubble.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x33": {
+    "team": "amis",
+    "pos": "P",
+    "number": 34,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 34 on the chest. No logos, no lettering except the number.\nFace: round, medium, short hair with sideburns, thin eyebrows, big grin, freckles.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x34": {
+    "team": "amis",
+    "pos": "P",
+    "number": 35,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 35 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light, buzz cut, thick eyebrows, calm focus, small mustache.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x35": {
+    "team": "amis",
+    "pos": "P",
+    "number": 36,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 36 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light-medium, slightly long hair under the cap, thin eyebrows, confident smile, freckles.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x36": {
+    "team": "amis",
+    "pos": "1B",
+    "number": 37,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 37 on the chest. No logos, no lettering except the number.\nFace: square-jawed, deep tan, short hair with sideburns, thin eyebrows, determined look, freckles.\nPose hint for a first baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x37": {
+    "team": "amis",
+    "pos": "1B",
+    "number": 38,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 38 on the chest. No logos, no lettering except the number.\nFace: round, light, short black hair, thick eyebrows, calm focus, freckles.\nPose hint for a first baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x38": {
+    "team": "amis",
+    "pos": "2B",
+    "number": 39,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 39 on the chest. No logos, no lettering except the number.\nFace: long, deep tan, short black hair, thin eyebrows, big grin, freckles.\nPose hint for a second baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x39": {
+    "team": "amis",
+    "pos": "2B",
+    "number": 40,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 40 on the chest. No logos, no lettering except the number.\nFace: round, deep tan, short black hair, thin eyebrows, calm focus, light stubble.\nPose hint for a second baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x40": {
+    "team": "amis",
+    "pos": "3B",
+    "number": 62,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 62 on the chest. No logos, no lettering except the number.\nFace: oval, tan, slightly long hair under the cap, thin eyebrows, calm focus, freckles.\nPose hint for a third baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x41": {
+    "team": "amis",
+    "pos": "3B",
+    "number": 63,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 63 on the chest. No logos, no lettering except the number.\nFace: oval, deep tan, short black hair, thin eyebrows, calm focus, freckles.\nPose hint for a third baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x42": {
+    "team": "amis",
+    "pos": "SS",
+    "number": 64,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 64 on the chest. No logos, no lettering except the number.\nFace: long, tan, buzz cut, straight eyebrows, big grin, none.\nPose hint for a shortstop who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x43": {
+    "team": "amis",
+    "pos": "SS",
+    "number": 65,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 65 on the chest. No logos, no lettering except the number.\nFace: square-jawed, tan, slightly long hair under the cap, thick eyebrows, confident smile, light stubble.\nPose hint for a shortstop who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x44": {
+    "team": "amis",
+    "pos": "CF",
+    "number": 66,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 66 on the chest. No logos, no lettering except the number.\nFace: oval, medium, buzz cut, thick eyebrows, calm focus, light stubble.\nPose hint for a center fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x45": {
+    "team": "amis",
+    "pos": "P",
+    "number": 67,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 67 on the chest. No logos, no lettering except the number.\nFace: round, medium-tan, short hair with sideburns, thick eyebrows, determined look, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x46": {
+    "team": "amis",
+    "pos": "P",
+    "number": 68,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 68 on the chest. No logos, no lettering except the number.\nFace: square-jawed, deep tan, short hair with sideburns, straight eyebrows, confident smile, small mustache.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x47": {
+    "team": "amis",
+    "pos": "C",
+    "number": 69,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 69 on the chest. No logos, no lettering except the number.\nFace: round, tan, short hair with sideburns, straight eyebrows, big grin, light stubble.\nPose hint for a catcher who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x48": {
+    "team": "amis",
+    "pos": "RF",
+    "number": 70,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 70 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light, short black hair, thick eyebrows, confident smile, small mustache.\nPose hint for a right fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x49": {
+    "team": "amis",
+    "pos": "LF",
+    "number": 71,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 71 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light, slightly long hair under the cap, thin eyebrows, determined look, small mustache.\nPose hint for a left fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x50": {
+    "team": "amis",
+    "pos": "1B",
+    "number": 93,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 93 on the chest. No logos, no lettering except the number.\nFace: oval, light-medium, slightly long hair under the cap, thin eyebrows, calm focus, freckles.\nPose hint for a first baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x51": {
+    "team": "amis",
+    "pos": "P",
+    "number": 94,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 94 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium-tan, slightly long hair under the cap, thick eyebrows, big grin, light stubble.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x52": {
+    "team": "amis",
+    "pos": "RF",
+    "number": 95,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 95 on the chest. No logos, no lettering except the number.\nFace: round, tan, buzz cut, straight eyebrows, calm focus, freckles.\nPose hint for a right fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x53": {
+    "team": "amis",
+    "pos": "P",
+    "number": 96,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 96 on the chest. No logos, no lettering except the number.\nFace: oval, tan, short hair with sideburns, straight eyebrows, calm focus, light stubble.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x54": {
+    "team": "amis",
+    "pos": "P",
+    "number": 97,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 97 on the chest. No logos, no lettering except the number.\nFace: oval, light, slightly long hair under the cap, thick eyebrows, determined look, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x55": {
+    "team": "amis",
+    "pos": "2B",
+    "number": 98,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 98 on the chest. No logos, no lettering except the number.\nFace: square-jawed, tan, short hair with sideburns, straight eyebrows, determined look, none.\nPose hint for a second baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x56": {
+    "team": "amis",
+    "pos": "P",
+    "number": 1,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 1 on the chest. No logos, no lettering except the number.\nFace: long, deep tan, buzz cut, thick eyebrows, determined look, none.\nPose hint for a pitcher who throws left-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x57": {
+    "team": "amis",
+    "pos": "P",
+    "number": 1,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 1 on the chest. No logos, no lettering except the number.\nFace: round, light-medium, slightly long hair under the cap, thick eyebrows, calm focus, small mustache.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "x58": {
+    "team": "amis",
+    "pos": "RF",
+    "number": 2,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in deep navy blue with crimson red trim,\nand a deep navy blue jersey with crimson red piping and the number 2 on the chest. No logos, no lettering except the number.\nFace: round, medium-tan, slightly long hair under the cap, thick eyebrows, calm focus, freckles.\nPose hint for a right fielder who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in deep navy blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_chen_jh": {
+    "team": "p12",
+    "pos": "CF",
+    "number": 25,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 25 on the chest. No logos, no lettering except the number.\nFace: oval, light-medium, slightly long hair under the cap, straight eyebrows, confident smile, none.\nPose hint for a center fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_lin_ak": {
+    "team": "p12",
+    "pos": "DH",
+    "number": 96,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 96 on the chest. No logos, no lettering except the number.\nFace: oval, tan, buzz cut, thick eyebrows, confident smile, light stubble.\nPose hint for a designated hitter who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_chiang_ky": {
+    "team": "p12",
+    "pos": "SS",
+    "number": 13,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 13 on the chest. No logos, no lettering except the number.\nFace: long, deep tan, short hair with sideburns, thick eyebrows, confident smile, light stubble.\nPose hint for a shortstop who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_yueh_th": {
+    "team": "p12",
+    "pos": "2B",
+    "number": 55,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 55 on the chest. No logos, no lettering except the number.\nFace: round, light-medium, short black hair, thick eyebrows, determined look, small mustache.\nPose hint for a second baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_lin_cc": {
+    "team": "p12",
+    "pos": "C",
+    "number": 51,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 51 on the chest. No logos, no lettering except the number.\nFace: long, light, short hair with sideburns, straight eyebrows, confident smile, none.\nPose hint for a catcher who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_chen_ky": {
+    "team": "p12",
+    "pos": "P",
+    "number": 73,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a baseball cap in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 73 on the chest. No logos, no lettering except the number.\nFace: oval, deep tan, short hair with sideburns, thick eyebrows, big grin, small mustache.\nPose hint for a pitcher who throws left-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_huang_tp": {
+    "team": "p12",
+    "pos": "P",
+    "number": 22,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 22 on the chest. No logos, no lettering except the number.\nFace: long, medium, short hair with sideburns, thin eyebrows, calm focus, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_yueh_ch": {
+    "team": "cpbl_champ",
+    "pos": "CF",
+    "number": 23,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in golden yellow with dark navy blue trim,\nand a golden yellow jersey with dark navy blue piping and the number 23 on the chest. No logos, no lettering except the number.\nFace: long, light, short hair with sideburns, straight eyebrows, big grin, none.\nPose hint for a center fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in golden yellow and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_de_paula": {
+    "team": "cpbl_champ",
+    "pos": "P",
+    "number": 40,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in golden yellow with dark navy blue trim,\nand a golden yellow jersey with dark navy blue piping and the number 40 on the chest. No logos, no lettering except the number.\nFace: square-jawed, deep tan, buzz cut, thick eyebrows, confident smile, light stubble.\nPose hint for a pitcher who throws left-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in golden yellow and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_wu_cw": {
+    "team": "cpbl_champ",
+    "pos": "P",
+    "number": 41,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in golden yellow with dark navy blue trim,\nand a golden yellow jersey with dark navy blue piping and the number 41 on the chest. No logos, no lettering except the number.\nFace: oval, medium-tan, slightly long hair under the cap, straight eyebrows, big grin, light stubble.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in golden yellow and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_lu_yc": {
+    "team": "cpbl_champ",
+    "pos": "P",
+    "number": 65,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in golden yellow with dark navy blue trim,\nand a golden yellow jersey with dark navy blue piping and the number 65 on the chest. No logos, no lettering except the number.\nFace: round, tan, slightly long hair under the cap, thin eyebrows, confident smile, freckles.\nPose hint for a pitcher who throws left-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in golden yellow and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_mccarty": {
+    "team": "cpbl_champ",
+    "pos": "P",
+    "number": 79,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in golden yellow with dark navy blue trim,\nand a golden yellow jersey with dark navy blue piping and the number 79 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light, short hair with sideburns, straight eyebrows, calm focus, light stubble.\nPose hint for a pitcher who throws left-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in golden yellow and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_kuwahara": {
+    "team": "asia_stars",
+    "pos": "LF",
+    "number": 20,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 20 on the chest. No logos, no lettering except the number.\nFace: round, tan, short hair with sideburns, straight eyebrows, determined look, freckles.\nPose hint for a left fielder who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_kozono": {
+    "team": "asia_stars",
+    "pos": "2B",
+    "number": 59,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 59 on the chest. No logos, no lettering except the number.\nFace: round, deep tan, buzz cut, thin eyebrows, big grin, light stubble.\nPose hint for a second baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_tatsumi": {
+    "team": "asia_stars",
+    "pos": "CF",
+    "number": 27,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 27 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light, short hair with sideburns, thick eyebrows, determined look, small mustache.\nPose hint for a center fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_morishita": {
+    "team": "asia_stars",
+    "pos": "RF",
+    "number": 18,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 18 on the chest. No logos, no lettering except the number.\nFace: long, medium, short black hair, thin eyebrows, confident smile, none.\nPose hint for a right fielder who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_kurihara": {
+    "team": "asia_stars",
+    "pos": "3B",
+    "number": 44,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 44 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light-medium, short hair with sideburns, straight eyebrows, determined look, freckles.\nPose hint for a third baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_maki": {
+    "team": "asia_stars",
+    "pos": "1B",
+    "number": 36,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the left side in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 36 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium-tan, short black hair, thin eyebrows, confident smile, light stubble.\nPose hint for a first baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_genda": {
+    "team": "asia_stars",
+    "pos": "SS",
+    "number": 21,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 21 on the chest. No logos, no lettering except the number.\nFace: long, light-medium, buzz cut, thin eyebrows, determined look, freckles.\nPose hint for a shortstop who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_sano": {
+    "team": "asia_stars",
+    "pos": "DH",
+    "number": 87,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 87 on the chest. No logos, no lettering except the number.\nFace: round, deep tan, slightly long hair under the cap, thin eyebrows, determined look, light stubble.\nPose hint for a designated hitter who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_sakakura": {
+    "team": "asia_stars",
+    "pos": "C",
+    "number": 37,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 37 on the chest. No logos, no lettering except the number.\nFace: oval, tan, slightly long hair under the cap, straight eyebrows, big grin, light stubble.\nPose hint for a catcher who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_togo": {
+    "team": "asia_stars",
+    "pos": "P",
+    "number": 50,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 50 on the chest. No logos, no lettering except the number.\nFace: long, light, short black hair, thin eyebrows, determined look, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_sumida": {
+    "team": "asia_stars",
+    "pos": "P",
+    "number": 84,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a baseball cap in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 84 on the chest. No logos, no lettering except the number.\nFace: oval, light-medium, slightly long hair under the cap, straight eyebrows, confident smile, freckles.\nPose hint for a pitcher who throws left-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_fujihira": {
+    "team": "asia_stars",
+    "pos": "P",
+    "number": 15,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 15 on the chest. No logos, no lettering except the number.\nFace: oval, medium, short hair with sideburns, thin eyebrows, big grin, small mustache.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_taisei": {
+    "team": "asia_stars",
+    "pos": "P",
+    "number": 8,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 8 on the chest. No logos, no lettering except the number.\nFace: oval, light-medium, short black hair, thick eyebrows, determined look, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "jp_takahashi": {
+    "team": "asia_stars",
+    "pos": "P",
+    "number": 62,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a baseball cap in crimson red with ivory white trim,\nand a crimson red jersey with ivory white piping and the number 62 on the chest. No logos, no lettering except the number.\nFace: oval, light, slightly long hair under the cap, thin eyebrows, confident smile, light stubble.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in crimson red and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_wang_cm": {
+    "team": "all_taiwan",
+    "pos": "P",
+    "number": 61,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a baseball cap in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 61 on the chest. No logos, no lettering except the number.\nFace: long, light-medium, short hair with sideburns, straight eyebrows, calm focus, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_lin_hy": {
+    "team": "all_taiwan",
+    "pos": "C",
+    "number": 65,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the left side in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 65 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light, short black hair, thick eyebrows, calm focus, small mustache.\nPose hint for a catcher who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_peng_cm": {
+    "team": "all_taiwan",
+    "pos": "1B",
+    "number": 46,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 46 on the chest. No logos, no lettering except the number.\nFace: long, deep tan, buzz cut, thin eyebrows, confident smile, small mustache.\nPose hint for a first baseman who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_kuo_yw": {
+    "team": "all_taiwan",
+    "pos": "2B",
+    "number": 47,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 47 on the chest. No logos, no lettering except the number.\nFace: square-jawed, deep tan, short black hair, thin eyebrows, big grin, freckles.\nPose hint for a second baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_lin_yc": {
+    "team": "all_taiwan",
+    "pos": "3B",
+    "number": 75,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 75 on the chest. No logos, no lettering except the number.\nFace: round, tan, slightly long hair under the cap, thick eyebrows, determined look, none.\nPose hint for a third baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_hu_cl": {
+    "team": "all_taiwan",
+    "pos": "SS",
+    "number": 53,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 53 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium, slightly long hair under the cap, thick eyebrows, big grin, light stubble.\nPose hint for a shortstop who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_chen_cf": {
+    "team": "all_taiwan",
+    "pos": "LF",
+    "number": 1,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the left side in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 1 on the chest. No logos, no lettering except the number.\nFace: long, medium, short hair with sideburns, straight eyebrows, big grin, light stubble.\nPose hint for a left fielder who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_wang_pj": {
+    "team": "all_taiwan",
+    "pos": "RF",
+    "number": 65,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 65 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light-medium, buzz cut, straight eyebrows, confident smile, light stubble.\nPose hint for a right fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_pan_wh": {
+    "team": "all_taiwan",
+    "pos": "DH",
+    "number": 59,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 59 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium-tan, slightly long hair under the cap, thin eyebrows, calm focus, none.\nPose hint for a designated hitter who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_lin_yp": {
+    "team": "all_taiwan",
+    "pos": "P",
+    "number": 88,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 88 on the chest. No logos, no lettering except the number.\nFace: round, medium-tan, short hair with sideburns, thin eyebrows, confident smile, light stubble.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_chen_yw": {
+    "team": "all_taiwan",
+    "pos": "P",
+    "number": 6,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 6 on the chest. No logos, no lettering except the number.\nFace: long, medium, slightly long hair under the cap, thin eyebrows, big grin, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_lee_cc": {
+    "team": "all_taiwan",
+    "pos": "P",
+    "number": 61,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a baseball cap in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 61 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium-tan, buzz cut, thin eyebrows, calm focus, freckles.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "tw_tseng_cy": {
+    "team": "all_taiwan",
+    "pos": "P",
+    "number": 30,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a baseball cap in emerald green with warm gold trim,\nand a emerald green jersey with warm gold piping and the number 30 on the chest. No logos, no lettering except the number.\nFace: round, tan, slightly long hair under the cap, thick eyebrows, confident smile, none.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in emerald green and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_chiu_cc": {
+    "team": "p12",
+    "pos": "LF",
+    "number": 42,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 42 on the chest. No logos, no lettering except the number.\nFace: round, tan, short hair with sideburns, thick eyebrows, big grin, small mustache.\nPose hint for a left fielder who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_chu_yh": {
+    "team": "p12",
+    "pos": "1B",
+    "number": 30,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a batting helmet with ear flap on the right side in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 30 on the chest. No logos, no lettering except the number.\nFace: round, deep tan, short hair with sideburns, straight eyebrows, calm focus, freckles.\nPose hint for a first baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_tai_pf": {
+    "team": "p12",
+    "pos": "C",
+    "number": 80,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the right side in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 80 on the chest. No logos, no lettering except the number.\nFace: square-jawed, light, slightly long hair under the cap, thick eyebrows, determined look, small mustache.\nPose hint for a catcher who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_hsu_ch": {
+    "team": "cpbl_champ",
+    "pos": "1B",
+    "number": 57,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, front.\nWearing a batting helmet with ear flap on the right side in golden yellow with dark navy blue trim,\nand a golden yellow jersey with dark navy blue piping and the number 57 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium-tan, short black hair, thick eyebrows, big grin, light stubble.\nPose hint for a first baseman who bats left.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in golden yellow and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_chan_th": {
+    "team": "cpbl_champ",
+    "pos": "LF",
+    "number": 40,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the left.\nWearing a batting helmet with ear flap on the left side in golden yellow with dark navy blue trim,\nand a golden yellow jersey with dark navy blue piping and the number 40 on the chest. No logos, no lettering except the number.\nFace: square-jawed, medium, short hair with sideburns, thick eyebrows, determined look, light stubble.\nPose hint for a left fielder who bats right.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in golden yellow and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  },
+  "opp_chen_kw": {
+    "team": "p12",
+    "pos": "P",
+    "number": 71,
+    "prompt": "Original cartoon sports-game avatar of a fictional baseball player, NOT based on any real person.\nBust portrait, chest up, slight 3/4 turn to the right.\nWearing a baseball cap in royal blue with bright red trim,\nand a royal blue jersey with bright red piping and the number 71 on the chest. No logos, no lettering except the number.\nFace: long, medium, slightly long hair under the cap, thin eyebrows, determined look, small mustache.\nPose hint for a pitcher who throws right-handed.\nStyle: flat-color cel-shaded game illustration, clean dark navy outlines, simple two-tone background in royal blue and white with a diagonal stripe.\nSquare 1:1, centered, no text other than the jersey number, no watermark, no photo realism.",
+    "negativePrompt": "photo, photorealistic, real person, celebrity likeness, logo, brand name, team name text, watermark, signature, blurry, extra fingers, distorted face"
+  }
+}
