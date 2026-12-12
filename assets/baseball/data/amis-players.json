@@ -66,7 +66,10 @@
     "k": "守備能力",
     "v": 96
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "overhand",
+  "armSlotLabel": "高壓"
  },
  {
   "id": "chen_ys",
@@ -136,7 +139,10 @@
     "k": "守備能力",
     "v": 87
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "overhand",
+  "armSlotLabel": "高壓"
  },
  {
   "id": "tsao_ch",
@@ -222,7 +228,10 @@
     "k": "守備能力",
     "v": 68
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "overhand",
+  "armSlotLabel": "高壓"
  },
  {
   "id": "yang_cf",
@@ -292,7 +301,10 @@
     "k": "守備能力",
     "v": 70
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "id": "lin_ym",
@@ -376,7 +388,10 @@
     "k": "守備能力",
     "v": 80
    }
-  ]
+  ],
+  "throws": "L",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "id": "sung_ch",
@@ -461,7 +476,10 @@
     "k": "守備能力",
     "v": 95
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "id": "kao_yc",
@@ -2764,7 +2782,10 @@
     "k": "守備能力",
     "v": 72
    }
-  ]
+  ],
+  "throws": "L",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "id": "x32",
@@ -2828,7 +2849,10 @@
     "k": "守備能力",
     "v": 70
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "id": "x33",
@@ -2894,7 +2918,10 @@
     "k": "守備能力",
     "v": 70
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "overhand",
+  "armSlotLabel": "高壓"
  },
  {
   "id": "x34",
@@ -2960,7 +2987,10 @@
     "k": "守備能力",
     "v": 70
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "id": "x35",
@@ -3025,7 +3055,10 @@
     "k": "守備能力",
     "v": 70
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "id": "x36",
@@ -3709,7 +3742,10 @@
     "k": "守備能力",
     "v": 62
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "id": "x46",
@@ -3773,7 +3809,10 @@
     "k": "守備能力",
     "v": 70
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "id": "x47",
@@ -4104,7 +4143,10 @@
     "k": "守備能力",
     "v": 74
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "overhand",
+  "armSlotLabel": "高壓"
  },
  {
   "positions": [
@@ -4232,7 +4274,10 @@
     "k": "守備能力",
     "v": 70
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "submarine",
+  "armSlotLabel": "下勾"
  },
  {
   "positions": [
@@ -4290,7 +4335,10 @@
     "k": "守備能力",
     "v": 83
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "overhand",
+  "armSlotLabel": "高壓"
  },
  {
   "positions": [
@@ -4413,7 +4461,10 @@
     "k": "守備能力",
     "v": 71
    }
-  ]
+  ],
+  "throws": "L",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "positions": [
@@ -4477,7 +4528,10 @@
     "k": "守備能力",
     "v": 71
    }
-  ]
+  ],
+  "throws": "R",
+  "armSlot": "three_quarter",
+  "armSlotLabel": "四分之三"
  },
  {
   "positions": [

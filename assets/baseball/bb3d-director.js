@@ -72,6 +72,7 @@ export function createBB3DDirector(canvas, opts = {}) {
       : createPlayerRig(cfg);
     rig.root.userData.rig = rig; // 重播快照用：從場上的物件找回球員
     rig.root.userData.role = cfg.role;
+    if (cfg.armSlot) rig.root.userData.armSlot = cfg.armSlot;
     return rig;
   }
   // 裁判手勢：rig → { kind, start }（秒）
@@ -274,7 +275,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     // 投手
     actors.pitcher = makeRig({
       role: 'pitcher', pos: 'P', name: pitcher.name, number: pitcher.number,
-      throws: pitcher.throws || 'R', ...fldPal
+      throws: pitcher.throws || 'R', armSlot: pitcher.armSlot || 'three_quarter', ...fldPal
     });
     actors.pitcher.root.position.set(0, 0.28, -18.44);
     actors.pitcher.root.rotation.y = 0; // 面向本壘 (+Z)

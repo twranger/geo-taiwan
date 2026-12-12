@@ -201,7 +201,7 @@
           <div class="bb-mini-head">
             <span class="bb-mini-num" style="background:${def.jerseyBg};color:${def.jerseyFg};border-color:${def.jerseyAccent}">#${p.number}</span>
             <span class="bb-mini-name">${esc(p.name)}</span>
-            <span class="bb-mini-sub">${hand}・極速 ${p.pitching.velo} km/h・${ps.pitches} 球</span>
+            <span class="bb-mini-sub">${hand}（${esc(p.armSlotLabel || "四分之三")}）・極速 ${p.pitching.velo} km/h・${ps.pitches} 球</span>
             <button type="button" class="bb-pitch-guide-btn" data-open-pitch-guide>球種說明</button>
           </div>
           <div class="bb-sta-row">

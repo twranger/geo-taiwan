@@ -130,7 +130,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://npb.jp/bis/players/23525133.html",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%AE%87"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%AE%87",
+    "throws": "L",
+    "armSlot": "three_quarter",
+    "armSlotLabel": "四分之三"
   },
   {
     "id": "opp_huang_tp",
@@ -151,7 +154,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://www.baseball-reference.com/register/player.fcgi?id=huang-000zi-",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E5%AD%90%E9%B5%AC"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%BB%83%E5%AD%90%E9%B5%AC",
+    "throws": "R",
+    "armSlot": "submarine",
+    "armSlotLabel": "下勾"
   },
   {
     "id": "opp_yueh_ch",
@@ -195,7 +201,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%BE%B7%E4%BF%9D%E6%8B%89J.D",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E4%BD%95%E5%A1%9E%C2%B7%E5%BE%B7%E4%BF%9D%E6%8B%89"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E4%BD%95%E5%A1%9E%C2%B7%E5%BE%B7%E4%BF%9D%E6%8B%89",
+    "throws": "L",
+    "armSlot": "overhand",
+    "armSlotLabel": "高壓"
   },
   {
     "id": "opp_wu_cw",
@@ -216,7 +225,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%90%B3%E4%BF%8A%E5%81%89",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E5%90%B3%E4%BF%8A%E5%81%89"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E5%90%B3%E4%BF%8A%E5%81%89",
+    "throws": "R",
+    "armSlot": "three_quarter",
+    "armSlotLabel": "四分之三"
   },
   {
     "id": "opp_lu_yc",
@@ -237,7 +249,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%91%82%E5%BD%A5%E9%9D%92",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E5%91%82%E5%BD%A5%E9%9D%92"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E5%91%82%E5%BD%A5%E9%9D%92",
+    "throws": "L",
+    "armSlot": "three_quarter",
+    "armSlotLabel": "四分之三"
   },
   {
     "id": "opp_mccarty",
@@ -258,7 +273,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://twbsball.dils.tku.edu.tw/index.php?title=%E5%85%8B%E8%BF%AAK.M",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9F%AF%E5%85%8B%C2%B7%E9%BA%A5%E5%8D%A1%E8%92%82"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9F%AF%E5%85%8B%C2%B7%E9%BA%A5%E5%8D%A1%E8%92%82",
+    "throws": "L",
+    "armSlot": "three_quarter",
+    "armSlotLabel": "四分之三"
   },
   {
     "id": "jp_kuwahara",
@@ -478,7 +496,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://npb.jp/bis/players/41045138.html",
-    "wiki": "https://ja.wikipedia.org/wiki/%E6%88%B8%E9%83%B7%E7%BF%94%E5%BE%81"
+    "wiki": "https://ja.wikipedia.org/wiki/%E6%88%B8%E9%83%B7%E7%BF%94%E5%BE%81",
+    "throws": "R",
+    "armSlot": "overhand",
+    "armSlotLabel": "高壓"
   },
   {
     "id": "jp_sumida",
@@ -499,7 +520,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://npb.jp/bis/players/21025155.html",
-    "wiki": "https://ja.wikipedia.org/wiki/%E9%9A%85%E7%94%B0%E7%9F%A5%E4%B8%80%E9%83%8E"
+    "wiki": "https://ja.wikipedia.org/wiki/%E9%9A%85%E7%94%B0%E7%9F%A5%E4%B8%80%E9%83%8E",
+    "throws": "L",
+    "armSlot": "three_quarter",
+    "armSlotLabel": "四分之三"
   },
   {
     "id": "jp_fujihira",
@@ -520,7 +544,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://npb.jp/bis/players/61665134.html",
-    "wiki": "https://ja.wikipedia.org/wiki/%E8%97%A4%E5%B9%B3%E5%B0%9A%E7%9C%9F"
+    "wiki": "https://ja.wikipedia.org/wiki/%E8%97%A4%E5%B9%B3%E5%B0%9A%E7%9C%9F",
+    "throws": "R",
+    "armSlot": "overhand",
+    "armSlotLabel": "高壓"
   },
   {
     "id": "jp_taisei",
@@ -541,7 +568,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://npb.jp/bis/players/81085155.html",
-    "wiki": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E5%8B%A2"
+    "wiki": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E5%8B%A2",
+    "throws": "R",
+    "armSlot": "sidearm",
+    "armSlotLabel": "側投"
   },
   {
     "id": "jp_takahashi",
@@ -562,7 +592,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://npb.jp/bis/players/61265153.html",
-    "wiki": "https://ja.wikipedia.org/wiki/%E9%AB%99%E6%A9%8B%E5%AE%8F%E6%96%97"
+    "wiki": "https://ja.wikipedia.org/wiki/%E9%AB%99%E6%A9%8B%E5%AE%8F%E6%96%97",
+    "throws": "R",
+    "armSlot": "overhand",
+    "armSlotLabel": "高壓"
   },
   {
     "id": "tw_wang_cm",
@@ -583,7 +616,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://www.baseball-reference.com/players/w/wangch01.shtml",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E5%BB%BA%E6%B0%91"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E7%8E%8B%E5%BB%BA%E6%B0%91",
+    "throws": "R",
+    "armSlot": "three_quarter",
+    "armSlotLabel": "四分之三"
   },
   {
     "id": "tw_lin_hy",
@@ -785,7 +821,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9E%97%E5%B2%B3%E5%B9%B3",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E5%B2%B3%E5%B9%B3"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9E%97%E5%B2%B3%E5%B9%B3",
+    "throws": "R",
+    "armSlot": "overhand",
+    "armSlotLabel": "高壓"
   },
   {
     "id": "tw_chen_yw",
@@ -806,7 +845,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://www.rebas.tw/player/yemqV",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E9%9F%BB%E6%96%87_(%E6%A3%92%E7%90%83%E9%81%8B%E5%8B%95%E5%93%A1)"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E9%9F%BB%E6%96%87_(%E6%A3%92%E7%90%83%E9%81%8B%E5%8B%95%E5%93%A1)",
+    "throws": "R",
+    "armSlot": "overhand",
+    "armSlotLabel": "高壓"
   },
   {
     "id": "tw_lee_cc",
@@ -827,7 +869,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://www.baseball-reference.com/players/l/leech01.shtml",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9D%8E%E6%8C%AF%E6%98%8C"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9D%8E%E6%8C%AF%E6%98%8C",
+    "throws": "R",
+    "armSlot": "sidearm",
+    "armSlotLabel": "側投"
   },
   {
     "id": "tw_tseng_cy",
@@ -848,7 +893,10 @@
     "fpct": "",
     "defenseHighlight": "",
     "sourceUrl": "https://twbsball.dils.tku.edu.tw/index.php?title=%E6%9B%BE%E5%B3%BB%E5%B2%B3",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9B%BE%E5%B3%BB%E5%B2%B3"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E6%9B%BE%E5%B3%BB%E5%B2%B3",
+    "throws": "R",
+    "armSlot": "overhand",
+    "armSlotLabel": "高壓"
   },
   {
     "id": "opp_chiu_cc",
@@ -982,6 +1030,9 @@
     "fpct": "",
     "defenseHighlight": "直球搭配高轉速指叉球，三振能力出色。",
     "sourceUrl": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%81%89",
-    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%81%89"
+    "wiki": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%81%89",
+    "throws": "R",
+    "armSlot": "overhand",
+    "armSlotLabel": "高壓"
   }
 ]

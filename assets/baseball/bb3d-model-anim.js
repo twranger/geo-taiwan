@@ -610,7 +610,7 @@ export function poseCC0Pitch(rig, progress, isStretch, dt) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
   const p = isStretch ? lerp(0.18, 1.0, clamp(progress, 0, 1)) : clamp(progress, 0, 1);
-  if (applyObmPitch(rig, p, throwsLeft)) return; // 真人投手動作捕捉（Driveline OpenBiomechanics）
+  if (applyObmPitch(rig, p, throwsLeft, rig.root.userData.armSlot || 'three_quarter')) return; // 真人投手動作捕捉（Driveline OpenBiomechanics）
   if (isMocapReady() && applyMocapPose(rig, 'pitch', p, throwsLeft)) return;
   posePitchIK(rig, p, throwsLeft);
 }

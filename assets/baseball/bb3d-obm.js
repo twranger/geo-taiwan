@@ -187,14 +187,16 @@ function applyFrame(rig, J, clip, opts) {
     const elMid = pelPos.clone().add(J.elL.clone().add(J.elR).multiplyScalar(0.5).sub(midHip).multiplyScalar(s));
     const away = mid.clone().sub(elMid); away.addScaledVector(dir, -away.dot(dir));
     if (away.lengthSq() > 1e-6) mid.addScaledVector(away.normalize(), 0.06);
-    // 打擊預備姿勢：雙手略微往後肩抬高、球棒更立起，兩手仍由下方 IK 牢牢握在握把上
+    // 打擊預備姿勢：球棒立起並微傾向後肩（絕不往前肩傾倒，徹底根除雙手打叉叉）
     const sw = opts.stanceWeight || 0;
     if (sw > 0) {
-      // 預備姿勢雙手留在後肩前方舒適高度，避免退到頭盔後面造成手腕反折
-      mid.y += 0.038 * sw;
-      mid.z += 0.025 * sw;
-      dir.y += 0.18 * sw;
-      dir.normalize();
+      const rearSign = opts.mirror ? 1 : -1; // 右打後肩在 -X、左打後肩在 +X
+      const stanceDir = new THREE.Vector3(rearSign * 0.26, 0.91, -0.32).normalize();
+      dir.lerp(stanceDir, sw).normalize();
+      // 雙手自然停在胸前偏後肩位置，左臂走下握把、右臂走上握把，完全平行不交叉
+      mid.x = mid.x * (1 - sw) + (rearSign * 0.19) * sw;
+      mid.y += 0.035 * sw;
+      mid.z += 0.065 * sw;
     }
     const knob = mid.addScaledVector(dir, -0.095);
     mesh.position.copy(knob);
@@ -207,10 +209,78 @@ function applyFrame(rig, J, clip, opts) {
   }
 }
 
+// 依投手出手角度（高壓／四分之三／側投／下勾潛水艇）轉換動捕關節，讓陽介仁／黃子鵬呈現真實下勾出手
+function applyArmSlotTransform(J, progress, mirror, armSlot) {
+  if (!armSlot || armSlot === 'three_quarter') return J;
+  // 投球動作主要在踏步到出手隨揮區間（0.22..0.96）展現出手角度差異
+  const rise = Math.max(0, Math.min(1, (progress - 0.18) / 0.34));
+  const fall = progress > 0.86 ? Math.max(0, 1 - (progress - 0.86) / 0.14) : 1;
+  const env = (rise * rise * (3 - 2 * rise)) * fall;
+  if (env <= 1e-4) return J;
+
+  // 右投投球手在 -X（R），左投（mirror）投球手在 +X（L）
+  const tS = mirror ? 'L' : 'R';
+  const sign = mirror ? -1 : 1; // 旋轉方向：使投球側往下方（下勾／側投）或上方（高壓）偏轉
+  let pelDrop = 0, trunkRoll = 0, trunkFwd = 0, armDrop = 0, armOut = 0;
+  if (armSlot === 'submarine') {
+    pelDrop = 0.24;     // 潛水艇經典深蹲低重心
+    trunkRoll = 0.62;   // 上半身向投球側大幅側傾
+    trunkFwd = 0.28;    // 軀幹前彎壓低
+    armDrop = 1.18;     // 投球臂壓低至膝蓋／髖部下方掃出
+    armOut = 0.12;
+  } else if (armSlot === 'sidearm') {
+    pelDrop = 0.08;
+    trunkRoll = 0.28;
+    trunkFwd = 0.10;
+    armDrop = 0.72;     // 水平橫掃側投
+    armOut = 0.10;
+  } else if (armSlot === 'overhand') {
+    pelDrop = -0.02;
+    trunkRoll = -0.14;  // 上半身微向手套側反傾，拉高出手點
+    trunkFwd = 0.04;
+    armDrop = -0.26;    // 高壓直上直下壓球
+    armOut = -0.04;
+  }
+
+  const midHip = J.hipL.clone().add(J.hipR).multiplyScalar(0.5);
+  const qTrunk = new THREE.Quaternion()
+    .setFromEuler(new THREE.Euler(trunkFwd * env, 0, -sign * trunkRoll * env, 'ZXY'));
+  const upperKeys = ['thDist', 'thProx', 'thAp', 'shL', 'shR', 'elL', 'elR', 'wrL', 'wrR', 'haL', 'haR'];
+
+  // 下蹲壓低骨盆與膝蓋
+  if (pelDrop !== 0) {
+    for (const k of ['hipL', 'hipR', 'thDist', 'thProx', 'thAp', 'shL', 'shR', 'elL', 'elR', 'wrL', 'wrR', 'haL', 'haR']) {
+      if (J[k]) J[k].y -= pelDrop * env;
+    }
+    if (J.kneeL) J.kneeL.y -= pelDrop * 0.48 * env;
+    if (J.kneeR) J.kneeR.y -= pelDrop * 0.48 * env;
+  }
+
+  // 以新骨盆為軸心旋轉上半身（側傾＋前傾）
+  const pivot = J.hipL.clone().add(J.hipR).multiplyScalar(0.5);
+  for (const k of upperKeys) {
+    if (J[k]) J[k].sub(pivot).applyQuaternion(qTrunk).add(pivot);
+  }
+
+  // 以投球側肩膀為軸心，將投球臂繞前向軸（+Z）下壓成下勾／側投，或上抬成高壓
+  const sh = J['sh' + tS];
+  if (sh && armDrop !== 0) {
+    const qArm = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -sign * armDrop * env);
+    for (const k of ['el' + tS, 'wr' + tS, 'ha' + tS]) {
+      if (J[k]) {
+        J[k].sub(sh).applyQuaternion(qArm).add(sh);
+        J[k].x -= sign * armOut * env;
+      }
+    }
+  }
+  return J;
+}
+
 // 投球：progress 0..1（0.72 出手）；揮棒：progress 0..1（0.44 擊球）
-export function applyObmPitch(rig, progress, mirror) {
+export function applyObmPitch(rig, progress, mirror, armSlot) {
   const c = clips.pitch; if (!c) return false;
-  applyFrame(rig, sample(c, mapTime(c, progress), mirror), c, { mirror, look: new THREE.Vector3(0, 1.0, 19) });
+  const J = applyArmSlotTransform(sample(c, mapTime(c, progress), mirror), progress, mirror, armSlot || (rig && rig.root && rig.root.userData && rig.root.userData.armSlot));
+  applyFrame(rig, J, c, { mirror, look: new THREE.Vector3(0, 1.0, 19) });
   return true;
 }
 export function applyObmSwing(rig, progress, mirror) {
