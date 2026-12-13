@@ -733,7 +733,7 @@
 }
 
 /* ===== 第四輪：資料來源頁尾與 3D 模型載入進度層（全字級 >= 18px） ===== */
-.bb-load-box { max-width: 420px; text-align: center; }
+.bb-load-box { max-width: 420px; width: min(420px, 80vw); text-align: center; }
 .bb-load-glass { display: block; margin: 0 auto 12px; color: #ffd84d; animation: bb-glass-turn 2.4s ease-in-out infinite; }
 @keyframes bb-glass-turn { 0%, 70% { transform: rotate(0deg); } 100% { transform: rotate(180deg); } }
 .bb-load-overlay[hidden] .bb-load-glass { animation: none; }
