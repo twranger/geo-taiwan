@@ -1,3 +1,4 @@
+import { solveTwoHandBatGripIK } from './bb3d-ik.js';
 // bb3d-mocap.js — CMU Motion Capture (mocap.glb) 即時重定向、手腕角度限制、雙手握棒 IK 與支撐腳釘地 IK
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -233,8 +234,12 @@ function alignBatTwoHands(rig, mirror, progress) {
 
   if (bat.parent !== rig.root) rig.root.add(bat);
   bat.scale.setScalar(1);
-  bat.position.copy(_vA).addScaledVector(_vC, -0.015);
+  const knobRoot = _vA.clone().addScaledVector(_vC, -0.058);
+  bat.position.copy(knobRoot);
   bat.quaternion.setFromUnitVectors(_upY, _vC);
+  const elL = bones.lowerarm_l ? bones.lowerarm_l.getWorldPosition(new THREE.Vector3()).applyMatrix4(rootInv) : new THREE.Vector3(0.28, 1.1, 0.15);
+  const elR = bones.lowerarm_r ? bones.lowerarm_r.getWorldPosition(new THREE.Vector3()).applyMatrix4(rootInv) : new THREE.Vector3(-0.28, 1.1, 0.15);
+  solveTwoHandBatGripIK(rig, knobRoot, _vC.clone(), { l: elL, r: elR }, { mirror });
 }
 
 export function applyMocapPose(rig, clipName, progress, mirror = false, opts = {}) {

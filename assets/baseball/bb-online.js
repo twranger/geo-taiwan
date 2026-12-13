@@ -21,6 +21,93 @@
     return JSON.parse(new TextDecoder().decode(bytes));
   }
 
+  const ALLOWED_MSG_TYPES = new Set([
+    'hello', 'hello_ack', 'ping', 'pong', 'match_start',
+    'pitch_commit', 'swing_commit', 'state_digest', 'sync_request', 'barrier_ack'
+  ]);
+
+  function isFiniteNum(v) { return typeof v === 'number' && Number.isFinite(v); }
+
+  function validateMessage(msg) {
+    if (!msg || typeof msg !== 'object') return false;
+    if (typeof msg.type !== 'string' || !ALLOWED_MSG_TYPES.has(msg.type)) return false;
+    if (msg.type === 'pitch_commit') {
+      return Number.isInteger(msg.pitchIdx) && msg.pitchIdx >= 0 && msg.pitchIdx < 16
+        && isFiniteNum(msg.aimX) && isFiniteNum(msg.aimY) && isFiniteNum(msg.accuracyErr)
+        && (msg.seq === undefined || (Number.isInteger(msg.seq) && msg.seq >= 0));
+    }
+    if (msg.type === 'swing_commit') {
+      return typeof msg.swung === 'boolean'
+        && (msg.seq === undefined || (Number.isInteger(msg.seq) && msg.seq >= 0));
+    }
+    if (msg.type === 'state_digest') {
+      return Number.isInteger(msg.seq) && msg.seq >= 0
+        && typeof msg.hash === 'string' && msg.hash.length > 0 && msg.hash.length <= 256
+        && Boolean(msg.snapshot && typeof msg.snapshot === 'object');
+    }
+    if (msg.type === 'match_start') {
+      return isFiniteNum(msg.seed) && Number.isInteger(msg.innings) && msg.innings >= 1 && msg.innings <= 12;
+    }
+    if (msg.type === 'sync_request') {
+      return msg.lastSeq === undefined || (Number.isInteger(msg.lastSeq) && msg.lastSeq >= 0);
+    }
+    return true;
+  }
+
+  // 逐球同步 Barrier 與權威狀態機（防止重送、亂序或漏封包導致主客狀態分歧）
+  function createSyncBarrier() {
+    const b = {
+      seq: 0,
+      phase: 'idle', // 'idle' | 'pitch_in_flight' | 'awaiting_digest'
+      lastDigestSeq: -1,
+      lastDigestHash: '',
+      reset() {
+        b.seq = 0;
+        b.phase = 'idle';
+        b.lastDigestSeq = -1;
+        b.lastDigestHash = '';
+      },
+      beginPitch(seq) {
+        const nextSeq = Number.isInteger(seq) ? seq : b.seq;
+        if (b.phase !== 'idle' || nextSeq !== b.seq) return false;
+        b.seq = nextSeq;
+        b.phase = 'pitch_in_flight';
+        return true;
+      },
+      acceptPitchCommit(msg) {
+        if (!validateMessage(msg) || msg.type !== 'pitch_commit') return false;
+        const s = Number.isInteger(msg.seq) ? msg.seq : b.seq;
+        if (b.phase !== 'idle' || s !== b.seq) return false;
+        b.seq = s;
+        b.phase = 'pitch_in_flight';
+        return true;
+      },
+      acceptSwingCommit(msg) {
+        if (!validateMessage(msg) || msg.type !== 'swing_commit') return false;
+        if (b.phase !== 'pitch_in_flight') return false;
+        if (Number.isInteger(msg.seq) && msg.seq !== b.seq) return false;
+        b.phase = 'awaiting_digest';
+        return true;
+      },
+      acceptStateDigest(msg) {
+        if (!validateMessage(msg) || msg.type !== 'state_digest') return false;
+        if (msg.seq < b.seq || msg.seq < b.lastDigestSeq || (!msg.forced && msg.seq === b.lastDigestSeq)) return false;
+        b.lastDigestSeq = msg.seq;
+        b.lastDigestHash = msg.hash;
+        b.seq = msg.seq;
+        b.phase = 'idle';
+        return true;
+      },
+      commitHostDigest(seq, hash) {
+        b.lastDigestSeq = seq;
+        b.lastDigestHash = hash;
+        b.seq = seq;
+        b.phase = 'idle';
+      }
+    };
+    return b;
+  }
+
   function createController() {
     const state = {
       connected: false,
@@ -39,6 +126,11 @@
     let ws = null;
     let bc = null;
     let pingTimer = null;
+    let reconnectTimer = null;
+    let reconnectAttempts = 0;
+    let lastWsParams = null;
+    let manualDisconnect = false;
+    const barrier = createSyncBarrier();
     const msgListeners = new Set();
     const stateListeners = new Set();
 
@@ -48,7 +140,7 @@
     }
 
     function emitMsg(msg) {
-      if (!msg || typeof msg !== 'object') return;
+      if (!validateMessage(msg)) return;
       if (msg.type === 'ping') { send({ type: 'pong', ts: msg.ts }); return; }
       if (msg.type === 'pong' && msg.ts) {
         state.latencyMs = Math.max(1, Math.round(Date.now() - msg.ts));
@@ -66,6 +158,10 @@
     }
 
     function cleanup() {
+      manualDisconnect = true;
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      reconnectAttempts = 0;
+      barrier.reset();
       if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
       if (dc) { try { dc.close(); } catch (_) {} dc = null; }
       if (pc) { try { pc.close(); } catch (_) {} pc = null; }
@@ -124,7 +220,7 @@
           state.statusText = `已連線（雙分頁 ${code}・${state.role === 'host' ? '主場阿美族' : '客場挑戰隊'}）`;
           emitState();
           startHeartbeat();
-          if (state.role === 'host') send({ type: 'hello_ack' });
+          send({ type: 'hello_ack' });
           return;
         }
         if (msg.type === 'hello_ack') {
@@ -136,16 +232,16 @@
         }
         emitMsg(msg);
       };
-      if (role === 'guest') {
-        send({ type: 'hello' });
-      }
+      send({ type: 'hello' });
       return true;
     }
 
-    // 2. WebSocket 房號中繼伺服器模式
-    function connectWebSocket(wsUrl, roomCode, role) {
+    // 2. WebSocket 房號中繼伺服器模式（含指數退避斷線重連與房間權限 token）
+    function connectWebSocket(wsUrl, roomCode, role, token) {
       cleanup();
+      manualDisconnect = false;
       const code = String(roomCode || 'AMIS-101').trim().toUpperCase();
+      lastWsParams = { wsUrl, code, role, token: token || null };
       state.transport = 'ws';
       state.role = role;
       state.playerSide = role === 'host' ? 'home' : 'away';
@@ -154,30 +250,64 @@
       state.statusText = `連線至中繼伺服器（房間 ${code}）...`;
       emitState();
 
-      ws = new WebSocket(wsUrl);
-      ws.onopen = () => {
-        ws.send(JSON.stringify({ join: code, role }));
-        state.statusText = role === 'host' ? `已進房 ${code}，等待對手加入...` : `已加入房間 ${code}，通知房主中...`;
-        emitState();
-        if (role === 'guest') send({ type: 'hello' });
-      };
-      ws.onmessage = (ev) => {
-        let env;
-        try { env = JSON.parse(ev.data); } catch (_) { return; }
-        const msg = env.data || env;
-        if (!msg || msg._from === state.role) return;
-        if (msg.type === 'hello' || msg.type === 'hello_ack') {
-          state.connected = true;
-          state.statusText = `已連線（WS 房間 ${code}・${state.role === 'host' ? '主場阿美族' : '客場挑戰隊'}）`;
+      function openSocket(isReconnect) {
+        if (manualDisconnect || !state.active) return;
+        ws = new WebSocket(wsUrl);
+        ws.onopen = () => {
+          reconnectAttempts = 0;
+          const joinMsg = { join: code, role };
+          if (lastWsParams && lastWsParams.token) joinMsg.token = lastWsParams.token;
+          ws.send(JSON.stringify(joinMsg));
+          state.statusText = isReconnect
+            ? `已重連房間 ${code}，同步比賽狀態中...`
+            : (role === 'host' ? `已進房 ${code}，等待對手加入...` : `已加入房間 ${code}，通知房主中...`);
           emitState();
-          startHeartbeat();
-          if (msg.type === 'hello' && state.role === 'host') send({ type: 'hello_ack' });
-          return;
-        }
-        emitMsg(msg);
-      };
-      ws.onerror = () => { state.statusText = 'WebSocket 連線失敗，請確認伺服器網址'; emitState(); };
-      ws.onclose = () => { if (state.active) { state.connected = false; state.statusText = '連線已中斷'; emitState(); } };
+        };
+        ws.onmessage = (ev) => {
+          let env;
+          try { env = JSON.parse(ev.data); } catch (_) { return; }
+          if (env.error) { state.connected = false; state.statusText = `中繼伺服器拒絕：${env.error}`; emitState(); return; }
+          if (env.peer_left) {
+            state.connected = false;
+            state.statusText = `對手暫時斷線（房間 ${code}），等待重連...`;
+            emitState();
+            return;
+          }
+          if (env.joined === code) {
+            send({ type: 'hello' });
+            if (isReconnect && role === 'guest') send({ type: 'sync_request', lastSeq: barrier.lastDigestSeq >= 0 ? barrier.lastDigestSeq : 0 });
+            return;
+          }
+          const msg = env.data || env;
+          if (!msg || msg._from === state.role) return;
+          if (msg.type === 'hello' || msg.type === 'hello_ack') {
+            state.connected = true;
+            state.statusText = `已連線（WS 房間 ${code}・${state.role === 'host' ? '主場阿美族' : '客場挑戰隊'}）`;
+            emitState();
+            startHeartbeat();
+            if (msg.type === 'hello') send({ type: 'hello_ack' });
+            if (isReconnect && role === 'guest') send({ type: 'sync_request', lastSeq: barrier.lastDigestSeq >= 0 ? barrier.lastDigestSeq : 0 });
+            return;
+          }
+          emitMsg(msg);
+        };
+        ws.onerror = () => { state.statusText = 'WebSocket 連線失敗，請確認伺服器網址'; emitState(); };
+        ws.onclose = () => {
+          if (manualDisconnect || !state.active) return;
+          state.connected = false;
+          if (reconnectAttempts < 5) {
+            const delayMs = Math.min(16000, 1000 * Math.pow(2, reconnectAttempts));
+            reconnectAttempts += 1;
+            state.statusText = `連線中斷，${Math.round(delayMs / 1000)} 秒後自動重連（${reconnectAttempts}/5）...`;
+            emitState();
+            reconnectTimer = setTimeout(() => openSocket(true), delayMs);
+          } else {
+            state.statusText = '連線已中斷（重連次數已達上限）';
+            emitState();
+          }
+        };
+      }
+      openSocket(false);
       return true;
     }
 
@@ -267,6 +397,8 @@
       isConnected: () => Boolean(state.active && state.connected),
       isOnlineMatch: () => Boolean(state.active && state.connected),
       getPlayerSide: () => state.playerSide,
+      barrier,
+      validateMessage,
       send,
       connectLocal,
       connectWebSocket,
@@ -281,7 +413,7 @@
     };
   }
 
-  const BBOnline = { createController, encodeSignal, decodeSignal };
+  const BBOnline = { createController, createSyncBarrier, validateMessage, encodeSignal, decodeSignal };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = BBOnline;
   } else {

@@ -14,7 +14,7 @@
     const bg = (team && team.jerseyBg) || '#132f57';
     const acc = (team && (team.jerseyAccent || team.jerseyTrim)) || '#d63b30';
     if (url) {
-      return `<img class="bb-portrait ${cls || ''}" src="${url}" alt="" style="border-color:${acc}">`;
+      return `<img referrerpolicy="no-referrer" class="bb-portrait ${cls || ''}" src="${url}" alt="" style="border-color:${acc}">`;
     }
     const num = player && player.number != null ? `#${player.number}` : '';
     return `<span class="bb-portrait bb-portrait-fallback ${cls || ''}" style="background:${bg};border-color:${acc}">${esc(num)}</span>`;

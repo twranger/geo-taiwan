@@ -5,12 +5,15 @@
   // Mulberry32 可重現 PRNG
   function createRng(seed) {
     let s = (seed >>> 0) || 1;
-    return function next() {
+    function next() {
       s = (s + 0x6d2b79f5) >>> 0;
       let t = Math.imul(s ^ (s >>> 15), 1 | s);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+    }
+    next.getState = () => s;
+    next.setState = (state) => { if (!Number.isInteger(state) || state < 0 || state > 0xffffffff) throw new RangeError("Invalid RNG state"); s = state >>> 0; };
+    return next;
   }
 
   function randNormal(rng) {
@@ -296,7 +299,20 @@
     // 野手移動速度（m/s）與反應時間
     const fielderSpeed = 6.60 + (defStat - 40) * 0.045;
     const reactionTime = clamp(0.44 - (defStat - 40) * 0.0035, 0.20, 0.48);
-    const runTimeToBall = reactionTime + bestDist / fielderSpeed;
+    const useAeroAir = Boolean((hit.battedType === 'fly' || hit.battedType === 'liner') && (hit.labPhysics || hit.labLiveBall || hit.labTrajectory));
+    let runTimeToBall;
+    if (useAeroAir) {
+      // 真實空氣動力滯空時間（無 Classic 0.84x 壓縮）搭配真實起跑加速曲線（accel=4.2 m/s^2, reach=0.8m）
+      const effDist = Math.max(0, bestDist - 0.80);
+      const accel = 4.2;
+      const accelDist = (fielderSpeed * fielderSpeed) / (2 * accel);
+      const sprintTime = effDist <= accelDist
+        ? Math.sqrt((2 * effDist) / accel)
+        : fielderSpeed / accel + (effDist - accelDist) / fielderSpeed;
+      runTimeToBall = reactionTime + sprintTime;
+    } else {
+      runTimeToBall = reactionTime + bestDist / fielderSpeed;
+    }
 
     // 失誤機率（接球 90 → 0.5%，接球 50 → 3.2%）
     const errorProb = clamp(0.048 - (fldStat - 35) * 0.00072, 0.004, 0.055);
@@ -305,7 +321,9 @@
     // 高飛球與平飛球接殺判定
     if (hit.battedType === 'fly' || hit.battedType === 'liner') {
       const catchMargin = hit.hangTime - runTimeToBall;
-      const caught = catchMargin >= (hit.battedType === 'liner' ? -0.04 : -0.29);
+      const caught = useAeroAir
+        ? catchMargin >= (hit.battedType === 'liner' ? 0.09 : -0.02)
+        : catchMargin >= (hit.battedType === 'liner' ? -0.04 : -0.29);
       if (caught && !madeError) {
         return {
           result: 'OUT_FLY',
@@ -336,7 +354,7 @@
       let bases = 1;
       if (hit.distanceM >= 95 && (spd >= 76 && gapBonus > 0.95 && rng() < 0.22)) {
         bases = 3;
-      } else if (hit.distanceM >= 68 && (gapBonus > 0.50 || hit.exitVelo >= 136) && rng() < 0.66 + (spd - 60) * 0.006) {
+      } else if (hit.distanceM >= (useAeroAir ? 80 : 68) && (gapBonus > 0.50 || hit.exitVelo >= 136) && rng() < (useAeroAir ? 0.42 : 0.66) + (spd - 60) * 0.006) {
         bases = 2;
       }
       return {
@@ -427,10 +445,10 @@
   }
 
   // 盜壘成功率計算（依跑者跑速與捕手臂力）
-  function resolveSteal(runner, catcher, rng) {
+  function resolveSteal(runner, catcher, rng, penalty = 0) {
     const spd = (runner && runner.batting && runner.batting.spd) || 60;
     const cArm = (catcher && catcher.batting && catcher.batting.arm) || 68;
-    const prob = clamp(0.62 + (spd - cArm) * 0.0085, 0.22, 0.90);
+    const prob = clamp(0.62 + (spd - cArm) * 0.0085 - clamp(Number(penalty) || 0, 0, 0.3), 0.22, 0.90);
     return rng() < prob;
   }
 

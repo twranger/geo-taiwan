@@ -74,7 +74,7 @@
 
   function portraitThumb(player, team, role) {
     const url = (root.BBPortraits && player) ? root.BBPortraits.getUrl(player, team, role) : '';
-    if (url) return `<img class="bb-portrait-sm" src="${url}" alt="">`;
+    if (url) return `<img referrerpolicy="no-referrer" class="bb-portrait-sm" src="${url}" alt="">`;
     const num = player && player.number != null ? `#${player.number}` : '';
     const bg = (team && team.jerseyBg) || '#132f57';
     return `<span class="bb-portrait-sm bb-portrait-fallback" style="background:${bg}">${esc(num)}</span>`;

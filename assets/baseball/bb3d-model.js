@@ -96,7 +96,7 @@ function getClothNormalMap() {
 }
 
 // 依原始身體 SkinnedMesh 建構貼身球衣／球褲／長襪外殼（僅外推 0.6–0.9cm，無鼓脹背包感，並重建乾淨 UV）
-function buildClothingShellGeometries(bodyGeo) {
+function buildClothingShellGeometries(bodyGeo, skeleton) {
   if (sharedShellGeos) return sharedShellGeos;
   const posAttr = bodyGeo.attributes.position;
   const normAttr = bodyGeo.attributes.normal;
@@ -223,7 +223,66 @@ function buildClothingShellGeometries(bodyGeo) {
     (x, y) => [0.5, Math.min(1, Math.max(0, (y - 0.07) / 0.32))]
   );
 
-  sharedShellGeos = { jerseyGeo, pantsGeo, socksGeo };
+  // 貼身五指打擊手套外殼（直接從 player.glb 原生手部與五指蒙皮網格沿法線外推 2.2mm 抽出，零圓環、零方塊，100% 跟隨 20 根手骨自然彎曲）
+  const handBoneSet = new Set();
+  if (skeleton && skeleton.bones) {
+    skeleton.bones.forEach((b, idx) => {
+      if (/^(hand|index|middle|ring|pinky|thumb)_/.test(b.name)) handBoneSet.add(idx);
+    });
+  }
+  const skinIdxAttrG = bodyGeo.attributes.skinIndex;
+  const skinWAttrG = bodyGeo.attributes.skinWeight;
+  const isHandVert = (vi) => {
+    if (handBoneSet.size > 0) {
+      let w = 0;
+      for (let j = 0; j < 4; j++) {
+        if (handBoneSet.has(skinIdxAttrG.getComponent(vi, j))) w += skinWAttrG.getComponent(vi, j);
+      }
+      return w >= 0.08 || Math.abs(posAttr.getX(vi)) >= 0.62;
+    }
+    return Math.abs(posAttr.getX(vi)) >= 0.62;
+  };
+  const gTris = [];
+  for (let t = 0; t < triCount; t++) {
+    const a = getIdx(t * 3), b = getIdx(t * 3 + 1), c = getIdx(t * 3 + 2);
+    const cnt = (isHandVert(a) ? 1 : 0) + (isHandVert(b) ? 1 : 0) + (isHandVert(c) ? 1 : 0);
+    if (cnt >= 2) gTris.push([a, b, c]);
+  }
+  const gNV = gTris.length * 3;
+  const gPos = new Float32Array(gNV * 3);
+  const gUv = new Float32Array(gNV * 2);
+  const gSI = new Uint16Array(gNV * 4);
+  const gSW = new Float32Array(gNV * 4);
+  const gN = new Float32Array(gNV * 3);
+  let gk = 0;
+  for (const [a, b, c] of gTris) {
+    for (const vi of [a, b, c]) {
+      const ox = posAttr.getX(vi), oy = posAttr.getY(vi), oz = posAttr.getZ(vi);
+      const nx = normAttr.getX(vi), ny = normAttr.getY(vi), nz = normAttr.getZ(vi);
+      const push = 0.0022;
+      gPos[gk * 3] = ox + nx * push;
+      gPos[gk * 3 + 1] = oy + ny * push;
+      gPos[gk * 3 + 2] = oz + nz * push;
+      gN[gk * 3] = nx; gN[gk * 3 + 1] = ny; gN[gk * 3 + 2] = nz;
+      const u = Math.min(1, Math.max(0, (Math.abs(ox) - 0.652) / 0.21));
+      const v = Math.min(0.98, Math.max(0.02, 0.5 + ny * 0.48));
+      gUv[gk * 2] = u;
+      gUv[gk * 2 + 1] = v;
+      for (let j = 0; j < 4; j++) {
+        gSI[gk * 4 + j] = skinIdxAttrG.getComponent(vi, j);
+        gSW[gk * 4 + j] = skinWAttrG.getComponent(vi, j);
+      }
+      gk++;
+    }
+  }
+  const glovesGeo = new THREE.BufferGeometry();
+  glovesGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
+  glovesGeo.setAttribute('uv', new THREE.BufferAttribute(gUv, 2));
+  glovesGeo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(gSI, 4));
+  glovesGeo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(gSW, 4));
+  glovesGeo.setAttribute('normal', new THREE.BufferAttribute(gN, 3));
+
+  sharedShellGeos = { jerseyGeo, pantsGeo, socksGeo, glovesGeo };
   return sharedShellGeos;
 }
 
@@ -679,6 +738,155 @@ function clipShell(mat, key, cond) {
 }
 
 // 建立一位完整的 CC0 3D 寫實比例棒球員實例
+
+
+const gloveTexCache = new Map();
+function makeBattingGloveTexture(jerseyHex, accentHex) {
+  const key = `bg2|${jerseyHex}|${accentHex}`;
+  if (gloveTexCache.has(key)) return gloveTexCache.get(key);
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  // 基底：乾淨純白職棒羊皮打擊手套（掌心與五指一體成形，無碎斑）
+  ctx.fillStyle = '#f3f5f8';
+  ctx.fillRect(0, 0, 512, 512);
+  // 掌背球隊主色護片（僅在 v > 0.72 -> canvas y < 145 的平順掌背區，避免跨過側邊產生斑駁）
+  const backGrad = ctx.createLinearGradient(0, 0, 0, 165);
+  backGrad.addColorStop(0.0, jerseyHex || '#132f57');
+  backGrad.addColorStop(0.82, jerseyHex || '#132f57');
+  backGrad.addColorStop(1.0, '#f3f5f8');
+  ctx.fillStyle = backGrad;
+  ctx.fillRect(72, 0, 195, 165);
+  // 掌背亮色細飾條
+  ctx.fillStyle = accentHex || '#f5d042';
+  ctx.fillRect(148, 0, 22, 130);
+  // 掌心淡灰止滑區（平順圓角，不生硬）
+  ctx.fillStyle = '#dfe4ec';
+  ctx.fillRect(88, 360, 175, 152);
+  // 護腕帶（u ∈ [0, 0.16] -> x ∈ [0, 82]）：乾淨俐落的球隊主色＋亮色束帶
+  ctx.fillStyle = jerseyHex || '#132f57';
+  ctx.fillRect(0, 0, 82, 512);
+  ctx.fillStyle = accentHex || '#f5d042';
+  ctx.fillRect(16, 0, 20, 512);
+  // 指節細微壓紋線
+  ctx.fillStyle = 'rgba(20, 28, 42, 0.10)';
+  ctx.fillRect(344, 0, 5, 512);
+  ctx.fillRect(422, 0, 4, 512);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  gloveTexCache.set(key, tex);
+  return tex;
+}
+
+// 3D 職棒打擊手套（360° 全包覆動態鎖棒握拳模型：四指與拇指每幀精準鎖定球棒軸線，0mm 縫隙）
+function buildBattingGlove(side, jerseyColor, accentColor) {
+  const g = new THREE.Group();
+  const palmSign = side === 'l' ? 1 : -1; // hand_l +X 為掌心側，hand_r -X 為掌心側
+
+  const leatherWhite = new THREE.MeshStandardMaterial({ color: '#f4f6f9', roughness: 0.52, metalness: 0.05 });
+  const teamMat = new THREE.MeshStandardMaterial({ color: jerseyColor || '#132f57', roughness: 0.46, metalness: 0.08 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: accentColor || '#d63b30', roughness: 0.40, metalness: 0.12 });
+  const gripPadMat = new THREE.MeshStandardMaterial({ color: '#1e2530', roughness: 0.80, metalness: 0.04 });
+
+  // 1. 護腕帶與魔鬼氈束帶（完全覆蓋手腕關節，消除蒙皮凹折與膚色外露）
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.044, 0.058, 18), teamMat);
+  cuff.position.set(0, 0.008, 0);
+  cuff.scale.set(0.86, 1, 1.12);
+  g.add(cuff);
+
+  const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.0445, 0.0445, 0.017, 18), accentMat);
+  strap.position.set(0, 0.004, 0);
+  strap.scale.set(0.88, 1, 1.14);
+  g.add(strap);
+
+  // 2. 動態掌部橋接組件（在 solveTwoHandBatGripIK 中由手腕直線銜接至握棒指根，100% 完整包覆原生手掌絕不漏膚色）
+  const palmBridge = new THREE.Group();
+  palmBridge.position.set(0, 0.014, 0);
+
+  // 飽滿圓潤皮革手掌外殼（完整覆蓋低模手掌與指根交界）
+  const palmCore = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.044, 1.06, 18), leatherWhite);
+  palmCore.position.set(0, 0.51, 0);
+  palmCore.scale.set(0.84, 1.0, 1.18);
+  palmBridge.add(palmCore);
+
+  // 掌背球隊配色圓弧護墊（位於 -palmSign*X 側）
+  const backPad = new THREE.Mesh(new THREE.CylinderGeometry(0.0445, 0.045, 0.78, 16, 1, false, palmSign > 0 ? Math.PI * 1.12 : Math.PI * 0.12, Math.PI * 0.76), teamMat);
+  backPad.position.set(0, 0.48, 0);
+  backPad.scale.set(0.86, 1.0, 1.20);
+  palmBridge.add(backPad);
+
+  const backStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.0455, 0.0455, 0.16, 16, 1, false, palmSign > 0 ? Math.PI * 1.18 : Math.PI * 0.18, Math.PI * 0.64), accentMat);
+  backStripe.position.set(0, 0.52, 0);
+  backStripe.scale.set(0.87, 1.0, 1.21);
+  palmBridge.add(backStripe);
+
+  // 掌心黑色防滑墊（位於 +palmSign*X 側）
+  const palmPad = new THREE.Mesh(new THREE.CylinderGeometry(0.0445, 0.0445, 0.80, 16, 1, false, palmSign > 0 ? Math.PI * 0.15 : Math.PI * 1.15, Math.PI * 0.70), gripPadMat);
+  palmPad.position.set(0, 0.52, 0);
+  palmPad.scale.set(0.86, 1.0, 1.18);
+  palmBridge.add(palmPad);
+
+  g.add(palmBridge);
+
+  // 3. 360° 全包覆四指＋內扣拇指握拳組件（局部原點 = 球棒中心、+Z = 球棒朝棒頭、-Y = 指向手腕、+X = 掌心側）
+  const fingerWrap = new THREE.Group();
+  fingerWrap.position.set(palmSign * 0.024, 0.094, 0);
+
+  const fz = [0.0245, 0.0082, -0.0082, -0.0245]; // 四指總寬 6.7cm，雙手無縫靠攏
+  const fRad = [0.0094, 0.0098, 0.0095, 0.0087];
+  const wrapR = 0.0222; // 內徑 = 0.0222 - 0.0096 = 0.0126m，緊箍半徑 0.0155m 的球棒握把（零縫隙）
+
+  for (let i = 0; i < 4; i++) {
+    // 完整 360° 實心圓環，確保從正面、側面、背面、斜角都緊緊握住球棒
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(wrapR, fRad[i], 12, 24, Math.PI * 2),
+      leatherWhite
+    );
+    ring.position.set(0, 0, fz[i]);
+    fingerWrap.add(ring);
+
+    // 掌背指關節防滑護塊（凸顯四指立體分節）
+    const kn = new THREE.Mesh(new THREE.SphereGeometry(fRad[i] * 0.92, 10, 8), teamMat);
+    kn.position.set(-palmSign * 0.018, -0.014, fz[i]);
+    fingerWrap.add(kn);
+
+    // 指尖握墊微深色縫線（位於內側掌心端）
+    const tipPad = new THREE.Mesh(new THREE.SphereGeometry(fRad[i] * 0.78, 8, 8), gripPadMat);
+    tipPad.position.set(palmSign * 0.021, -0.010, fz[i]);
+    fingerWrap.add(tipPad);
+  }
+
+  // 內側掌根防滑圓柱墊（緊貼球棒靠近手腕那側，銜接手掌與四指無縫隙）
+  const innerCushion = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.066, 12), gripPadMat);
+  innerCushion.rotation.x = Math.PI / 2;
+  innerCushion.position.set(palmSign * 0.008, -0.021, 0);
+  fingerWrap.add(innerCushion);
+
+  // 4. 圓弧包覆式內扣拇指（白色皮革圓弧緊密扣壓在食指與中指上，絕不外翹）
+  const thumbArc = new THREE.Mesh(
+    new THREE.TorusGeometry(wrapR + 0.0055, 0.0086, 10, 16, Math.PI * 0.72),
+    leatherWhite
+  );
+  thumbArc.position.set(0, 0, 0.020);
+  thumbArc.rotation.z = palmSign > 0 ? -Math.PI * 0.38 : Math.PI * 0.66;
+  thumbArc.rotation.x = 0.22;
+  fingerWrap.add(thumbArc);
+
+  const thumbPad = new THREE.Mesh(new THREE.SphereGeometry(0.0092, 10, 8), gripPadMat);
+  thumbPad.position.set(palmSign * 0.024, 0.012, 0.014);
+  fingerWrap.add(thumbPad);
+
+  g.add(fingerWrap);
+
+  g.userData.palmBridge = palmBridge;
+  g.userData.fingerWrap = fingerWrap;
+  g.userData.palmSign = palmSign;
+
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+
 export function createCC0PlayerRig(pack, opts = {}) {
   const role = opts.role || 'fielder';
   const name = opts.name || '';
@@ -747,6 +955,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
   if (bones.hand_r) bones.hand_r.scale.setScalar(0.86);
 
   // 1. 底層身體材質：覆蓋區塗成深色內搭衣褲（彎曲處絕不露皮膚）
+  let battingGloveShellRef = null;
   if (bodyMesh) {
     const skinMat = bodyMesh.material.clone();
     skinMat.color = new THREE.Color(skinHex);
@@ -791,7 +1000,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
     bodyMesh.material = skinMat;
 
     // 2. 掛載貼身球衣／球褲／長襪 SkinnedMesh（背號、姓名、隊徽、菱紋全部烘焙在球衣 UV 貼圖上）
-    const shells = buildClothingShellGeometries(bodyMesh.geometry);
+    const shells = buildClothingShellGeometries(bodyMesh.geometry, bodyMesh.skeleton);
     const clothNormal = getClothNormalMap();
     const teamTag = isUmpire ? 'UMP' : (opts.teamTag || (isAmis ? 'AMIS' : 'PRO'));
     const jerseyTex = makeJerseyTexture(name, number, teamTag, jerseyColor, accentColor, isAmis, isUmpire);
@@ -835,6 +1044,17 @@ export function createCC0PlayerRig(pack, opts = {}) {
     addShell(shells.jerseyGeo, jerseyMat, 'JerseyShell');
     addShell(shells.pantsGeo, pantsMat, 'PantsShell');
     addShell(shells.socksGeo, socksMat, 'SocksShell');
+    if (shells.glovesGeo && shells.glovesGeo.attributes.position.count > 0 && !isUmpire) {
+      const gloveMat = new THREE.MeshStandardMaterial({
+        map: makeBattingGloveTexture(jerseyColor, accentColor),
+        roughness: 0.54,
+        metalness: 0.04,
+        side: THREE.DoubleSide,
+      });
+      clipShell(gloveMat, 'bb_glove_clip', 'abs(vBindPos.x) < 0.652');
+      battingGloveShellRef = addShell(shells.glovesGeo, gloveMat, 'GlovesShell');
+      battingGloveShellRef.visible = (role === 'batter');
+    }
   }
 
   // 3. 體型差異＋頭部微放大 12%
@@ -894,12 +1114,15 @@ export function createCC0PlayerRig(pack, opts = {}) {
     gloveMesh.position.set(0, 0.05, 0.015);
     gloveBone.add(gloveMesh);
   }
+  let battingGloves = null;
   if (batBone && (role === 'batter' || role === 'runner')) {
     batMesh = buildBat();
     batMesh.position.set(0, 0.04, 0.02);
     batMesh.rotation.set(Math.PI * 0.48, 0, batsLeft ? 0.25 : -0.25);
     batMesh.visible = role === 'batter';
     batBone.add(batMesh);
+
+    // 已改用貼身蒙皮五指打擊手套 battingGloveShellRef
   }
 
   const mixer = new THREE.AnimationMixer(model);
@@ -920,7 +1143,24 @@ export function createCC0PlayerRig(pack, opts = {}) {
     gloveBone,
     batMesh,
     gloveMesh,
-    setBatVisible(v) { if (batMesh) batMesh.visible = Boolean(v); },
+    battingGloves,
+    battingGloveShell: battingGloveShellRef,
+    setBatVisible(v) {
+      const on = Boolean(v);
+      if (batMesh) batMesh.visible = on;
+      if (battingGloveShellRef) {
+        battingGloveShellRef.visible = on;
+      }
+      // 切換非握棒狀態時還原裸手手指縮放
+      if (!on) {
+        for (const fn of ['index', 'middle', 'ring', 'pinky', 'thumb']) {
+          for (const sd of ['l', 'r']) {
+            const b = bones[`${fn}_01_${sd}`];
+            if (b) b.scale.set(1, 1, 1);
+          }
+        }
+      }
+    },
     setHeadgear(mode) {
       if (root.userData.cap) root.userData.cap.visible = mode !== 'helmet';
       if (root.userData.helmet) root.userData.helmet.visible = mode === 'helmet';

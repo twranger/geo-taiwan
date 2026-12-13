@@ -17,6 +17,12 @@
       return `${tag}-I${inn}${h}-P${String(seq).padStart(3, '0')}`;
     }
 
+    function roundMetric(v, digits = 1) {
+      if (v == null || v === '' || typeof v !== 'number' || !Number.isFinite(v)) return '';
+      const k = 10 ** digits;
+      return Math.round(v * k) / k;
+    }
+
     function recordEvent(ev) {
       if (!ev || !ev.playId) throw new Error('Event requires playId');
       if (events.some((e) => e.playId === ev.playId)) {
@@ -29,11 +35,11 @@
         batter: String(ev.batter || ''),
         pitcher: String(ev.pitcher || ''),
         pitchType: String(ev.pitchType || ''),
-        releaseKmh: ev.releaseKmh != null ? Math.round(ev.releaseKmh * 10) / 10 : '',
-        plateKmh: ev.plateKmh != null ? Math.round(ev.plateKmh * 10) / 10 : '',
-        exitKmh: ev.exitKmh != null ? Math.round(ev.exitKmh * 10) / 10 : '',
-        launchDeg: ev.launchDeg != null ? Math.round(ev.launchDeg * 10) / 10 : '',
-        distanceM: ev.distanceM != null ? Math.round(ev.distanceM * 10) / 10 : '',
+        releaseKmh: roundMetric(ev.releaseKmh),
+        plateKmh: roundMetric(ev.plateKmh),
+        exitKmh: roundMetric(ev.exitKmh),
+        launchDeg: roundMetric(ev.launchDeg),
+        distanceM: roundMetric(ev.distanceM),
         outcome: String(ev.outcome || ''),
         badge: String(ev.badge || ''),
         outs: Number(ev.outs) || 0,
@@ -41,7 +47,7 @@
         score: String(ev.score || '0:0'),
         umpireCall: String(ev.umpireCall || ''),
         absOverturned: ev.absOverturned ? 'Y' : '',
-        framingScore: ev.framingScore != null ? Math.round(ev.framingScore * 100) / 100 : ''
+        framingScore: roundMetric(ev.framingScore, 2)
       };
       events.push(row);
       return row;
@@ -63,9 +69,26 @@
       return '\uFEFF' + [header, ...lines].join('\n');
     }
 
+    function updateEvent(playId, patch) {
+      if (!playId || !patch) return null;
+      const row = events.find((e) => e.playId === playId);
+      if (!row) return null;
+      const allowed = ['outcome', 'badge', 'outs', 'bases', 'score', 'umpireCall', 'absOverturned', 'framingScore'];
+      for (const k of allowed) {
+        if (patch[k] !== undefined) {
+          if (k === 'absOverturned') row[k] = patch[k] ? 'Y' : '';
+          else if (k === 'outs') row[k] = Number(patch[k]) || 0;
+          else if (k === 'framingScore') row[k] = roundMetric(patch[k], 2);
+          else row[k] = String(patch[k]);
+        }
+      }
+      return row;
+    }
+
     return {
       nextPlayId,
       recordEvent,
+      updateEvent,
       getEvents: () => events.slice(),
       getLastEvent: () => (events.length ? events[events.length - 1] : null),
       count: () => events.length,
@@ -148,7 +171,7 @@
       return { valid: false, outcome: 'none', text: '該壘包目前沒有跑者' };
     }
     const runner = game.bases[baseIdx];
-    const spd = Number(runner.speed) || 70;
+    const spd = Number(runner.batting && runner.batting.spd) || Number(runner.speed) || 70;
     const attempts = Math.max(0, Number(attemptCount) || 0);
     const baseName = ['一壘', '二壘', '三壘'][baseIdx];
 
@@ -191,9 +214,9 @@
   }
 
   /* ── 4. 捕手配球與接捕 Framing / 阻殺系統 ── */
-  function createCatcherPlan(pitcher, game, rng) {
+  function createCatcherPlan(pitcher, game, rng, pitchList) {
     const r = rng || Math.random;
-    const pitches = (pitcher && pitcher.pitches && pitcher.pitches.length) ? pitcher.pitches : [{ id: 'fourSeam', name: '四縫線速球' }];
+    const pitches = Array.isArray(pitchList) && pitchList.length ? pitchList : (pitcher && Array.isArray(pitcher.pitches) && pitcher.pitches.length) ? pitcher.pitches : [{ id: 'fourSeam', name: '直球' }];
     const balls = game ? (game.balls || 0) : 0;
     const strikes = game ? (game.strikes || 0) : 0;
     // 球數領先配邊角變化球，球數落後配好球帶速球
