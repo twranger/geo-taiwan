@@ -30,22 +30,23 @@
     const c3d = $('bb3dCanvas');
     if (!c3d) { webglFailed = true; return null; }
     director3DLoading = (async () => {
-      const ov = $('bbLoadOverlay'), lt = $('bbLoadText'), lf = $('bbLoadFill');
-      const setProg = (s, t, msg) => {
+      // 只給沙漏和進度條，不跟玩家講在載入什麼（老師 2026-12-13）
+      const ov = $('bbLoadOverlay'), lf = $('bbLoadFill');
+      const setProg = (s, t) => {
         if (ov) ov.hidden = false;
-        if (lt) lt.textContent = msg || `載入球員模型 ${s}/${t}`;
-        if (lf) lf.style.width = `${Math.round((s / Math.max(1, t)) * 100)}%`;
+        const pct = Math.round((s / Math.max(1, t)) * 100);
+        if (lf) { lf.style.width = `${pct}%`; if (lf.parentNode) lf.parentNode.setAttribute('aria-valuenow', String(pct)); }
       };
       try {
-        setProg(0, 5, '載入 3D 球場引擎…');
+        setProg(0, 5);
         let factory = root.__BB3D_FACTORY__;
         if (!factory) { const mod = await bbWithTimeout(import('./bb3d-director.js'),8000); factory = mod.createBB3DDirector; }
         const inst = factory ? factory(c3d, { onEvent: on3DEvent }) : null;
         if (!inst) { webglFailed = true; if (ov) ov.hidden = true; return null; }
         inst.setReducedMotion(reducedMotion);
         if (inst.loadModels) {
-          const res = await bbWithTimeout(inst.loadModels((s,t,label)=>{if(!webglFailed)setProg(s,t,label)}),15000);
-          if (!res.ok && $('bbChyron')) Hud.renderChyron($('bbChyron'), '提示', '3D 人物模型載入失敗，已自動退回程式球員', '', 'out');
+          const res = await bbWithTimeout(inst.loadModels((s,t)=>{if(!webglFailed)setProg(s,t)}),15000);
+          if (!res.ok) console.warn('[BB3D] 人物模型沒讀到，改用程式球員');
         }
         director3D = inst;
         if (ov) ov.hidden = true;

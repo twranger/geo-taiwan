@@ -36,7 +36,7 @@
           <div class="bb-lineup-box">
             <div class="bb-lineup-head">
               <h3 class="bb-lineup-title">我們的先發</h3>
-              <span id="bbSavedNote" class="bb-lineup-note" aria-live="polite">載入名單中…</span>
+              <span id="bbSavedNote" class="bb-lineup-note" aria-live="polite"></span>
               <a href="geo03.html" class="bb-link-btn">回夢幻隊頁調整</a>
             </div>
             <ol id="bbLineupPreview" class="bb-lineup-preview"></ol>
@@ -329,9 +329,8 @@
       <!-- 3D 模型載入進度層 -->
       <div id="bbLoadOverlay" class="bb-overlay bb-load-overlay" hidden>
         <div class="bb-modal-box bb-load-box">
-          <div class="bb-load-title">正在準備 3D 球場與球員…</div>
-          <div id="bbLoadText" class="bb-load-text">載入球員模型 0/5</div>
-          <div class="bb-load-bar"><div id="bbLoadFill" class="bb-load-fill"></div></div>
+          <svg class="bb-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11M6.5 20.5h11M7.5 3.5c0 4.2 4.5 5.6 4.5 8.5s-4.5 4.3-4.5 8.5M16.5 3.5c0 4.2-4.5 5.6-4.5 8.5s4.5 4.3 4.5 8.5"/><path d="M9.6 18.6c.8-1.6 2.4-2.4 2.4-2.4s1.6.8 2.4 2.4z" fill="currentColor" stroke="none"/></svg>
+          <div class="bb-load-bar" role="progressbar" aria-label="請稍等" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bbLoadFill" class="bb-load-fill"></div></div>
         </div>
       </div>
 

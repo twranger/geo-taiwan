@@ -733,7 +733,10 @@
 }
 
 /* ===== 第四輪：資料來源頁尾與 3D 模型載入進度層（全字級 >= 18px） ===== */
-.bb-load-box { max-width: 520px; text-align: center; }
+.bb-load-box { max-width: 520px; width: min(520px, 80vw); text-align: center; }
+.bb-hourglass { display: block; width: 64px; height: 64px; margin: 4px auto 18px; color: #ffd84d; animation: bb-hourglass 1.6s ease-in-out infinite; }
+@keyframes bb-hourglass { 0%, 40% { transform: rotate(0deg); } 55%, 100% { transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { .bb-hourglass { animation: none; } }
 .bb-load-title { font-size: 26px; font-weight: 900; color: #ffd84d; margin-bottom: 10px; }
 .bb-load-text { font-size: 22px; font-weight: 700; color: #f8fafc; margin-bottom: 14px; }
 .bb-load-bar {
