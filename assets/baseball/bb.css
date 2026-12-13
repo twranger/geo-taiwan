@@ -733,17 +733,21 @@
 }
 
 /* ===== 第四輪：資料來源頁尾與 3D 模型載入進度層（全字級 >= 18px） ===== */
-.bb-load-box { max-width: 520px; text-align: center; }
-.bb-load-title { font-size: 26px; font-weight: 900; color: #ffd84d; margin-bottom: 10px; }
-.bb-load-text { font-size: 22px; font-weight: 700; color: #f8fafc; margin-bottom: 14px; }
+.bb-load-box { max-width: 420px; text-align: center; }
+.bb-load-glass { display: block; margin: 0 auto 12px; color: #ffd84d; animation: bb-glass-turn 2.4s ease-in-out infinite; }
+@keyframes bb-glass-turn { 0%, 70% { transform: rotate(0deg); } 100% { transform: rotate(180deg); } }
+.bb-load-overlay[hidden] .bb-load-glass { animation: none; }
+.bb-load-title { font-size: 26px; font-weight: 900; color: #ffd84d; margin-bottom: 16px; }
+.bb-load-text { font-size: 22px; font-weight: 700; color: #f8fafc; margin-top: 10px; font-variant-numeric: tabular-nums; }
 .bb-load-bar {
   width: 100%; height: 14px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.16); overflow: hidden;
 }
 .bb-load-fill {
-  width: 0%; height: 100%; background: linear-gradient(90deg, #ffd84d, #ff7b47);
+  width: 0%; height: 100%; background: #ffd84d;
   transition: width 0.18s ease;
 }
+@media (prefers-reduced-motion: reduce) { .bb-load-glass { animation: none; } }
 
 /* ===== 第五輪：手動守備教學提示、虛擬搖桿、四壘傳球菱形鍵與跑壘鍵（全字體 >= 18px） ===== */
 .bb-field-tutorial {
