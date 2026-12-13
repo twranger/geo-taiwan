@@ -12,7 +12,7 @@ import { createPlayerRig } from './bb3d-player.js';
 import { poseIdle as pIdle, posePitch as pPitch, poseSwing as pSwing, poseRun as pRun, poseSlide as pSlide, poseField as pField, poseEmote as pEmote } from './bb3d-anim.js';
 import { loadCC0ModelPack, createCC0PlayerRig } from './bb3d-model.js';
 import { makeZoneHelpers, drawStageOverlay2D } from './bb3d-zone.js';
-import { poseCC0Idle, poseCC0Pitch, poseCC0Swing, poseCC0Run, poseCC0Slide, poseCC0Field, poseCC0Emote, poseCC0Throw, poseCC0Grounder, poseCC0Dive, setTPose } from './bb3d-model-anim.js';
+import { poseCC0Idle, poseCC0Pitch, poseCC0Swing, poseCC0Run, poseCC0Slide, poseCC0Field, poseCC0Emote, poseCC0Throw, poseCC0Grounder, poseCC0FirstBaseStretch, poseCC0Dive, setTPose } from './bb3d-model-anim.js';
 import { createFieldingVisuals } from './bb3d-fielding-view.js';
 import { createBroadcastController } from './bb3d-broadcast.js';
 import { makeReplayCapture } from './bb3d-replaycap.js';
@@ -518,7 +518,20 @@ export function createBB3DDirector(canvas, opts = {}) {
     const b = sess.ball;
     updateBall(b.x, Math.max(0.08, b.y), b.z);
     const airProg = b.state === 'air' && b.flightDur > 0 ? Math.min(1, b.t / b.flightDur) : 0;
+    const isThrow = b.state === 'throw';
+    const throwProg = isThrow && b.flightDur > 0 ? Math.min(1, b.t / b.flightDur) : 0;
     let holderRig = null;
+    let receiverRig = null;
+    let receiverBestD = 4.2;
+    if (isThrow && b.targetX != null && b.targetZ != null) {
+      sess.fielders.forEach((f) => {
+        const d = Math.hypot(f.x - b.targetX, f.z - b.targetZ);
+        if (d < receiverBestD) {
+          const rig = f.pos === 'P' ? actors.pitcher : (f.pos === 'C' ? actors.catcher : actors.fielders[f.pos]);
+          if (rig) { receiverBestD = d; receiverRig = rig; }
+        }
+      });
+    }
     sess.fielders.forEach((f, idx) => {
       const rig = f.pos === 'P' ? actors.pitcher : (f.pos === 'C' ? actors.catcher : actors.fielders[f.pos]);
       if (!rig) return;
@@ -530,10 +543,33 @@ export function createBB3DDirector(canvas, opts = {}) {
       if (f.animState === 'dive') { const p = 1 - Math.max(0, Math.min(1, f.diveT / 0.52)); if (rig.isCC0) poseCC0Dive(rig, p, ballMesh.position); else poseField(rig, 'dive', p, nowSec); }
       else if (f.animState === 'throw') { const p = 1 - Math.max(0, Math.min(1, f.throwAnimT / 0.42)); if (rig.isCC0) poseCC0Throw(rig, p); else poseField(rig, 'throw', p, nowSec); }
       else if (f.animState === 'grounder') { if (rig.isCC0) poseCC0Grounder(rig, 0.55, ballMesh.position); else poseField(rig, 'grounder', 0.55, nowSec); }
+      else if (rig === receiverRig) {
+        // 接傳球壘手正面朝向來球方向並伸長手套接捕（絕不背對、絕不讓球卡在脖子）
+        rig.root.lookAt(b.x, 0.04, b.z);
+        if (rig.isCC0) poseCC0FirstBaseStretch(rig, Math.min(1, 0.35 + throwProg * 0.85), ballMesh.position);
+        else poseIdle(rig, nowSec);
+      }
       else if (nearFlyLand) { rig.root.lookAt(b.x, 0.04, b.z); poseField(rig, 'fly', Math.min(1, (airProg - 0.50) / 0.50), nowSec); }
       else if (f.animState === 'run') poseRun(rig, nowSec, { speed: 1.15, style: 'sprint' });
       else poseIdle(rig, nowSec);
     });
+    // 傳球最後 25% 導引球精準飛入接球壘手手套內
+    if (isThrow && receiverRig && throwProg > 0.72) {
+      receiverRig.root.updateMatrixWorld(true);
+      const tLeft = Boolean(receiverRig.root.userData && receiverRig.root.userData.throwsLeft);
+      const hb = receiverRig.gloveBone || (receiverRig.bones && (tLeft ? receiverRig.bones.hand_r : receiverRig.bones.hand_l));
+      if (hb) {
+        hb.getWorldPosition(_fGlovePos); hb.getWorldQuaternion(_fGloveQ);
+        _fGloveOff.set(0, 0.08, 0.025).applyQuaternion(_fGloveQ);
+        _fGlovePos.add(_fGloveOff);
+        const snapT = Math.min(1, (throwProg - 0.72) / 0.28);
+        updateBall(
+          THREE.MathUtils.lerp(b.x, _fGlovePos.x, snapT),
+          Math.max(0.08, THREE.MathUtils.lerp(b.y, _fGlovePos.y, snapT)),
+          THREE.MathUtils.lerp(b.z, _fGlovePos.z, snapT)
+        );
+      }
+    }
     // 手動守備持球時，球跟著野手手套手；傳球揮臂階段改移至投球手
     if (holderRig) {
       holderRig.root.updateMatrixWorld(true);

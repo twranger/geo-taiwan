@@ -63,7 +63,7 @@
           <div class="bb-opt-row" id="bbUmpRow">
             <span class="bb-opt-label" id="lblUmp">好球帶判決</span>
             <div class="bb-seg-row" data-group="umpireMode" role="group" aria-labelledby="lblUmp">
-              <button type="button" class="bb-seg is-active" data-val="challenge" aria-pressed="true">電子挑戰<small>C鍵挑戰×2</small></button>
+              <button type="button" class="bb-seg is-active" data-val="challenge" aria-pressed="true">電子挑戰（測試）<small>C鍵挑戰×2</small></button>
               <button type="button" class="bb-seg" data-val="abs" aria-pressed="false">電子好球帶<small>100%精準</small></button>
               <button type="button" class="bb-seg" data-val="human" aria-pressed="false">人類主審<small>邊角浮動</small></button>
             </div>
@@ -116,15 +116,15 @@
                 <dt>守備</dt><dd>方向鍵跑向落點，空白鍵撲接；接到球後用方向鍵／WASD（→/D 一壘、↑/W 二壘、←/A 三壘、↓/S 本壘）、點右下小鑽石、直接點 3D 壘包、按空白鍵傳建議壘，或按 1–4。</dd>
                 <dt>視角</dt><dd>C 切換鏡頭（或電子挑戰）、R 重播上一球、L 逐球紀錄、B 成績表。</dd>
               </dl>
-                        <p>球員頭像：原創卡通頭像，不依據真人照片或真人長相。</p>
+                        <p><a href="assets/baseball/photo-credits.html" target="_blank" rel="noopener">球員照片來源與授權</a>。無照片時使用球員模型或背號。</p>
           </details>
             <a href="baseball-practice.html" class="bb-link-btn">打擊練習室</a>
             <a href="baseball-pitching.html" class="bb-link-btn">投捕實驗室</a>
             <button type="button" id="bbMenuPitchGuideBtn" class="bb-link-btn">球種圖鑑</button>
             <button type="button" id="bbMenuTimingBtn" class="bb-link-btn" aria-pressed="true">時機圈：開</button>
             <button type="button" id="bbMenuCpblBtn" class="bb-link-btn" aria-pressed="true">CPBL 數據校準：開</button>
-            <!-- 線上 1v1 先藏起來（2026-12-11 使用者決定）：介面要改成學生看得懂、只在學校內連線再開放 -->
-            <button type="button" id="bbOnlineBtn" class="bb-link-btn bb-online-cta" hidden>線上 1v1 對戰</button>
+            <button type="button" id="bbManagerBtn" class="bb-link-btn">球隊經理</button>
+            <button type="button" id="bbOnlineBtn" class="bb-link-btn bb-online-cta" disabled title="線上同步仍在驗收，單機比賽不受影響">線上 1v1（暫未開放）</button>
           </div>
           <button type="button" id="bbStartBtn" class="bb-start-cta">開始比賽</button>
         </section>
@@ -402,6 +402,7 @@
   </div>
 
   <script src="assets/site-nav.js"></script>
+  <script src="assets/baseball/bb-photos.js"></script>
   <script src="assets/baseball/bb-data.js"></script>
   <script src="assets/baseball/bb-physics.js"></script>
   <script src="assets/baseball/bb-lab-core.js"></script>
@@ -429,6 +430,37 @@
   <script src="assets/baseball/bb-render-hud.js"></script>
   <script src="assets/baseball/bb-fielding.js"></script>
   <script src="assets/baseball/bb-v9-modes.js"></script>
+
+  <!-- 球隊經理養成與輪值彈窗 -->
+  <div id="bbManagerModal" class="bb-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="bbManagerTitle">
+    <div class="bb-modal-card" style="max-width:740px;max-height:86vh;overflow-y:auto;">
+      <div class="bb-modal-head">
+        <h2 id="bbManagerTitle">球隊經理・賽季輪值與球員養成</h2>
+        <button type="button" class="bb-modal-close" id="bbManagerCloseBtn" aria-label="關閉">×</button>
+      </div>
+      <div id="bbManagerSummary" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:14px;color:#ffd84d;">先發輪值與體力恢復</h3>
+          <div id="bbManagerRotation" style="display:flex;flex-direction:column;gap:6px;font-size:13px;"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:14px;color:#7dd3fc;">球員訓練點數（每次 15 TP，+2 能力）</h3>
+          <div id="bbManagerTrainList" style="display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:240px;overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <h3 style="margin:0 0 6px;font-size:14px;color:#cbd5e1;">近期戰績紀錄</h3>
+        <div id="bbManagerHistory" style="font-size:12px;color:#cbd5e1;max-height:110px;overflow-y:auto;"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button type="button" class="bb-hud-btn" id="bbManagerResetBtn">重置賽季</button>
+        <button type="button" class="bb-start-cta" id="bbManagerDoneBtn" style="padding:8px 18px;font-size:14px;">套用並返回</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/baseball/bb-manager.js"></script>
   <script src="assets/baseball/bb-online.js"></script>
   <script src="assets/baseball/bb-ui.js"></script>
 </body>

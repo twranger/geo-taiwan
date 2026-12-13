@@ -54,6 +54,9 @@ export function playClip(rig, clipName, opts = {}) {
   if (rig.activeAction && rig.activeAction !== next) {
     rig.activeAction.crossFadeTo(next, fade, true);
   }
+  if (rig.bones && rig.bones.pelvis && rig.bindPelvisPos) {
+    rig.bones.pelvis.position.copy(rig.bindPelvisPos);
+  }
   rig.activeAction = next;
   rig.activeClipName = clipName;
 }
@@ -171,9 +174,15 @@ function groundRigFeet(rig, targetFootY = 0.085) {
   const invRoot = new THREE.Matrix4().copy(rig.root.matrixWorld).invert();
   const yl = rig.bones.foot_l.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot).y;
   const yr = rig.bones.foot_r.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot).y;
-  const lowY = Math.min(yl, yr);
+  let lowY = Math.min(yl, yr);
+  // 若骨架含腳尖球骨（ball_l/ball_r），一併避免腳尖插進草地
+  if (rig.bones.ball_l && rig.bones.ball_r) {
+    const bl = rig.bones.ball_l.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot).y;
+    const br = rig.bones.ball_r.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot).y;
+    lowY = Math.min(lowY, Math.min(bl, br) + 0.055);
+  }
   const dy = targetFootY - lowY;
-  if (Math.abs(dy) < 0.002 || Math.abs(dy) > 1.2) return;
+  if (Math.abs(dy) < 0.002 || Math.abs(dy) > 1.6) return;
   const pel = rig.bones.pelvis;
   if (!pel.parent) return;
   const pelRoot = pel.getWorldPosition(new THREE.Vector3()).applyMatrix4(invRoot);
@@ -604,6 +613,7 @@ export function poseCC0Idle(rig, dt, opts = {}) {
   }
   playClip(rig, 'Idle_Loop', { speed: 0.85 });
   stepRigMixer(rig, dt);
+  groundRigFeet(rig, 0.085);
 }
 
 export function poseCC0Pitch(rig, progress, isStretch, dt) {
@@ -656,41 +666,15 @@ export function poseCC0Grounder(rig, progress, ballWorldPos, opts = {}) {
   groundRigFeet(rig, 0.085);
 }
 
-export function poseCC0FirstBaseStretch(rig, progress) {
+export function poseCC0FirstBaseStretch(rig, progress, ballWorldPos) {
   if (!rig || !rig.isCC0) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
   const p = clamp(progress, 0, 1);
-  playClip(rig, 'Crouch_Idle_Loop', { speed: 0.12, fade: 0.06 });
+  playClip(rig, 'Idle_Loop', { speed: 0.12, fade: 0.05 });
   stepRigMixer(rig, 0.016);
-  solveFirstBaseStretchIK(rig, p, throwsLeft);
+  solveFirstBaseStretchIK(rig, p, throwsLeft, ballWorldPos);
   groundRigFeet(rig, 0.085);
 }
-
-// 撲接、滑壘、跑步（neon 第 9–10 輪不小心刪掉，2026-12-11 從上線版補回；director 會用到）
-export function poseCC0Dive(rig, progress, ballWorldPos) {
-  if (!rig || !rig.isCC0) return;
-  const throwsLeft = Boolean(rig.root.userData.throwsLeft);
-  // 直接走 DIVE_KEYFRAMES（CMU dive 片段為原地站立未撲出）
-  applyKeyframeSequence(rig, DIVE_KEYFRAMES, clamp(progress, 0, 1), throwsLeft);
-  if (ballWorldPos && progress > 0.22 && progress < 0.75) {
-    applyGloveIK(rig, ballWorldPos, 0.85);
-  }
-}
-
-export function poseCC0Slide(rig, progress) {
-  if (!rig || !rig.isCC0) return;
-  applyKeyframeSequence(rig, SLIDE_KEYFRAMES, clamp(progress, 0, 1), false);
-}
-
-export function poseCC0Run(rig, dt, opts = {}) {
-  if (!rig || !rig.isCC0) return;
-  const speed = opts.speed ?? 1.0;
-  const style = opts.style || (speed > 1.08 ? 'sprint' : (speed > 0.72 ? 'jog' : 'walk'));
-  const clip = style === 'sprint' ? 'Sprint_Loop' : (style === 'jog' ? 'Jog_Fwd_Loop' : 'Walk_Loop');
-  playClip(rig, clip, { speed: clamp(speed, 0.6, 1.45), fade: 0.14 });
-  stepRigMixer(rig, dt);
-}
-
 
 export function poseCC0Field(rig, kind, progress, dt, ballWorldPos) {
   if (!rig || !rig.isCC0) return;
@@ -738,7 +722,7 @@ export function poseCC0Field(rig, kind, progress, dt, ballWorldPos) {
   } else if (kind === 'pivot') {
     poseCC0Grounder(rig, 0.42 + p * 0.58, ballWorldPos, { isPivot: true });
   } else if (kind === 'stretch') {
-    poseCC0FirstBaseStretch(rig, p);
+    poseCC0FirstBaseStretch(rig, p, ballWorldPos);
   } else {
     poseCC0Grounder(rig, p, ballWorldPos, { isPivot: false });
   }
@@ -776,4 +760,29 @@ export function poseCC0Emote(rig, kind, dt) {
     playClip(rig, 'Idle_Loop', { speed: 0.85, fade: 0.2 });
   }
   stepRigMixer(rig, dt);
+  groundRigFeet(rig, 0.085);
+}
+
+export function poseCC0Run(rig, dt, opts = {}) {
+  if (!rig || !rig.isCC0) return;
+  const style = (opts && opts.style) || 'sprint';
+  const speed = (opts && opts.speed) || (style === 'walk' ? 0.85 : 1.15);
+  const clipName = style === 'walk' ? 'Walk_Loop' : (style === 'jog' ? 'Jog_Fwd_Loop' : 'Sprint_Loop');
+  playClip(rig, clipName, { speed, fade: 0.12 });
+  stepRigMixer(rig, dt);
+  groundRigFeet(rig, 0.085);
+}
+
+export function poseCC0Dive(rig, progress, ballWorldPos) {
+  if (!rig || !rig.isCC0) return;
+  const throwsLeft = Boolean(rig.root.userData.throwsLeft);
+  const p = clamp(progress, 0, 1);
+  applyKeyframeSequence(rig, DIVE_KEYFRAMES, p, throwsLeft);
+  if (ballWorldPos && p > 0.25 && p < 0.85) applyGloveIK(rig, ballWorldPos, 0.75);
+}
+
+export function poseCC0Slide(rig, progress) {
+  if (!rig || !rig.isCC0) return;
+  const p = clamp(progress, 0, 1);
+  applyKeyframeSequence(rig, SLIDE_KEYFRAMES, p, false);
 }

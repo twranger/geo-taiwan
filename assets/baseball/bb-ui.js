@@ -89,7 +89,11 @@
   const OPP_ORDER = ['p12', 'cpbl_champ', 'asia_stars', 'all_taiwan'];
   const OPP_COLORS = { p12: '#0c4ea2', cpbl_champ: '#d4a300', asia_stars: '#a81d25', all_taiwan: '#166652' };
   const CpblCal = root.BBCpblCal || null;
-  const onlineCtrl = (root.BBOnline && root.BBOnline.createController) ? root.BBOnline.createController() : null;
+  // Release gate: dual-browser pitch ownership is not yet verified.
+  // Only local development may opt in; public URLs cannot enable it via query string.
+  const onlineDev = ['localhost', '127.0.0.1', '[::1]'].includes(root.location.hostname) &&
+    new URLSearchParams(root.location.search).get('bbOnlineDev') === '1';
+  const onlineCtrl = (onlineDev && root.BBOnline && root.BBOnline.createController) ? root.BBOnline.createController() : null;
 
   function getControlRole() {
     if (!game) return 'watch';
@@ -186,13 +190,14 @@
   }
 
   function startMatch(onlineOpts) {
-    if (onlineOpts && typeof onlineOpts === 'object' && !(typeof Event !== 'undefined' && onlineOpts instanceof Event)) {
+    const isOnlineOpts = Boolean(onlineOpts && typeof onlineOpts === 'object' && !(typeof Event !== 'undefined' && onlineOpts instanceof Event) && (onlineOpts.seed != null || onlineOpts.oppKey != null));
+    if (isOnlineOpts) {
       if (onlineOpts.oppKey) cfg.oppKey = onlineOpts.oppKey;
       if (onlineOpts.innings) cfg.innings = onlineOpts.innings;
       if (onlineOpts.difficulty) cfg.difficulty = onlineOpts.difficulty;
       cfg.mode = '1p';
     }
-    st.onlineSeed = (onlineOpts && onlineOpts.seed) || null;
+    st.onlineSeed = (isOnlineOpts && onlineOpts.seed) || null;
     if (Sound) { Sound.unlock(); Sound.preloadGameAudio(); Sound.startCrowdAmbience(); }
     if (Music) { Music.stopMenuBgm(); Music.preloadGameJingles(); }
     if (Log) Log.clearLog();
@@ -205,9 +210,14 @@
     });
     const amisTeam = Data.loadSavedAmisLineup(db);
     const oppTeam = Data.buildOpponentTeam(db, cfg.oppKey, amisTeam);
+    if (onlineCtrl && onlineCtrl.isOnlineMatch()) cfg.fieldingMode = 'auto';
+    const matchSeed = st.onlineSeed != null ? st.onlineSeed : (Date.now() & 0x7fffffff);
     game = Engine.createGame({
-      // 線上對戰：雙方用同一個種子；平常用時間當種子（原本寫了兩次 seed，後面那個會蓋掉線上種子）
-      awayTeam: oppTeam, homeTeam: amisTeam, innings: cfg.innings, seed: st.onlineSeed || (Date.now() & 0x7fffffff) });
+      awayTeam: oppTeam, homeTeam: amisTeam, innings: cfg.innings, seed: matchSeed
+    });
+    st.onlineSeq = 0;
+    if (onlineCtrl && onlineCtrl.barrier) onlineCtrl.barrier.reset();
+    st.absTx = null; st.absProceed = null;
     game.teams.away.substitutions = oppTeam.substitutions || [];
     game.teams.home.substitutions = [];
     st.eventLedger = V9 ? V9.createEventLedger('AMIS') : null;
@@ -280,10 +290,10 @@
     const pList = Phys.getPitchList(pitcher);
     if (st.selectedPitchIdx >= pList.length) st.selectedPitchIdx = 0;
     st.activePitchChoice = pList[st.selectedPitchIdx] || pList[0];
-    st.pickoffAttempts = 0;
+    st.pickoffAttempts = 0; st.stealPenalty = 0;
     st.catcherSigned = false;
     if (st.controlRole === 'catcher' && V9) {
-      st.catcherPlan = V9.createCatcherPlan(pitcher, game, game.rng);
+      st.catcherPlan = V9.createCatcherPlan(pitcher, game, game.rng, pList);
       st.selectedPitchIdx = st.catcherPlan.pitchIdx;
       st.aimX = st.catcherPlan.targetX;
       st.aimY = st.catcherPlan.targetY;
@@ -320,7 +330,7 @@
     $('bbBuntBtn').setAttribute('aria-pressed', String(st.swingMode === 'bunt'));
     $('bbStealBtn').disabled = !Boolean(game.bases[0] || game.bases[1]);
     $('bbStealBtn').setAttribute('aria-pressed', String(st.stealQueued));
-    const isDefReady = (st.controlRole === 'pitch' || st.controlRole === 'catcher') && st.phase === 'ready' && cfg.mode !== 'derby';
+    const isDefReady = (st.controlRole === 'pitch' || st.controlRole === 'catcher') && st.phase === 'ready' && cfg.mode !== 'derby' && !(onlineCtrl && onlineCtrl.isOnlineMatch());
     const defBar = $('bbDefTactics');
     if (defBar) {
       defBar.hidden = !isDefReady;
@@ -355,9 +365,9 @@
       }
     }
     if ($('bbChallengeBtn')) {
-      const chalTeam = st.controlRole === 'bat' ? Engine.getOffenseKey(game) : Engine.getDefenseKey(game);
+      const chalTeam = st.absTx && st.absTx.teamKey;
       const remChal = (st.challengesLeft && st.challengesLeft[chalTeam] != null) ? st.challengesLeft[chalTeam] : 0;
-      const canChal = remChal > 0 && st.challengeWindowT > 0 && st.lastUmpCall && st.lastUmpCall.challengeable;
+      const canChal = Boolean(chalTeam && remChal > 0 && st.challengeWindowT > 0 && st.lastUmpCall && st.lastUmpCall.challengeable);
       $('bbChallengeBtn').hidden = !canChal;
       if (canChal) $('bbChallengeBtn').textContent = `電子挑戰・剩 ${remChal} 次 (C)`;
     }
@@ -436,6 +446,7 @@
       finalAimY = Phys.clamp(aimY + Phys.randNormal(game.rng) * err, -1.6, 1.6);
     }
     const pitch = Phys.computePitch(pitcher, Object.assign({}, pitchChoice, { batterBats: batter.bats }), finalAimX, finalAimY, Engine.getPitcherStaminaRatio(game), game.rng);
+    st.lastUmpCall = null; st.challengeWindowT = 0; st.absTx = null;
     st.activePitch = pitch; st.activePitchChoice = pitchChoice; st.activePitcher = pitcher;
     st.windupT = 0.001; st.pitchFlightT = -1; st.swingAnimT = 0; st.swingTriggered = false; st.waitingImpact = false;
     st.pendingSwingInput = null; st.phase = 'windup'; st.pitchDataTimer = 0; st.pitchDataCard = null; if ($('bbPitchDataCard')) $('bbPitchDataCard').hidden = true;
@@ -497,8 +508,10 @@
     if (onlineCtrl && onlineCtrl.isOnlineMatch()) {
       onlineCtrl.send({
         type: 'swing_commit',
+        seq: st.onlineSeq || 0,
         swung: true, cursorX: effX, cursorY: effY, rawCursorX: st.cursorX, rawCursorY: st.cursorY,
-        timingError, mode: st.swingMode, steal: st.stealQueued
+        timingError, mode: st.swingMode, steal: st.stealQueued,
+        labContactInput: st.activePitch && st.activePitch.labContactInput ? Object.assign({}, st.activePitch.labContactInput) : null
       });
     }
     if (Sound) Sound.playSwing();
@@ -543,21 +556,29 @@
     const prevBases = game.bases.slice(), prevHalf = game.half, prevInning = game.inning;
     const batterName = Engine.getCurrentBatter(game).player.name;
     const swingInput = st.pendingSwingInput || { swung: false, steal: st.stealQueued, precomputedPitch: st.activePitch };
+    swingInput.stealPenalty = st.stealPenalty || 0; st.stealPenalty = 0;
     /* BB_LAB_V5 */
     const lab5 = root.BBLabBridge && root.BBLabBridge.mode() === 5 && root.BBManual;
     if(lab5 && Fielding && cfg.mode !== 'cpu' && cfg.fieldingMode === 'manual' && ['pitch','bat'].includes(st.controlRole)) swingInput.deferFielding = true;
     if (st.controlRole === 'catcher' && V9 && st.activePitch) {
       st.lastFraming = V9.evaluateCatcherFrame(st.activePitch, st.cursorX, st.cursorY);
-      if (st.lastFraming.passedBall) {
-        const off = game.teams[Engine.getOffenseKey(game)];
-        for (let bi = 2; bi >= 0; bi--) {
-          if (!game.bases[bi]) continue;
-          if (bi === 2) { if (off) off.score += 1; game.bases[2] = null; }
-          else if (!game.bases[bi + 1]) { game.bases[bi + 1] = game.bases[bi]; game.bases[bi] = null; }
-        }
-      }
+      // 透過正式引擎事件結算捕逸（更新局分、投手失分、再見與紀錄），不直接改 score
+      if (st.lastFraming.passedBall) st.activePitch.passedBall = true;
     } else {
       st.lastFraming = null;
+    }
+    let authUmpCall = null;
+    let preAbsSnap = null;
+    if (V9 && !swingInput.swung && cfg.mode !== 'derby' && !(st.activePitch && st.activePitch.isHbp)) {
+      authUmpCall = V9.evaluateUmpireCall(st.activePitch, {
+        umpireMode: onlineCtrl && onlineCtrl.isOnlineMatch() ? 'abs' : cfg.umpireMode,
+        framingScore: st.lastFraming ? st.lastFraming.framingScore : 0,
+        rng: game.rng
+      });
+      swingInput.calledStrike = authUmpCall.calledStrike;
+      if (authUmpCall.challengeable && authUmpCall.isBorderline && Engine.captureStateSnapshot) {
+        preAbsSnap = Engine.captureStateSnapshot(game);
+      }
     }
     const res = Engine.resolvePitch(game, st.activePitchChoice, st.activePitch.aimX, st.activePitch.aimY, swingInput);
     if (res && res.pitch && st.activePitcher) {
@@ -574,7 +595,8 @@
         speedKmh: res.pitch.speedKmh
       });
       if (Phys && Phys.estimatePitchTelemetry && Hud && Hud.renderPitchDataCard) {
-        st.pitchDataCard = Phys.estimatePitchTelemetry(res.pitch, st.activePitcher, game.rng);
+        // Cosmetic telemetry must not alter simulation/rollback randomness.
+        st.pitchDataCard = Phys.estimatePitchTelemetry(res.pitch, st.activePitcher, Math.random);
         st.pitchDataTimer = 3.0;
         Hud.renderPitchDataCard($('bbPitchDataCard'), st.pitchDataCard);
       }
@@ -600,16 +622,30 @@
         framingScore: st.lastFraming ? st.lastFraming.framingScore : ''
       });
     }
-    if (V9 && !swingInput.swung && cfg.umpireMode === 'challenge' && cfg.mode !== 'derby' && (res.play.type === 'strike' || res.play.type === 'ball')) {
-      st.lastUmpCall = V9.evaluateUmpireCall(res.pitch, {
-        umpireMode: 'challenge',
-        framingScore: st.lastFraming ? st.lastFraming.framingScore : 0,
-        rng: game.rng
-      });
+    const challengedSide = authUmpCall && authUmpCall.calledStrike ? (prevHalf === 'top' ? 'away' : 'home') : (prevHalf === 'top' ? 'home' : 'away');
+    const humanCanChallenge = authUmpCall && (authUmpCall.calledStrike ? st.controlRole === 'bat' : ['pitch','catcher'].includes(st.controlRole));
+    if (humanCanChallenge && (st.challengesLeft[challengedSide] || 0) > 0 && authUmpCall.challengeable && preAbsSnap && res && res.play && ['strike', 'ball', 'strikeout', 'walk', 'dropped_third_strike'].includes(res.play.type)) {
+      st.lastUmpCall = authUmpCall;
+      st.absTx = {
+        snap: preAbsSnap,
+        teamKey: challengedSide,
+        prevHalf, prevInning,
+        pitchChoice: st.activePitchChoice,
+        pitch: res.pitch || st.activePitch,
+        swingInput: Object.assign({}, swingInput),
+        playId
+      };
       st.challengeWindowT = 3.5;
     } else {
       st.lastUmpCall = null;
+      st.absTx = null;
       st.challengeWindowT = 0;
+    }
+    if (onlineCtrl && onlineCtrl.isOnlineMatch() && onlineCtrl.getState && onlineCtrl.getState().role === 'host' && Engine.captureStateSnapshot) {
+      st.onlineSeq = (st.onlineSeq || 0) + 1;
+      const hash = `${game.inning}|${game.half}|${game.outs}|${game.balls}|${game.strikes}|${game.bases.map((b) => (b ? b.id : '-')).join(',')}|${game.teams.away.score}:${game.teams.home.score}`;
+      if (onlineCtrl.barrier) onlineCtrl.barrier.commitHostDigest(st.onlineSeq, hash);
+      onlineCtrl.send({ type: 'state_digest', seq: st.onlineSeq, hash, snapshot: Engine.captureStateSnapshot(game) });
     }
     if (cfg.mode === 'derby' && st.derby && V9) {
       const dRes = V9.recordDerbySwing(st.derby, swingInput.swung ? (res.swing || { outcome: 'whiff' }) : { outcome: 'take' });
@@ -657,7 +693,7 @@
         if(res.deferred){
           root.BBManual.start(game,st.fieldingSession);
           st.fieldingSession.fallback=res.commitFallback;
-          st.fieldingSession.labLog={inning:prevInning,half:prevHalf,pitch:`${res.pitch.name} ${res.pitch.speedKmh} km/h`};
+          st.fieldingSession.labLog={playId,inning:prevInning,half:prevHalf,pitch:`${res.pitch.name} ${res.pitch.speedKmh} km/h`};
         }
         const bName = res.swing.battedType === 'grounder' ? '滾地球' : (res.swing.battedType === 'liner' ? '平飛球' : '飛球');
         Hud.renderChyron($('bbChyron'), isDef ? '手動守備' : '場內球', `${batterName} 擊出${bName}！`, sub, 'info');
@@ -671,7 +707,7 @@
       if (director3D) {
         const bType = res.swing.battedType;
         const seqKind = isHR ? 'homerun' : (bType === 'grounder' ? 'grounder' : (bType === 'liner' ? 'liner' : 'fly'));
-        director3D.startSequence(seqKind, { fielderPos: res.field.fielderPos, landing: res.field.landing, result: res.field.result, bases: res.field.bases, caughtInAir: res.field.caughtInAir, runsScored: runs, isAmisBat: Engine.getOffenseKey(game) === 'home', exitVelo: res.swing.exitVelo, launchAngle: res.swing.launchAngle, sprayAngle: res.swing.sprayAngle, distanceM: res.swing.distanceM, hangTime: res.swing.hangTime }, cfg.mode === 'cpu' ? cfg.cpuSpeed : 1);
+        director3D.startSequence(seqKind, { fielderPos: res.field.fielderPos, landing: res.field.landing, result: res.field.result, bases: res.field.bases, caughtInAir: res.field.caughtInAir, runsScored: runs, isAmisBat: prevHalf === 'bottom', exitVelo: res.swing.exitVelo, launchAngle: res.swing.launchAngle, sprayAngle: res.swing.sprayAngle, distanceM: res.swing.distanceM, hangTime: res.swing.hangTime }, cfg.mode === 'cpu' ? cfg.cpuSpeed : 1);
         // 等轉播把接球、傳球、裁判判決播完才進下一步（原本 1.75 秒就切走，接球畫面都沒播到）
         const seqDur = director3D.getSequenceDuration ? director3D.getSequenceDuration() : 0;
         if (seqDur > 0) st.fieldAnim.duration = seqDur + 0.25; // 兩邊的時間都用同一個 dt 前進
@@ -696,10 +732,15 @@
     const isHighlight = ptype === 'strikeout' || ptype === 'steal_out';
     if (Replay) Replay.finishPitch({ label: badgeMap[ptype] || '投球', batted: false, isHighlight });
     Hud.renderChyron($('bbChyron'), badgeMap[ptype] || '播報', res.play.text, '', isHighlight ? 'out' : (ptype === 'walk' ? 'hit' : 'info'));
+    if (st.absTx && st.challengeWindowT > 0) {
+      st.phase = 'abs_wait';
+      st.absProceed = () => afterPlayResolved(game.half !== prevHalf || game.inning !== prevInning, false);
+      syncHud(); return;
+    }
     const hasStealSeq = Boolean(res.stealResult) || ptype === 'steal_out';
     const nonHitSeq = hasStealSeq ? 'steal' : ((ptype === 'strikeout' || ptype === 'walk') ? ptype : null);
     if (director3D && nonHitSeq) {
-      director3D.startSequence(nonHitSeq, { safe: Boolean(res.stealResult && !res.stealResult.out) }, cfg.mode === 'cpu' ? cfg.cpuSpeed : 1);
+      director3D.startSequence(nonHitSeq, { safe: Boolean(res.stealResult && res.stealResult.safe) }, cfg.mode === 'cpu' ? cfg.cpuSpeed : 1);
       const seqDur = director3D.getSequenceDuration ? director3D.getSequenceDuration() : 1.4;
       st.fieldAnim = { t: 0, duration: Math.max(0.55, seqDur + 0.15), field: { result: ptype }, halfChanged: (game.half !== prevHalf || game.inning !== prevInning), isHighlight };
       st.phase = 'fielding';
@@ -722,7 +763,7 @@
     const pEl = $('bbBannerPortrait');
     if (pEl) {
       if (portraitUrl) {
-        pEl.innerHTML = `<img class="bb-portrait bb-portrait-banner" src="${portraitUrl}" alt="">`;
+        pEl.innerHTML = `<img referrerpolicy="no-referrer" class="bb-portrait bb-portrait-banner" src="${portraitUrl}" alt="">`;
         pEl.hidden = false;
       } else {
         pEl.innerHTML = '';
@@ -749,7 +790,6 @@
     const b = slot.player, order = (off.batterIdx % off.lineup.length) + 1;
     const bs = (off.batterStats || []).find((x) => x.id === b.id) || { ab: 0, h: 0, hr: 0 };
     const today = bs.ab ? `今日 ${bs.ab} 打數 ${bs.h} 安打${bs.hr ? `、${bs.hr} 支全壘打` : ''}` : '今天第一次上場打擊';
-    // 頭像一律用遊戲裡的 3D 模型畫（不放真人照片）
     const pUrl = (root.BBPortraits && b) ? root.BBPortraits.getUrl(b, off, 'batter') : '';
     showBanner('batter', `第 ${order} 棒・${POS_ZH[slot.pos] || slot.pos}・${b.bats === 'L' ? '左打' : '右打'}`, `#${b.number} ${b.name}`, today, pUrl);
     st.batterIntroT = cfg.mode === 'cpu' && cfg.cpuSpeed > 1 ? 0.9 : 2.0;
@@ -801,6 +841,7 @@
   }
   function returnToMenu() {
     st.phase = 'menu'; st.paused = false; st.fieldingSession = null;
+    st.absTx = null; st.absProceed = null; st.lastUmpCall = null; st.challengeWindowT = 0;
     st.replayPendingAfter=null;
     if (Replay) Replay.stopPlayback();
     if (Sound) Sound.stopCrowdAmbience();
@@ -810,79 +851,57 @@
     setBodyInGame(false); renderMenu();
   }
   function doPickoff(baseIdx) {
-    if (!V9 || !game || st.phase !== 'ready' || (st.controlRole !== 'pitch' && st.controlRole !== 'catcher')) return;
-    const res = V9.resolvePickoff(game, baseIdx, st.pickoffAttempts, game.rng);
-    if (!res.valid) return;
+    if (!V9 || !game || st.phase !== 'ready' || !['pitch','catcher'].includes(st.controlRole) || (onlineCtrl && onlineCtrl.isOnlineMatch())) return;
+    const inning = game.inning, half = game.half;
+    const res = Engine.applyPickoff(game, V9.resolvePickoff(game, baseIdx, st.pickoffAttempts, game.rng));
+    if (!res) return;
     st.pickoffAttempts += 1;
-    if (res.outcome === 'out') {
-      game.bases[baseIdx] = null;
-      game.outs += 1;
-      if (Sound) Sound.playStrikeout();
-      if (game.outs >= 3) {
-        game.outs = 0; game.balls = 0; game.strikes = 0; game.bases = [null, null, null];
-        if (game.half === 'top') game.half = 'bottom';
-        else { game.half = 'top'; game.inning += 1; if (game.inning > game.innings && game.teams.home.score !== game.teams.away.score) game.finished = true; }
-      }
-    } else if (res.outcome === 'error') {
-      const def = game.teams[Engine.getDefenseKey(game)];
-      const off = game.teams[Engine.getOffenseKey(game)];
-      if (def) def.errors += 1;
-      for (let i = 2; i >= 0; i--) {
-        if (!game.bases[i]) continue;
-        if (i === 2) { if (off) off.score += 1; game.bases[2] = null; }
-        else if (!game.bases[i + 1]) { game.bases[i + 1] = game.bases[i]; game.bases[i] = null; }
-      }
-      if (Sound) Sound.playFoul();
-    } else {
-      st.stealPenalty = res.stealPenalty || 0.18;
-      if (Sound) Sound.playStrike();
-    }
-    if (Log) {
-      const scoreTxt = `${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}`;
-      Log.pushEntry({ inning: game.inning, half: game.half, badge: res.badge, text: res.text, score: scoreTxt });
-    }
+    st.stealPenalty = res.outcome === 'safe' ? res.stealPenalty : 0;
+    if (Sound) { if (res.outcome === 'out') Sound.playStrikeout(); else if (res.outcome === 'error') Sound.playFoul(); else Sound.playStrike(); }
+    if (Log) Log.pushEntry({ inning, half, badge: res.badge, text: res.text, score: `${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}` });
     Hud.renderChyron($('bbChyron'), res.badge, res.text, '', res.outcome === 'out' ? 'out' : 'info');
-    if (game.finished) finishMatch();
-    else syncHud();
+    syncHud();
+    if (res.halfEnded || game.finished) afterPlayResolved(res.halfEnded, false);
   }
 
   function doIntentionalWalk() {
-    if (!game || st.phase !== 'ready' || (st.controlRole !== 'pitch' && st.controlRole !== 'catcher')) return;
-    const batObj = Engine.getCurrentBatter(game);
-    const offKey = Engine.getOffenseKey(game);
-    const off = game.teams[offKey];
-    const b0 = game.bases[0], b1 = game.bases[1], b2 = game.bases[2];
-    if (b0 && b1 && b2) { off.score += 1; game.bases[2] = b1; game.bases[1] = b0; game.bases[0] = batObj.player; }
-    else if (b0 && b1) { game.bases[2] = b1; game.bases[1] = b0; game.bases[0] = batObj.player; }
-    else if (b0) { game.bases[1] = b0; game.bases[0] = batObj.player; }
-    else { game.bases[0] = batObj.player; }
-    game.balls = 0; game.strikes = 0;
-    off.batterIdx = (off.batterIdx + 1) % off.lineup.length;
+    if (!game || st.phase !== 'ready' || !['pitch','catcher'].includes(st.controlRole) || (onlineCtrl && onlineCtrl.isOnlineMatch())) return;
+    const inning = game.inning, half = game.half;
+    const res = Engine.intentionalWalk(game);
+    if (!res) return;
     if (Sound) Sound.playWalk();
-    const txt = `敬遠保送！${batObj.player.name} 直接獲得故意四壞上一壘`;
-    if (Log) {
-      const scoreTxt = `${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}`;
-      Log.pushEntry({ inning: game.inning, half: game.half, badge: '故意四壞', text: txt, score: scoreTxt });
-    }
-    Hud.renderChyron($('bbChyron'), '故意四壞', txt, '', 'info');
-    enterReadyState();
+    if (Log) Log.pushEntry({ inning, half, badge: '故意四壞', text: res.text, score: `${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}` });
+    Hud.renderChyron($('bbChyron'), '故意四壞', res.text, '', 'info');
+    syncHud(); afterPlayResolved(res.halfEnded, false);
   }
 
   function doAbsChallenge() {
     if (!V9 || !game || !st.lastUmpCall || st.challengeWindowT <= 0) return;
-    const teamKey = st.controlRole === 'bat' ? Engine.getOffenseKey(game) : Engine.getDefenseKey(game);
+    if (st.phase !== 'abs_wait' || !st.absTx) return;
+    const teamKey = st.absTx.teamKey;
     const rem = st.challengesLeft[teamKey] ?? 0;
     const res = V9.challengeUmpireCall(st.lastUmpCall, rem);
     if (!res.allowed) return;
     st.challengesLeft[teamKey] = res.remaining;
     st.challengeWindowT = 0;
     if (res.overturned) {
-      if (res.trueStrike) {
-        game.balls = Math.max(0, game.balls - 1);
-        game.strikes = Math.min(2, game.strikes + 1);
-      } else {
-        game.strikes = Math.max(0, game.strikes - 1);
-        game.balls = Math.min(3, game.balls + 1);
+      if (st.absTx && Engine.restoreStateSnapshot) {
+        Engine.restoreStateSnapshot(game, st.absTx.snap);
+        const reSwing = Object.assign({}, st.absTx.swingInput, {
+          precomputedPitch: st.absTx.pitch,
+          calledStrike: res.trueStrike
+        });
+        const reRes = Engine.resolvePitch(game, st.absTx.pitchChoice, st.absTx.pitch.aimX, st.absTx.pitch.aimY, reSwing);
+        if (st.eventLedger && st.eventLedger.updateEvent && st.absTx.playId && reRes && reRes.play) {
+          st.eventLedger.updateEvent(st.absTx.playId, {
+            outcome: reRes.play.type,
+            badge: reRes.play.type,
+            outs: game.outs,
+            bases: [0, 1, 2].map((i) => (game.bases[i] ? String(i + 1) : '-')).join(''),
+            score: `${game.teams.away.score}:${game.teams.home.score}`,
+            absOverturned: true
+          });
+        }
       }
       if (Sound) Sound.playStrikeout();
     } else if (Sound) {
@@ -894,7 +913,10 @@
     }
     Hud.renderChyron($('bbChyron'), 'ABS 電子挑戰', res.label, '', res.overturned ? 'hr' : 'info');
     st.lastUmpCall = null;
+    st.absTx = null;
     syncHud();
+    const proceed = st.absProceed; st.absProceed = null;
+    if (proceed) proceed();
   }
 
   function triggerCatcherSign() {
@@ -975,6 +997,14 @@
     if (st.challengeWindowT > 0) {
       st.challengeWindowT = Math.max(0, st.challengeWindowT - rawDt);
       if (st.challengeWindowT <= 0 && $('bbChallengeBtn')) $('bbChallengeBtn').hidden = true;
+    }
+    if (st.phase === 'abs_wait') {
+      if (st.challengeWindowT <= 0) {
+        st.lastUmpCall = null; st.absTx = null;
+        const proceed = st.absProceed; st.absProceed = null;
+        if (proceed) proceed();
+      }
+      return;
     }
     if (st.pitchDataTimer > 0) {
       st.pitchDataTimer = Math.max(0, st.pitchDataTimer - rawDt);
@@ -1106,7 +1136,17 @@
             const f=sess.fallback();
             committed={badge:f.field.label,text:f.play.text+'（自動判定備援）',tone:f.field.bases>0?'hit':'out',halfEnded:f.play.halfEnded,runs:f.play.runs,outs:0};
           }
-          if(Log){const m=sess.labLog;Log.pushEntry({inning:m.inning,half:m.half,badge:committed.badge,text:`${m.pitch}｜${committed.text}`,score:`${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}`});}
+          const m=sess.labLog;
+          if(st.eventLedger && st.eventLedger.updateEvent && m && m.playId){
+            st.eventLedger.updateEvent(m.playId, {
+              outcome: committed.tone === 'hit' ? 'hit' : 'out',
+              badge: committed.badge,
+              outs: game.outs,
+              bases: [0, 1, 2].map((i) => (game.bases[i] ? String(i + 1) : '-')).join(''),
+              score: `${game.teams.away.score}:${game.teams.home.score}`
+            });
+          }
+          if(Log){Log.pushEntry({inning:m.inning,half:m.half,badge:committed.badge,text:`${m.pitch}｜${committed.text}`,score:`${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}`});}
           if(Replay)Replay.setOutcome({label:committed.badge,batted:true,isHighlight:true});
           sess.logMeta=null;
         }else committed=Fielding.commitResultToEngine(game,sess);
@@ -1166,7 +1206,8 @@
     const choice = pList[st.selectedPitchIdx] || pList[0];
     const accuracyErr = st.pitchMeterHoldMs < 110 ? 0.22 : Math.abs(st.pitchMeterPos - 0.5) * 2;
     if (onlineCtrl && onlineCtrl.isOnlineMatch()) {
-      onlineCtrl.send({ type: 'pitch_commit', pitchIdx: st.selectedPitchIdx, aimX: st.aimX, aimY: st.aimY, accuracyErr });
+      if (onlineCtrl.barrier && !onlineCtrl.barrier.beginPitch(st.onlineSeq || 0)) return;
+      onlineCtrl.send({ type: 'pitch_commit', seq: st.onlineSeq || 0, pitchIdx: st.selectedPitchIdx, aimX: st.aimX, aimY: st.aimY, accuracyErr });
     }
     launchPitch(choice, st.aimX, st.aimY, accuracyErr);
   }
@@ -1228,8 +1269,7 @@
         syncMenuControls();
       });
     });
-    // 開始鈕不要把 click 事件當成線上對戰參數傳進去（否則每種模式都會被改成一個人）
-    $('bbStartBtn').addEventListener('click', () => startMatch());
+    $('bbStartBtn').addEventListener('click', startMatch);
     if ($('bbMenuPitchGuideBtn')) $('bbMenuPitchGuideBtn').addEventListener('click', () => { if (PitchGuide) PitchGuide.open({ all: true }); });
     const toggleTiming = () => { cfg.timingRing = !cfg.timingRing; st.showTimingRing = cfg.timingRing; syncTimingAndReplayUi(); };
     if ($('bbMenuTimingBtn')) $('bbMenuTimingBtn').addEventListener('click', toggleTiming);
@@ -1377,7 +1417,7 @@
         const rIdx = director3D.pickRunnerAtStage(sx, sy, st.fieldingSession);
         if (rIdx >= 0) {
           Fielding.selectRunner(st.fieldingSession, rIdx);
-          syncFieldingPads(); // 原本呼叫不存在的 syncFieldingHud，點跑者會出錯
+          syncFieldingHud();
           return;
         }
       }
@@ -1530,7 +1570,7 @@
         const chip = e.target.closest('[data-sel-runner]');
         if (!chip || !st.fieldingSession || !Fielding || !Fielding.selectRunner) return;
         Fielding.selectRunner(st.fieldingSession, Number(chip.dataset.selRunner));
-        syncFieldingPads(); // 原本呼叫不存在的 syncFieldingHud，點跑者會出錯
+        syncFieldingHud();
       });
     }
     if ($('bbCamCycleBtn')) {
@@ -1569,22 +1609,128 @@
       onlineCtrl.onState(updateOnlineUi);
       onlineCtrl.onMessage((msg) => {
         if (msg.type === 'match_start') {
+          if (onlineCtrl.getState().role !== 'guest') return;
           if ($('bbOnlineModal')) $('bbOnlineModal').hidden = true;
           startMatch({ seed: msg.seed, oppKey: msg.oppKey, innings: msg.innings, difficulty: msg.difficulty });
           skipIntro();
         } else if (msg.type === 'pitch_commit' && game && st.controlRole === 'bat') {
+          if (onlineCtrl.barrier && !onlineCtrl.barrier.acceptPitchCommit(msg)) return;
+          if (Number.isInteger(msg.seq)) st.onlineSeq = msg.seq;
           const pList = Phys.getPitchList(Engine.getCurrentPitcher(game));
           const choice = pList[msg.pitchIdx] || pList[0];
           launchPitch(choice, msg.aimX, msg.aimY, msg.accuracyErr);
         } else if (msg.type === 'swing_commit' && st.activePitch && st.controlRole === 'pitch') {
+          if (onlineCtrl.barrier && !onlineCtrl.barrier.acceptSwingCommit(msg)) return;
           st.swingTriggered = true;
           st.swingAnimT = 0.001;
+          if (msg.labContactInput) st.activePitch.labContactInput = Object.assign({}, msg.labContactInput);
           st.pendingSwingInput = Object.assign({}, msg, { precomputedPitch: st.activePitch });
           if (Sound) Sound.playSwing();
+        } else if (msg.type === 'sync_request' && game && onlineCtrl.getState && onlineCtrl.getState().role === 'host' && Engine.captureStateSnapshot) {
+          const hash = `${game.inning}|${game.half}|${game.outs}|${game.balls}|${game.strikes}|${game.bases.map((b) => (b ? b.id : '-')).join(',')}|${game.teams.away.score}:${game.teams.home.score}`;
+          onlineCtrl.send({ type: 'state_digest', seq: st.onlineSeq || 0, hash, snapshot: Engine.captureStateSnapshot(game), forced: true });
+        } else if (msg.type === 'state_digest' && game && msg.snapshot && Engine.restoreStateSnapshot && onlineCtrl.getState().role === 'guest') {
+          if (onlineCtrl.barrier && !onlineCtrl.barrier.acceptStateDigest(msg)) return;
+          if (Number.isInteger(msg.seq)) st.onlineSeq = msg.seq;
+          const localHash = `${game.inning}|${game.half}|${game.outs}|${game.balls}|${game.strikes}|${game.bases.map((b) => (b ? b.id : '-')).join(',')}|${game.teams.away.score}:${game.teams.home.score}`;
+          if (msg.forced || localHash !== msg.hash) {
+            Engine.restoreStateSnapshot(game, msg.snapshot);
+            syncHud();
+          }
         }
       });
 
-      if ($('bbOnlineBtn')) $('bbOnlineBtn').addEventListener('click', () => { $('bbOnlineModal').hidden = false; });
+      if ($('bbOnlineBtn')) {
+        $('bbOnlineBtn').disabled = false;
+        $('bbOnlineBtn').textContent = '線上 1v1（本機開發測試）';
+        $('bbOnlineBtn').addEventListener('click', () => { $('bbOnlineModal').hidden = false; });
+      }
+    }
+
+    // 球隊經理不依賴線上連線。
+    {
+      // 球隊經理養成與輪值介面
+      const Mgr = window.BBManager;
+      if (Mgr && $('bbManagerBtn') && $('bbManagerModal')) {
+        let mgrState = Mgr.loadManagerState(null, 'amis');
+        const renderManagerModal = () => {
+          const sumEl = $('bbManagerSummary');
+          const rotEl = $('bbManagerRotation');
+          const trnEl = $('bbManagerTrainList');
+          const hisEl = $('bbManagerHistory');
+          const winPct = Mgr.getWinPct(mgrState);
+          const streakStr = mgrState.streak > 0 ? `${mgrState.streak} 連勝` : (mgrState.streak < 0 ? `${Math.abs(mgrState.streak)} 連敗` : '—');
+          if (sumEl) {
+            sumEl.innerHTML = [
+              ['賽季戰績', `${mgrState.wins}勝 ${mgrState.losses}敗 ${mgrState.ties}和`],
+              ['勝率 / 連勝', `${winPct}（${streakStr}）`],
+              ['得失分差', `${mgrState.runsFor} : ${mgrState.runsAgainst}`],
+              ['訓練點數 TP', `${mgrState.tp} TP`]
+            ].map(([k, v]) => `<div style="background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25);border-radius:8px;padding:8px;text-align:center;"><div style="font-size:11px;color:#94a3b8;">${k}</div><div style="font-size:15px;font-weight:700;color:#f8fafc;margin-top:2px;">${v}</div></div>`).join('');
+          }
+          const teamData = (db && Data && Data.loadSavedAmisLineup) ? Data.loadSavedAmisLineup(db) : null;
+          const pitchers = (teamData && teamData.pitchers) || [];
+          const rec = Mgr.getRecommendedStarter(mgrState, pitchers);
+          if (rotEl) {
+            rotEl.innerHTML = pitchers.slice(0, 6).map((p) => {
+              const id = p.id || p.name;
+              const fat = Mgr.getPitcherFatigue(mgrState, id);
+              const stamina = 100 - fat;
+              const isRec = rec && (rec.pitcher.id || rec.pitcher.name) === id;
+              const barColor = stamina >= 65 ? '#22c55e' : (stamina >= 40 ? '#eab308' : '#ef4444');
+              return `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(15,23,42,.55);padding:6px 8px;border-radius:6px;border:1px solid ${isRec ? '#ffd84d' : 'rgba(148,163,184,.2)'};">
+                <span><b>#${p.number || ''} ${p.name}</b>${isRec ? ' <span style="color:#ffd84d;font-size:11px;">★推薦先發</span>' : ''}</span>
+                <span style="display:flex;align-items:center;gap:6px;"><span style="width:64px;height:7px;background:#1e293b;border-radius:4px;overflow:hidden;display:inline-block;"><span style="display:block;height:100%;width:${stamina}%;background:${barColor};"></span></span><span>${stamina}%</span></span>
+              </div>`;
+            }).join('') || '<div style="color:#94a3b8;">尚無投手名單</div>';
+          }
+          const batters = (teamData && Array.isArray(teamData.lineup) ? teamData.lineup.map((x) => x.player || x) : []) || [];
+          if (trnEl) {
+            trnEl.innerHTML = batters.slice(0, 6).map((b) => {
+              const id = b.id || b.name;
+              const up = (mgrState.upgrades && mgrState.upgrades[id]) || {};
+              return `<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(15,23,42,.55);padding:5px 8px;border-radius:6px;">
+                <span><b>${b.name}</b> <span style="font-size:11px;color:#94a3b8;">巧+${up.con || 0} 長+${up.pwr || 0} 速+${up.spd || 0}</span></span>
+                <span style="display:flex;gap:4px;">
+                  <button type="button" class="bb-hud-btn bb-mgr-train" data-pid="${id}" data-stat="con" style="padding:2px 6px;font-size:11px;">+巧</button>
+                  <button type="button" class="bb-hud-btn bb-mgr-train" data-pid="${id}" data-stat="pwr" style="padding:2px 6px;font-size:11px;">+長</button>
+                  <button type="button" class="bb-hud-btn bb-mgr-train" data-pid="${id}" data-stat="spd" style="padding:2px 6px;font-size:11px;">+速</button>
+                </span>
+              </div>`;
+            }).join('');
+            trnEl.querySelectorAll('.bb-mgr-train').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const res = Mgr.trainPlayer(mgrState, btn.dataset.pid, btn.dataset.stat);
+                if (res.ok) {
+                  Mgr.saveManagerState(mgrState);
+                  renderManagerModal();
+                }
+              });
+            });
+          }
+          if (hisEl) {
+            hisEl.innerHTML = (mgrState.history && mgrState.history.length)
+              ? mgrState.history.slice(0, 8).map((h) => `<div style="padding:3px 0;border-bottom:1px solid rgba(148,163,184,.12);">${h.date} vs ${h.opponent}：<b>${h.myScore}:${h.oppScore}</b>（${h.outcome === 'win' ? '勝' : h.outcome === 'loss' ? '敗' : '和'}，+${h.tpEarned} TP）</div>`).join('')
+              : '尚未有完賽紀錄（完成一場比賽後自動累計戰績、輪值疲勞與訓練點數）';
+          }
+        };
+        $('bbManagerBtn').addEventListener('click', () => {
+          mgrState = Mgr.loadManagerState(null, 'amis');
+          renderManagerModal();
+          $('bbManagerModal').hidden = false;
+        });
+        if ($('bbManagerCloseBtn')) $('bbManagerCloseBtn').addEventListener('click', () => { $('bbManagerModal').hidden = true; });
+        if ($('bbManagerDoneBtn')) $('bbManagerDoneBtn').addEventListener('click', () => { $('bbManagerModal').hidden = true; });
+        if ($('bbManagerResetBtn')) $('bbManagerResetBtn').addEventListener('click', () => {
+          mgrState = Mgr.createManagerState('amis');
+          Mgr.saveManagerState(mgrState);
+          renderManagerModal();
+        });
+      }
+
+    }
+
+    if (onlineCtrl) {
       if ($('bbOnlineCloseBtn')) $('bbOnlineCloseBtn').addEventListener('click', () => { $('bbOnlineModal').hidden = true; });
       document.querySelectorAll('[data-pvp-tab]').forEach((tab) => {
         tab.addEventListener('click', () => {

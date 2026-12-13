@@ -79,8 +79,9 @@ function summarize(games) {
   }
 
   const n = games.length;
-  const pa = ab + bb + sf;
-  const obp = pa > 0 ? (h + bb) / pa : 0;
+  const hbp = games.reduce((acc, g) => acc + ['away', 'home'].reduce((s, k) => s + g.teams[k].batterStats.reduce((x, b) => x + (b.hbp || 0), 0), 0), 0);
+  const pa = ab + bb + hbp + sf;
+  const obp = pa > 0 ? (h + bb + hbp) / pa : 0;
   const stealAtt = sb + cs;
   return {
     games: n,
@@ -126,6 +127,15 @@ for (let i = 0; i < 1000; i++) {
   mainGames.push(simulateOneGame(opp, amisTeam, 20260001 + i, 'normal'));
 }
 const s = summarize(mainGames);
+let unfinished = 0, scoreMismatch = 0;
+for (const g of mainGames) {
+  if (!g.finished) unfinished++;
+  for (const k of ['away', 'home']) {
+    const sumInn = (g.inningScores[k] || []).reduce((a, b) => a + b, 0);
+    if (sumInn !== g.teams[k].score) scoreMismatch++;
+  }
+}
+
 
 console.log('=== 1,000 場 9 局模擬統計（普通難度） ===');
 console.log(`每隊每場得分：${s.runsPerTeam.toFixed(2)}   （目標 4.0–5.0）`);
@@ -207,6 +217,9 @@ const checks = [
   ['長打S全壘打率 (5%-8%)', hrPaS >= 0.05 && hrPaS <= 0.08],
   ['長打E全壘打率 (0.3%-1%)', hrPaE >= 0.003 && hrPaE <= 0.01],
   ['鏡像對決後攻勝率 (50%-56%)', mirror.homeWinRateNoTies >= 0.50 && mirror.homeWinRateNoTies <= 0.56]
+,
+  ['1000場全部完賽 (unfinished=0)', unfinished === 0],
+  ['局分合計守恆 (scoreMismatch=0)', scoreMismatch === 0]
 ];
 const failed = checks.filter(c => !c[1]);
 console.log('\n=== 檢查總結 ===');

@@ -386,15 +386,23 @@ export function createBroadcastController(deps) {
           const tRelay = Math.min(1, u3 / 0.62);
           pivotFld.root.lookAt(19.4, 0.04, -19.4);
           poseField(pivotFld, 'throw', Math.min(1, 0.4 + u3 * 0.9));
-          updateBall(
-            THREE.MathUtils.lerp(0, 19.4, tRelay),
-            1.35 + Math.sin(tRelay * Math.PI) * 1.6,
-            THREE.MathUtils.lerp(-38.8, -19.4, tRelay)
-          );
           if (firstB) {
             firstB.root.position.set(19.4, 0.04, -19.4);
             firstB.root.lookAt(0, 0.04, -38.8);
-            poseField(firstB, 'stretch', Math.min(1, tRelay * 1.15));
+            poseField(firstB, 'stretch', Math.min(1, tRelay * 1.25));
+          }
+          const g1b = firstB ? getGloveBallPos(firstB, _gPos) : null;
+          if (tRelay >= 1 && g1b) {
+            updateBall(g1b.x, g1b.y, g1b.z);
+          } else {
+            const ex = g1b ? g1b.x : 19.4;
+            const ey = g1b ? g1b.y : 1.18;
+            const ez = g1b ? g1b.z : -19.4;
+            updateBall(
+              THREE.MathUtils.lerp(0, ex, tRelay),
+              THREE.MathUtils.lerp(1.35, ey, tRelay) + Math.sin(tRelay * Math.PI) * 1.45,
+              THREE.MathUtils.lerp(-38.8, ez, tRelay)
+            );
           }
           const isCut = seq.cutPhase !== 2;
           seq.cutPhase = 2;
@@ -445,17 +453,27 @@ export function createBroadcastController(deps) {
           // 刺殺出局時球明顯先到一壘（rawU≈0.62 進手套），內野安打時球晚一步抵達（rawU≈0.86）
           const throwSpan = isOut ? 0.48 : 0.72;
           tThrow = Math.min(1, Math.max(0, (rawU - 0.14) / throwSpan));
-          const sx = fld ? (getThrowBallPos(fld, _gPos)?.x ?? landX) : landX;
-          const sz = fld ? (getThrowBallPos(fld, _gPos)?.z ?? landZ) : landZ;
-          const tx = THREE.MathUtils.lerp(sx, 19.4, tThrow);
-          const tz = THREE.MathUtils.lerp(sz, -19.4, tThrow);
-          const ty = 1.35 + Math.sin(tThrow * Math.PI) * 1.9;
-          updateBall(tx, ty, tz);
-        }
-        if (firstB && fKey !== '1B') {
-          firstB.root.position.set(19.4, 0.04, -19.4);
-          firstB.root.lookAt(landX, 0.04, landZ);
-          poseField(firstB, 'stretch', Math.min(1, tThrow * 1.15));
+          const sPos = fld ? getThrowBallPos(fld, new THREE.Vector3()) : null;
+          const sx = sPos ? sPos.x : landX;
+          const sy = sPos ? sPos.y : 1.35;
+          const sz = sPos ? sPos.z : landZ;
+          if (firstB && fKey !== '1B') {
+            firstB.root.position.set(19.4, 0.04, -19.4);
+            firstB.root.lookAt(sx, 0.04, sz);
+            poseField(firstB, 'stretch', Math.min(1, tThrow * 1.25));
+          }
+          const g1b = (firstB && fKey !== '1B') ? getGloveBallPos(firstB, _gPos) : null;
+          if (tThrow >= 1 && g1b) {
+            updateBall(g1b.x, g1b.y, g1b.z);
+          } else {
+            const ex = g1b ? g1b.x : 19.4;
+            const ey = g1b ? g1b.y : 1.18;
+            const ez = g1b ? g1b.z : -19.4;
+            const tx = THREE.MathUtils.lerp(sx, ex, tThrow);
+            const tz = THREE.MathUtils.lerp(sz, ez, tThrow);
+            const ty = THREE.MathUtils.lerp(sy, ey, tThrow) + Math.sin(tThrow * Math.PI) * 1.55;
+            updateBall(tx, ty, tz);
+          }
         }
         const isCut = seq.cutPhase !== 1;
         seq.cutPhase = 1;

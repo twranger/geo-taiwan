@@ -1,3 +1,4 @@
+import { solveTwoHandBatGripIK } from './bb3d-ik.js';
 // bb3d-pose.js — 以「目標位置＋反向運動學（IK）」驅動 CC0 骨架的棒球動作（投球、揮棒、短打）
 // 座標：角色空間，面向 +Z、頭頂 +Y、角色的左手邊 +X；單位公尺；地面 y = 0。
 // 每個關鍵姿勢只描述：骨盆位置與朝向、胸口朝向、頭朝向、雙手位置、雙腳位置；手肘與膝蓋由 IK 算出。
@@ -179,15 +180,24 @@ function curlFingers(rig, side, amount, mode) {
   const isBat = mode === 'bat' || amount >= 0.95;
   for (const f of pp.fingers[side]) {
     if (f.thumb) {
-      // 握棒時拇指內收對掌並扣住握把與食指指背，非伸直張開
-      const flex = isBat ? (f.seg === 1 ? 0.68 : f.seg === 2 ? 0.92 : 0.75) : amount * 0.42;
-      const opp = isBat ? (f.seg === 1 ? 0.85 : f.seg === 2 ? 0.35 : 0.15) : amount * 0.25;
-      _qa.setFromAxisAngle(f.axis, sign * flex);
-      _qb.setFromAxisAngle(f.oppAxis, -sign * opp);
-      f.bone.quaternion.copy(rig.bindQuats[f.name]).multiply(_qb).multiply(_qa);
+      // 數值最佳化校準的對稱握棒拇指（左右手對稱將拇指尖精準壓在食指／中指外側 2cm 內，零外翹、零反折）
+      if (isBat) {
+        const o = f.seg === 1 ? 0.38 : (f.seg === 2 ? 0.10 : 0.0);
+        const r = f.seg === 1 ? 0.72 : 0.0;
+        const fl = f.seg === 1 ? -0.60 : (f.seg === 2 ? -0.04 : 0.78);
+        _qa.setFromAxisAngle(f.oppAxis, -sign * o);
+        _qb.setFromAxisAngle(f.curlXAxis, r); // YZ 平面內扣：左右手同號即為完美鏡像
+        _q.setFromAxisAngle(f.axis, sign * fl);
+        f.bone.quaternion.copy(rig.bindQuats[f.name]).multiply(_qa).multiply(_qb).multiply(_q);
+      } else {
+        _qa.setFromAxisAngle(f.oppAxis, -sign * amount * 0.25);
+        _qb.setFromAxisAngle(f.curlXAxis, amount * 0.35);
+        _q.setFromAxisAngle(f.axis, sign * amount * 0.20);
+        f.bone.quaternion.copy(rig.bindQuats[f.name]).multiply(_qa).multiply(_qb).multiply(_q);
+      }
     } else {
-      const grad = f.finger === 'pinky' ? 1.08 : (f.finger === 'ring' ? 1.04 : (f.finger === 'index' ? 0.96 : 1.0));
-      const base = isBat ? (f.seg === 1 ? 1.48 : f.seg === 2 ? 1.72 : 1.22) : (f.seg === 1 ? 1.32 : f.seg === 2 ? 1.55 : 1.08);
+      const grad = f.finger === 'pinky' ? 1.05 : (f.finger === 'ring' ? 1.02 : (f.finger === 'index' ? 0.98 : 1.0));
+      const base = isBat ? (f.seg === 1 ? 1.35 : f.seg === 2 ? 1.58 : 1.15) : (f.seg === 1 ? 1.32 : f.seg === 2 ? 1.55 : 1.08);
       const ang = amount * base * grad;
       _qa.setFromAxisAngle(f.axis, sign * ang);
       f.bone.quaternion.copy(rig.bindQuats[f.name]).multiply(_qa);
@@ -420,30 +430,29 @@ export const SWING_SEQ = [
 ];
 export const BUNT_SEQ = [
   STANCE,
-  { t: 0.45, // 短打：轉身面向投手、蹲低、球棒橫在身前
+  { t: 0.45, // 短打：轉身面向投手、蹲低、球棒水平橫舉於胸前好球帶上緣（棒頭略高於棒尾，不插地）
     pelvis: [0.0, 0.78, 0.02], hip: [16, 60, 0], chest: [20, 70, 0], head: [5, 75, 0],
     feet: { l: { at: [0.30, 0.09, 0.22], knee: [0.8, 0.6, 0.7], rot: [0, 60, 0] }, r: { at: [-0.20, 0.09, -0.06], knee: [0.2, 0.6, 0.9], rot: [0, 50, 0] } },
-    hands: { l: { at: [0, 0, 0], elbow: [0.4, 0.8, 0.3] }, r: { at: [0, 0, 0], elbow: [0.4, 0.8, 0.6] } },
-    bat: { grip: [0.30, 1.12, 0.02], dir: [-0.1, 0.12, 1.0] } },
+    hands: { l: { at: [0, 0, 0], elbow: [0.46, 0.96, 0.05] }, r: { at: [0, 0, 0], elbow: [0.16, 0.98, 0.48] } },
+    bat: { grip: [0.32, 1.14, 0.14], dir: [-0.15, 0.08, 0.98] } },
   { t: 1.0,
     pelvis: [0.0, 0.78, 0.02], hip: [16, 60, 0], chest: [20, 70, 0], head: [5, 75, 0],
     feet: { l: { at: [0.30, 0.09, 0.22], knee: [0.8, 0.6, 0.7], rot: [0, 60, 0] }, r: { at: [-0.20, 0.09, -0.06], knee: [0.2, 0.6, 0.9], rot: [0, 50, 0] } },
-    hands: { l: { at: [0, 0, 0], elbow: [0.4, 0.8, 0.3] }, r: { at: [0, 0, 0], elbow: [0.4, 0.8, 0.6] } },
-    bat: { grip: [0.30, 1.12, 0.02], dir: [-0.1, 0.12, 1.0] } }
+    hands: { l: { at: [0, 0, 0], elbow: [0.46, 0.96, 0.05] }, r: { at: [0, 0, 0], elbow: [0.16, 0.98, 0.48] } },
+    bat: { grip: [0.32, 1.14, 0.14], dir: [-0.15, 0.08, 0.98] } }
 ];
 
-function runSeq(rig, seq, p, mirror, breath = 0) {
+function runSeq(rig, seq, p, mirror, breath = 0, isBunt = false) {
   prepRig(rig);
   if (rig.mixer && rig.activeAction) { rig.mixer.stopAllAction(); rig.activeAction = null; rig.activeClipName = ''; }
   const P = sampleSeq(seq, p);
   if (breath) { P.pelvis[1] += Math.sin(breath * 2.2) * 0.006; P.chest[0] += Math.sin(breath * 2.2) * 1.2; }
   if (P.bat) {
     rememberBatHand(rig);
-    // 依球棒握把重設雙手目標（座標為右打基準，鏡像在 applyPose 內處理）
     const g = new THREE.Vector3(...P.bat.grip);
     const d = new THREE.Vector3(...P.bat.dir).normalize();
-    P.hands.l.at = g.toArray(); // 右打：左手在下
-    P.hands.r.at = g.clone().addScaledVector(d, 0.09).toArray();
+    P.hands.l.at = g.toArray();
+    P.hands.r.at = g.clone().addScaledVector(d, isBunt ? 0.28 : 0.07).toArray();
   }
   applyPose(rig, P, mirror);
   if (P.bat && rig.batMesh) {
@@ -451,14 +460,20 @@ function runSeq(rig, seq, p, mirror, breath = 0) {
     if (bat.parent !== rig.root) rig.root.add(bat);
     const grip = v3(P.bat.grip, mirror);
     const dir = v3(P.bat.dir, mirror).normalize();
-    bat.position.copy(grip).addScaledVector(dir, -0.05);
+    const knobRoot = grip.clone().addScaledVector(dir, -0.058);
+    bat.position.copy(knobRoot);
     bat.quaternion.setFromUnitVectors(UP, dir);
+    const elbowHints = {
+      l: v3(P.hands.l.elbow, mirror),
+      r: v3(P.hands.r.elbow, mirror),
+    };
+    solveTwoHandBatGripIK(rig, knobRoot, dir, elbowHints, { mirror, bunt: isBunt });
   }
 }
 
-export function posePitchIK(rig, progress, mirror) { runSeq(rig, PITCH_SEQ, progress, mirror); }
-export function poseSwingIK(rig, progress, mirror, bunt) { runSeq(rig, bunt ? BUNT_SEQ : SWING_SEQ, progress, mirror); }
-export function poseStanceIK(rig, mirror, timeSec) { runSeq(rig, SWING_SEQ, 0, mirror, timeSec || 0); }
+export function posePitchIK(rig, progress, mirror) { runSeq(rig, PITCH_SEQ, progress, mirror, 0, false); }
+export function poseSwingIK(rig, progress, mirror, bunt) { runSeq(rig, bunt ? BUNT_SEQ : SWING_SEQ, progress, mirror, 0, Boolean(bunt)); }
+export function poseStanceIK(rig, mirror, timeSec) { runSeq(rig, SWING_SEQ, 0, mirror, timeSec || 0, false); }
 export function posePitcherSetIK(rig, mirror, timeSec) { runSeq(rig, PITCH_SEQ, 0, mirror, timeSec || 0); }
 export function releaseIK(rig) {
   // 交還給 AnimationMixer（跑壘、慶祝等）：骨盆位置回原位、球棒回到手上

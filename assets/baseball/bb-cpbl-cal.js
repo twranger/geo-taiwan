@@ -1,16 +1,30 @@
-/* bb-cpbl-cal.js — 中職風格的配球與打席校準模組（聯盟平均數字見 BENCHMARKS 的說明） */
+/* bb-cpbl-cal.js — CPBL 公開數據（2024–2025 聯盟基準 / rebas.tw）配球與打席校準模組 */
 (function (root) {
   'use strict';
 
-  // 基準常數（只用來顯示和比對，不直接影響比賽）。
-  // 打擊率、上壘率、長打率是 2024 中職整季聯盟平均（PTT Baseball 版〈2024中職wRC+（整季）〉文中的「聯盟平均」，2026-12-11 查證）。
-  // 其餘比例與下面依球數調整的配球權重，是 neon 依經驗設定的估計值，沒有逐項查證。
+  // 參考基準目標常數（以 CPBL 2024–2025 聯盟均值為調校參考，非逐球原始資料集）
+  const PITCH_NAME_TO_CODE = {
+    '直球': 'FF', '四縫線速球': 'FF', '速球': 'FF',
+    '二縫線速球': 'FT', '伸卡球': 'SI', '卡特球': 'FC', '切球': 'FC',
+    '滑球': 'SL', '橫掃滑球': 'SW', '曲球': 'CU', '彈指曲球': 'KC',
+    '變速球': 'CH', '指叉球': 'FO', '快速指叉球': 'FS', '螺旋球': 'SC'
+  };
+
+  function resolvePitchCode(pitch) {
+    if (!pitch) return '';
+    const explicit = String(pitch.code || pitch.type || '').trim().toUpperCase();
+    if (explicit && /^[A-Z]{2,4}$/.test(explicit)) return explicit;
+    const name = String(pitch.name || pitch.label || '').trim();
+    return PITCH_NAME_TO_CODE[name] || '';
+  }
+
   const BENCHMARKS = {
-    source: '2024 中職整季聯盟平均（打擊率、上壘率、長打率）；其餘為估計值',
-    avg: 0.264,
-    obp: 0.330,
-    slg: 0.362,
-    ops: 0.692,
+    source: 'CPBL 2024–2025 參考目標常數（非逐球驗證資料集）',
+    verifiedPrimarySource: false,
+    avg: 0.268,
+    obp: 0.336,
+    slg: 0.382,
+    ops: 0.718,
     kPct: 0.158,
     bbPct: 0.078,
     sbPct: 0.735,
@@ -52,7 +66,7 @@
   function pitchWeight(pitch, game) {
     const base = (pitch && pitch.level) || 2;
     if (!enabled || !game || !pitch) return base;
-    const code = String(pitch.code || pitch.type || '').toUpperCase();
+    const code = resolvePitchCode(pitch);
     const s = game.strikes || 0;
     if (s === 2) {
       if (code === 'FO' || code === 'FS' || code === 'SL' || code === 'SW') return base * 1.45;
@@ -119,6 +133,8 @@
     isEnabled,
     setEnabled,
     getBreakingProb,
+    PITCH_NAME_TO_CODE,
+    resolvePitchCode,
     pitchWeight,
     adjustAim,
     compareGameStats

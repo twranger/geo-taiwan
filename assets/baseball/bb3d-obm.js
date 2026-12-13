@@ -187,18 +187,20 @@ function applyFrame(rig, J, clip, opts) {
     const elMid = pelPos.clone().add(J.elL.clone().add(J.elR).multiplyScalar(0.5).sub(midHip).multiplyScalar(s));
     const away = mid.clone().sub(elMid); away.addScaledVector(dir, -away.dot(dir));
     if (away.lengthSq() > 1e-6) mid.addScaledVector(away.normalize(), 0.06);
-    // 打擊預備姿勢：球棒立起並微傾向後肩（絕不往前肩傾倒，徹底根除雙手打叉叉）
+    // 打擊預備到蓄力跨步：雙手維持在後肩前方約肩膀高度，球棒往後上方斜舉（棒頭指後上方，絕不倒在臉前）
     const sw = opts.stanceWeight || 0;
     if (sw > 0) {
       const rearSign = opts.mirror ? 1 : -1; // 右打後肩在 -X、左打後肩在 +X
-      const stanceDir = new THREE.Vector3(rearSign * 0.26, 0.91, -0.32).normalize();
+      const stanceDir = new THREE.Vector3(rearSign * 0.28, 0.89, -0.36).normalize();
       dir.lerp(stanceDir, sw).normalize();
-      // 雙手自然停在胸前偏後肩位置，左臂走下握把、右臂走上握把，完全平行不交叉
-      mid.x = mid.x * (1 - sw) + (rearSign * 0.19) * sw;
-      mid.y += 0.035 * sw;
-      mid.z += 0.065 * sw;
+      const targetMidX = rearSign * 0.23;
+      const targetMidY = Math.max(mid.y + 0.04, pelPos.y + 0.54);
+      const targetMidZ = Math.max(mid.z + 0.06, 0.24);
+      mid.x = mid.x * (1 - sw) + targetMidX * sw;
+      mid.y = mid.y * (1 - sw) + targetMidY * sw;
+      mid.z = mid.z * (1 - sw) + targetMidZ * sw;
     }
-    const knob = mid.addScaledVector(dir, -0.095);
+    const knob = mid.addScaledVector(dir, -0.080);
     mesh.position.copy(knob);
     mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
     const elbowHints = {
@@ -285,7 +287,7 @@ export function applyObmPitch(rig, progress, mirror, armSlot) {
 }
 export function applyObmSwing(rig, progress, mirror) {
   const c = clips.swing; if (!c) return false;
-  const stanceWeight = progress < 0.18 ? Math.max(0, 1 - progress / 0.18) : 0;
+  const stanceWeight = progress < 0.24 ? Math.max(0, 1 - Math.pow(progress / 0.24, 1.6)) : 0;
   applyFrame(rig, sample(c, mapTime(c, progress), mirror), c, { mirror, withBat: true, stanceWeight, look: new THREE.Vector3(20, 1.4, 0.5) });
   return true;
 }

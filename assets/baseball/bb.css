@@ -1230,3 +1230,14 @@
 .bb-online-footer .bb-start-cta { flex: 1; margin: 0; }
 .bb-online-footer .bb-start-cta:disabled { opacity: 0.45; cursor: not-allowed; }
 .bb-online-cta[hidden] { display: none !important; }
+
+/* Source captions identify Ito as fourth from the right in the back row. */
+img.bb-portrait, img.bb-portrait-sm { object-position: 50% 4%; }
+img[src*="indigenapedia"][src*="%E4%BC%8A"] {
+  object-view-box: inset(26% 36% 55% 53.5%);
+  object-position: center;
+}
+img[src*="indigenapedia"][src*="%E5%B2%A1"] {
+  object-view-box: inset(1% 18% 65% 48%);
+  object-position: center;
+}
