@@ -33,6 +33,7 @@ function makeStylizedFaceTexture(eyeStyle, expr, skinHex) {
   const mode = String(expr || 'normal').toLowerCase();
   const isHappy = mode === 'happy' || mode === 'cheer' || mode === 'hr';
   const isIntense = mode === 'intense' || mode === 'angry';
+  const isFrustrated = mode === 'frustrated' || mode === 'sad' || mode === 'oops' || mode === 'out';
 
   for (const s of [-1, 1]) {
     const ex = cx + s * eyeGap;
@@ -338,6 +339,16 @@ function buildStylizedHeadgear(mode, jerseyColor, accentColor, batsLeft, logoLet
   brim.castShadow = true;
   g.add(brim);
 
+  if (!isHelmet) {
+    const topBtn = new THREE.Mesh(
+      new THREE.SphereGeometry(0.024, 10, 8),
+      new THREE.MeshStandardMaterial({ color: accentColor || '#ffd84d', roughness: 0.45 })
+    );
+    topBtn.scale.set(1, 0.55, 1);
+    topBtn.position.set(0, 0.32, -0.004);
+    g.add(topBtn);
+  }
+
   // 正面立體隊徽
   const emblem = new THREE.Mesh(
     new THREE.PlaneGeometry(0.15, 0.15),
@@ -464,12 +475,33 @@ export function mountStylizedCharacter(ctx) {
     jerseyColor, accentColor, pantsColor, skinHex, hairHex, teamTag, seed
   } = ctx;
 
-  // 1. 黃金 2.4 頭身比例：壓縮身體高度，並讓 Head 維持 1:1 完美圓潤球體不變形
-  const widthScale = isUmpire ? 1.12 : (1.06 + ((seed >> 4) % 5) * 0.01);
-  const heightScale = isUmpire ? 0.68 : (0.64 + (seed % 5) * 0.01);
+  // 1. 三種原創 Q 版身形（高瘦型 / 壯碩重砲型 / 矮小靈活型），同時維持 Head 1:1 完美圓潤不變形
+  const bodyPresets = [
+    { w: 1.00, h: 0.70 }, // 高瘦型（投手／外野手常見）
+    { w: 1.15, h: 0.66 }, // 壯碩型（重砲／捕手常見）
+    { w: 1.04, h: 0.61 }  // 精巧靈活型（快腿／內野手常見）
+  ];
+  const preset = isUmpire ? { w: 1.14, h: 0.68 } : bodyPresets[(role === 'catcher' ? 1 : (seed % 3))];
+  const widthScale = preset.w + ((seed >> 4) % 3) * 0.01;
+  const heightScale = preset.h + ((seed >> 2) % 3) * 0.008;
   model.scale.set(widthScale, heightScale, widthScale);
 
-  const skinMat = new THREE.MeshStandardMaterial({ color: skinHex || '#f2cba9', roughness: 0.62, metalness: 0.02 });
+  // 柔和球場邊緣光（Rim Light），讓 Q 版人物從草皮與看台背景俐落跳出、不靠厚重黑框增加 draw call
+  const addSoftRim = (mat, rimCol = '#e0f2fe', strength = 0.24) => {
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uRimCol = { value: new THREE.Color(rimCol) };
+      shader.uniforms.uRimStr = { value: strength };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 uRimCol;\nuniform float uRimStr;')
+        .replace('#include <dithering_fragment>', `
+          float rimF = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0), 2.8);
+          gl_FragColor.rgb += uRimCol * rimF * uRimStr;
+          #include <dithering_fragment>`);
+    };
+    return mat;
+  };
+
+  const skinMat = addSoftRim(new THREE.MeshStandardMaterial({ color: skinHex || '#f2cba9', roughness: 0.62, metalness: 0.02 }), '#fff7ed', 0.18);
   const sleeveMat = new THREE.MeshStandardMaterial({ color: jerseyColor, roughness: 0.68 });
   const underMat = new THREE.MeshStandardMaterial({ color: isUmpire ? '#1e293b' : '#111827', roughness: 0.72 });
   const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor || '#f4f6fa', roughness: 0.72 });

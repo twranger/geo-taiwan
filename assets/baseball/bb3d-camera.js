@@ -14,12 +14,12 @@ function dampStep(cur, vel, target, smoothTime, dt) {
 
 export const CAMERA_CYCLE = [
   { key: 'auto', label: '自動轉播' },
-  { key: 'batterFpv', label: '打者第一人稱' },
-  { key: 'pitcherPov', label: '投手丘視角' },
   { key: 'bat1P', label: '捕手後方' },
   { key: 'broadcastPitch', label: '中外野長鏡頭' },
   { key: 'firstBaseSide', label: '一壘側轉播' },
-  { key: 'highOverview', label: '高空俯瞰' }
+  { key: 'pitcherPov', label: '投手丘視角' },
+  { key: 'highOverview', label: '高空俯瞰' },
+  { key: 'batterFpv', label: '打者第一人稱' }
 ];
 
 export const CAM_PRESETS = {

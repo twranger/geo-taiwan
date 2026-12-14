@@ -111,6 +111,11 @@
     if (!c) return null;
     ensureRunning();
     loadClip('ui_click');
+    // 預熱核心投打音效，避免第一球擊球或進壘時才 decodeAudioData 造成畫面頓挫
+    if (!gameAudioLoaded) {
+      const schedule = root.requestIdleCallback || ((fn) => setTimeout(fn, 60));
+      schedule(() => preloadGameAudio());
+    }
     return c;
   }
 

@@ -4,7 +4,7 @@
 
   const STORAGE_KEY = 'amis_bb_replay_mode';
   const MAX_BUFFER = 3;
-  const MAX_FRAMES = 520; // 每秒約 30–60 格，涵蓋投球＋整個守備跑壘
+  const MAX_FRAMES = 960; // 每秒約 30–60 格，完整涵蓋長打、再見安打與跑者回本壘得分
 
   let mode = 'highlights'; // 'all' | 'highlights' | 'off'
   try {
@@ -73,6 +73,8 @@
       recording.pendingOutcome = outcome;
       if (outcome.exitVelo != null) recording.meta.exitVelo = outcome.exitVelo;
       if (outcome.isHR != null) recording.meta.isHR = Boolean(outcome.isHR);
+      if (outcome.isWalkOff != null) recording.meta.isWalkOff = Boolean(outcome.isWalkOff);
+      if (outcome.runs != null) recording.meta.runs = outcome.runs;
     }
     if (recording && outcome && outcome.batted && !recording.contactAligned) {
       recording.pendingContactAlign = true;
@@ -172,12 +174,15 @@
   }
 
   function shouldAutoReplay(outcome, isCpuFast) {
-    if (isCpuFast || mode === 'off') return false;
     if (!buffer.length) return false;
     const latest = buffer[buffer.length - 1];
     if (!latest || latest.autoReplayed) return false;
+    const isWalkOff = Boolean((outcome && outcome.isWalkOff) || (latest.meta && latest.meta.isWalkOff));
+    const hasRuns = Boolean((outcome && outcome.runs > 0) || (latest.meta && latest.meta.runs > 0));
+    if (isWalkOff && !isCpuFast) return true;
+    if (isCpuFast || mode === 'off') return false;
     if (mode === 'all') return true;
-    return Boolean(outcome && outcome.isHighlight);
+    return Boolean((outcome && outcome.isHighlight) || hasRuns);
   }
 
   function startPlayback(fromLatestIdx, onDone, opts) {

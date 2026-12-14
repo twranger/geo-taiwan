@@ -48,7 +48,10 @@ async function waitIntro(page) {
   await page.waitForFunction((b) => { const { st } = window.__bbDebug.getState(); return st.phase !== 'ready'; }, before, { timeout: 10000 }).then(() => check(true, '略過後再按一次：照常投球'), () => check(false, '略過後再按一次：照常投球'));
 
   // 3. 名牌顯示時點畫面（等下一位打者要投好幾球，這裡直接把名牌計時打開）
-  await page.waitForFunction(() => window.__bbDebug.getState().st.phase === 'ready', null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__bbDebug.getState().st.phase === 'ready', null, { timeout: 90000 }).catch(async (err) => {
+    console.log('等不到 ready，目前狀態：', await page.evaluate(() => { const { st, game } = window.__bbDebug.getState(); return { phase: st.phase, paused: st.paused, finished: game.finished, outs: game.outs, inning: game.inning, half: game.half, replay: !!(window.BBReplay && window.BBReplay.isPlaying && window.BBReplay.isPlaying()) }; }));
+    throw err;
+  });
   await page.waitForTimeout(500);
   await page.evaluate(() => { window.__bbDebug.getState().st.batterIntroT = 2.0; });
   before = await pitchCount(page);

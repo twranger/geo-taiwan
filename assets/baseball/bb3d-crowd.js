@@ -1,4 +1,4 @@
-/* bb3d-crowd.js — InstancedMesh 寫實人形觀眾席（頭＋軀幹＋雙臂，隊服與深色系配色）與阿美族應援旗 */
+/* bb3d-crowd.js — InstancedMesh Q 版公仔觀眾席（圓潤大頭＋多變髮型服色＋應援加油棒＋全壘打起立歡呼＋效能自動減量） */
 import * as THREE from 'three';
 
 function makeAmisFlagTexture() {
@@ -34,127 +34,173 @@ export function createStadiumCrowd(scene) {
   const group = new THREE.Group();
   group.name = 'StadiumCrowd';
 
+  // 依裝置核心數自動調整觀眾密度（一般教室筆電維持流暢 60 fps）
+  const cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : 6;
+  const densityStep = cores <= 4 ? 2 : 1;
+
   const seats = [];
-  // 熱血職棒主客場應援配色（榮耀金、熱血紅、皇家藍、晴空青、球衣白、暖橘）呈現飽滿活力看台
   const palette = [
     '#1d4ed8', '#2563eb', '#facc15', '#fbbf24', '#f8fafc',
     '#ef4444', '#dc2626', '#0ea5e9', '#1e3a8a', '#f97316',
-    '#e2e8f0', '#38bdf8', '#b91c1c'
+    '#e2e8f0', '#38bdf8', '#b91c1c', '#10b981'
   ];
+  const hairPalette = ['#181512', '#2b1e16', '#3f2a1d', '#111827', '#4a3525', '#27272a'];
+  const stickPalette = ['#facc15', '#ef4444', '#38bdf8', '#f97316'];
 
-  // 外野弧形看台 5 層觀眾（約 700 人）
+  // 外野弧形看台 5 層 Q 版觀眾
   for (let tier = 0; tier < 5; tier++) {
     const r = 127.4 + tier * 2.6;
     const y = 5.3 + tier * 1.45;
-    const count = 135;
-    for (let i = 0; i < count; i++) {
+    const count = 132;
+    for (let i = 0; i < count; i += densityStep) {
       const t = i / (count - 1);
       const ang = -Math.PI * 0.26 + t * (Math.PI * 0.52);
       const x = Math.sin(ang) * r;
       const z = -Math.cos(ang) * r;
+      const standing = ((i * 11 + tier * 7) % 5) === 0;
+      const hasStick = ((i * 5 + tier * 3) % 3) === 0;
       seats.push({
-        x, y, z,
+        x, y: y + (standing ? 0.16 : 0), z,
         rotY: -ang,
-        scale: 1.05,
+        scale: 0.94 + ((i + tier) % 4) * 0.06,
+        standing,
+        hasStick,
         phase: (i * 0.73 + tier * 1.9) % (Math.PI * 2),
-        color: palette[(i * 7 + tier * 13) % palette.length]
+        color: palette[(i * 7 + tier * 13) % palette.length],
+        hairColor: hairPalette[(i * 3 + tier * 5) % hairPalette.length],
+        stickColor: stickPalette[(i + tier) % stickPalette.length]
       });
     }
   }
 
-  // 一三壘看台觀眾（約 160 人）：坐在 bb3d-scene.js 的四階看台上，面向球場
-  // 看台和界外線平行；沿界外線往外 34√2 公尺為中心、長 62 公尺；第 row 階離界外線 13.6 + 2.25×row 公尺、高 1.6 + row 公尺
+  // 一三壘看台 Q 版觀眾
   [-1, 1].forEach((side) => {
     const S = Math.SQRT1_2, along0 = 34 * Math.SQRT2;
     for (let row = 0; row < 4; row++) {
       const off = 13.6 + row * 2.25, top = 1.6 + row * 1.0;
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 20; i += densityStep) {
         const a = along0 - 26 + i * 2.72 + (row % 2) * 0.6;
         const x = side * (a + off) * S;
         const z = (-a + off) * S;
+        const standing = ((i + row) % 6) === 0;
+        const hasStick = ((i * 3 + row) % 3) === 0;
         seats.push({
-          x, y: top + 0.35, z,
+          x, y: top + 0.32 + (standing ? 0.14 : 0), z,
           rotY: side > 0 ? -Math.PI * 0.75 : Math.PI * 0.75,
-          scale: 0.95,
+          scale: 0.88 + ((i + row) % 3) * 0.06,
+          standing,
+          hasStick,
           phase: (i * 0.9 + row * 1.3) % (Math.PI * 2),
-          color: palette[(i * 5 + row * 3 + (side > 0 ? 2 : 0)) % palette.length]
+          color: palette[(i * 5 + row * 3 + (side > 0 ? 2 : 0)) % palette.length],
+          hairColor: hairPalette[(i * 2 + row) % hairPalette.length],
+          stickColor: stickPalette[(i + row) % stickPalette.length]
         });
       }
     }
   });
 
-  // 本壘後方內野階梯觀眾席（約 170 人，自然比例坐姿小人，不搶畫面）
+  // 本壘後方內野階梯 Q 版觀眾席
   for (let tier = 0; tier < 5; tier++) {
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 34; i += densityStep) {
       const x = -20.5 + i * 1.22 + (tier % 2) * 0.35;
       const z = 14.6 + tier * 2.05;
+      const standing = ((i * 7 + tier) % 7) === 0;
+      const hasStick = ((i + tier * 2) % 3) === 0;
       seats.push({
-        x, y: 2.15 + tier * 0.76, z,
+        x, y: 2.15 + tier * 0.76 + (standing ? 0.12 : 0), z,
         rotY: Math.PI,
-        scale: 0.92,
+        scale: 0.86 + ((i + tier) % 3) * 0.05,
+        standing,
+        hasStick,
         phase: (i * 0.85 + tier * 1.4) % (Math.PI * 2),
-        color: palette[(i * 3 + tier * 7) % palette.length]
+        color: palette[(i * 3 + tier * 7) % palette.length],
+        hairColor: hairPalette[(i + tier * 3) % hairPalette.length],
+        stickColor: stickPalette[(i + tier) % stickPalette.length]
       });
     }
   }
 
   const n = seats.length;
-  // 具頭、肩軀幹、雙臂之低多邊形人形 InstancedMesh
-  const torsoGeo = new THREE.BoxGeometry(0.46, 0.56, 0.24);
+  // Q 版公仔比例：圓潤水滴上身 + 大頭球體 + 髮帽 + 圓臂 + 應援加油棒（全數 InstancedMesh 僅 5 個 draw call）
+  const torsoGeo = new THREE.CylinderGeometry(0.17, 0.24, 0.44, 8);
   const torsoMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
   const torsoInst = new THREE.InstancedMesh(torsoGeo, torsoMat, n);
 
-  const headGeo = new THREE.SphereGeometry(0.155, 8, 6);
-  const headMat = new THREE.MeshLambertMaterial({ color: '#f1c29b' });
+  const headGeo = new THREE.SphereGeometry(0.245, 10, 8);
+  const headMat = new THREE.MeshLambertMaterial({ color: '#f4cba8' });
   const headInst = new THREE.InstancedMesh(headGeo, headMat, n);
 
-  const hairGeo = new THREE.SphereGeometry(0.162, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.55);
-  const hairMat = new THREE.MeshLambertMaterial({ color: '#1b1714' });
+  const hairGeo = new THREE.SphereGeometry(0.258, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  const hairMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
   const hairInst = new THREE.InstancedMesh(hairGeo, hairMat, n);
 
-  const armGeo = new THREE.BoxGeometry(0.13, 0.44, 0.14);
+  const armGeo = new THREE.CapsuleGeometry(0.068, 0.22, 4, 6);
   const armMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
   const armInst = new THREE.InstancedMesh(armGeo, armMat, n * 2);
 
+  // 應援加油棒（僅有持棒觀眾顯示，零額外獨立 mesh）
+  const stickSeats = seats.map((s, idx) => (s.hasStick ? idx : -1)).filter((idx) => idx >= 0);
+  const stickGeo = new THREE.CylinderGeometry(0.032, 0.036, 0.42, 6);
+  const stickMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  const stickInst = new THREE.InstancedMesh(stickGeo, stickMat, Math.max(1, stickSeats.length));
+  const stickIndexMap = new Int32Array(n).fill(-1);
+  stickSeats.forEach((seatIdx, si) => { stickIndexMap[seatIdx] = si; });
+
   const dummy = new THREE.Object3D();
   const col = new THREE.Color();
-  const skinTones = ['#dfb592', '#cfa07a', '#be8a64', '#ad7955'];
+  const skinTones = ['#f2cba9', '#e8be98', '#dca981', '#cf9870'];
 
   function placeSpectator(i, hop, cheerRaise) {
     const s = seats[i];
     const sc = s.scale || 1;
     const cos = Math.cos(s.rotY);
     const sin = Math.sin(s.rotY);
+    const standBoost = cheerRaise > 0.05 && !s.standing ? 0.16 * sc : 0;
+    const baseY = s.y + hop + standBoost;
 
-    // 軀幹
-    dummy.position.set(s.x, s.y + hop, s.z);
+    // Q 版圓潤軀幹
+    dummy.position.set(s.x, baseY, s.z);
     dummy.rotation.set(0, s.rotY, 0);
     dummy.scale.set(sc, sc, sc);
     dummy.updateMatrix();
     torsoInst.setMatrixAt(i, dummy.matrix);
 
-    // 頭＋頭髮
-    dummy.position.set(s.x, s.y + (0.43 * sc) + hop, s.z);
+    // Q 版大頭＋髮帽
+    dummy.position.set(s.x, baseY + (0.42 * sc), s.z);
     dummy.rotation.set(0, s.rotY, 0);
-    dummy.scale.set(sc, sc, sc);
+    dummy.scale.set(sc * 1.05, sc * 0.96, sc);
     dummy.updateMatrix();
     headInst.setMatrixAt(i, dummy.matrix);
-    dummy.position.set(s.x, s.y + (0.45 * sc) + hop, s.z);
+
+    dummy.position.set(s.x, baseY + (0.44 * sc), s.z);
+    dummy.scale.set(sc * 1.06, sc * 0.98, sc * 1.02);
     dummy.updateMatrix();
     hairInst.setMatrixAt(i, dummy.matrix);
 
-    // 左／右雙臂（加油歡呼時舉高揮舞）
-    const armOff = 0.30 * sc;
+    // 雙臂與加油棒
+    const armOff = 0.25 * sc;
+    const isWaving = cheerRaise > 0.05 || (s.hasStick && s.standing);
     for (let side = 0; side < 2; side++) {
       const sign = side === 0 ? -1 : 1;
       const ax = s.x + cos * (sign * armOff);
       const az = s.z - sin * (sign * armOff);
-      const ay = s.y + (cheerRaise > 0 ? 0.18 * sc : -0.02 * sc) + hop;
+      const ay = baseY + (isWaving ? 0.18 * sc : -0.02 * sc);
+      const rotZ = isWaving ? sign * (2.55 + cheerRaise * 0.32) : sign * 0.14;
       dummy.position.set(ax, ay, az);
-      dummy.rotation.set(0, s.rotY, cheerRaise > 0 ? sign * (2.6 + cheerRaise * 0.25) : sign * 0.08);
+      dummy.rotation.set(0, s.rotY, rotZ);
       dummy.scale.set(sc, sc, sc);
       dummy.updateMatrix();
       armInst.setMatrixAt(i * 2 + side, dummy.matrix);
+
+      // 右手持應援加油棒高舉揮舞
+      if (side === 1 && stickIndexMap[i] >= 0) {
+        const si = stickIndexMap[i];
+        dummy.position.set(ax, ay + (isWaving ? 0.28 * sc : 0.14 * sc), az);
+        dummy.rotation.set(0, s.rotY, isWaving ? (0.28 + cheerRaise * 0.35) : 0.18);
+        dummy.scale.set(sc, sc, sc);
+        dummy.updateMatrix();
+        stickInst.setMatrixAt(si, dummy.matrix);
+      }
     }
   }
 
@@ -167,13 +213,20 @@ export function createStadiumCrowd(scene) {
     armInst.setColorAt(i * 2 + 1, col);
     col.set(skinTones[i % skinTones.length]);
     headInst.setColorAt(i, col);
+    col.set(s.hairColor);
+    hairInst.setColorAt(i, col);
+    if (stickIndexMap[i] >= 0) {
+      col.set(s.stickColor);
+      stickInst.setColorAt(stickIndexMap[i], col);
+    }
   }
-  [torsoInst, headInst, hairInst, armInst].forEach((inst) => {
+  [torsoInst, headInst, hairInst, armInst, stickInst].forEach((inst) => {
     inst.instanceMatrix.needsUpdate = true;
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    inst.frustumCulled = false;
   });
 
-  group.add(torsoInst, headInst, hairInst, armInst);
+  group.add(torsoInst, headInst, hairInst, armInst, stickInst);
 
   // 阿美族菱形紋應援旗
   const flagTex = makeAmisFlagTexture();
@@ -200,6 +253,8 @@ export function createStadiumCrowd(scene) {
 
   let excitement = 0;
   let amisFlagTimer = 0;
+  let animAccum = 0;
+  let wasExcited = false;
 
   return {
     group,
@@ -222,18 +277,38 @@ export function createStadiumCrowd(scene) {
         }
       }
 
-      if (excitement <= 0 || reducedMotion) return;
+      if (reducedMotion) return;
+      if (excitement <= 0) {
+        if (wasExcited) {
+          wasExcited = false;
+          for (let i = 0; i < n; i++) placeSpectator(i, 0, 0);
+          torsoInst.instanceMatrix.needsUpdate = true;
+          headInst.instanceMatrix.needsUpdate = true;
+          hairInst.instanceMatrix.needsUpdate = true;
+          armInst.instanceMatrix.needsUpdate = true;
+          stickInst.instanceMatrix.needsUpdate = true;
+        }
+        return;
+      }
+
+      // 節流至 20 fps 更新觀眾跳躍矩陣，避免每幀重算千人矩陣造成掉幀
+      animAccum += dt;
+      if (animAccum < 0.05) return;
+      animAccum = 0;
+      wasExcited = true;
+
       const amp = Math.min(1, excitement / 1.5) * 0.42;
       for (let i = 0; i < n; i++) {
         const s = seats[i];
-        const hop = Math.abs(Math.sin(nowSec * 7.5 + s.phase)) * amp + 0.18 * amp;
-        const cheer = Math.sin(nowSec * 9.0 + s.phase);
+        const hop = Math.abs(Math.sin(nowSec * 7.5 + s.phase)) * amp + 0.16 * amp;
+        const cheer = Math.sin(nowSec * 9.0 + s.phase) * 0.5 + 0.6;
         placeSpectator(i, hop, cheer);
       }
       torsoInst.instanceMatrix.needsUpdate = true;
       headInst.instanceMatrix.needsUpdate = true;
       hairInst.instanceMatrix.needsUpdate = true;
       armInst.instanceMatrix.needsUpdate = true;
+      stickInst.instanceMatrix.needsUpdate = true;
     }
   };
 }

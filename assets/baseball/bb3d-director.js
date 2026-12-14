@@ -348,6 +348,7 @@ export function createBB3DDirector(canvas, opts = {}) {
   let victoryMode = false;
   let cameraModeIdx = 0;
   function cycleCameraMode() { cameraModeIdx = (cameraModeIdx + 1) % CAMERA_CYCLE.length; return CAMERA_CYCLE[cameraModeIdx]; }
+  function resetCameraMode() { cameraModeIdx = 0; return CAMERA_CYCLE[0]; }
   function getCameraMode() { return CAMERA_CYCLE[cameraModeIdx]; }
 
   function setTrail(points) {
@@ -709,7 +710,8 @@ export function createBB3DDirector(canvas, opts = {}) {
           poseIdle(actors.batter, nowSec);
         }
       }
-      if (actors.catcher) poseIdle(actors.catcher, nowSec, { ballWorldPos: ballMesh.visible ? ballMesh.position : null });
+      const catcherTrackBall = (state.phase === 'flight' && ballMesh.visible && ballMesh.position.z < 1.35) ? ballMesh.position : null;
+      if (actors.catcher) poseIdle(actors.catcher, nowSec, { ballWorldPos: catcherTrackBall });
       if (actors.homeUmp) poseIdle(actors.homeUmp, nowSec);
       if (actors.firstUmp) poseIdle(actors.firstUmp, nowSec);
       Object.values(actors.fielders).forEach((f) => poseIdle(f, nowSec));
@@ -960,6 +962,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     getActorCheck,
     setShowcasePose,
     cycleCameraMode,
+    resetCameraMode,
     getCameraMode,
     captureReplaySnap,
     renderReplayFrame,

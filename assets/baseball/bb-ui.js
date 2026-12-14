@@ -52,6 +52,7 @@
         }
         director3D = inst;
         if (ov) ov.hidden = true;
+        if (game) syncHud(); // 頭像模組（BBPortraits）這時才有，讓球員卡換上頭像
         return inst;
       } catch (err) { console.warn("[BB3D] 3D 畫面啟動失敗，改用平面畫面：", err); webglFailed = true; if (ov) ov.hidden = true; return null; }
     })();
@@ -190,6 +191,7 @@
   }
 
   function startMatch(onlineOpts) {
+    _lastScoreKey = ''; _lastBatKey = ''; _lastPitchKey = ''; // 新的一場一定重畫計分板與球員卡
     const isOnlineOpts = Boolean(onlineOpts && typeof onlineOpts === 'object' && !(typeof Event !== 'undefined' && onlineOpts instanceof Event) && (onlineOpts.seed != null || onlineOpts.oppKey != null));
     if (isOnlineOpts) {
       if (onlineOpts.oppKey) cfg.oppKey = onlineOpts.oppKey;
@@ -317,18 +319,36 @@
       st.phase = 'between';
     }
   }
+  let _lastScoreKey = '', _lastBatKey = '', _lastPitchKey = '';
   function syncHud() {
     if (!game) return;
     if (Sound && Sound.updateCrowdSituation) Sound.updateCrowdSituation(game);
-    Hud.renderScoreboard($('bbScoreboard'), game);
-    Hud.renderBatterCard($('bbBatterCard'), game, st.batterExpanded);
+    const bStr = [0, 1, 2].map((i) => (game.bases[i] ? '1' : '0')).join('');
+    const A = game.teams.away, H = game.teams.home;
+    const sKey = `${A.shortName}_${H.shortName}_${game.inning}_${game.half}_${game.outs}_${game.balls}_${game.strikes}_${A.score}_${H.score}_${A.hits}_${H.hits}_${A.errors}_${H.errors}_${bStr}_${game.finished}`;
+    if (sKey !== _lastScoreKey) {
+      _lastScoreKey = sKey;
+      Hud.renderScoreboard($('bbScoreboard'), game);
+    }
+    const curBat = Engine.getCurrentBatter(game);
+    const batStats = curBat ? (Engine.getOffense(game).batterStats || []).find((x) => x.id === curBat.player.id) : null;
+    const portraitsReady = Boolean(root.BBPortraits); // 頭像模組晚一點才載入，載入後要重畫一次
+    const batKey = `${portraitsReady}_${curBat ? curBat.player.id : ''}_${st.batterExpanded}_${batStats ? `${batStats.ab}_${batStats.h}_${batStats.hr}` : ''}_${game.half}`;
+    if (batKey !== _lastBatKey) {
+      _lastBatKey = batKey;
+      Hud.renderBatterCard($('bbBatterCard'), game, st.batterExpanded);
+    }
     const pitcher = Engine.getCurrentPitcher(game);
     st.activePitcher = pitcher;
     const pList = Phys.getPitchList(pitcher);
     const sel = pList[st.selectedPitchIdx] || pList[0];
     st.activePitchChoice = sel;
     const isPitchOrCatcher = st.controlRole === 'pitch' || st.controlRole === 'catcher';
-    Hud.renderPitcherCard($('bbPitcherCard'), game, sel ? sel.name : '直球', isPitchOrCatcher);
+    const pKey = `${portraitsReady}_${pitcher ? `${pitcher.id}_${pitcher.pitches}_${Math.round(pitcher.stamina || 0)}` : ''}_${sel ? sel.name : ''}_${isPitchOrCatcher}`;
+    if (pKey !== _lastPitchKey) {
+      _lastPitchKey = pKey;
+      Hud.renderPitcherCard($('bbPitcherCard'), game, sel ? sel.name : '直球', isPitchOrCatcher);
+    }
     $('bbBatActions').hidden = st.controlRole !== 'bat';
     $('bbPitchActions').hidden = !isPitchOrCatcher;
     if ($('bbPitchBtn')) {
@@ -693,7 +713,7 @@
         else if (runs > 0) Music.playRunFanfare();
         else if (isHit) Music.playHitFanfare();
       }
-      if (Replay) Replay.setOutcome({ label: res.deferred ? '場內球' : (isHR ? '全壘打' : res.field.label), batted: true, isHighlight: true, exitVelo: res.swing.exitVelo, isHR });
+      if (Replay) Replay.setOutcome({ label: res.deferred ? '場內球' : (isHR ? '全壘打' : res.field.label), batted: true, isHighlight: true, exitVelo: res.swing.exitVelo, isHR, runs, isWalkOff: Boolean(game.finished) });
       const sub = `初速 ${res.swing.exitVelo} km/h・飛行 ${res.swing.distanceM} 公尺`;
       const useInteractive = !isHR && Fielding && preSnap && cfg.mode !== 'cpu' && cfg.fieldingMode === 'manual' && (st.controlRole === 'pitch' || st.controlRole === 'bat'); // 電腦自動：守備、跑壘都交給電腦
       if (res.deferred || (!lab5 && useInteractive)) {
@@ -712,7 +732,7 @@
         syncHud(); return;
       }
       Hud.renderChyron($('bbChyron'), isHR ? '全壘打' : res.field.label, res.play.text, sub, isHR ? 'hr' : (isHit ? 'hit' : 'out'));
-      st.fieldAnim = { t: 0, duration: isHR ? 2.6 : 1.75, swing: res.swing, field: res.field, prevBases, batterName, halfChanged: (game.half !== prevHalf || game.inning !== prevInning), isHighlight: true };
+      st.fieldAnim = { t: 0, duration: isHR ? 2.6 : 1.75, swing: res.swing, field: res.field, prevBases, batterName, halfChanged: (game.half !== prevHalf || game.inning !== prevInning), isHighlight: true, runs, isWalkOff: Boolean(game.finished) };
       st.phase = 'fielding';
       if (director3D) {
         const bType = res.swing.battedType;
@@ -739,8 +759,10 @@
       else Sound.playBall();
     }
     const badgeMap = { strike: '好球', whiff: '揮空', ball: '壞球', foul: '界外', strikeout: '三振', walk: '保送', hbp: '觸身球', steal_out: '阻殺' };
-    const isHighlight = ptype === 'strikeout' || ptype === 'steal_out';
-    if (Replay) Replay.finishPitch({ label: badgeMap[ptype] || '投球', batted: false, isHighlight });
+    const nonHitRuns = (res.play && res.play.runs) || 0;
+    const isWalkOffNonHit = Boolean(game.finished && (nonHitRuns > 0 || ptype === 'walk' || ptype === 'hbp'));
+    const isHighlight = ptype === 'strikeout' || ptype === 'steal_out' || nonHitRuns > 0 || isWalkOffNonHit;
+    if (Replay) Replay.finishPitch({ label: isWalkOffNonHit ? '再見致勝分' : (badgeMap[ptype] || '投球'), batted: false, isHighlight, runs: nonHitRuns, isWalkOff: isWalkOffNonHit });
     Hud.renderChyron($('bbChyron'), badgeMap[ptype] || '播報', res.play.text, '', isHighlight ? 'out' : (ptype === 'walk' ? 'hit' : 'info'));
     if (st.absTx && st.challengeWindowT > 0) {
       st.phase = 'abs_wait';
@@ -758,7 +780,7 @@
       return;
     }
     syncHud();
-    afterPlayResolved(game.half !== prevHalf || game.inning !== prevInning, isHighlight);
+    afterPlayResolved(game.half !== prevHalf || game.inning !== prevInning, isHighlight, { runs: nonHitRuns, isWalkOff: isWalkOffNonHit });
   }
 
   // ---- 轉場字卡 ----
@@ -808,11 +830,15 @@
     st.batterIntroT = cfg.mode === 'cpu' && cfg.cpuSpeed > 1 ? 0.9 : 2.0;
   }
 
-  function afterPlayResolved(halfChanged, isHighlight) {
+  function afterPlayResolved(halfChanged, isHighlight, meta = {}) {
     if (Replay) Replay.finishPending(); // 打進場內的那一球：守備、跑壘都錄完了才收
+    const runs = Number(meta.runs || 0);
+    const isWalkOff = Boolean(meta.isWalkOff || (game && game.finished && (runs > 0 || isHighlight)));
     const proceed = () => {
       if (game.finished) { finishMatch(); return; }
       if (halfChanged) {
+        // 攻守交換時自動重置回自動轉播視角，避免投球/觀賽時的視角帶入打擊變成第一人稱
+        if (director3D && director3D.resetCameraMode) director3D.resetCameraMode();
         if (Sound) Sound.playInningChange();
         if (Music) Music.playInningInterlude();
         if (cfg.mode === '2p') { show2PHandoff(); return; }
@@ -821,7 +847,12 @@
       enterReadyState();
     };
     const isCpuFast = cfg.mode === 'cpu' && cfg.cpuSpeed > 1;
-    if (Replay && Replay.shouldAutoReplay({ isHighlight: Boolean(isHighlight) }, isCpuFast)) {
+    if (Replay && Replay.shouldAutoReplay({ isHighlight: Boolean(isHighlight || runs > 0 || isWalkOff), isWalkOff, runs }, isCpuFast)) {
+      if (isWalkOff) {
+        Hud.renderChyron($('bbChyron'), '關鍵致勝分重播', '再見關鍵一擊・慢動作重播後進入勝利慶祝', '', 'hr');
+      } else if (runs > 0) {
+        Hud.renderChyron($('bbChyron'), '關鍵得分重播', `本打席攻下 ${runs} 分・精彩畫面重播`, '', 'hit');
+      }
       startReplayPlayback(proceed);
       return;
     }
@@ -1010,7 +1041,10 @@
     }
     if (st.challengeWindowT > 0) {
       st.challengeWindowT = Math.max(0, st.challengeWindowT - rawDt);
-      if (st.challengeWindowT <= 0 && $('bbChallengeBtn')) $('bbChallengeBtn').hidden = true;
+      if (st.challengeWindowT <= 0) {
+        st.absClosedAt = performance.now();
+        if ($('bbChallengeBtn')) $('bbChallengeBtn').hidden = true;
+      }
     }
     if (st.phase === 'abs_wait') {
       if (st.challengeWindowT <= 0) {
@@ -1163,11 +1197,14 @@
           if(Log){Log.pushEntry({inning:m.inning,half:m.half,badge:committed.badge,text:`${m.pitch}｜${committed.text}`,score:`${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}`});}
           if(Replay)Replay.setOutcome({label:committed.badge,batted:true,isHighlight:true});
           sess.logMeta=null;
-        }else committed=Fielding.commitResultToEngine(game,sess);
+        }else{
+          committed=Fielding.commitResultToEngine(game,sess);
+          if(Replay)Replay.setOutcome({label:committed.badge,batted:true,isHighlight:true,runs:committed.runs||0,isWalkOff:Boolean(game.finished)});
+        }
         if (Sound) { if (committed.outs > 0) Sound.playStrikeout(); else Sound.playHit(); }
         Hud.renderChyron($('bbChyron'), committed.badge, committed.text, '', committed.tone);
         st.fieldingSession = null; syncHud();
-        afterPlayResolved(committed.halfEnded, true);
+        afterPlayResolved(committed.halfEnded, true, { runs: committed.runs || 0, isWalkOff: Boolean(game.finished) });
       }
       return;
     }
@@ -1175,8 +1212,9 @@
       st.fieldAnim.t += dt / st.fieldAnim.duration;
       if (st.fieldAnim.t >= 1.0) {
         const hc = st.fieldAnim.halfChanged, hi = st.fieldAnim.isHighlight;
+        const rRuns = st.fieldAnim.runs || 0, rWalkOff = Boolean(st.fieldAnim.isWalkOff || game.finished);
         st.fieldAnim = null;
-        afterPlayResolved(hc, hi);
+        afterPlayResolved(hc, hi, { runs: rRuns, isWalkOff: rWalkOff });
       }
     }
   }
@@ -1472,7 +1510,9 @@
       if (e.code === 'KeyC') {
         e.preventDefault();
         if ($('bbChallengeBtn') && !$('bbChallengeBtn').hidden) { doAbsChallenge(); return; }
-        if (st.batterIntroT > 0) { st.batterIntroT = 0; if (st.phase !== 'transition') hideBanner(); }
+        if (st.batterIntroT > 0) { st.batterIntroT = 0; if (st.phase !== 'transition') hideBanner(); return; }
+        // ABS 挑戰視窗剛結束 1.5 秒內忽略 C 鍵切鏡頭，避免誤切到第一人稱
+        if (performance.now() - (st.absClosedAt || 0) < 1500) return;
         cycleCamera();
         return;
       }

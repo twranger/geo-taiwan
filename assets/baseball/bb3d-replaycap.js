@@ -10,6 +10,8 @@ const NB = CORE.length;
 const SIZE = 8 + 3 + NB * 4 + 8; // 根節點 7＋顯示 1、骨盆位置 3、骨頭四元數、球棒 8
 
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _sv = new THREE.Vector3();
+const _interpScratch = new Float32Array(SIZE);
+const _nextMapScratch = new Map();
 export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs, getCamCutId }) {
   let live = null; // 重播開始前場上每個模型的顯示狀態
   const readded = new Set();
@@ -59,22 +61,29 @@ export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs, getC
 
   function apply(snap, useCam, next, alpha) {
     const a = next && alpha > 0 ? alpha : 0;
-    const nextMap = new Map();
-    if (a > 0) next.ents.forEach((e) => nextMap.set(e.rig, e.d));
+    _nextMapScratch.clear();
+    if (a > 0) next.ents.forEach((e) => _nextMapScratch.set(e.rig, e.d));
     if (!live) {
       live = new Map();
       actorsGroup.children.forEach((c) => live.set(c, c.visible));
     }
     actorsGroup.children.forEach((c) => { c.visible = false; });
     for (const e of snap.ents) {
-      const r = e.rig, R = r.root, d0 = e.d, d1 = nextMap.get(r);
-      // 兩格之間內插：位置線性、旋轉球面內插
+      const r = e.rig, R = r.root, d0 = e.d, d1 = _nextMapScratch.get(r);
+      // 兩格之間內插：零配置複用緩衝、最短路徑四元數球面內插（防止捕手手部翻轉抖動與 GC 尖峰）
       let d = d0;
       if (d1) {
-        d = new Float32Array(d0);
+        _interpScratch.set(d0);
+        d = _interpScratch;
         for (let i = 0; i < 3; i++) d[i] = d0[i] + (d1[i] - d0[i]) * a;
         for (let i = 8; i < 11; i++) d[i] = d0[i] + (d1[i] - d0[i]) * a;
-        const slq = (o) => { _qa.set(d0[o], d0[o + 1], d0[o + 2], d0[o + 3]); _qb.set(d1[o], d1[o + 1], d1[o + 2], d1[o + 3]); _qa.slerp(_qb, a); d[o] = _qa.x; d[o + 1] = _qa.y; d[o + 2] = _qa.z; d[o + 3] = _qa.w; };
+        const slq = (o) => {
+          _qa.set(d0[o], d0[o + 1], d0[o + 2], d0[o + 3]);
+          _qb.set(d1[o], d1[o + 1], d1[o + 2], d1[o + 3]);
+          if (_qa.dot(_qb) < 0) _qb.set(-_qb.x, -_qb.y, -_qb.z, -_qb.w);
+          _qa.slerp(_qb, a);
+          d[o] = _qa.x; d[o + 1] = _qa.y; d[o + 2] = _qa.z; d[o + 3] = _qa.w;
+        };
         slq(3);
         for (let i = 0; i < NB; i++) slq(11 + i * 4);
         const ob = 11 + NB * 4;

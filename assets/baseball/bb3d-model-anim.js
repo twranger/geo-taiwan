@@ -512,11 +512,19 @@ export function applyGloveIK(rig, ballWorldPos, weight = 1.0) {
   const hand = throwsLeft ? rig.bones.hand_r : rig.bones.hand_l;
   if (!upper || !lower || !hand) return;
 
+  // 僅追蹤捕手前方的來球（球被打飛或越過本壘後不再硬扯手臂，避免重播與揮擊時捕手手抖動）
+  if (rig.root.userData.role === 'catcher' && ballWorldPos.z > rig.root.position.z - 0.18) {
+    rig.root.userData._gloveIkAlpha = Math.max(0, (rig.root.userData._gloveIkAlpha || 0) - 0.18);
+    if (rig.root.userData._gloveIkAlpha <= 0.01) return;
+  }
+
   rig.root.updateMatrixWorld(true);
   upper.getWorldPosition(_vA);
   lower.getWorldPosition(_vB);
   hand.getWorldPosition(_vC);
-  _vT.copy(ballWorldPos);
+  if (!rig.root.userData._gloveIkPos) rig.root.userData._gloveIkPos = ballWorldPos.clone();
+  else rig.root.userData._gloveIkPos.lerp(ballWorldPos, 0.28);
+  _vT.copy(rig.root.userData._gloveIkPos);
 
   const len1 = Math.max(0.15, _vA.distanceTo(_vB));
   const len2 = Math.max(0.15, _vB.distanceTo(_vC));
@@ -525,7 +533,10 @@ export function applyGloveIK(rig, ballWorldPos, weight = 1.0) {
   _dir1.subVectors(_vC, _vA).normalize();
   _dir2.subVectors(_vT, _vA);
   const dist = _dir2.length();
-  if (dist < 0.05 || dist > 3.2) return;
+  if (dist < 0.08 || dist > 3.2) return;
+  const distFade = clamp((3.2 - dist) / 1.0, 0, 1);
+  weight = clamp(weight * distFade, 0, 1);
+  if (weight <= 0.01) return;
   _dir2.normalize();
 
   const clampedDist = clamp(dist, Math.abs(len1 - len2) + 0.05, maxReach);
