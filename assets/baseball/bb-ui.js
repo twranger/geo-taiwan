@@ -243,7 +243,7 @@
       pitchMeterActive: false, pitchMeterPos: 0.5, activePitch: null, fieldAnim: null, introTimer: 3.2,
       controlRole: getControlRole(), earlyHint: null, earlyHintShownThisPA: false, lastPaKey: '',
       showTimingRing: cfg.timingRing, easyHintDot: cfg.difficulty === 'easy', difficulty: cfg.difficulty,
-      lastIntroBatter: '', batterIntroT: 0, transT: 0, transDone: null, chyronAge: 0,
+      lastIntroBatter: '', batterIntroT: 0, swallowRelease: false, inputCooldownUntil: 0, transT: 0, transDone: null, chyronAge: 0,
       zoneGridCollapsed: true, zoneSelectedCell: 5, pitchHistoryByPitcher: {},
       pitchDataCard: null, pitchDataTimer: 0
     });
@@ -1205,12 +1205,27 @@
     else RenderPitch.render(ctx, game, st, ts);
   }
 
+  // 轉場（打者名牌、攻守交換）時按空白鍵／Enter／點畫面＝只略過，不投球也不揮棒（2026-12-14）
+  // 這一下的放開也吃掉；略過後 250ms 內不接受投球、揮棒，避免連按變成直接出手。
+  function inCutscene() {
+    return st.phase === 'transition' || (st.batterIntroT > 0 && st.phase !== 'fielding');
+  }
+  function skipCutscene() {
+    if (st.phase === 'transition') {
+      st.transT = 0;
+    } else if (st.batterIntroT > 0) {
+      if (st.phase === 'between') st.betweenTimer = Math.max(0.15, st.betweenTimer - st.batterIntroT);
+      st.batterIntroT = 0;
+      hideBanner();
+    }
+    st.swallowRelease = true;
+    st.inputCooldownUntil = performance.now() + 250;
+  }
+  function inputCoolingDown() { return performance.now() < (st.inputCooldownUntil || 0); }
+
   function beginPitchMeter() {
     if (st.controlRole !== 'pitch' || st.phase !== 'ready' || st.pitchMeterActive) return;
-    if (st.batterIntroT > 0) {
-      st.batterIntroT = 0;
-      if (st.phase !== 'transition') hideBanner();
-    }
+    if (inCutscene() || inputCoolingDown()) return;
     st.pitchMeterActive = true; st.pitchMeterPos = 0.08; st.pitchMeterDir = 1; st.pitchMeterHoldMs = 0;
   }
   function releasePitchMeter() {
@@ -1347,8 +1362,8 @@
       Hud.renderChyron($('bbChyron'), '戰術', st.stealQueued ? '已下達盜壘／打帶跑暗號：不揮棒盜壘，揮擊則提前起跑！' : '已取消盜壘暗號', '', 'info');
     });
     const pBtn = $('bbPitchBtn');
-    pBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (st.controlRole === 'catcher') triggerCatcherSign(); else beginPitchMeter(); });
-    pBtn.addEventListener('pointerup', releasePitchMeter);
+    pBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (inCutscene()) { skipCutscene(); return; } if (inputCoolingDown()) return; if (st.controlRole === 'catcher') triggerCatcherSign(); else beginPitchMeter(); });
+    pBtn.addEventListener('pointerup', () => { if (st.swallowRelease) { st.swallowRelease = false; return; } releasePitchMeter(); });
     pBtn.addEventListener('pointerleave', () => { if (st.pitchMeterActive) releasePitchMeter(); });
     $('bbChangePitcherBtn').addEventListener('click', openBullpen);
     $('bbBullpenCloseBtn').addEventListener('click', closeBullpen);
@@ -1436,12 +1451,14 @@
         }
       }
       if (st.phase === 'fielding' && st.fieldAnim && st.fieldAnim.field && st.fieldAnim.field.result === 'HR') { st.fieldAnim.t = 1; return; }
+      if (inCutscene()) { e.preventDefault(); skipCutscene(); return; }
+      if (inputCoolingDown()) return;
       const n = mapPointer(e);
       if (st.controlRole === 'bat') { st.targetCursorX = n.x; st.targetCursorY = n.y; triggerPlayerSwing(); }
       else if (st.controlRole === 'pitch' && st.phase === 'ready') { st.aimX = n.x; st.aimY = n.y; beginPitchMeter(); }
       else if (st.controlRole === 'catcher' && st.phase === 'ready') { st.aimX = n.x; st.aimY = n.y; triggerCatcherSign(); }
     });
-    root.addEventListener('pointerup', () => { if (st.pitchMeterActive) releasePitchMeter(); });
+    root.addEventListener('pointerup', () => { if (st.swallowRelease) { st.swallowRelease = false; return; } if (st.pitchMeterActive) releasePitchMeter(); });
 
     root.addEventListener('keydown', (e) => {
       if (e.code === 'Escape') {
@@ -1465,6 +1482,11 @@
       if (st.phase === 'intro' && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); skipIntro(); return; }
       if (st.phase === 'handoff' && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); $('bbHandoffOverlay').hidden = true; enterReadyState(); return; }
       if (st.phase === 'fielding' && st.fieldAnim) { st.fieldAnim.t = 1; if (director3D) director3D.skipSequence(); return; }
+      if ((e.code === 'Space' || e.code === 'Enter') && st.phase !== 'fielding') {
+        if (inCutscene()) { e.preventDefault(); if (!e.repeat) skipCutscene(); return; }
+        if (e.repeat && st.swallowRelease) { e.preventDefault(); return; }
+        if (inputCoolingDown()) { e.preventDefault(); return; }
+      }
       st.keysDown.add(e.code);
       if (st.phase === 'fielding' && st.fieldingSession && Fielding) {
         const sess = st.fieldingSession;
@@ -1525,6 +1547,7 @@
     });
     root.addEventListener('keyup', (e) => {
       st.keysDown.delete(e.code);
+      if ((e.code === 'Space' || e.code === 'Enter') && st.swallowRelease) { st.swallowRelease = false; return; }
       if ((e.code === 'Space' || e.code === 'Enter') && st.pitchMeterActive) { if (st.phase === 'ready') releasePitchMeter(); else st.pitchMeterActive = false; }
       if (/^Digit[1-4]$/.test(e.code) && st.phase === 'fielding' && st.fieldingSession && st.fieldingSession.isPlayerDefense && Fielding) {
         Fielding.releaseThrow(st.fieldingSession, Number(e.code.slice(-1)));
