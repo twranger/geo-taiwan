@@ -60,7 +60,7 @@
 
   const cfg = {
     oppKey: 'p12', innings: 1, pitchSpeed: 0.7, mode: '1p', difficulty: 'normal',
-    cpuSpeed: 1, fieldingMode: 'manual', timingRing: true,
+    cpuSpeed: 1, fieldingMode: 'auto', timingRing: true,
     umpireMode: 'challenge', lockPlayerId: '',
     replayMode: Replay ? Replay.getMode() : 'highlights'
   };
