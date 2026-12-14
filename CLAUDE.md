@@ -10,7 +10,7 @@
 
 ## 這個專案怎麼運作
 
-- 純靜態網站，沒有建置步驟：根目錄的 `.html` 就是上線的檔案，共用的導覽與樣式在 `assets/`（`site-nav.js`、`site-nav.css`、`site.css`）。部署在 GitHub Pages（`CNAME`）。
+- 純靜態網站，沒有建置步驟：根目錄的 `.html` 就是上線的檔案，共用的導覽與樣式在 `assets/`（`site-nav.js`、`site-nav.css`、`site.css`）。部署在 Vercel（專案 `geo-taiwan`，2026-12-14 從 GitHub Pages 搬過來；DNS 在 Cloudflare，`geo` 指向 `cname.vercel-dns.com`）。推到 `main` 自動部署，其他分支有預覽網址（預覽要登入 Vercel 才看得到）。
 - 會定時更新的資料（地震、水庫、台電發電）在**公開的** `twranger/geo-taiwan-data` 倉庫，由那邊的 GitHub Actions 更新（2026-12-14 搬過去，因為本倉庫要改成私人，私人倉庫的排程會用掉付費額度）。網頁用 `https://raw.githubusercontent.com/twranger/geo-taiwan-data/<分支>/...` 讀：`index.html` 水庫、`quakes.html` 地震、`energy.html` 發電（`power-data` 分支）。要改抓取程式去那個倉庫改。本倉庫 `data/` 剩下的是固定資料。
 - 每次改到 `*.html` 或 `assets/`，`.github/workflows/impeccable.yml` 會自動用最新版 Impeccable 掃描，結果在 `audit` 分支；改完去看有沒有新問題。
 - 本機預覽：在專案根目錄跑 `python3 -m http.server 8000`。
@@ -22,7 +22,7 @@
 ## 和其他對話串協調
 
 對話串之間不能直接傳訊息。做了會影響別人的決定就寫進這一頁；合併前先把 `origin/main` 併進自己的分支再測一次。
-推到 `main` 就會直接上線（GitHub Pages），所以合併等於部署：要等使用者明確說「合併」。
+推到 `main` 就會直接上線（Vercel），所以合併等於部署：要等使用者明確說「合併」。
 
 ## 共用元件紀錄
 
