@@ -249,6 +249,18 @@ export function createBB3DDirector(canvas, opts = {}) {
     fielders: {}, runners: [], celebrateSquad: [], hrGreeters: []
   };
   let rosterKey = '';
+  let lastScoreboardKey = '';
+  const rigCache = new Map();
+  function getCachedRig(cacheKey, cfg) {
+    let rig = rigCache.get(cacheKey);
+    if (!rig) {
+      rig = makeRig(cfg);
+      rigCache.set(cacheKey, rig);
+    }
+    rig.root.visible = true;
+    if (rig.setOpacityFade) rig.setOpacityFade(1);
+    return rig;
+  }
   function clearActors() {
     while (actorsGroup.children.length) actorsGroup.remove(actorsGroup.children[0]);
     actors.fielders = {};
@@ -262,8 +274,13 @@ export function createBB3DDirector(canvas, opts = {}) {
     const fldTeam = game.half === 'top' ? game.teams.home : game.teams.away;
     const batter = batTeam.lineup[batTeam.batterIdx % batTeam.lineup.length];
     const pitcher = fldTeam.pitchers[fldTeam.activePitcherIdx || 0];
-    const key = `${game.half}_${batter.player.id}_${pitcher.id}_${(game.bases || []).map((b) => (b ? b.id : '-')).join(',')}`;
-    stadium.updateScoreboard(game);
+    const basesKey = (game.bases || []).map((b) => (b ? b.id : '-')).join(',');
+    const sbKey = `${game.inning}_${game.half}_${game.outs}_${game.balls}_${game.strikes}_${game.teams.away.score}_${game.teams.home.score}_${batter.player.id}_${pitcher.id}_${basesKey}`;
+    if (sbKey !== lastScoreboardKey) {
+      lastScoreboardKey = sbKey;
+      stadium.updateScoreboard(game);
+    }
+    const key = `${game.half}_${batter.player.id}_${pitcher.id}_${basesKey}`;
     if (key === rosterKey) return;
     // 轉播演出（尤其全壘打繞壘與本壘隊友迎接）期間不重建角色，避免清掉 hrGreeters 或中途換成下一棒
     if (seq) return;
@@ -273,7 +290,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     const fldPal = getTeamPalette(fldTeam);
 
     // 投手
-    actors.pitcher = makeRig({
+    actors.pitcher = getCachedRig(`P_${fldPal.tag}_${pitcher.id}`, {
       role: 'pitcher', pos: 'P', name: pitcher.name, number: pitcher.number,
       throws: pitcher.throws || 'R', armSlot: pitcher.armSlot || 'three_quarter', ...fldPal
     });
@@ -287,14 +304,14 @@ export function createBB3DDirector(canvas, opts = {}) {
       role: 'batter', pos: batter.pos, name: batter.player.name, number: batter.player.number,
       bats: batter.player.bats || 'R', power: batter.player.batting ? batter.player.batting.power : 70, ...batPal
     };
-    actors.batter = makeRig(batterCfg);
+    actors.batter = getCachedRig(`B_${batPal.tag}_${batter.player.id}_${batter.pos}`, batterCfg);
     Object.assign(actors.batter, { cfgKey: `${game.half}_${batter.player.id}`, cfg: batterCfg });
     actors.batter.root.position.set(batsL ? 0.92 : -0.92, 0.04, 0.05);
     actors.batter.root.rotation.y = batsL ? -Math.PI * 0.45 : Math.PI * 0.45;
     actorsGroup.add(actors.batter.root);
 
     // 捕手
-    actors.catcher = makeRig({
+    actors.catcher = getCachedRig(`C_${fldPal.tag}`, {
       role: 'catcher', pos: 'C', name: '捕手', number: 2, throws: 'R', ...fldPal
     });
     actors.catcher.root.position.set(0, 0.04, 1.55);
@@ -302,12 +319,12 @@ export function createBB3DDirector(canvas, opts = {}) {
     actorsGroup.add(actors.catcher.root);
 
     // 主審與一壘審
-    actors.homeUmp = makeRig({ role: 'umpire', name: 'UMP' });
+    actors.homeUmp = getCachedRig('UMP_H', { role: 'umpire', name: 'UMP' });
     actors.homeUmp.root.position.set(0, 0.04, 2.75);
     actors.homeUmp.root.rotation.y = Math.PI;
     actorsGroup.add(actors.homeUmp.root);
 
-    actors.firstUmp = makeRig({ role: 'umpire', name: 'UMP1' });
+    actors.firstUmp = getCachedRig('UMP_1', { role: 'umpire', name: 'UMP1' });
     actors.firstUmp.root.position.set(22.2, 0.04, -17.2);
     actors.firstUmp.root.rotation.y = -Math.PI * 0.65;
     actorsGroup.add(actors.firstUmp.root);
@@ -315,7 +332,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     // 七位內外野守備員
     ['1B', '2B', 'SS', '3B', 'LF', 'CF', 'RF'].forEach((pKey, idx) => {
       const slot = fldTeam.lineup.find((s) => s.pos === pKey) || fldTeam.lineup[idx % fldTeam.lineup.length];
-      const rig = makeRig({
+      const rig = getCachedRig(`F_${fldPal.tag}_${pKey}_${slot.player.id}`, {
         role: 'fielder', pos: pKey, name: slot.player.name, number: slot.player.number,
         throws: slot.player.throws || 'R', ...fldPal
       });
@@ -330,7 +347,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     // 壘上跑者
     (game.bases || []).forEach((rp, bi) => {
       if (!rp) return;
-      const rig = makeRig({
+      const rig = getCachedRig(`R_${batPal.tag}_${rp.id}_${bi}`, {
         role: 'fielder', pos: 'CF', name: rp.name, number: rp.number, ...batPal
       });
       const bp = BASE_PTS[bi + 1];
@@ -371,6 +388,7 @@ export function createBB3DDirector(canvas, opts = {}) {
       strikeout: 1.5 / mult,
       walk: 1.8 / mult,
       steal: 2.0 / mult,
+      pickoff: 1.42 / mult,
       inning: 2.0 / mult
     };
     actors.hrGreeters.forEach((g) => { if (g && g.root) { g.root.visible = false; actorsGroup.remove(g.root); } });
@@ -949,6 +967,7 @@ export function createBB3DDirector(canvas, opts = {}) {
     stageToZone,
     zoneScreenSignX,
     startSequence,
+    playPickoffSequence: (data) => startSequence('pickoff', data || {}, 1),
     seekSequenceRatio,
     getBroadcastTelemetry: () => getBroadcastCtrl().getTelemetry(),
     getCameraState: () => ({ pos: [camera.position.x, camera.position.y, camera.position.z], quat: [camera.quaternion.x, camera.quaternion.y, camera.quaternion.z, camera.quaternion.w], fov: camera.fov }),

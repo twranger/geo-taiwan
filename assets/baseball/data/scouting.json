@@ -971,5 +971,131 @@
       "slider": 4
     },
     "src": "https://zh.wikipedia.org/zh-tw/%E9%99%B3%E5%86%A0%E5%81%89"
+  },
+  "jp_ohtani": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://www.baseball-reference.com/players/o/ohtansh01.shtml"
+    ]
+  },
+  "jp_nootbaar": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://www.baseball-reference.com/players/n/nootbla01.shtml"
+    ]
+  },
+  "jp_kondo": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://npb.jp/bis/players/41745135.html"
+    ]
+  },
+  "jp_yoshida": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://www.baseball-reference.com/players/y/yoshima02.shtml"
+    ]
+  },
+  "jp_murakami": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://npb.jp/bis/players/61865136.html"
+    ]
+  },
+  "jp_okamoto": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://npb.jp/bis/players/31535130.html"
+    ]
+  },
+  "jp_yamada": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://npb.jp/bis/players/91895133.html"
+    ]
+  },
+  "jp_nakamura": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://npb.jp/bis/players/81985118.html"
+    ]
+  },
+  "jp_imanaga": {
+    "throws": "L",
+    "bats": "L",
+    "src": [
+      "https://www.baseball-reference.com/players/i/imanash01.shtml"
+    ],
+    "velo": 154,
+    "pitches": {
+      "指叉球": 6,
+      "滑球": 5,
+      "曲球": 4,
+      "變速球": 3
+    }
+  },
+  "jp_yamamoto": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://www.baseball-reference.com/players/y/yamamyo01.shtml"
+    ],
+    "velo": 159,
+    "pitches": {
+      "指叉球": 7,
+      "曲球": 6,
+      "卡特球": 5,
+      "滑球": 4
+    }
+  },
+  "jp_sasaki": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://www.baseball-reference.com/players/s/sasakro01.shtml"
+    ],
+    "velo": 165,
+    "pitches": {
+      "指叉球": 7,
+      "滑球": 5
+    }
+  },
+  "jp_darvish": {
+    "throws": "R",
+    "bats": "R",
+    "src": [
+      "https://www.baseball-reference.com/players/d/darviyu01.shtml"
+    ],
+    "velo": 158,
+    "pitches": {
+      "滑球": 7,
+      "卡特球": 6,
+      "伸卡球": 5,
+      "曲球": 5,
+      "指叉球": 5
+    }
+  },
+  "jp_ohtani_p": {
+    "throws": "R",
+    "bats": "L",
+    "src": [
+      "https://www.baseball-reference.com/players/o/ohtansh01.shtml"
+    ],
+    "velo": 165,
+    "pitches": {
+      "滑球": 7,
+      "指叉球": 6,
+      "卡特球": 5,
+      "伸卡球": 5,
+      "曲球": 4
+    }
   }
 }

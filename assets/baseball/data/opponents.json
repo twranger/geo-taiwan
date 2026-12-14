@@ -377,5 +377,102 @@
         "name": "林岳平"
       }
     ]
+  },
+  "wbc_japan": {
+    "title": "2023 WBC 世界經典賽冠軍：日本武士隊",
+    "shortName": "WBC日本",
+    "sub": "2023/03/21 經典賽冠軍戰 3–2 奪冠夢幻陣容（大谷翔平領軍）",
+    "source": "https://www.mlb.com/gameday/japan-vs-united-states/2023/03/21/719500/final/box",
+    "lineup": [
+      {
+        "order": 1,
+        "pos": "CF",
+        "id": "jp_nootbaar",
+        "name": "努特巴爾"
+      },
+      {
+        "order": 2,
+        "pos": "RF",
+        "id": "jp_kondo",
+        "name": "近藤健介"
+      },
+      {
+        "order": 3,
+        "pos": "DH",
+        "id": "jp_ohtani",
+        "name": "大谷翔平"
+      },
+      {
+        "order": 4,
+        "pos": "LF",
+        "id": "jp_yoshida",
+        "name": "吉田正尚"
+      },
+      {
+        "order": 5,
+        "pos": "3B",
+        "id": "jp_murakami",
+        "name": "村上宗隆"
+      },
+      {
+        "order": 6,
+        "pos": "1B",
+        "id": "jp_okamoto",
+        "name": "岡本和真"
+      },
+      {
+        "order": 7,
+        "pos": "2B",
+        "id": "jp_yamada",
+        "name": "山田哲人"
+      },
+      {
+        "order": 8,
+        "pos": "SS",
+        "id": "jp_genda",
+        "name": "源田壯亮"
+      },
+      {
+        "order": 9,
+        "pos": "C",
+        "id": "jp_nakamura",
+        "name": "中村悠平"
+      }
+    ],
+    "pitchers": [
+      {
+        "role": "SP",
+        "id": "jp_imanaga",
+        "name": "今永昇太"
+      },
+      {
+        "role": "RP",
+        "id": "jp_yamamoto",
+        "name": "山本由伸"
+      },
+      {
+        "role": "RP",
+        "id": "jp_sasaki",
+        "name": "佐佐木朗希"
+      },
+      {
+        "role": "RP",
+        "id": "jp_darvish",
+        "name": "達比修有"
+      },
+      {
+        "role": "CP",
+        "id": "jp_ohtani_p",
+        "name": "大谷翔平"
+      }
+    ],
+    "reserves": [
+      "jp_maki"
+    ],
+    "pitcherReserves": [
+      "jp_togo",
+      "jp_taisei",
+      "jp_takahashi"
+    ]
   }
 }

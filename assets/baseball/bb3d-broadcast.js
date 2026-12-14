@@ -555,7 +555,10 @@ export function createBroadcastController(deps) {
         if (fld) {
           fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.35);
           const dHoriz = Math.hypot(bx - fld.root.position.x, bz - fld.root.position.z);
-          fld.root.lookAt(dHoriz > 0.35 ? bx : 0, 0.04, dHoriz > 0.35 ? bz : 0);
+          const aimX = dHoriz > 0.85 ? bx : 0, aimZ = dHoriz > 0.85 ? bz : 0;
+          const tgtYaw = Math.atan2(aimX - fld.root.position.x, aimZ - fld.root.position.z);
+          const _qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), tgtYaw);
+          fld.root.quaternion.slerp(_qYaw, Math.min(1, dt * 10));
           updateBall(bx, by, bz);
           poseField(fld, caught ? 'fly' : 'dive', Math.min(1, u));
           // 最後 22% 進球瞬間將球平順收斂至高舉的手套掌心
@@ -584,8 +587,10 @@ export function createBroadcastController(deps) {
           const catchElapsed = (p - catchNorm) * seq.dur;
           if (fld) {
             fld.root.position.lerp(new THREE.Vector3(landX, 0.04, landZ), 0.35);
-            fld.root.lookAt(0, 0.04, 0);
-            // 接到球後先停頓 0.38 秒維持高舉手套接球姿勢（球穩穩在手套裡，不貼脖子），再慶祝
+            const tgtYaw = Math.atan2(-fld.root.position.x, -fld.root.position.z);
+            const _qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), tgtYaw);
+            fld.root.quaternion.slerp(_qYaw, Math.min(1, dt * 9));
+            // 接到球後先停頓 0.42 秒維持高舉手套接球姿勢（球穩穩在手套裡，不貼脖子），再慶祝
             if (catchElapsed < 0.38) {
               poseField(fld, 'fly', 1.0);
             } else {
@@ -801,6 +806,65 @@ export function createBroadcastController(deps) {
       _vLook.set(rx, 1.0, rz);
       applyCam(_vCam, _vLook, 28, dt, 0.18, seq.cutPhase !== 0, reducedMotion);
       seq.cutPhase = 0;
+      return;
+    }
+
+    // 6b. 牽制傳球與撲回壘包（含觸殺出局慢動作重播支援）
+    if (seq.kind === 'pickoff') {
+      const bi = Math.max(0, Math.min(2, Number(d.baseIdx) || 0));
+      const basePt = BASE_PTS[bi + 1] || BASE_PTS[1];
+      const fKey = bi === 0 ? '1B' : (bi === 1 ? '2B' : '3B');
+      const fld = actors.fielders[fKey] || actors.fielders['1B'];
+      const runner = actors.runners.find((r) => r && r.startBase === bi + 1) || actors.runners[0];
+      const moundX = 0, moundZ = -18.44;
+      const throwEnd = 0.48;
+      if (actors.pitcher) {
+        actors.pitcher.root.lookAt(basePt.x, 0.28, basePt.z);
+        poseField(actors.pitcher, 'throw', Math.min(1, p / 0.45)); // 原本的 poseThrow 不存在（2026-12-14）
+      }
+      if (p < throwEnd) {
+        const u = Math.max(0, (p - 0.14) / (throwEnd - 0.14));
+        const bx = THREE.MathUtils.lerp(moundX, basePt.x, u);
+        const bz = THREE.MathUtils.lerp(moundZ, basePt.z, u);
+        const by = 1.45 - u * 0.55 + Math.sin(u * Math.PI) * 0.55;
+        updateBall(bx, by, bz);
+      } else {
+        if (d.outcome === 'error') {
+          const u = (p - throwEnd) / (1 - throwEnd);
+          updateBall(basePt.x + (bi === 0 ? 5.5 : -4.5) * u, Math.max(0.18, 0.9 - u * 0.72), basePt.z - 4.0 * u);
+        } else {
+          updateBall(basePt.x, 0.52, basePt.z);
+        }
+      }
+      if (fld) {
+        fld.root.position.lerp(new THREE.Vector3(basePt.x + (bi === 0 ? -0.45 : 0.45), 0.04, basePt.z + 0.35), 0.32);
+        fld.root.lookAt(moundX, 0.04, moundZ);
+        if (p < throwEnd) poseField(fld, 'stretch', Math.min(1, p / throwEnd));
+        else if (d.outcome === 'out' && p > 0.72) { poseEmote(fld, 'fistpump', nowSec); fld.setExpression('happy'); }
+        else poseField(fld, 'grounder', Math.min(1, (p - throwEnd) / 0.35));
+      }
+      if (runner) {
+        if (runner.setBatVisible) runner.setBatVisible(false);
+        runner.root.visible = true;
+        const leadOffX = bi === 0 ? -2.8 : (bi === 1 ? -2.5 : 2.5);
+        const leadOffZ = bi === 0 ? -1.4 : (bi === 1 ? 1.8 : 2.2);
+        const diveU = Math.min(1, p / 0.55);
+        runner.root.position.set(
+          THREE.MathUtils.lerp(basePt.x + leadOffX, basePt.x, diveU),
+          0.04,
+          THREE.MathUtils.lerp(basePt.z + leadOffZ, basePt.z, diveU)
+        );
+        runner.root.lookAt(basePt.x, 0.04, basePt.z);
+        if (p > 0.25) poseSlide(runner, Math.min(1, (p - 0.25) / 0.45));
+        else poseRun(runner, nowSec, 1.25);
+      }
+      const isCut = seq.cutPhase !== 0;
+      seq.cutPhase = 0;
+      const camOffX = bi === 0 ? 5.2 : (bi === 1 ? 4.8 : -5.2);
+      const camOffZ = bi === 0 ? 4.6 : 5.8;
+      _vCam.set(basePt.x + camOffX, 2.35, basePt.z + camOffZ);
+      _vLook.set(basePt.x, 0.85, basePt.z);
+      applyCam(_vCam, _vLook, 27, dt, 0.18, isCut, reducedMotion);
       return;
     }
 

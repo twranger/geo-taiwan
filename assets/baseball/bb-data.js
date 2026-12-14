@@ -323,6 +323,7 @@
       p12:        { bg: '#0c4ea2', fg: '#ffffff', accent: '#e0352b' },
       cpbl_champ: { bg: '#e6b800', fg: '#141a1d', accent: '#12263a' },
       asia_stars: { bg: '#a81d25', fg: '#ffffff', accent: '#f0ece1' },
+      wbc_japan: { bg: '#0c2340', fg: '#ffffff', accent: '#c8102e' },
       all_taiwan: { bg: '#166652', fg: '#ffffff', accent: '#e69f00' }
     };
     const col = teamColors[oppKey] || teamColors.p12;

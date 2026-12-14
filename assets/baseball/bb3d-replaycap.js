@@ -15,6 +15,8 @@ const _nextMapScratch = new Map();
 export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs, getCamCutId }) {
   let live = null; // 重播開始前場上每個模型的顯示狀態
   const readded = new Set();
+  const armSmooth = new Map(); // 重播慢動作專用：平滑捕手與野手手臂骨骼，徹底消除接球手部抽搐
+  const ARM_IDXS = new Set([8, 9, 10, 11, 12, 13]); // upperarm_l..hand_r
 
   function capture() {
     const ents = [];
@@ -95,9 +97,21 @@ export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs, getC
       R.position.set(d[0], d[1], d[2]);
       R.quaternion.set(d[3], d[4], d[5], d[6]);
       if (r.bones && r.bones.pelvis) r.bones.pelvis.position.set(d[8], d[9], d[10]);
+      const role = R.userData && R.userData.role;
+      const smoothArms = (role === 'catcher' || role === 'fielder');
       for (let i = 0; i < NB; i++) {
         const b = r.bones && r.bones[CORE[i]];
-        if (b) { const o = 11 + i * 4; b.quaternion.set(d[o], d[o + 1], d[o + 2], d[o + 3]); }
+        if (!b) continue;
+        const o = 11 + i * 4;
+        if (smoothArms && ARM_IDXS.has(i)) {
+          _qa.set(d[o], d[o + 1], d[o + 2], d[o + 3]);
+          let prevQ = armSmooth.get(b);
+          if (!prevQ) { prevQ = _qa.clone(); armSmooth.set(b, prevQ); }
+          else prevQ.slerp(_qa, 0.34);
+          b.quaternion.copy(prevQ);
+        } else {
+          b.quaternion.set(d[o], d[o + 1], d[o + 2], d[o + 3]);
+        }
       }
       if (r.batMesh && e.batParent) {
         const o = 11 + NB * 4;
@@ -138,6 +152,7 @@ export function makeReplayCapture({ actorsGroup, ballMesh, camera, getRigs, getC
     if (!live) return;
     for (const R of readded) if (!live.has(R)) actorsGroup.remove(R);
     readded.clear();
+    armSmooth.clear();
     live.forEach((vis, c) => { c.visible = vis; });
     live = null;
   }

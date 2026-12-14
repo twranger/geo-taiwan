@@ -87,8 +87,8 @@
   if (typeof location !== "undefined" && /[?&]debug/.test(location.search)) { root.__bbSt = st; root.__bbGame = () => game; root.__bbV9Actions = { doPickoff, doIntentionalWalk, doAbsChallenge, triggerCatcherSign, exportTelemetryCsv }; }
   // 新的結果字幕出現時，重新計算 4 秒
   if (Hud && Hud.renderChyron) { const rc = Hud.renderChyron; Hud.renderChyron = (...a) => { st.chyronAge = 0; return rc(...a); }; }
-  const OPP_ORDER = ['p12', 'cpbl_champ', 'asia_stars', 'all_taiwan'];
-  const OPP_COLORS = { p12: '#0c4ea2', cpbl_champ: '#d4a300', asia_stars: '#a81d25', all_taiwan: '#166652' };
+  const OPP_ORDER = ['wbc_japan', 'p12', 'cpbl_champ', 'asia_stars', 'all_taiwan'];
+  const OPP_COLORS = { wbc_japan: '#0c2340', p12: '#0c4ea2', cpbl_champ: '#d4a300', asia_stars: '#a81d25', all_taiwan: '#166652' };
   const CpblCal = root.BBCpblCal || null;
   // Release gate: dual-browser pitch ownership is not yet verified.
   // Only local development may opt in; public URLs cannot enable it via query string.
@@ -906,7 +906,19 @@
     if (Log) Log.pushEntry({ inning, half, badge: res.badge, text: res.text, score: `${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}` });
     Hud.renderChyron($('bbChyron'), res.badge, res.text, '', res.outcome === 'out' ? 'out' : 'info');
     syncHud();
-    if (res.halfEnded || game.finished) afterPlayResolved(res.halfEnded, false);
+    // 牽制演出與重播：牽制出局自動錄製並觸發慢動作重播
+    if (director3D && director3D.playPickoffSequence) {
+      if (Replay) {
+        // 原本呼叫的 Replay.beginPlay 不存在，改用 startPitch 開一段錄影（2026-12-14）
+        Replay.startPitch({ pitchName: res.badge, pitcherName: (Engine.getCurrentPitcher(game) || {}).name || '' });
+        Replay.setOutcome({ label: res.badge, batted: false, isHighlight: res.outcome === 'out' }); // 牽制沒有擊球，不做擊球對齊
+      }
+      director3D.playPickoffSequence({ baseIdx, outcome: res.outcome });
+      st.phase = 'fielding';
+      st.fieldAnim = { duration: 1.42, t: 0, halfChanged: Boolean(res.halfEnded), isHighlight: res.outcome === 'out' };
+      return;
+    }
+    if (res.halfEnded || game.finished) afterPlayResolved(res.halfEnded, res.outcome === 'out');
   }
 
   function doIntentionalWalk() {

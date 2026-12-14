@@ -504,65 +504,99 @@ const SLIDE_KEYFRAMES = [
 ];
 
 // ===== 10. 雙骨手臂 IK：讓手套手真正伸向球的世界座標 =====
-export function applyGloveIK(rig, ballWorldPos, weight = 1.0) {
-  if (!rig || !rig.isCC0 || !ballWorldPos || weight <= 0.01) return;
+export function applyGloveIK(rig, ballWorldPos, weight = 1.0, dt = 0.016) {
+  if (!rig || !rig.isCC0 || weight <= 0.01) return;
   const throwsLeft = Boolean(rig.root.userData.throwsLeft);
   const upper = throwsLeft ? rig.bones.upperarm_r : rig.bones.upperarm_l;
   const lower = throwsLeft ? rig.bones.lowerarm_r : rig.bones.lowerarm_l;
   const hand = throwsLeft ? rig.bones.hand_r : rig.bones.hand_l;
   if (!upper || !lower || !hand) return;
 
-  // 僅追蹤捕手前方的來球（球被打飛或越過本壘後不再硬扯手臂，避免重播與揮擊時捕手手抖動）
-  if (rig.root.userData.role === 'catcher' && ballWorldPos.z > rig.root.position.z - 0.18) {
-    rig.root.userData._gloveIkAlpha = Math.max(0, (rig.root.userData._gloveIkAlpha || 0) - 0.18);
-    if (rig.root.userData._gloveIkAlpha <= 0.01) return;
+  // 捕手只追前方來球：球被打飛或越過本壘後當成「球不見了」，手臂平滑收回（第 11 輪的規則）
+  if (ballWorldPos && rig.root.userData.role === 'catcher' && ballWorldPos.z > rig.root.position.z - 0.18) ballWorldPos = null;
+  const stepDt = Math.min(0.05, Math.max(0.004, dt || 0.016));
+  const st = rig._gloveIK || (rig._gloveIK = {
+    holdT: 0, lastTarget: new THREE.Vector3(), hasPrev: false,
+    upperQ: new THREE.Quaternion(), lowerQ: new THREE.Quaternion()
+  });
+
+  // 若球在接捕瞬間消失（ballWorldPos=null），平滑保持並於 0.34 秒內自然收回，杜絕單格抽搐回彈
+  let effW = clamp(weight, 0, 1);
+  if (ballWorldPos) {
+    rig.root.updateMatrixWorld(true);
+    upper.getWorldPosition(_vA);
+    const rawDist = _vA.distanceTo(ballWorldPos);
+    if (rawDist < 0.08 || rawDist > 3.5) {
+      if (st.holdT <= 0.001) { st.hasPrev = false; return; }
+      st.holdT = Math.max(0, st.holdT - stepDt);
+      effW *= smooth(st.holdT / 0.34);
+      _vT.copy(st.lastTarget);
+    } else {
+      // 距離 3.5m -> 1.8m 平滑淡入，避免跨越門檻時手臂瞬間跳動
+      const distFade = smooth(clamp((3.5 - rawDist) / 1.7, 0, 1));
+      effW *= distFade;
+      if (st.holdT > 0.01) st.lastTarget.lerp(ballWorldPos, 1 - Math.exp(-16 * stepDt));
+      else st.lastTarget.copy(ballWorldPos);
+      st.holdT = 0.34;
+      _vT.copy(st.lastTarget);
+    }
+  } else {
+    if (st.holdT <= 0.001) { st.hasPrev = false; return; }
+    st.holdT = Math.max(0, st.holdT - stepDt);
+    effW *= smooth(st.holdT / 0.34);
+    _vT.copy(st.lastTarget);
   }
+  if (effW <= 0.005) { st.hasPrev = false; return; }
 
   rig.root.updateMatrixWorld(true);
   upper.getWorldPosition(_vA);
   lower.getWorldPosition(_vB);
   hand.getWorldPosition(_vC);
-  if (!rig.root.userData._gloveIkPos) rig.root.userData._gloveIkPos = ballWorldPos.clone();
-  else rig.root.userData._gloveIkPos.lerp(ballWorldPos, 0.28);
-  _vT.copy(rig.root.userData._gloveIkPos);
 
-  const len1 = Math.max(0.15, _vA.distanceTo(_vB));
-  const len2 = Math.max(0.15, _vB.distanceTo(_vC));
-  const maxReach = (len1 + len2) * 0.96;
-
-  _dir1.subVectors(_vC, _vA).normalize();
+  _dir1.subVectors(_vC, _vA);
   _dir2.subVectors(_vT, _vA);
-  const dist = _dir2.length();
-  if (dist < 0.08 || dist > 3.2) return;
-  const distFade = clamp((3.2 - dist) / 1.0, 0, 1);
-  weight = clamp(weight * distFade, 0, 1);
-  if (weight <= 0.01) return;
+  if (_dir1.lengthSq() < 1e-5 || _dir2.lengthSq() < 1e-5) return;
+  _dir1.normalize();
   _dir2.normalize();
-
-  const clampedDist = clamp(dist, Math.abs(len1 - len2) + 0.05, maxReach);
-  const cosBend = clamp((len1 * len1 + clampedDist * clampedDist - len2 * len2) / (2 * len1 * clampedDist), -1, 1);
-  const bendAngle = Math.acos(cosBend);
 
   _qDelta.setFromUnitVectors(_dir1, _dir2);
   upper.parent.getWorldQuaternion(_qParentInv).invert();
   const curWorldQ = upper.getWorldQuaternion(_qTmpA);
-  const targetWorldQ = _qDelta.clone().multiply(curWorldQ);
-  const targetLocalQ = _qParentInv.clone().multiply(targetWorldQ);
-  upper.quaternion.slerp(targetLocalQ, clamp(weight, 0, 1));
+  const targetLocalQ = _qParentInv.clone().multiply(_qDelta.clone().multiply(curWorldQ));
+  const desiredUpper = upper.quaternion.clone().slerp(targetLocalQ, effW);
+
+  // 時間軸四元數低通濾波（防止極近距離與重播時手臂軸向抖動）
+  const dampAlpha = 1 - Math.exp(-15 * stepDt);
+  if (st.hasPrev) {
+    st.upperQ.slerp(desiredUpper, dampAlpha);
+    upper.quaternion.copy(st.upperQ);
+  } else {
+    st.upperQ.copy(desiredUpper);
+    upper.quaternion.copy(desiredUpper);
+  }
   upper.updateMatrixWorld(true);
 
   lower.getWorldPosition(_vB);
   hand.getWorldPosition(_vC);
-  _dir1.subVectors(_vC, _vB).normalize();
-  _dir2.subVectors(_vT, _vB).normalize();
-  _qDelta.setFromUnitVectors(_dir1, _dir2);
-  lower.parent.getWorldQuaternion(_qParentInv).invert();
-  const curLowQ = lower.getWorldQuaternion(_qTmpB);
-  const tgtLowQ = _qParentInv.clone().multiply(_qDelta.clone().multiply(curLowQ));
-  lower.quaternion.slerp(tgtLowQ, clamp(weight * 0.85, 0, 1));
-  if (bendAngle > 0.05) {
-    lower.rotation.x += Math.min(0.32, bendAngle * 0.22) * weight;
+  _dir1.subVectors(_vC, _vB);
+  _dir2.subVectors(_vT, _vB);
+  if (_dir1.lengthSq() > 1e-5 && _dir2.lengthSq() > 1e-5) {
+    _dir1.normalize();
+    _dir2.normalize();
+    _qDelta.setFromUnitVectors(_dir1, _dir2);
+    lower.parent.getWorldQuaternion(_qParentInv).invert();
+    const curLowQ = lower.getWorldQuaternion(_qTmpB);
+    const tgtLowQ = _qParentInv.clone().multiply(_qDelta.clone().multiply(curLowQ));
+    const desiredLower = lower.quaternion.clone().slerp(tgtLowQ, effW * 0.78);
+    if (st.hasPrev) {
+      st.lowerQ.slerp(desiredLower, dampAlpha);
+      lower.quaternion.copy(st.lowerQ);
+    } else {
+      st.lowerQ.copy(desiredLower);
+      lower.quaternion.copy(desiredLower);
+    }
   }
+  st.hasPrev = true;
 }
 
 // ===== 11. 對外動作 API（完全相容現有導演呼叫）=====
@@ -590,7 +624,7 @@ export function poseCC0Idle(rig, dt, opts = {}) {
       rig.root.updateMatrixWorld(true);
     }
     groundRigFeet(rig, 0.12);
-    if (opts.ballWorldPos) applyGloveIK(rig, opts.ballWorldPos, 0.55);
+    applyGloveIK(rig, opts.ballWorldPos || null, 0.52, dt);
     return;
   }
   if (role === 'umpire') {
@@ -724,9 +758,9 @@ export function poseCC0Field(rig, kind, progress, dt, ballWorldPos) {
         }
       }
       const raiseW = clamp(0.45 + p * 0.55, 0.45, 1.0);
-      applyGloveIK(rig, target, raiseW);
+      applyGloveIK(rig, target, raiseW, dt);
     } else if (ballWorldPos) {
-      applyGloveIK(rig, ballWorldPos, 0.9);
+      applyGloveIK(rig, ballWorldPos, 0.85, dt);
     }
   } else if (kind === 'slide') {
     poseCC0Slide(rig, p);

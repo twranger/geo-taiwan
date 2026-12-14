@@ -734,5 +734,70 @@
     "name": "陳冠偉",
     "file": "./assets/baseball/portraits/opp_chen_kw.jpg",
     "style": "cartoon-standard"
+  },
+  "jp_ohtani": {
+    "name": "大谷翔平",
+    "file": "./assets/baseball/portraits/jp_ohtani.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_nootbaar": {
+    "name": "努特巴爾",
+    "file": "./assets/baseball/portraits/jp_nootbaar.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_kondo": {
+    "name": "近藤健介",
+    "file": "./assets/baseball/portraits/jp_kondo.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_yoshida": {
+    "name": "吉田正尚",
+    "file": "./assets/baseball/portraits/jp_yoshida.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_murakami": {
+    "name": "村上宗隆",
+    "file": "./assets/baseball/portraits/jp_murakami.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_okamoto": {
+    "name": "岡本和真",
+    "file": "./assets/baseball/portraits/jp_okamoto.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_yamada": {
+    "name": "山田哲人",
+    "file": "./assets/baseball/portraits/jp_yamada.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_nakamura": {
+    "name": "中村悠平",
+    "file": "./assets/baseball/portraits/jp_nakamura.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_imanaga": {
+    "name": "今永昇太",
+    "file": "./assets/baseball/portraits/jp_imanaga.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_yamamoto": {
+    "name": "山本由伸",
+    "file": "./assets/baseball/portraits/jp_yamamoto.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_sasaki": {
+    "name": "佐佐木朗希",
+    "file": "./assets/baseball/portraits/jp_sasaki.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_darvish": {
+    "name": "達比修有",
+    "file": "./assets/baseball/portraits/jp_darvish.jpg",
+    "style": "trading-card-real-photo"
+  },
+  "jp_ohtani_p": {
+    "name": "大谷翔平",
+    "file": "./assets/baseball/portraits/jp_ohtani_p.jpg",
+    "style": "trading-card-real-photo"
   }
 }
