@@ -1241,3 +1241,90 @@ img[src*="indigenapedia"][src*="%E5%B2%A1"] {
   object-view-box: inset(1% 18% 65% 48%);
   object-position: center;
 }
+
+/* ===== 台灣職棒高光動漫 3D × 現代轉播視覺升級（原創風格超越版） ===== */
+.bb-hud-top-left {
+  background: linear-gradient(180deg, rgba(16, 33, 64, 0.94) 0%, rgba(8, 17, 36, 0.97) 100%);
+  border: 2px solid rgba(125, 211, 252, 0.48);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.bb-bso-dot {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+.bb-bso-dot.is-ball.is-on {
+  background: radial-gradient(circle at 32% 28%, #bbf7d0 0%, #22c55e 48%, #15803d 100%);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.85), inset 0 1px 2px rgba(255, 255, 255, 0.75);
+}
+.bb-bso-dot.is-strike.is-on {
+  background: radial-gradient(circle at 32% 28%, #fef9c3 0%, #facc15 48%, #ca8a04 100%);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+.bb-bso-dot.is-out.is-on {
+  background: radial-gradient(circle at 32% 28%, #fecaca 0%, #ef4444 48%, #b91c1c 100%);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.9), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+.bb-mini-btn {
+  background: linear-gradient(135deg, rgba(16, 35, 68, 0.94) 0%, rgba(10, 22, 46, 0.96) 100%);
+  border: 1.5px solid rgba(125, 211, 252, 0.42);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.bb-portrait {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+/* 現代電視轉播流光打者登場銘牌（斜切金屬光澤＋透藍漸層） */
+.bb-banner.is-batter {
+  background: linear-gradient(92deg, rgba(11, 28, 64, 0.96) 0%, rgba(24, 68, 138, 0.92) 55%, rgba(37, 133, 214, 0.84) 100%);
+  border-left: 10px solid #facc15;
+  border-top: 2px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 2px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+/* 街機熱血立體衝擊結果字卡（全壘打／安打／三振） */
+.bb-chyron {
+  background: linear-gradient(95deg, rgba(11, 24, 52, 0.95) 0%, rgba(19, 44, 88, 0.94) 100%);
+  border: 2.5px solid #facc15;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(250, 204, 21, 0.28);
+  transform: translateY(-10px) skewX(-5deg);
+}
+.bb-chyron.is-show {
+  animation: bb-impact-slam 0.34s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+.bb-chyron-main {
+  text-shadow: 0 3px 0 #0b1120, 0 5px 14px rgba(0, 0, 0, 0.65);
+  letter-spacing: 0.03em;
+}
+.bb-chyron.tone-hr {
+  background: linear-gradient(95deg, #7c1d10 0%, #c2410c 52%, #f59e0b 100%);
+  border-color: #fef08a;
+  box-shadow: 0 12px 34px rgba(234, 88, 12, 0.55), 0 0 26px rgba(250, 204, 21, 0.55);
+}
+.bb-chyron.tone-hr .bb-chyron-main {
+  color: #fffbeb;
+  text-shadow: 0 3px 0 #450a0a, 0 0 18px rgba(254, 240, 138, 0.85);
+}
+.bb-chyron.tone-hit {
+  background: linear-gradient(95deg, #0f2952 0%, #1d4ed8 60%, #0284c7 100%);
+  border-color: #fde047;
+  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45), 0 0 20px rgba(250, 204, 21, 0.35);
+}
+.bb-chyron.tone-out {
+  background: linear-gradient(95deg, #1e1b4b 0%, #4338ca 55%, #ea580c 100%);
+  border-color: #fdba74;
+  box-shadow: 0 10px 28px rgba(234, 88, 12, 0.4);
+}
+.bb-banner.is-half {
+  background: linear-gradient(90deg, rgba(9, 18, 38, 0.92), rgba(23, 55, 110, 0.95), rgba(9, 18, 38, 0.92));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+.bb-banner.is-half .bb-banner-main {
+  background: linear-gradient(180deg, #ffffff 0%, #fde047 58%, #f97316 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #0f172a) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+}
+@keyframes bb-impact-slam {
+  0%   { opacity: 0; transform: scale(1.22) translateY(-14px) skewX(-5deg); }
+  65%  { opacity: 1; transform: scale(0.97) translateY(2px) skewX(-5deg); }
+  100% { opacity: 1; transform: scale(1) translateY(0) skewX(-5deg); }
+}

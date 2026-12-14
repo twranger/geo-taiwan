@@ -1,10 +1,11 @@
-// bb3d-model.js — Quaternius CC0 寫實比例 3D 球員模型、UV 烘焙貼身球衣外殼與寫實裝備掛載
+// bb3d-model.js — Q 版頭身比例 3D 球員模型、Toon 賽璐璐光影、外輪廓線、卡通五官與立體裝備系統
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { loadMocapPack } from './bb3d-mocap.js';
 import { loadObmPack } from './bb3d-obm.js';
 import { naturalizeBody, loosenUniform } from './bb3d-body.js';
+import { mountStylizedCharacter } from './bb3d-stylized.js';
 
 // 淺色乘數（因 player.glb 原始皮膚貼圖偏深 #a67350，乘以淺色並搭配著色器提亮，使實機臉頰落於 #e8c3a0～#c99670）
 const SKIN_TONES = ['#fff8f2', '#fff2e6', '#fce9d8', '#f6dfc9', '#fffaf5', '#f3dac4'];
@@ -21,6 +22,59 @@ let sharedShellGeos = null;
 let sharedClothNormalMap = null;
 const jerseyTexCache = new Map();
 const pantsTexCache = new Map();
+let sharedToonGradient = null;
+const outlineMatCache = new Map();
+
+// 4 階賽璐璐漸層貼圖（NearestFilter 呈現俐落動漫明暗分界）
+function getToonGradientMap() {
+  if (sharedToonGradient) return sharedToonGradient;
+  const data = new Uint8Array([94, 154, 218, 255]);
+  const tex = new THREE.DataTexture(data, 4, 1, THREE.RedFormat);
+  tex.minFilter = THREE.NearestFilter;
+  tex.magFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  sharedToonGradient = tex;
+  return tex;
+}
+
+function makeToonMaterial(params = {}) {
+  return new THREE.MeshToonMaterial({
+    gradientMap: getToonGradientMap(),
+    ...params
+  });
+}
+
+// 背面膨脹外輪廓線材質（通用於剛體裝備與蒙皮角色）
+function getOutlineMaterial(thickness = 0.0075, colorHex = '#111827') {
+  const key = `ol|${thickness.toFixed(4)}|${colorHex}`;
+  if (outlineMatCache.has(key)) return outlineMatCache.get(key);
+  const mat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    side: THREE.BackSide
+  });
+  mat.userData.isToonOutline = true;
+  mat.customProgramCacheKey = () => key;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uOutlineThick = { value: thickness };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uOutlineThick;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * uOutlineThick;');
+  };
+  outlineMatCache.set(key, mat);
+  return mat;
+}
+
+function addToonOutline(mesh, thickness = 0.006, colorHex = '#111827') {
+  if (!mesh || !mesh.geometry) return null;
+  const ol = new THREE.Mesh(mesh.geometry, getOutlineMaterial(thickness, colorHex));
+  ol.name = (mesh.name || 'mesh') + '_outline';
+  ol.castShadow = false;
+  ol.receiveShadow = false;
+  ol.userData.isToonOutline = true;
+  mesh.add(ol);
+  return ol;
+}
 
 function hashStr(s) {
   let h = 2166136261;
@@ -56,7 +110,10 @@ export async function loadCC0ModelPack(onProgress) {
     out[key] = await loader.loadAsync(resolveModelUrl(fname));
   }
   const clips = {};
-  (out.anims.animations || []).forEach((c) => { clips[c.name] = c; });
+  (out.anims.animations || []).forEach((c) => {
+    c.tracks = c.tracks.filter((t) => !t.name.endsWith('.scale'));
+    clips[c.name] = c;
+  });
   await Promise.all([loadMocapPack(), loadObmPack()]);
   cachedPack = {
     playerScene: out.player.scene,
@@ -514,149 +571,173 @@ function makePantsTexture(pantsHex, stripeHex, isAmis, isUmpire) {
   return tex;
 }
 
-// 貼合頭型的棒球帽：尺寸照頭骨量出來的（頭骨局部座標 x ±0.08、頂 0.188、後 -0.083、額頭約 0.09）
+// 貼合頭型的 Q 版棒球帽（Toons 賽璐璐＋外輪廓線）
 function buildBaseballCap(colorHex, accentHex) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.7, metalness: 0.02 });
-  const accMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.5 });
-  // 帽冠：半個橢球，下緣在眉毛上方、後面略低
+  const mat = makeToonMaterial({ color: colorHex });
+  const accMat = makeToonMaterial({ color: accentHex });
   const crown = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), mat);
-  crown.scale.set(0.089, 0.110, 0.118);
-  crown.position.set(0, 0.112, 0.004);
-  crown.rotation.x = -0.18; // 前高後低
+  crown.scale.set(0.093, 0.116, 0.122);
+  crown.position.set(0, 0.110, 0.004);
+  crown.rotation.x = -0.18;
   crown.castShadow = true;
+  addToonOutline(crown, 0.045);
   g.add(crown);
-  const btn = new THREE.Mesh(new THREE.SphereGeometry(0.008, 10, 6), mat);
-  btn.position.set(0, 0.220, -0.018);
+
+  const btn = new THREE.Mesh(new THREE.SphereGeometry(0.010, 10, 6), accMat);
+  btn.position.set(0, 0.224, -0.018);
   g.add(btn);
-  // 帽簷：往前伸約 7 公分、微微下彎
+
   const brimShape = new THREE.Shape();
-  brimShape.moveTo(-0.078, 0);
-  brimShape.quadraticCurveTo(0, 0.026, 0.078, 0);
-  brimShape.quadraticCurveTo(0.070, 0.060, 0, 0.078);
-  brimShape.quadraticCurveTo(-0.070, 0.060, -0.078, 0);
-  const brim = new THREE.Mesh(new THREE.ExtrudeGeometry(brimShape, { depth: 0.006, bevelEnabled: false, curveSegments: 12 }), mat);
+  brimShape.moveTo(-0.082, 0);
+  brimShape.quadraticCurveTo(0, 0.028, 0.082, 0);
+  brimShape.quadraticCurveTo(0.074, 0.066, 0, 0.084);
+  brimShape.quadraticCurveTo(-0.074, 0.066, -0.082, 0);
+  const brim = new THREE.Mesh(new THREE.ExtrudeGeometry(brimShape, { depth: 0.007, bevelEnabled: false, curveSegments: 12 }), mat);
   brim.rotation.x = Math.PI / 2 + 0.12;
   brim.position.set(0, 0.126, 0.068);
   brim.castShadow = true;
+  addToonOutline(brim, 0.0045);
   g.add(brim);
-  const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), accMat);
-  emblem.position.set(0, 0.165, 0.117);
+
+  const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.020, 16), accMat);
+  emblem.position.set(0, 0.166, 0.121);
   emblem.rotation.x = -0.45;
   g.add(emblem);
   return g;
 }
 
-// 貼合頭型的打擊頭盔（右打護左耳 +X、左打護右耳 -X，護耳面向投手）
+// 貼合頭型的 Q 版打擊頭盔（賽璐璐＋高光帶＋外輪廓線）
 function buildBattingHelmet(colorHex, accentHex, batsLeft) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.15, metalness: 0.14 });
-  const padMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 });
+  // 高光清漆烤漆質感頭盔（呈現主機級立體光澤反射）
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: colorHex,
+    roughness: 0.22,
+    metalness: 0.08,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.10
+  });
+  const padMat = makeToonMaterial({ color: '#1e293b' });
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), mat);
-  shell.scale.set(0.097, 0.120, 0.122);
-  shell.position.set(0, 0.104, 0.004);
+  shell.scale.set(0.100, 0.124, 0.125);
+  shell.position.set(0, 0.103, 0.004);
   shell.rotation.x = -0.12;
   shell.castShadow = true;
+  addToonOutline(shell, 0.045);
   g.add(shell);
+
   const brimShape = new THREE.Shape();
-  brimShape.moveTo(-0.070, 0); brimShape.quadraticCurveTo(0, 0.02, 0.070, 0);
-  brimShape.quadraticCurveTo(0.06, 0.04, 0, 0.05); brimShape.quadraticCurveTo(-0.06, 0.04, -0.070, 0);
-  const brim = new THREE.Mesh(new THREE.ExtrudeGeometry(brimShape, { depth: 0.007, bevelEnabled: false, curveSegments: 10 }), mat);
+  brimShape.moveTo(-0.074, 0); brimShape.quadraticCurveTo(0, 0.022, 0.074, 0);
+  brimShape.quadraticCurveTo(0.064, 0.044, 0, 0.056); brimShape.quadraticCurveTo(-0.064, 0.044, -0.074, 0);
+  const brim = new THREE.Mesh(new THREE.ExtrudeGeometry(brimShape, { depth: 0.008, bevelEnabled: false, curveSegments: 10 }), mat);
   brim.rotation.x = Math.PI / 2 + 0.18;
-  brim.position.set(0, 0.118, 0.090);
+  brim.position.set(0, 0.118, 0.091);
+  addToonOutline(brim, 0.0045);
   g.add(brim);
+
   const side = batsLeft ? -1 : 1;
   const flap = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat);
-  flap.scale.set(0.014, 0.046, 0.042);
-  flap.position.set(side * 0.086, 0.050, 0.024);
+  flap.scale.set(0.015, 0.048, 0.044);
+  flap.position.set(side * 0.088, 0.050, 0.024);
+  addToonOutline(flap, 0.07);
   g.add(flap);
-  const earHole = new THREE.Mesh(new THREE.CircleGeometry(0.011, 12), padMat);
+
+  const earHole = new THREE.Mesh(new THREE.CircleGeometry(0.012, 12), padMat);
   earHole.rotation.y = side * Math.PI / 2;
-  earHole.position.set(side * 0.101, 0.050, 0.024);
+  earHole.position.set(side * 0.104, 0.050, 0.024);
   g.add(earHole);
-  const ring = new THREE.Mesh(new THREE.CircleGeometry(0.022, 18), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 }));
-  ring.position.set(0, 0.184, 0.099);
+
+  const ring = new THREE.Mesh(new THREE.CircleGeometry(0.024, 18), makeToonMaterial({ color: '#ffffff' }));
+  ring.position.set(0, 0.186, 0.101);
   ring.rotation.x = -0.5;
   g.add(ring);
-  const stripe = new THREE.Mesh(new THREE.CircleGeometry(0.016, 16), new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.22, metalness: 0.15 }));
-  stripe.position.set(0, 0.185, 0.101);
+  const stripe = new THREE.Mesh(new THREE.CircleGeometry(0.017, 16), makeToonMaterial({ color: accentHex }));
+  stripe.position.set(0, 0.187, 0.103);
   stripe.rotation.x = -0.5;
   g.add(stripe);
   return g;
 }
 
-
-// 棒球釘鞋（包覆全腳掌）
+// Q 版立體大釘鞋（飽滿鞋頭＋厚實白底＋隊色鞋面＋明顯鞋釘＋外輪廓線）
 function buildCleat(primaryHex, accentHex) {
   const g = new THREE.Group();
-  const upperMat = new THREE.MeshStandardMaterial({ color: primaryHex, roughness: 0.55 });
-  const soleMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.7 });
-  const studMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.5, metalness: 0.35 });
-  const stripeMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.5 });
+  const upperMat = makeToonMaterial({ color: primaryHex });
+  const soleMat = makeToonMaterial({ color: '#f8fafc' });
+  const studMat = makeToonMaterial({ color: '#0f172a' });
+  const stripeMat = makeToonMaterial({ color: accentHex });
 
-  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.135, 6, 12), upperMat);
+  const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.135, 6, 12), upperMat);
   upper.rotation.x = Math.PI / 2;
-  upper.scale.set(0.94, 1.0, 0.76);
-  upper.position.set(0, 0.044, 0.042);
+  upper.scale.set(1.04, 1.05, 0.84);
+  upper.position.set(0, 0.050, 0.046);
   upper.castShadow = true;
+  addToonOutline(upper, 0.0055);
   g.add(upper);
 
-  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.022, 0.24), soleMat);
-  sole.position.set(0, 0.015, 0.045);
+  // 圓潤卡通大鞋頭護片
+  const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), upperMat);
+  toeCap.scale.set(1.04, 0.72, 1.12);
+  toeCap.position.set(0, 0.044, 0.128);
+  addToonOutline(toeCap, 0.005);
+  g.add(toeCap);
+
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.110, 0.028, 0.265), soleMat);
+  sole.position.set(0, 0.018, 0.052);
+  addToonOutline(sole, 0.0045);
   g.add(sole);
 
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.100, 0.016, 0.11), stripeMat);
-  stripe.position.set(0, 0.044, 0.032);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.114, 0.020, 0.115), stripeMat);
+  stripe.position.set(0, 0.052, 0.036);
   g.add(stripe);
 
-  for (const [sx, sz] of [[-0.028, -0.028], [0.028, -0.028], [-0.028, 0.085], [0.028, 0.085], [0, 0.132]]) {
-    const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.004, 0.013, 6), studMat);
-    stud.position.set(sx, 0.0, sz);
+  for (const [sx, sz] of [[-0.034, -0.035], [0.034, -0.035], [-0.034, 0.095], [0.034, 0.095], [0, 0.148]]) {
+    const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.006, 0.018, 6), studMat);
+    stud.position.set(sx, 0.002, sz);
     g.add(stud);
   }
   return g;
 }
 
-// 寫實皮革棒球手套（約手掌 1.6 倍：彎曲掌面＋四指套＋拇指＋網擋，絕非圓球）
+// Q 版立體棒球手套（加厚造型＋賽璐璐＋外輪廓線）
 function buildGlove(throwsLeft) {
   const g = new THREE.Group();
-  const leather = new THREE.MeshStandardMaterial({ color: '#8b4513', roughness: 0.70 });
-  const pocket = new THREE.MeshStandardMaterial({ color: '#5c2d0c', roughness: 0.84 });
-  const lace = new THREE.MeshStandardMaterial({ color: '#d4a373', roughness: 0.8 });
+  const leather = makeToonMaterial({ color: '#9a4f1b' });
+  const pocket = makeToonMaterial({ color: '#5c2d0c' });
+  const lace = makeToonMaterial({ color: '#eab676' });
 
-  // 掌心背殼（微彎扁形）
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.115, 0.032), leather);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.120, 0.128, 0.040), leather);
   back.position.set(0, 0.04, -0.008);
   back.castShadow = true;
+  addToonOutline(back, 0.005);
   g.add(back);
 
-  // 凹陷接球袋
-  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.042, 0.016, 12), pocket);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.046, 0.020, 12), pocket);
   cup.rotation.x = Math.PI / 2;
-  cup.position.set(0, 0.055, 0.012);
+  cup.position.set(0, 0.056, 0.014);
   g.add(cup);
 
-  // 四根指套（自然略彎曲）
-  const fingerX = [-0.036, -0.012, 0.013, 0.037];
-  const fingerLen = [0.068, 0.078, 0.074, 0.062];
+  const fingerX = [-0.041, -0.014, 0.015, 0.042];
+  const fingerLen = [0.072, 0.084, 0.080, 0.066];
   for (let i = 0; i < 4; i++) {
-    const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, fingerLen[i], 4, 8), leather);
-    f.position.set(fingerX[i], 0.112 + (i === 1 ? 0.005 : 0), 0.006);
+    const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, fingerLen[i], 4, 8), leather);
+    f.position.set(fingerX[i], 0.118 + (i === 1 ? 0.006 : 0), 0.008);
     f.rotation.x = 0.24;
     f.castShadow = true;
+    addToonOutline(f, 0.004);
     g.add(f);
   }
 
-  // 拇指＋網擋（依左右手鏡像）
   const s = throwsLeft ? -1 : 1;
-  const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.065, 4, 8), leather);
-  thumb.position.set(s * 0.060, 0.078, 0.018);
+  const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.070, 4, 8), leather);
+  thumb.position.set(s * 0.068, 0.082, 0.020);
   thumb.rotation.z = -s * 0.42;
   thumb.rotation.x = 0.28;
+  addToonOutline(thumb, 0.004);
   g.add(thumb);
 
-  const web = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.052, 0.010), lace);
-  web.position.set(s * 0.042, 0.098, 0.016);
+  const web = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.056, 0.014), lace);
+  web.position.set(s * 0.046, 0.102, 0.018);
   web.rotation.z = -s * 0.22;
   g.add(web);
 
@@ -665,16 +746,17 @@ function buildGlove(throwsLeft) {
 
 function buildBat() {
   const g = new THREE.Group();
-  const wood = new THREE.MeshStandardMaterial({ color: '#d2a266', roughness: 0.45 });
-  const grip = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 });
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.015, 0.86, 12), wood);
+  const wood = makeToonMaterial({ color: '#dba96b' });
+  const grip = makeToonMaterial({ color: '#1e293b' });
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.017, 0.86, 12), wood);
   barrel.position.set(0, 0.43, 0);
   barrel.castShadow = true;
+  addToonOutline(barrel, 0.0045);
   g.add(barrel);
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.014, 0.24, 10), grip);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.015, 0.24, 10), grip);
   handle.position.set(0, 0.11, 0);
   g.add(handle);
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 8), grip);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), grip);
   knob.position.set(0, -0.01, 0);
   g.add(knob);
   return g;
@@ -682,17 +764,17 @@ function buildBat() {
 
 function buildCatcherChest(colorHex) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.68, metalness: 0.04 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.78 });
-  // 貼合胸口曲面的輕薄護胸（對齊 spine_03 局部軸向，不再斜插出大塊方板）
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.28, 0.032), mat);
-  pad.position.set(0, -0.02, 0.095);
+  const mat = makeToonMaterial({ color: colorHex });
+  const trimMat = makeToonMaterial({ color: '#1e293b' });
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.30, 0.040), mat);
+  pad.position.set(0, -0.02, 0.098);
   pad.rotation.x = 0.12;
   pad.castShadow = true;
+  addToonOutline(pad, 0.005);
   g.add(pad);
   for (let i = -1; i <= 1; i++) {
-    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.016, 0.036), trimMat);
-    rib.position.set(0, -0.02 + i * 0.072, 0.096);
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.020, 0.044), trimMat);
+    rib.position.set(0, -0.02 + i * 0.074, 0.099);
     rib.rotation.x = 0.12;
     g.add(rib);
   }
@@ -701,24 +783,257 @@ function buildCatcherChest(colorHex) {
 
 function buildCatcherMask() {
   const g = new THREE.Group();
-  const barMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.38, metalness: 0.55 });
-  const padMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 });
-  // 外框護墊環，緊貼臉部前緣（避免裸露橫條浮在半空）
-  const frame = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.010, 8, 20), padMat);
-  frame.scale.set(0.92, 1.12, 0.7);
-  frame.position.set(0, 0.035, 0.095);
+  const barMat = makeToonMaterial({ color: '#0f172a' });
+  const padMat = makeToonMaterial({ color: '#1e293b' });
+  const frame = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.013, 8, 20), padMat);
+  frame.scale.set(0.94, 1.12, 0.72);
+  frame.position.set(0, 0.035, 0.098);
+  addToonOutline(frame, 0.0035);
   g.add(frame);
   for (let i = -2; i <= 2; i++) {
-    const w = 0.135 - Math.abs(i) * 0.016;
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0038, w, 6), barMat);
+    const w = 0.142 - Math.abs(i) * 0.016;
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0046, 0.0046, w, 6), barMat);
     bar.rotation.z = Math.PI / 2;
-    bar.position.set(0, 0.035 + i * 0.024, 0.102);
+    bar.position.set(0, 0.035 + i * 0.024, 0.106);
     g.add(bar);
   }
-  for (const sx of [-0.032, 0.032]) {
-    const vbar = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.15, 6), barMat);
-    vbar.position.set(sx, 0.035, 0.102);
+  for (const sx of [-0.034, 0.034]) {
+    const vbar = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.155, 6), barMat);
+    vbar.position.set(sx, 0.035, 0.106);
     g.add(vbar);
+  }
+  return g;
+}
+
+// 立體腰帶與銀色皮帶扣（掛在 spine_01 底部腰線，不卡褲襠）
+function buildWaistBelt(beltHex) {
+  const g = new THREE.Group();
+  const beltMat = makeToonMaterial({ color: beltHex || '#0f172a' });
+  const buckleMat = makeToonMaterial({ color: '#e2e8f0' });
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.154, 0.036, 18), beltMat);
+  band.scale.set(1.06, 1.0, 0.80);
+  band.position.set(0, -0.055, 0);
+  addToonOutline(band, 0.0035);
+  g.add(band);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.042, 0.022), buckleMat);
+  buckle.position.set(0, -0.055, 0.120);
+  addToonOutline(buckle, 0.0025);
+  g.add(buckle);
+  return g;
+}
+
+// Q 版卡通五官（大眼＋白色高光＋粗眉＋立體小鼻＋元氣表情嘴型，支援動態表情切換）
+function buildCartoonFace(hairHex, skinTarget, seed) {
+  const g = new THREE.Group();
+  const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const irisMat = new THREE.MeshBasicMaterial({ color: '#1b1715' });
+  const catchlightMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const lashMat = new THREE.MeshBasicMaterial({ color: '#111827' });
+  const browMat = makeToonMaterial({ color: hairHex || '#151210' });
+  const noseColor = new THREE.Color().setRGB(skinTarget[0], skinTarget[1], skinTarget[2], THREE.SRGBColorSpace).multiplyScalar(0.95);
+  const noseMat = makeToonMaterial({ color: noseColor });
+  const mouthMat = new THREE.MeshBasicMaterial({ color: '#3b1d17' });
+  const blushMat = new THREE.MeshBasicMaterial({ color: '#fb7185', transparent: true, opacity: 0.28 });
+
+  const brows = [];
+  for (const side of [-1, 1]) {
+    // 眼白（飽滿微斜橢圓）
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 10), eyeWhiteMat);
+    sclera.scale.set(1.05, 1.25, 0.42);
+    sclera.position.set(side * 0.031, 0.084, 0.091);
+    sclera.rotation.y = side * 0.20;
+    g.add(sclera);
+
+    // 上眼瞼弧線（強化動漫眼框對比）
+    const lash = new THREE.Mesh(new THREE.CapsuleGeometry(0.0028, 0.022, 4, 6), lashMat);
+    lash.rotation.z = Math.PI / 2 - side * 0.10;
+    lash.position.set(side * 0.031, 0.100, 0.096);
+    g.add(lash);
+
+    // 雙層動漫瞳孔（深栗棕虹膜＋下緣暖光反光＋雙高光眼神光）
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0122, 12, 10), irisMat);
+    iris.scale.set(0.98, 1.22, 0.48);
+    iris.position.set(side * 0.030, 0.083, 0.097);
+    g.add(iris);
+
+    const irisGlow = new THREE.Mesh(new THREE.SphereGeometry(0.0075, 8, 8), new THREE.MeshBasicMaterial({ color: '#6b3e26' }));
+    irisGlow.scale.set(1.05, 0.65, 0.35);
+    irisGlow.position.set(side * 0.030, 0.078, 0.101);
+    g.add(irisGlow);
+
+    // 主眼神高光＋輔助小高光
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 8), catchlightMat);
+    glint.position.set(side * 0.030 + 0.0042, 0.090, 0.103);
+    g.add(glint);
+    const glint2 = new THREE.Mesh(new THREE.SphereGeometry(0.0020, 6, 6), catchlightMat);
+    glint2.position.set(side * 0.030 - 0.0035, 0.079, 0.103);
+    g.add(glint2);
+
+    // 濃眉
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0042, 0.028, 4, 6), browMat);
+    brow.rotation.z = Math.PI / 2 - side * 0.14;
+    brow.position.set(side * 0.032, 0.112, 0.097);
+    g.add(brow);
+    brows.push({ mesh: brow, side });
+
+    // 淡紅腮紅（偶數號球員帶元氣紅潤感）
+    if (seed % 2 === 0) {
+      const blush = new THREE.Mesh(new THREE.CircleGeometry(0.013, 10), blushMat);
+      blush.scale.set(1.25, 0.72, 1);
+      blush.position.set(side * 0.048, 0.056, 0.083);
+      blush.rotation.y = side * 0.48;
+      g.add(blush);
+    }
+  }
+
+  // 立體卡通小鼻
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.010, 10, 8), noseMat);
+  nose.scale.set(1.05, 0.90, 1.15);
+  nose.position.set(0, 0.049, 0.119);
+  g.add(nose);
+
+  // 元氣嘴巴（支援 normal / happy / intense / focus）
+  const mouthGroup = new THREE.Group();
+  mouthGroup.position.set(0, 0.020, 0.105);
+  const smileArc = new THREE.Mesh(
+    new THREE.TorusGeometry(0.017, 0.0028, 6, 12, Math.PI * 0.78),
+    mouthMat
+  );
+  smileArc.rotation.z = Math.PI * 1.11;
+  smileArc.position.set(0, 0.008, 0);
+  mouthGroup.add(smileArc);
+
+  const openSmile = new THREE.Mesh(new THREE.CircleGeometry(0.015, 12, 0, Math.PI), mouthMat);
+  openSmile.rotation.z = Math.PI;
+  openSmile.position.set(0, 0.004, 0.001);
+  openSmile.visible = (seed % 3 === 1);
+  const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.006, 0.002), eyeWhiteMat);
+  teeth.position.set(0, 0.001, 0.002);
+  teeth.visible = openSmile.visible;
+  mouthGroup.add(openSmile, teeth);
+  g.add(mouthGroup);
+
+  function setExpr(mode) {
+    const m = String(mode || 'normal').toLowerCase();
+    if (m === 'happy' || m === 'cheer' || m === 'hr') {
+      openSmile.visible = true;
+      teeth.visible = true;
+      brows.forEach(({ mesh, side }) => { mesh.rotation.z = Math.PI / 2 + side * 0.06; });
+    } else if (m === 'intense' || m === 'angry' || m === 'pitch') {
+      openSmile.visible = false;
+      teeth.visible = false;
+      brows.forEach(({ mesh, side }) => { mesh.rotation.z = Math.PI / 2 - side * 0.24; });
+    } else {
+      openSmile.visible = (seed % 3 === 1);
+      teeth.visible = openSmile.visible;
+      brows.forEach(({ mesh, side }) => { mesh.rotation.z = Math.PI / 2 - side * 0.14; });
+    }
+  }
+
+  return { group: g, setExpr };
+}
+
+// 多款立體卡通髮型（從帽簷與頭盔邊緣自然露出的瀏海、鬢角與後髮束）
+function buildCartoonHair(styleIdx, hairHex) {
+  const g = new THREE.Group();
+  const mat = makeToonMaterial({ color: hairHex || '#151210' });
+  const s = styleIdx % 6;
+
+  // 貼合頭顱下緣與後腦的基本髮層（確保帽子或頭盔下方不露光頭）
+  const baseCap = new THREE.Mesh(new THREE.SphereGeometry(0.091, 18, 12, 0, Math.PI * 2, 0.35, Math.PI * 0.42), mat);
+  baseCap.scale.set(1.0, 1.04, 1.14);
+  baseCap.position.set(0, 0.095, -0.008);
+  g.add(baseCap);
+
+  // 兩側立體鬢角（全款式皆有微調變化）
+  for (const side of [-1, 1]) {
+    const sb = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.056, 7), mat);
+    sb.position.set(side * 0.088, 0.072, 0.025);
+    sb.rotation.z = side * 0.18;
+    sb.rotation.x = Math.PI - 0.15;
+    addToonOutline(sb, 0.0028);
+    g.add(sb);
+  }
+
+  // 後腦勺立體髮尾（從帽後孔洞下方露出）
+  const napeCount = s === 2 ? 2 : 4;
+  for (let i = 0; i < napeCount; i++) {
+    const t = (i - (napeCount - 1) / 2) * 0.028;
+    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.050, 7), mat);
+    tuft.position.set(t, 0.056, -0.098);
+    tuft.rotation.x = Math.PI + 0.35;
+    tuft.rotation.z = -t * 1.4;
+    addToonOutline(tuft, 0.0028);
+    g.add(tuft);
+  }
+
+  if (s === 0) {
+    // 0: 熱血刺蝟短髮（帽簷下露出多束尖刺瀏海）
+    for (const [bx, by, bz, rz, rx, len] of [
+      [-0.044, 0.122, 0.088, 0.36, 0.72, 0.052],
+      [-0.016, 0.125, 0.094, 0.12, 0.78, 0.058],
+      [0.016, 0.125, 0.094, -0.14, 0.78, 0.056],
+      [0.046, 0.121, 0.086, -0.38, 0.70, 0.050],
+    ]) {
+      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.017, len, 7), mat);
+      sp.position.set(bx, by, bz);
+      sp.rotation.set(rx, 0, rz);
+      addToonOutline(sp, 0.0028);
+      g.add(sp);
+    }
+  } else if (s === 1) {
+    // 1: 帥氣旁分斜瀏海
+    const swoop = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.072, 5, 8), mat);
+    swoop.position.set(0.014, 0.123, 0.088);
+    swoop.rotation.set(0.25, 0.18, 1.18);
+    addToonOutline(swoop, 0.003);
+    g.add(swoop);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.046, 7), mat);
+    tip.position.set(-0.042, 0.106, 0.085);
+    tip.rotation.set(0.55, 0, 0.62);
+    addToonOutline(tip, 0.0028);
+    g.add(tip);
+  } else if (s === 2) {
+    // 2: 俐落陽光平頭（簡潔額前髮線）
+    const fringe = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.018, 0.024), mat);
+    fringe.position.set(0, 0.128, 0.082);
+    addToonOutline(fringe, 0.0025);
+    g.add(fringe);
+  } else if (s === 3) {
+    // 3: 蓬鬆微捲短髮（兩側與額前圓潤捲束）
+    for (const [cx, cy, cz, r] of [
+      [-0.046, 0.116, 0.080, 0.022],
+      [-0.018, 0.124, 0.088, 0.023],
+      [0.018, 0.124, 0.088, 0.023],
+      [0.048, 0.114, 0.078, 0.022],
+      [-0.082, 0.092, 0.036, 0.020],
+      [0.082, 0.092, 0.036, 0.020],
+    ]) {
+      const curl = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), mat);
+      curl.position.set(cx, cy, cz);
+      addToonOutline(curl, 0.0028);
+      g.add(curl);
+    }
+  } else if (s === 4) {
+    // 4: 上抓立體飛機頭（額前微翹弧形髮束）
+    const quiff = new THREE.Mesh(new THREE.CapsuleGeometry(0.020, 0.045, 6, 8), mat);
+    quiff.position.set(0, 0.128, 0.094);
+    quiff.rotation.set(-0.55, 0, Math.PI / 2);
+    addToonOutline(quiff, 0.003);
+    g.add(quiff);
+  } else {
+    // 5: 經典運動短髮（整齊微斜前瀏海）
+    for (const [bx, by, bz, rz] of [
+      [-0.036, 0.122, 0.088, 0.18],
+      [0, 0.124, 0.092, 0.05],
+      [0.036, 0.122, 0.088, -0.18],
+    ]) {
+      const lock = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.044, 7), mat);
+      lock.position.set(bx, by, bz);
+      lock.rotation.set(0.85, 0, rz);
+      addToonOutline(lock, 0.0026);
+      g.add(lock);
+    }
   }
   return g;
 }
@@ -784,10 +1099,10 @@ function buildBattingGlove(side, jerseyColor, accentColor) {
   const g = new THREE.Group();
   const palmSign = side === 'l' ? 1 : -1; // hand_l +X 為掌心側，hand_r -X 為掌心側
 
-  const leatherWhite = new THREE.MeshStandardMaterial({ color: '#f4f6f9', roughness: 0.52, metalness: 0.05 });
-  const teamMat = new THREE.MeshStandardMaterial({ color: jerseyColor || '#132f57', roughness: 0.46, metalness: 0.08 });
-  const accentMat = new THREE.MeshStandardMaterial({ color: accentColor || '#d63b30', roughness: 0.40, metalness: 0.12 });
-  const gripPadMat = new THREE.MeshStandardMaterial({ color: '#1e2530', roughness: 0.80, metalness: 0.04 });
+  const leatherWhite = makeToonMaterial({ color: '#f4f6f9' });
+  const teamMat = makeToonMaterial({ color: jerseyColor || '#132f57' });
+  const accentMat = makeToonMaterial({ color: accentColor || '#d63b30' });
+  const gripPadMat = makeToonMaterial({ color: '#1e2530' });
 
   // 1. 護腕帶與魔鬼氈束帶（完全覆蓋手腕關節，消除蒙皮凹折與膚色外露）
   const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.044, 0.058, 18), teamMat);
@@ -923,10 +1238,8 @@ export function createCC0PlayerRig(pack, opts = {}) {
       obj.castShadow = true;
       obj.receiveShadow = true;
       obj.frustumCulled = false;
-      if (obj.name === 'Eyebrows' && obj.material) {
-        obj.material = obj.material.clone();
-        obj.material.color = new THREE.Color(isUmpire ? '#3f352f' : hairHex);
-        obj.material.roughness = 0.9;
+      if (obj.name === 'Eyebrows' || obj.name === 'Eyes') {
+        obj.visible = false;
       }
       if (obj.material && /Superhero/i.test(obj.material.name || '')) {
         bodyMesh = obj;
@@ -950,180 +1263,41 @@ export function createCC0PlayerRig(pack, opts = {}) {
     bindWorldQuatInvs[bName] = wq.clone().invert();
   }
 
-  // 手掌縮小一點（Superhero 比例的手偏大）
-  if (bones.hand_l) bones.hand_l.scale.setScalar(0.86);
-  if (bones.hand_r) bones.hand_r.scale.setScalar(0.86);
+  // 隱藏原始寫實底模，改掛載原創 2.4 頭身圓潤立體棒球公仔外殼（完整沿用標準骨架動畫）
+  if (bodyMesh) bodyMesh.visible = false;
 
-  // 1. 底層身體材質：覆蓋區塗成深色內搭衣褲（彎曲處絕不露皮膚）
-  let battingGloveShellRef = null;
-  if (bodyMesh) {
-    const skinMat = bodyMesh.material.clone();
-    skinMat.color = new THREE.Color(skinHex);
-    // 拿掉法線貼圖與粗糙度貼圖：原模型把肌肉線條畫在法線貼圖上，看起來像健美選手
-    skinMat.normalMap = null;
-    skinMat.roughnessMap = null;
-    skinMat.roughness = 0.58;
-    skinMat.metalness = 0.02;
-    const underColor = new THREE.Color(jerseyColor);
-    const sockUnder = new THREE.Color(isUmpire ? '#1e293b' : jerseyColor);
-    const pantsUnder = new THREE.Color(pantsColor).multiplyScalar(0.92);
-    const cacheKey = 'bb_skin_v9';
-    skinMat.customProgramCacheKey = () => cacheKey;
-    const linearSkinTarget = new THREE.Color().setRGB(skinTarget[0], skinTarget[1], skinTarget[2], THREE.SRGBColorSpace);
-    skinMat.onBeforeCompile = (shader) => {
-      shader.uniforms.uSkinLift = { value: skinLift };
-      shader.uniforms.uSkinTarget = { value: linearSkinTarget };
-      shader.uniforms.uUnderJersey = { value: underColor };
-      shader.uniforms.uUnderPants = { value: pantsUnder };
-      shader.uniforms.uUnderSock = { value: sockUnder };
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vLocalPos;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocalPos = position;');
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vLocalPos;\nuniform float uSkinLift;\nuniform vec3 uSkinTarget;\nuniform vec3 uUnderJersey;\nuniform vec3 uUnderPants;\nuniform vec3 uUnderSock;')
-        .replace('#include <map_fragment>', `#include <map_fragment>
-          if (vLocalPos.y > 0.93 && vLocalPos.y < 1.54 && abs(vLocalPos.x) < 0.43) {
-            diffuseColor.rgb = uUnderJersey;
-          } else if (vLocalPos.y >= 0.375 && vLocalPos.y <= 0.93) {
-            diffuseColor.rgb = uUnderPants;
-          } else if (vLocalPos.y >= 0.118 && vLocalPos.y < 0.375) {
-            diffuseColor.rgb = uUnderSock;
-          } else if (vLocalPos.y < 0.118) {
-            // 釘鞋：黑色鞋面、白色鞋底、側面一條白線（遠看也看得到腳）
-            diffuseColor.rgb = vec3(0.045, 0.05, 0.06);
-            if (vLocalPos.y < 0.026) diffuseColor.rgb = vec3(0.92, 0.92, 0.9);
-            else if (vLocalPos.y > 0.048 && vLocalPos.y < 0.062 && vLocalPos.z > -0.08) diffuseColor.rgb = vec3(0.92, 0.92, 0.9);
-          } else {
-            diffuseColor.rgb = mix(diffuseColor.rgb, uSkinTarget, uSkinLift);
-          }`);
-    };
-    bodyMesh.material = skinMat;
+  const teamTag = isUmpire ? 'UMP' : (opts.teamTag || (isAmis ? 'AMIS' : 'PRO'));
+  const stylizedSkinHex = fSkin
+    ? '#' + new THREE.Color().setRGB(fSkin.target[0], fSkin.target[1], fSkin.target[2], THREE.SRGBColorSpace).getHexString()
+    : ['#f2cba9', '#eec4a0', '#e8ba93'][h % 3];
 
-    // 2. 掛載貼身球衣／球褲／長襪 SkinnedMesh（背號、姓名、隊徽、菱紋全部烘焙在球衣 UV 貼圖上）
-    const shells = buildClothingShellGeometries(bodyMesh.geometry, bodyMesh.skeleton);
-    const clothNormal = getClothNormalMap();
-    const teamTag = isUmpire ? 'UMP' : (opts.teamTag || (isAmis ? 'AMIS' : 'PRO'));
-    const jerseyTex = makeJerseyTexture(name, number, teamTag, jerseyColor, accentColor, isAmis, isUmpire);
-    const pantsTex = makePantsTexture(pantsColor, accentColor, isAmis, isUmpire);
+  const stylized = mountStylizedCharacter({
+    root,
+    model,
+    bones,
+    bindWorldQuatInvs,
+    role,
+    name,
+    number,
+    isAmis,
+    isUmpire,
+    batsLeft,
+    throwsLeft,
+    jerseyColor,
+    accentColor,
+    pantsColor,
+    skinHex: stylizedSkinHex,
+    hairHex,
+    teamTag,
+    seed: h
+  });
 
-    const jerseyMat = new THREE.MeshStandardMaterial({
-      map: jerseyTex,
-      normalMap: clothNormal,
-      normalScale: new THREE.Vector2(0.18, 0.18),
-      roughness: 0.78,
-      metalness: 0.03,
-      side: THREE.DoubleSide
-    });
-    const pantsMat = new THREE.MeshStandardMaterial({
-      map: pantsTex,
-      normalMap: clothNormal,
-      normalScale: new THREE.Vector2(0.14, 0.14),
-      roughness: 0.80,
-      metalness: 0.02,
-      side: THREE.DoubleSide
-    });
-    const socksMat = new THREE.MeshStandardMaterial({
-      color: isUmpire ? '#1e293b' : jerseyColor,
-      roughness: 0.82,
-      side: THREE.DoubleSide
-    });
-
-    const addShell = (geo, mat, label) => {
-      const sm = new THREE.SkinnedMesh(geo, mat);
-      sm.name = label;
-      sm.castShadow = true;
-      sm.receiveShadow = true;
-      sm.frustumCulled = false;
-      sm.bind(bodyMesh.skeleton, bodyMesh.bindMatrix);
-      bodyMesh.parent.add(sm);
-      return sm;
-    };
-    clipShell(jerseyMat, 'bb_jersey_clip', 'vBindPos.y < 0.925 || abs(vBindPos.x) > 0.415 || vBindPos.y > 1.49 - 0.03 * step(0.0, vBindPos.z)');
-    clipShell(socksMat, 'bb_socks_clip', 'vBindPos.y > 0.372 || vBindPos.y < 0.112');
-    clipShell(pantsMat, 'bb_pants_clip', 'vBindPos.y < 0.375 || vBindPos.y > 0.94');
-    addShell(shells.jerseyGeo, jerseyMat, 'JerseyShell');
-    addShell(shells.pantsGeo, pantsMat, 'PantsShell');
-    addShell(shells.socksGeo, socksMat, 'SocksShell');
-    if (shells.glovesGeo && shells.glovesGeo.attributes.position.count > 0 && !isUmpire) {
-      const gloveMat = new THREE.MeshStandardMaterial({
-        map: makeBattingGloveTexture(jerseyColor, accentColor),
-        roughness: 0.54,
-        metalness: 0.04,
-        side: THREE.DoubleSide,
-      });
-      clipShell(gloveMat, 'bb_glove_clip', 'abs(vBindPos.x) < 0.652');
-      battingGloveShellRef = addShell(shells.glovesGeo, gloveMat, 'GlovesShell');
-      battingGloveShellRef.visible = (role === 'batter');
-    }
-  }
-
-  // 3. 體型差異＋頭部微放大 12%
-  const heightScale = isUmpire ? 0.98 : (0.94 + (h % 13) * 0.011);
-  const widthScale = isUmpire ? 1.04 : (0.93 + ((h >> 4) % 11) * 0.012);
-  model.scale.set(widthScale, heightScale, widthScale);
-  if (bones.Head) bones.Head.scale.setScalar(1.12);
-
-  // 4. 頭髮／鬍子與貼合頭型的帽子／打擊頭盔
-  if (bones.Head) {
-    const hairSrc = pack.hairBuzzed; // 戴帽子、頭盔，只用短髮（長髮會穿出帽頂）
-    const hairClone = hairSrc.clone(true);
-    hairClone.traverse((m) => {
-      if (m.isMesh) {
-        m.material = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.85 });
-        m.castShadow = true;
-      }
-    });
-    hairClone.position.set(0, -1.61, 0);
-    bones.Head.add(hairClone);
-
-    // 移除 hair_beard.glb 掛載：原偏移 (0, -1.61, 0) 在近景鏡頭下巴易穿模成鋸齒黑塊
-
-    const cap = buildBaseballCap(jerseyColor, accentColor);
-    const helmet = buildBattingHelmet(jerseyColor, accentColor, batsLeft);
-    bones.Head.add(cap);
-    bones.Head.add(helmet);
-    const useHelmet = role === 'batter' || role === 'runner';
-    cap.visible = !useHelmet;
-    helmet.visible = useHelmet;
-    root.userData.cap = cap;
-    root.userData.helmet = helmet;
-
-    if (role === 'catcher') {
-      const mask = buildCatcherMask();
-      mask.position.set(0, 0.015, 0);
-      bones.Head.add(mask);
-    }
-  }
-
-  // 5. 細皮帶環掛到 pelvis，捕手護胸掛到 spine_03（不再有任何浮動背板／胸板）
-  // （皮帶拿掉：掛在骨盆骨頭上會跑到褲襠位置；球衣下緣已經是平滑直線）
-  if (bones.spine_03 && role === 'catcher') {
-    bones.spine_03.add(buildCatcherChest(jerseyColor));
-  }
-
-  // 6. 釘鞋直接畫在腳上（見皮膚材質），不另外掛模型
-
-  // 7. 寫實手套與木棒
-  const gloveBone = throwsLeft ? bones.hand_r : bones.hand_l;
-  const batBone = batsLeft ? bones.hand_l : bones.hand_r;
-  let gloveMesh = null;
-  let batMesh = null;
-
-  if (gloveBone && role !== 'batter' && role !== 'runner' && role !== 'umpire') {
-    gloveMesh = buildGlove(throwsLeft);
-    gloveMesh.position.set(0, 0.05, 0.015);
-    gloveBone.add(gloveMesh);
-  }
-  let battingGloves = null;
-  if (batBone && (role === 'batter' || role === 'runner')) {
-    batMesh = buildBat();
-    batMesh.position.set(0, 0.04, 0.02);
-    batMesh.rotation.set(Math.PI * 0.48, 0, batsLeft ? 0.25 : -0.25);
-    batMesh.visible = role === 'batter';
-    batBone.add(batMesh);
-
-    // 已改用貼身蒙皮五指打擊手套 battingGloveShellRef
-  }
+  const faceCtrl = stylized.faceCtrl;
+  const gloveBone = stylized.gloveBone;
+  const batMesh = stylized.batMesh;
+  const gloveMesh = stylized.gloveMesh;
+  const battingGloves = null;
+  const battingGloveShellRef = null;
 
   const mixer = new THREE.AnimationMixer(model);
 
@@ -1148,6 +1322,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
     setBatVisible(v) {
       const on = Boolean(v);
       if (batMesh) batMesh.visible = on;
+      if (stylized && stylized.setBattingHands) stylized.setBattingHands(on);
       if (battingGloveShellRef) {
         battingGloveShellRef.visible = on;
       }
@@ -1172,9 +1347,14 @@ export function createCC0PlayerRig(pack, opts = {}) {
       if (root.userData.fadeAlpha === a) return;
       root.userData.fadeAlpha = a;
       root.traverse((o) => {
+        if (o.userData && o.userData.isToonOutline) {
+          o.visible = a >= 0.95;
+          return;
+        }
         if (!o.isMesh || !o.material) return;
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach((m) => {
+          if (m.userData && m.userData.isToonOutline) return;
           if (m.userData.baseTransparent === undefined) m.userData.baseTransparent = m.transparent;
           m.transparent = a < 1 || m.userData.baseTransparent;
           m.opacity = a;
@@ -1183,7 +1363,7 @@ export function createCC0PlayerRig(pack, opts = {}) {
         });
       });
     },
-    setExpr() {},
-    setExpression() {}
+    setExpr(mode) { if (faceCtrl) faceCtrl.setExpr(mode); },
+    setExpression(mode) { if (faceCtrl) faceCtrl.setExpr(mode); }
   };
 }

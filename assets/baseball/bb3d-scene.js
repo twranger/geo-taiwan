@@ -7,14 +7,14 @@ function makeFieldTexture() {
   c.height = 1024;
   const g = c.getContext('2d');
 
-  // 基礎深草綠
-  g.fillStyle = '#2d7a3e';
+  // 鮮明電玩級翠綠草皮底色
+  g.fillStyle = '#329a47';
   g.fillRect(0, 0, 1024, 1024);
 
-  // 割草條紋（交替明暗草皮，由本壘向中外野方向延伸）
+  // 高對比交替割草條紋（清爽明亮、對比鮮明）
   const stripeW = 36;
   for (let i = 0; i < 32; i++) {
-    g.fillStyle = i % 2 === 0 ? 'rgba(84, 178, 92, 0.24)' : 'rgba(20, 74, 34, 0.14)';
+    g.fillStyle = i % 2 === 0 ? 'rgba(116, 224, 118, 0.30)' : 'rgba(20, 92, 38, 0.16)';
     g.fillRect(i * stripeW, 0, stripeW, 1024);
   }
   // 細微草紋顆粒
@@ -39,7 +39,7 @@ function makeDirtTexture() {
   c.width = 256;
   c.height = 256;
   const g = c.getContext('2d');
-  g.fillStyle = '#b97b4c';
+  g.fillStyle = '#d48a4f';
   g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 1800; i++) {
     const x = (i * 73) % 256;
@@ -82,12 +82,12 @@ function makeSkyDome() {
   const g = c.getContext('2d');
   const grad = g.createLinearGradient(0, 0, 0, 512);
   // 傍晚轉夜間花蓮天空：頂端深藍夜空 → 靛藍 → 暖橘金晚霞地平線
-  grad.addColorStop(0.0, '#0a1833');
-  grad.addColorStop(0.32, '#163566');
-  grad.addColorStop(0.54, '#2e5d96');
-  grad.addColorStop(0.68, '#d47c4a');
-  grad.addColorStop(0.76, '#f2b166');
-  grad.addColorStop(1.0, '#182436');
+  grad.addColorStop(0.0, '#1653b0');
+  grad.addColorStop(0.30, '#3687d8');
+  grad.addColorStop(0.52, '#7bc2f5');
+  grad.addColorStop(0.67, '#ffe0a3');
+  grad.addColorStop(0.76, '#ffbe76');
+  grad.addColorStop(1.0, '#2a4c3b');
   g.fillStyle = grad;
   g.fillRect(0, 0, 32, 512);
   const tex = new THREE.CanvasTexture(c);
@@ -236,13 +236,13 @@ export function createStadiumScene(scene) {
 
   // 1. 傍晚到夜間天空穹頂與遠景霧氣
   scene.add(makeSkyDome());
-  scene.fog = new THREE.FogExp2('#1d3354', 0.0018);
+  scene.fog = new THREE.FogExp2('#9dc8eb', 0.00072);
 
-  // 2. 燈光（單一主陰影光 + 半球環境光 + 柔和背光）
-  const hemi = new THREE.HemisphereLight('#b5d6ff', '#28452e', 0.85);
+  // 2. 明亮黃金午後三點球場照明（暖陽主光 + 清澈天光 + 柔和輪廓補光）
+  const hemi = new THREE.HemisphereLight('#e0f2fe', '#3a6b42', 1.12);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight('#fff2da', 1.55);
+  const keyLight = new THREE.DirectionalLight('#fff6e5', 1.85);
   keyLight.position.set(48, 72, 36);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -256,7 +256,7 @@ export function createStadiumScene(scene) {
   keyLight.shadow.bias = -0.0005;
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight('#7ea8e8', 0.45);
+  const fillLight = new THREE.DirectionalLight('#93c5fd', 0.65);
   fillLight.position.set(-45, 36, -50);
   scene.add(fillLight);
 
