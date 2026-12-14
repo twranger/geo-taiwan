@@ -1,0 +1,738 @@
+{
+  "kuo_yc": {
+    "name": "郭源治",
+    "file": "./assets/baseball/portraits/kuo_yc.jpg",
+    "style": "cartoon-standard"
+  },
+  "chen_ys": {
+    "name": "陳義信",
+    "file": "./assets/baseball/portraits/chen_ys.jpg",
+    "license": "Attribution",
+    "artist": "原住民族委員會",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E7%BE%A9%E4%BF%A1%E5%89%AF%E4%B8%BB%E4%BB%BB%E5%A7%94%E5%93%A1.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tsao_ch": {
+    "name": "曹錦輝",
+    "file": "./assets/baseball/portraits/tsao_ch.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "Derral Chen on Flickr (Original version) 佾珜 (Crop)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chin-Hui_Tsao_pitching_for_2015_Dodgers_(1).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "yang_cf": {
+    "name": "陽建福",
+    "file": "./assets/baseball/portraits/yang_cf.jpg",
+    "license": "CC BY 2.0",
+    "artist": "boomer-44",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%99%BD%E5%BB%BA%E7%A6%8F_July_19,_2014_(14504530389).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "lin_ym": {
+    "name": "林昱珉",
+    "file": "./assets/baseball/portraits/lin_ym.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakyu Michael",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%98%B1%E7%8F%89_20190602.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "sung_ch": {
+    "name": "宋家豪",
+    "file": "./assets/baseball/portraits/sung_ch.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Eargus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:S_chia-hao20180605.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "kao_yc": {
+    "name": "高宇杰",
+    "file": "./assets/baseball/portraits/kao_yc.jpg",
+    "style": "cartoon-standard"
+  },
+  "cheng_th": {
+    "name": "鄭達鴻",
+    "file": "./assets/baseball/portraits/cheng_th.jpg",
+    "license": "Attribution",
+    "artist": "台中市政府新聞局",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E4%B8%AD%E6%A3%92%E7%90%83%E6%95%85%E4%BA%8B%E9%A4%A8%E3%80%8C%E9%BE%8D%E8%80%80-%E8%BF%BD%E6%86%B6%E5%91%B3%E5%85%A8%E9%BE%8D%E7%89%B9%E5%B1%95%E3%80%8D%E9%96%8B%E5%B1%95%E6%9A%A82018%E5%8F%B0%E4%B8%AD%E5%B8%82%E5%8F%B0%E7%81%A3%E4%BA%BA%E5%A3%BD%E6%88%90%E6%A3%92%E9%9A%8A%E8%81%B7%E6%A3%92%E9%80%80%E5%BD%B9%E9%81%B8%E6%89%8B%E5%8A%A0%E7%9B%9F%E7%B0%BD%E7%B4%84%E8%A8%98%E8%80%85%E6%9C%83(%E9%84%AD%E9%81%94%E9%B4%BB)(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jhang_jd": {
+    "name": "張進德",
+    "file": "./assets/baseball/portraits/jhang_jd.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Buck Davidson",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jin-De_Jhang_2015.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "wang_kh": {
+    "name": "王光輝",
+    "file": "./assets/baseball/portraits/wang_kh.jpg",
+    "license": "CC BY 3.0",
+    "artist": "有線洄瀾",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E8%90%AC%E4%BA%BA%E8%BF%B7%E7%8E%8B%E5%85%89%E8%BC%9D%E6%8E%A5%E4%BB%BB%E7%8E%89%E9%87%8C%E9%AB%98%E4%B8%AD%E6%A3%92%E7%90%83%E9%9A%8A%E7%B8%BD%E6%95%99%E9%A0%AD%E7%90%83%E5%93%A1%E6%9C%9F%E5%BE%85%E6%8C%91%E6%88%B0.png",
+    "style": "cartoon-from-real-photo"
+  },
+  "chen_ch": {
+    "name": "陳俊秀",
+    "file": "./assets/baseball/portraits/chen_ch.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "桃猿王",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chun-Hsiu_Chen.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "lin_cs": {
+    "name": "林智勝",
+    "file": "./assets/baseball/portraits/lin_cs.jpg",
+    "license": "CC BY 2.0",
+    "artist": "中華民國總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022.07.22_Lin_Chih-sheng_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "li_kw": {
+    "name": "李凱威",
+    "file": "./assets/baseball/portraits/li_kw.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "鐵路Railway",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20260321_Li_Kai-Wei_at_Douliu_Baseball_Stadium.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "huang_cy": {
+    "name": "黃忠義",
+    "file": "./assets/baseball/portraits/huang_cy.jpg",
+    "style": "cartoon-standard"
+  },
+  "lin_li": {
+    "name": "林立",
+    "file": "./assets/baseball/portraits/lin_li.jpg",
+    "license": "Attribution",
+    "artist": "臺灣鐵路公司",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E7%AB%8B_20250115.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "wang_wc": {
+    "name": "王威晨",
+    "file": "./assets/baseball/portraits/wang_wc.jpg",
+    "license": "CC BY 2.0",
+    "artist": "中華民國總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025.03.18_Wang_Wei-chen_in_Office_of_the_President_(ROC)_01_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "chang_ts": {
+    "name": "張泰山",
+    "file": "./assets/baseball/portraits/chang_ts.jpg",
+    "license": "CC BY 2.0",
+    "artist": "User Mori Chan on Flickr (Original version) User UCinternational (Crop)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:WBC2006_Chang_Tai-shan_2.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "chen_yk": {
+    "name": "陳鏞基",
+    "file": "./assets/baseball/portraits/chen_yk.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "鐵路Railway",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20260805_%E9%99%B3%E9%8F%9E%E5%9F%BA%E6%96%BC%E5%A4%A9%E6%AF%8D%E6%A3%92%E7%90%83%E5%A0%B4.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "wang_sw": {
+    "name": "王勝偉",
+    "file": "./assets/baseball/portraits/wang_sw.jpg",
+    "license": "CC BY 2.0",
+    "artist": "boomer-44",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E5%8B%9D%E5%81%89_(9698000368)_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "chang_yu": {
+    "name": "張育成",
+    "file": "./assets/baseball/portraits/chang_yu.jpg",
+    "license": "CC BY 2.0",
+    "artist": "jkstrapme 2",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yu_Chang_with_the_Cleveland_Indians_in_2021_spring_training_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "cheng_ch": {
+    "name": "鄭兆行",
+    "file": "./assets/baseball/portraits/cheng_ch.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "P5693852",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%84%AD%E5%85%86%E8%A1%8C.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "su_cc": {
+    "name": "蘇智傑",
+    "file": "./assets/baseball/portraits/su_cc.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Sannita",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:FISU_flag.svg",
+    "style": "cartoon-from-real-photo"
+  },
+  "kao_kh": {
+    "name": "高國輝",
+    "file": "./assets/baseball/portraits/kao_kh.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "P5693852",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kuo_Hui_Kao_in_CPBL(3).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tseng_se": {
+    "name": "曾頌恩",
+    "file": "./assets/baseball/portraits/tseng_se.jpg",
+    "license": "CC BY 2.0",
+    "artist": "中華民國總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025.03.18_Tseng_Song-En_in_Office_of_the_President_(ROC)_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "yang_dk": {
+    "name": "陽岱鋼",
+    "file": "./assets/baseball/portraits/yang_dk.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ship1231",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giants_yoh2.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "chang_ch": {
+    "name": "張志豪",
+    "file": "./assets/baseball/portraits/chang_ch.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Taoyuanking10",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chih-Hao_Chang.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "chen_wc": {
+    "name": "陳文杰",
+    "file": "./assets/baseball/portraits/chen_wc.jpg",
+    "style": "cartoon-standard"
+  },
+  "chang_cm": {
+    "name": "張建銘",
+    "file": "./assets/baseball/portraits/chang_cm.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "P5693852",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chien-Ming_Chang.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "chen_cw": {
+    "name": "陳晨威",
+    "file": "./assets/baseball/portraits/chen_cw.jpg",
+    "license": "CC BY 4.0",
+    "artist": "中華民國總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2026.03.26_Chen_Chen-wei_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "chang_cw": {
+    "name": "張正偉",
+    "file": "./assets/baseball/portraits/chang_cw.jpg",
+    "style": "cartoon-standard"
+  },
+  "chou_sc": {
+    "name": "周思齊",
+    "file": "./assets/baseball/portraits/chou_sc.jpg",
+    "license": "CC BY 2.0",
+    "artist": "boomer-44",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chou_Ssu-Chi_by_boomer-44_(2).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x31": {
+    "name": "王維中",
+    "file": "./assets/baseball/portraits/x31.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "創造未來，迎接康莊",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wei-Chung_Wang_on_March_14,_2021_(Cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x32": {
+    "name": "江少慶",
+    "file": "./assets/baseball/portraits/x32.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Tom Hagerty on Flickr (Original version) 佾珜 (Crop)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shao-Ching_Chiang_in_2020_Detroit_Tigers%27_first_Spring_Training.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x33": {
+    "name": "陳鴻文",
+    "file": "./assets/baseball/portraits/x33.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Joel Dinda: Flickr, website",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hung-Wen_Chen_on_April_21,_2008.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x34": {
+    "name": "黃恩賜",
+    "file": "./assets/baseball/portraits/x34.jpg",
+    "style": "cartoon-standard"
+  },
+  "x35": {
+    "name": "林凱威",
+    "file": "./assets/baseball/portraits/x35.jpg",
+    "license": "Attribution",
+    "artist": "新竹市政府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%AB%B9%E5%B8%82%E8%99%8E%E6%9E%97%E6%A3%92%E7%90%83%E5%A0%B4%E6%AD%A3%E5%BC%8F%E5%95%9F%E7%94%A8_%E6%9E%97%E6%99%BA%E5%A0%85%E5%B8%82%E9%95%B7%EF%BC%9A%E6%B4%BB%E5%8C%96%E9%96%92%E7%BD%AE%E7%A9%BA%E9%96%93_%E6%89%93%E9%80%A0%E9%81%B8%E6%89%8B%E7%9A%84%E7%86%B1%E8%A1%80%E3%80%8C%E4%B8%BB%E5%A0%B4%E3%80%8D(%E6%9E%97%E5%87%B1%E5%A8%81)(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x36": {
+    "name": "高國慶",
+    "file": "./assets/baseball/portraits/x36.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Rico Shen",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2008TaipeiGameShow_Day3_IGS_Uni-Lions_Kuo-ching_Kao.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x37": {
+    "name": "潘傑楷",
+    "file": "./assets/baseball/portraits/x37.jpg",
+    "style": "cartoon-standard"
+  },
+  "x38": {
+    "name": "余德龍",
+    "file": "./assets/baseball/portraits/x38.jpg",
+    "style": "cartoon-standard"
+  },
+  "x39": {
+    "name": "林智平",
+    "file": "./assets/baseball/portraits/x39.jpg",
+    "style": "cartoon-standard"
+  },
+  "x40": {
+    "name": "李宗賢",
+    "file": "./assets/baseball/portraits/x40.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Taoyuanking10",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tsung-Hsien_Lee.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x41": {
+    "name": "蔣智賢",
+    "file": "./assets/baseball/portraits/x41.jpg",
+    "license": "Attribution",
+    "artist": "新北市政府新聞局",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E5%AF%8C%E9%82%A6%E6%82%8D%E5%B0%87%E4%B8%BB%E5%A0%B4%E9%96%8B%E7%90%83_%E4%BE%AF%E5%8F%8B%E5%AE%9C%E7%9B%BC%E5%B8%82%E6%B0%91%E9%80%B2%E5%A0%B4%E7%82%BA%E5%9C%B0%E4%B8%BB%E7%90%83%E9%9A%8A%E5%8A%A0%E6%B2%B9(%E8%94%A3%E6%99%BA%E8%B3%A2)(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x42": {
+    "name": "林承飛",
+    "file": "./assets/baseball/portraits/x42.jpg",
+    "style": "cartoon-standard"
+  },
+  "x43": {
+    "name": "張政禹",
+    "file": "./assets/baseball/portraits/x43.jpg",
+    "license": "CC BY 2.0",
+    "artist": "中華民國總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024.11.26_%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C2024%E5%B9%B4%E4%B8%96%E7%95%8C%E6%A3%92%E7%90%8312%E5%BC%B7%E8%B3%BD%E4%BB%A3%E8%A1%A8%E9%9A%8A%E3%80%8D_(%E5%BC%B5%E6%94%BF%E7%A6%B9).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x44": {
+    "name": "詹智堯",
+    "file": "./assets/baseball/portraits/x44.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "古明地戀",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190818%E8%A9%B9%E6%99%BA%E5%A0%AF(1).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x45": {
+    "name": "莊陳仲敖",
+    "file": "./assets/baseball/portraits/x45.jpg",
+    "style": "cartoon-standard"
+  },
+  "x46": {
+    "name": "王躍霖",
+    "file": "./assets/baseball/portraits/x46.jpg",
+    "style": "cartoon-standard"
+  },
+  "x47": {
+    "name": "黃浩然",
+    "file": "./assets/baseball/portraits/x47.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Rico Shen",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2008LeisureTaiwan_Day2_Action_Life_Hao-ran_Huang.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x48": {
+    "name": "陽耀勳",
+    "file": "./assets/baseball/portraits/x48.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Cake6 (talk)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:SH-Yao-Hsun-Yang.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x49": {
+    "name": "陳子豪",
+    "file": "./assets/baseball/portraits/x49.jpg",
+    "style": "cartoon-standard"
+  },
+  "x50": {
+    "name": "蘇緯達",
+    "file": "./assets/baseball/portraits/x50.jpg",
+    "style": "cartoon-standard"
+  },
+  "x51": {
+    "name": "羅道厚",
+    "file": "./assets/baseball/portraits/x51.jpg",
+    "style": "cartoon-standard"
+  },
+  "x52": {
+    "name": "葉天送",
+    "file": "./assets/baseball/portraits/x52.jpg",
+    "style": "cartoon-standard"
+  },
+  "x53": {
+    "name": "陽介仁",
+    "file": "./assets/baseball/portraits/x53.jpg",
+    "style": "cartoon-standard"
+  },
+  "x54": {
+    "name": "劉義傳",
+    "file": "./assets/baseball/portraits/x54.jpg",
+    "style": "cartoon-standard"
+  },
+  "x55": {
+    "name": "林志祥",
+    "file": "./assets/baseball/portraits/x55.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "P5693852",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E5%BF%97%E7%A5%A5.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x56": {
+    "name": "林英傑",
+    "file": "./assets/baseball/portraits/x56.jpg",
+    "license": "Attribution",
+    "artist": "台中市政府新聞局",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E5%8F%B0%E4%B8%AD%E6%A3%92%E7%90%83%E6%95%85%E4%BA%8B%E9%A4%A8%E3%80%8C%E9%BE%8D%E8%80%80-%E8%BF%BD%E6%86%B6%E5%91%B3%E5%85%A8%E9%BE%8D%E7%89%B9%E5%B1%95%E3%80%8D%E9%96%8B%E5%B1%95%E6%9A%A82018%E5%8F%B0%E4%B8%AD%E5%B8%82%E5%8F%B0%E7%81%A3%E4%BA%BA%E5%A3%BD%E6%88%90%E6%A3%92%E9%9A%8A%E8%81%B7%E6%A3%92%E9%80%80%E5%BD%B9%E9%81%B8%E6%89%8B%E5%8A%A0%E7%9B%9F%E7%B0%BD%E7%B4%84%E8%A8%98%E8%80%85%E6%9C%83(%E6%9E%97%E8%8B%B1%E5%82%91)(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x57": {
+    "name": "張奕",
+    "file": "./assets/baseball/portraits/x57.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Orixbaseballclub",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chang_Yi_Saitama_Seibu_Lions_20230423.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "x58": {
+    "name": "宋晟睿",
+    "file": "./assets/baseball/portraits/x58.jpg",
+    "style": "cartoon-standard"
+  },
+  "opp_chen_jh": {
+    "name": "陳傑憲",
+    "file": "./assets/baseball/portraits/opp_chen_jh.jpg",
+    "license": "CC BY 2.0",
+    "artist": "中華民國總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024.11.26_%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C2024%E5%B9%B4%E4%B8%96%E7%95%8C%E6%A3%92%E7%90%8312%E5%BC%B7%E8%B3%BD%E4%BB%A3%E8%A1%A8%E9%9A%8A%E3%80%8D_(54165913678)_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_lin_ak": {
+    "name": "林安可",
+    "file": "./assets/baseball/portraits/opp_lin_ak.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Orixbaseballclub",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lin-An-Ko_Lions_20260416.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_chiang_ky": {
+    "name": "江坤宇",
+    "file": "./assets/baseball/portraits/opp_chiang_ky.jpg",
+    "license": "CC BY 2.0",
+    "artist": "中華民國總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023.03.27_Chiang_Kun-yu_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_yueh_th": {
+    "name": "岳東華",
+    "file": "./assets/baseball/portraits/opp_yueh_th.jpg",
+    "license": "CC BY 2.0",
+    "artist": "中華民國總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024.11.26_Yueh_Tung-Hua_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_lin_cc": {
+    "name": "林家正",
+    "file": "./assets/baseball/portraits/opp_lin_cc.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Vamos Sports",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lyle_Lin_Vamos_Sports_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_chen_ky": {
+    "name": "陳冠宇",
+    "file": "./assets/baseball/portraits/opp_chen_ky.jpg",
+    "license": "Attribution",
+    "artist": "臺灣鐵路公司",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E5%86%A0%E5%AE%87_20250115.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_huang_tp": {
+    "name": "黃子鵬",
+    "file": "./assets/baseball/portraits/opp_huang_tp.jpg",
+    "license": "CC BY 2.0",
+    "artist": "中華民國總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024.11.26_Huang_Tzu-Peng_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_yueh_ch": {
+    "name": "岳政華",
+    "file": "./assets/baseball/portraits/opp_yueh_ch.jpg",
+    "style": "cartoon-standard"
+  },
+  "opp_de_paula": {
+    "name": "德保拉",
+    "file": "./assets/baseball/portraits/opp_de_paula.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "apardavila",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jos%C3%A9_de_Paula_pitching_for_the_New_York_Yankees_in_2015_spring_training_(Cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_wu_cw": {
+    "name": "吳俊偉",
+    "file": "./assets/baseball/portraits/opp_wu_cw.jpg",
+    "style": "cartoon-standard"
+  },
+  "opp_lu_yc": {
+    "name": "呂彥青",
+    "file": "./assets/baseball/portraits/opp_lu_yc.jpg",
+    "style": "cartoon-standard"
+  },
+  "opp_mccarty": {
+    "name": "克迪",
+    "file": "./assets/baseball/portraits/opp_mccarty.jpg",
+    "style": "cartoon-standard"
+  },
+  "jp_kuwahara": {
+    "name": "桑原將志",
+    "file": "./assets/baseball/portraits/jp_kuwahara.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "ぽこ太郎",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20140713_Masayuki_Kuwahara,_outfielder_of_the_Yokohama_DeNA_BayStars,_at_Meiji_Jingu_Stadium.JPG",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_kozono": {
+    "name": "小園海斗",
+    "file": "./assets/baseball/portraits/jp_kozono.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "えすぱにぃ",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kozono-51.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_tatsumi": {
+    "name": "辰己涼介",
+    "file": "./assets/baseball/portraits/jp_tatsumi.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Eargus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:R_tatsumi20190331.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_morishita": {
+    "name": "森下翔太",
+    "file": "./assets/baseball/portraits/jp_morishita.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Orixbaseballclub",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shota_Morishita_Tigers_20230324.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_kurihara": {
+    "name": "栗原陵矢",
+    "file": "./assets/baseball/portraits/jp_kurihara.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaffky",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hawks-kurihara.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_maki": {
+    "name": "牧秀悟",
+    "file": "./assets/baseball/portraits/jp_maki.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "ぽこ太郎",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20210306_Shugo_Maki_infielder_of_the_Yokohama_DeNA_BayStars,_at_Yokohama_Stadium_(VS_ORIX).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_genda": {
+    "name": "源田壯亮",
+    "file": "./assets/baseball/portraits/jp_genda.jpg",
+    "style": "cartoon-standard"
+  },
+  "jp_sano": {
+    "name": "佐野惠太",
+    "file": "./assets/baseball/portraits/jp_sano.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "ぽこ太郎",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20170311_Keita_Sano,_infielder_of_the_Yokohama_DeNA_BayStars,_at_Yokohama_Stadium.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_sakakura": {
+    "name": "坂倉將吾",
+    "file": "./assets/baseball/portraits/jp_sakakura.jpg",
+    "style": "cartoon-standard"
+  },
+  "jp_togo": {
+    "name": "戶鄉翔征",
+    "file": "./assets/baseball/portraits/jp_togo.jpg",
+    "style": "cartoon-standard"
+  },
+  "jp_sumida": {
+    "name": "隅田知一郎",
+    "file": "./assets/baseball/portraits/jp_sumida.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "30-tori",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2022%E5%B9%B48%E6%9C%8814%E6%97%A5%E9%9A%85%E7%94%B0%E7%9F%A5%E4%B8%80%E9%83%8E%E6%8A%95%E6%89%8B.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_fujihira": {
+    "name": "藤平尚真",
+    "file": "./assets/baseball/portraits/jp_fujihira.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Eargus",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:S_fujihira20190331.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_taisei": {
+    "name": "大勢",
+    "file": "./assets/baseball/portraits/jp_taisei.jpg",
+    "license": "CC0",
+    "artist": "Hahifuheho",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giants_Taiusei_Ota_20220813_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "jp_takahashi": {
+    "name": "高橋宏斗",
+    "file": "./assets/baseball/portraits/jp_takahashi.jpg",
+    "style": "cartoon-standard"
+  },
+  "tw_wang_cm": {
+    "name": "王建民",
+    "file": "./assets/baseball/portraits/tw_wang_cm.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Arturo Pardavila III",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chien-Ming_Wang_on_March_11,_2016_(1).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_lin_hy": {
+    "name": "林泓育",
+    "file": "./assets/baseball/portraits/tw_lin_hy.jpg",
+    "license": "CC BY 2.0",
+    "artist": "boomer-44",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E6%B3%93%E8%82%B2_(8703688507)_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_peng_cm": {
+    "name": "彭政閔",
+    "file": "./assets/baseball/portraits/tw_peng_cm.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "Ming-Chu Chu from Taipei, Taiwan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2015_10_18_@_%E6%A1%83%E5%9C%92_(22491150525)_(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_kuo_yw": {
+    "name": "郭嚴文",
+    "file": "./assets/baseball/portraits/tw_kuo_yw.jpg",
+    "license": "Attribution",
+    "artist": "教育部體育署",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20140915%E9%83%AD%E5%9A%B4%E6%96%87.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_lin_yc": {
+    "name": "林益全",
+    "file": "./assets/baseball/portraits/tw_lin_yc.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "創造未來，迎接康莊",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E7%9B%8A%E5%85%A8.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_hu_cl": {
+    "name": "胡金龍",
+    "file": "./assets/baseball/portraits/tw_hu_cl.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "P5693852",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chin-lung_Hu_2013.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_chen_cf": {
+    "name": "陳金鋒",
+    "file": "./assets/baseball/portraits/tw_chen_cf.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "Gene Wang on Flickr (Original version) 佾珜 (Crop)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%99%B3%E9%87%91%E9%8B%92%E5%BC%95%E9%80%80%E8%B3%BD_(Cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_wang_pj": {
+    "name": "王柏融",
+    "file": "./assets/baseball/portraits/tw_wang_pj.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "C.J. Wang on Flickr (Original version) 佾珜 (Crop)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E6%9F%8F%E8%9E%8D_%E6%97%A5%E8%81%B7%E7%81%AB%E8%85%BF2019_%E6%9C%AD%E5%B9%8C%E5%B7%A8%E8%9B%8B_(Cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_pan_wh": {
+    "name": "潘武雄",
+    "file": "./assets/baseball/portraits/tw_pan_wh.jpg",
+    "license": "CC BY 2.0",
+    "artist": "總統府",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:02.22_%E7%B8%BD%E7%B5%B1%E6%8E%A5%E8%A6%8B%E3%80%8C2020%E5%B9%B4%E4%B8%AD%E8%8F%AF%E8%81%B7%E6%A3%92%E7%B8%BD%E5%86%A0%E8%BB%8D%E7%B5%B1%E4%B8%807-ELEVEn%E7%8D%85%E9%9A%8A%E3%80%8D%EF%BC%88%E6%BD%98%E6%AD%A6%E9%9B%84%EF%BC%89.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_lin_yp": {
+    "name": "林岳平",
+    "file": "./assets/baseball/portraits/tw_lin_yp.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "P5693852",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lin_Yueh-ping.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_chen_yw": {
+    "name": "陳韻文",
+    "file": "./assets/baseball/portraits/tw_chen_yw.jpg",
+    "license": "CC BY 2.0",
+    "artist": "boomer-44",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20170818%E9%99%B3%E9%9F%BB%E6%96%87.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_lee_cc": {
+    "name": "李振昌",
+    "file": "./assets/baseball/portraits/tw_lee_cc.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Victor Dvorak on Flickr (Original version) 佾珜 (Crop)",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:C._C._Lee_pitching_for_the_Cleveland_Indians_in_2014_(Cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "tw_tseng_cy": {
+    "name": "曾峻岳",
+    "file": "./assets/baseball/portraits/tw_tseng_cy.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "球球",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%9B%BE%E5%B3%BB%E5%B2%B3%E6%96%BC107%E5%B9%B4%E7%8E%89%E5%B1%B1%E7%9B%83.jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_chiu_cc": {
+    "name": "邱智呈",
+    "file": "./assets/baseball/portraits/opp_chiu_cc.jpg",
+    "style": "cartoon-standard"
+  },
+  "opp_chu_yh": {
+    "name": "朱育賢",
+    "file": "./assets/baseball/portraits/opp_chu_yh.jpg",
+    "license": "Attribution",
+    "artist": "桃園市政府新聞處",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%84%AD%E5%B8%82%E9%95%B7%E6%AD%A1%E8%BF%8ERakuten_Monkeys%E6%A8%82%E5%A4%A9%E6%A1%83%E7%8C%BF%E9%9A%8A%E5%8A%A0%E5%85%A5%E4%B8%AD%E8%8F%AF%E8%81%B7%E6%A3%92%EF%BC%8C%E7%9B%BC%E6%8F%90%E5%8D%87%E6%95%B4%E9%AB%94%E8%A1%A8%E7%8F%BE(%E6%9C%B1%E8%82%B2%E8%B3%A2)(cropped).jpg",
+    "style": "cartoon-from-real-photo"
+  },
+  "opp_tai_pf": {
+    "name": "戴培峰",
+    "file": "./assets/baseball/portraits/opp_tai_pf.jpg",
+    "style": "cartoon-standard"
+  },
+  "opp_hsu_ch": {
+    "name": "許基宏",
+    "file": "./assets/baseball/portraits/opp_hsu_ch.jpg",
+    "style": "cartoon-standard"
+  },
+  "opp_chan_th": {
+    "name": "詹子賢",
+    "file": "./assets/baseball/portraits/opp_chan_th.jpg",
+    "style": "cartoon-standard"
+  },
+  "opp_chen_kw": {
+    "name": "陳冠偉",
+    "file": "./assets/baseball/portraits/opp_chen_kw.jpg",
+    "style": "cartoon-standard"
+  }
+}

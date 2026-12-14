@@ -156,10 +156,12 @@ export function createPortraitRenderer({ renderer, getPack }) {
     return url;
   }
 
+  const OWN_PORTRAITS = new Set(["chang_ch", "chang_cm", "chang_cw", "chang_ts", "chang_yu", "chen_ch", "chen_cw", "chen_wc", "chen_yk", "chen_ys", "cheng_ch", "cheng_th", "chou_sc", "huang_cy", "jhang_jd", "jp_fujihira", "jp_genda", "jp_kozono", "jp_kurihara", "jp_kuwahara", "jp_maki", "jp_morishita", "jp_sakakura", "jp_sano", "jp_sumida", "jp_taisei", "jp_takahashi", "jp_tatsumi", "jp_togo", "kao_kh", "kao_yc", "kuo_yc", "li_kw", "lin_cs", "lin_li", "lin_ym", "opp_chan_th", "opp_chen_jh", "opp_chen_kw", "opp_chen_ky", "opp_chiang_ky", "opp_chiu_cc", "opp_chu_yh", "opp_de_paula", "opp_hsu_ch", "opp_huang_tp", "opp_lin_ak", "opp_lin_cc", "opp_lu_yc", "opp_mccarty", "opp_tai_pf", "opp_wu_cw", "opp_yueh_ch", "opp_yueh_th", "su_cc", "sung_ch", "tsao_ch", "tseng_se", "tw_chen_cf", "tw_chen_yw", "tw_hu_cl", "tw_kuo_yw", "tw_lee_cc", "tw_lin_hy", "tw_lin_yc", "tw_lin_yp", "tw_pan_wh", "tw_peng_cm", "tw_tseng_cy", "tw_wang_cm", "tw_wang_pj", "wang_kh", "wang_sw", "wang_wc", "x31", "x32", "x33", "x34", "x35", "x36", "x37", "x38", "x39", "x40", "x41", "x42", "x43", "x44", "x45", "x46", "x47", "x48", "x49", "x50", "x51", "x52", "x53", "x54", "x55", "x56", "x57", "x58", "yang_cf", "yang_dk"]);
+
   function getUrl(player, team, role) {
     if (!player) return '';
-    const own = window.BBPhotos?.getUrl(player);
-    if (own) return own;
+    // 使用者繪製的 104 張頭像（2026-12-14）：清單與來源在 data/wiki-portraits.json
+    if (player.id && OWN_PORTRAITS.has(player.id)) return `./assets/baseball/portraits/${player.id}.jpg`;
     const keyStr = makeKey(player, team, role);
     if (cache.has(keyStr)) return cache.get(keyStr);
     return renderOne(player, team, role);
