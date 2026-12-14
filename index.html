@@ -1920,7 +1920,7 @@ rsRenderAll(false);
 /* ---- newer data when the page is served from the website ---- */
 (async()=>{
   try{
-    const get=(f,j)=>fetch('data/reservoirs/'+f,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return j?r.json():r.text();});
+    const get=(f,j)=>fetch('https://raw.githubusercontent.com/twranger/geo-taiwan-data/main/data/reservoirs/'+f,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return j?r.json():r.text();});
     const [j,d]=await Promise.all([get('latest.json',true),get('daily.csv',false)]);
     if(!j||!Array.isArray(j.reservoirs)||j.reservoirs.length<10)return;
     const isle=id=>id[0]==='5'||id==='31301';

@@ -11,7 +11,7 @@
 ## 這個專案怎麼運作
 
 - 純靜態網站，沒有建置步驟：根目錄的 `.html` 就是上線的檔案，共用的導覽與樣式在 `assets/`（`site-nav.js`、`site-nav.css`、`site.css`）。部署在 GitHub Pages（`CNAME`）。
-- `data/` 的資料由 GitHub Actions 定時跑 `scripts/` 更新（地震、發電、水庫等）。**這些資料檔是產生出來的，不要手動改**；要改就改 `scripts/` 裡對應的程式。
+- 會定時更新的資料（地震、水庫、台電發電）在**公開的** `twranger/geo-taiwan-data` 倉庫，由那邊的 GitHub Actions 更新（2026-12-14 搬過去，因為本倉庫要改成私人，私人倉庫的排程會用掉付費額度）。網頁用 `https://raw.githubusercontent.com/twranger/geo-taiwan-data/<分支>/...` 讀：`index.html` 水庫、`quakes.html` 地震、`energy.html` 發電（`power-data` 分支）。要改抓取程式去那個倉庫改。本倉庫 `data/` 剩下的是固定資料。
 - 每次改到 `*.html` 或 `assets/`，`.github/workflows/impeccable.yml` 會自動用最新版 Impeccable 掃描，結果在 `audit` 分支；改完去看有沒有新問題。
 - 本機預覽：在專案根目錄跑 `python3 -m http.server 8000`。
 

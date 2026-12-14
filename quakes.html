@@ -904,7 +904,7 @@ function lineChart(svgSel,series,opt){const svg=d3.select(svgSel);const W=opt.w|
 /* 臺灣底下的地震 — 3D earthquake model, cross-sections and aftershock replays.
    Data: data/eq/eq.bin (CWA catalog), geo.json (slabs, coast, GNSS, named quakes), terrain.bin + tex.webp (ETOPO 2022). */
 (()=>{
-const B='https://geo.twranger.com/data/eq/',V='?v=1',V2='?v=2';
+const B='https://raw.githubusercontent.com/twranger/geo-taiwan-data/main/data/eq/',V='?v=1',V2='?v=2';
 const LON0=121,LAT0=23.5,KX=111.32*Math.cos(23.5*Math.PI/180),KY=110.95;
 const RG={lon0:118.5,lon1:123.5,lat0:20.5,lat1:26.5};
 const X=lon=>(lon-LON0)*KX,Z=lat=>-(lat-LAT0)*KY;
