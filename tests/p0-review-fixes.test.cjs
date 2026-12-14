@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const net = require('node:net');
+const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const BASE = path.join(ROOT, 'assets', 'baseball');
@@ -138,6 +140,93 @@ test('P1-2: EventLedger.updateEvent updates deferred playId in place without dup
   assert.equal(row.score, '1:0');
 });
 
+test('P0-5: Hardened WebSocket relay enforces room cap, isolation, ping/pong, and fragmentation', { timeout: 10000 }, async (t) => {
+  const { createRelayServer, parseFrames } = require(path.join(ROOT, 'server', 'bb-pvp-relay.js'));
+  const { server } = createRelayServer({ maxRoomSize: 2, maxPayloadBytes: 512 });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const sockets = [];
+  t.after(() => { for (const s of sockets) s.destroy(); server.close(); });
+
+  function makeMaskedFrame(opcode, payloadBuf, fin = true) {
+    const mask = crypto.randomBytes(4);
+    const len = payloadBuf.length;
+    let head;
+    if (len < 126) {
+      head = Buffer.from([(fin ? 0x80 : 0x00) | opcode, 0x80 | len]);
+    } else {
+      head = Buffer.alloc(4);
+      head[0] = (fin ? 0x80 : 0x00) | opcode;
+      head[1] = 0x80 | 126;
+      head.writeUInt16BE(len, 2);
+    }
+    const masked = Buffer.alloc(len);
+    for (let i = 0; i < len; i++) masked[i] = payloadBuf[i] ^ mask[i % 4];
+    return Buffer.concat([head, mask, masked]);
+  }
+
+  function connectClient() {
+    return new Promise((resolve, reject) => {
+      const sock = net.createConnection({ host: '127.0.0.1', port });
+      sock.setNoDelay(true); sockets.push(sock);
+      const inbox = [];
+      let upgraded = false;
+      let buf = Buffer.alloc(0);
+      sock.on('connect', () => {
+        const key = crypto.randomBytes(16).toString('base64');
+        sock.write(
+          `GET / HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`
+        );
+      });
+      sock.on('data', (chunk) => {
+        buf = Buffer.concat([buf, chunk]);
+        if (!upgraded) {
+          const idx = buf.indexOf('\r\n\r\n');
+          if (idx === -1) return;
+          upgraded = true;
+          buf = buf.subarray(idx + 4);
+          resolve({ sock, inbox });
+        }
+        if (buf.length > 0) {
+          const parsed = parseFrames(buf, 4096);
+          buf = parsed.rest;
+          for (const fr of parsed.frames) inbox.push(fr);
+        }
+      });
+      sock.on('error', reject);
+    });
+  }
+
+  const until = async (fn) => { const end = Date.now() + 2000; while (!fn() && Date.now() < end) await new Promise(r => setTimeout(r, 10)); assert.ok(fn(), 'Timed out waiting for WebSocket event'); };
+  const c1 = await connectClient();
+  const c2 = await connectClient();
+  const c3 = await connectClient();
+
+  // 1. Unjoined client cannot send to a room via obj.room
+  c1.sock.write(makeMaskedFrame(0x1, Buffer.from(JSON.stringify({ room: 'ROOM1', data: 'hack' }))));
+  await until(() => c1.inbox.some((f) => f.opcode === 0x1 && f.data.toString().includes('not_joined')));
+
+  // 2. Join room up to cap=2; 3rd client rejected with room_full
+  c1.sock.write(makeMaskedFrame(0x1, Buffer.from(JSON.stringify({ join: 'ROOM1' }))));
+  c2.sock.write(makeMaskedFrame(0x1, Buffer.from(JSON.stringify({ join: 'ROOM1' }))));
+  await until(() => c1.inbox.some(f => f.data.toString().includes('"joined"')) && c2.inbox.some(f => f.data.toString().includes('"joined"')));
+  c3.sock.write(makeMaskedFrame(0x1, Buffer.from(JSON.stringify({ join: 'ROOM1' }))));
+  await until(() => c3.inbox.some((f) => f.opcode === 0x1 && f.data.toString().includes('room_full')));
+
+  // 3. Fragmented text frame reassembly from c1 -> delivered to c2
+  const fullMsg = JSON.stringify({ type: 'ping_test', seq: 7 });
+  const p1 = Buffer.from(fullMsg.slice(0, 10));
+  const p2 = Buffer.from(fullMsg.slice(10));
+  c1.sock.write(makeMaskedFrame(0x1, p1, false));
+  c1.sock.write(makeMaskedFrame(0x0, p2, true));
+  await until(() => c2.inbox.some((f) => f.opcode === 0x1 && f.data.toString() === fullMsg));
+
+  // 4. Ping -> Pong echo
+  c1.sock.write(makeMaskedFrame(0x9, Buffer.from('hi')));
+  await until(() => c1.inbox.some((f) => f.opcode === 0xA && f.data.toString() === 'hi'));
+
+
+});
 
 test('audit: RNG snapshot restores exact sequence and used pitchers', () => {
   const {c,db}=loadBrowserRuntime(), E=c.BBEngine;
@@ -164,6 +253,10 @@ test('audit: passed ball on first strike scores runner and preserves strike coun
   g.bases[2]=g.teams.away.lineup[8].player;
   const r=E.resolvePitch(g,{name:'直球'},0,0,{swung:false,precomputedPitch:{passedBall:true,isStrike:true,endX:0,endY:0,name:'直球',label:'直球',level:0,speedKmh:140}});
   assert.equal(r.play.type,'strike');assert.equal(r.play.wpRuns,1);assert.equal(g.strikes,1);assert.equal(g.teams.away.score,1);assert.equal(g.bases[2],null);assert.equal(E.getCurrentBatterStat(g).rbi,0);
+});
+test('audit: protocol parser rejects unmasked client, fragmented control, reserved opcode', () => {
+  const {parseFrames}=require('../server/bb-pvp-relay.js');
+  for(const bytes of [[0x81,0],[0x09,0x80,0,0,0,0],[0x83,0x80,0,0,0,0]])assert.equal(parseFrames(Buffer.from(bytes),512,true).error,'protocol_error');
 });
 test('audit: third-out pickoff ends the last inning and credits pitching outs',()=>{
   const {c,db}=loadBrowserRuntime(),E=c.BBEngine;const g=E.createGame({awayTeam:c.BBData.buildOpponentTeam(db,'p12'),homeTeam:c.BBData.loadSavedAmisLineup(db),innings:1,seed:1});
@@ -264,6 +357,88 @@ test('item3: BBOnline validateMessage and per-pitch sync barrier reject stale/du
   assert.equal(barrier.acceptStateDigest({ type: 'state_digest', seq: 1, hash: 'h1', snapshot: {}, forced: true }), true, 'forced reconnect digest accepted');
 });
 
+test('item3: WebSocket relay enforces room token, prevents role hijacking, and emits peer_left on disconnect', async () => {
+  const { createRelayServer } = require(path.join(ROOT, 'server/bb-pvp-relay.js'));
+  const { server } = createRelayServer();
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const openRaw = (onMsg) => new Promise((resolve, reject) => {
+    const sock = net.connect(port, '127.0.0.1');
+    let upgraded = false;
+    let buf = Buffer.alloc(0);
+    sock.on('connect', () => {
+      sock.write('GET / HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n');
+    });
+    sock.on('data', (chunk) => {
+      buf = Buffer.concat([buf, chunk]);
+      if (!upgraded) {
+        const idx = buf.indexOf('\r\n\r\n');
+        if (idx >= 0) {
+          upgraded = true;
+          buf = buf.subarray(idx + 4);
+          resolve(sock);
+        }
+      }
+      if (upgraded && buf.length >= 2) {
+        while (buf.length >= 2) {
+          const len = buf[1] & 0x7f;
+          let off = 2, plen = len;
+          if (len === 126) { if (buf.length < 4) break; plen = buf.readUInt16BE(2); off = 4; }
+          if (buf.length < off + plen) break;
+          const payload = buf.subarray(off, off + plen).toString('utf8');
+          buf = buf.subarray(off + plen);
+          try { onMsg(JSON.parse(payload)); } catch (_) {}
+        }
+      }
+    });
+    sock.on('error', reject);
+  });
+  const sendMasked = (sock, obj) => {
+    const payload = Buffer.from(JSON.stringify(obj), 'utf8');
+    const mask = Buffer.from([1, 2, 3, 4]);
+    const head = payload.length < 126
+      ? Buffer.from([0x81, 0x80 | payload.length])
+      : Buffer.from([0x81, 0x80 | 126, (payload.length >> 8) & 255, payload.length & 255]);
+    const masked = Buffer.alloc(payload.length);
+    for (let i = 0; i < payload.length; i++) masked[i] = payload[i] ^ mask[i % 4];
+    sock.write(Buffer.concat([head, mask, masked]));
+  };
+  const waitFor = (arr, pred, ms = 1000) => new Promise((res, rej) => {
+    const start = Date.now();
+    const tick = () => {
+      const hit = arr.find(pred);
+      if (hit) return res(hit);
+      if (Date.now() - start > ms) return rej(new Error('timeout'));
+      setTimeout(tick, 10);
+    };
+    tick();
+  });
+
+  const mHost = [], mBad = [], mDup = [], mGuest = [];
+  const sHost = await openRaw((m) => mHost.push(m));
+  const sBad = await openRaw((m) => mBad.push(m));
+  const sDup = await openRaw((m) => mDup.push(m));
+  const sGuest = await openRaw((m) => mGuest.push(m));
+  try {
+    sendMasked(sHost, { join: 'TOKROOM', role: 'host', token: 'SECRET99' });
+    await waitFor(mHost, (m) => m.joined === 'TOKROOM');
+
+    sendMasked(sBad, { join: 'TOKROOM', role: 'guest', token: 'WRONG' });
+    await waitFor(mBad, (m) => m.error === 'invalid_token');
+
+    sendMasked(sDup, { join: 'TOKROOM', role: 'host', token: 'SECRET99' });
+    await waitFor(mDup, (m) => m.error === 'role_taken');
+
+    sendMasked(sGuest, { join: 'TOKROOM', role: 'guest', token: 'SECRET99' });
+    await waitFor(mGuest, (m) => m.joined === 'TOKROOM');
+
+    sGuest.destroy();
+    await waitFor(mHost, (m) => m.peer_left === 'TOKROOM');
+  } finally {
+    sHost.destroy(); sBad.destroy(); sDup.destroy(); sGuest.destroy();
+    server.close();
+  }
+});
 
 test('item15 audit: default ledger preserves inherited runner flags and records earned runs', () => {
   const { c, db } = loadBrowserRuntime(); const E = c.BBEngine;

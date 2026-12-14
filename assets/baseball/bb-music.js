@@ -1,11 +1,11 @@
-/* bb-music.js — 比賽中的配樂（阿美族進攻：原創應援團循環；對手進攻：Tanner Helland〈Daybreak〉）與精彩時刻短樂句（Kenney Music Jingles）。選單不放音樂。 */
+/* bb-music.js — 比賽配樂引擎（阿美族應援團 / 球場配樂 / 關鍵時刻熱血循環）與精彩時刻短樂句，含防中斷看門狗與自動恢復。 */
 (function (root) {
   'use strict';
 
   const KEY_ON = 'amis_bb_music_on';
   const KEY_VOL = 'amis_bb_music_vol';
   let enabled = true;
-  let volume = 0.40;
+  let volume = 0.42;
   let paused = false;
 
   try {
@@ -31,7 +31,33 @@
   const EXT = detectExt();
 
   function getCtx() {
-    return root.BBSound && root.BBSound.getAudioContext ? root.BBSound.getAudioContext() : null;
+    if (root.BBSound && root.BBSound.getAudioContext) {
+      let c = root.BBSound.getAudioContext();
+      if (!c && root.BBSound.unlock) c = root.BBSound.unlock();
+      return c;
+    }
+    return null;
+  }
+
+  function resumeCtx() {
+    const c = getCtx();
+    if (!c) return null;
+    if ((c.state === 'suspended' || c.state === 'interrupted') && c.resume) {
+      c.resume().catch(() => {});
+    }
+    return c;
+  }
+
+  function safeRamp(gainNode, target, timeConst, c) {
+    if (!gainNode || !c) return;
+    const now = c.currentTime;
+    try {
+      gainNode.gain.cancelScheduledValues(now);
+      gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+      gainNode.gain.setTargetAtTime(target, now, timeConst);
+    } catch (e) {
+      gainNode.gain.value = target;
+    }
   }
 
   async function loadTrack(name) {
@@ -61,19 +87,68 @@
   function preloadGameJingles() {
     if (jingleLoaded) return;
     jingleLoaded = true;
-    ['jingle_hit', 'jingle_run', 'jingle_hr', 'jingle_inning', 'jingle_end'].forEach(loadTrack);
+    ['jingle_hit', 'jingle_run', 'jingle_hr', 'jingle_inning', 'jingle_end', 'bgm_cheer', 'bgm_clutch', 'menu_bgm'].forEach(loadTrack);
+  }
+
+  // 比賽配樂：三首循環（應援團 / 球場 / 關鍵時刻），攻守與戰況切換時平滑淡入淡出
+  const game = {
+    wantedKind: '',
+    name: '',
+    src: null,
+    gain: null,
+    duck: 1,
+    reqId: 0,
+    loading: false,
+    watchdogId: null
+  };
+  const LEVEL = { bgm_cheer: 0.78, bgm_clutch: 0.72, menu_bgm: 0.48 };
+  function trackNameFor(kind) {
+    if (kind === 'clutch') return 'bgm_clutch';
+    if (kind === 'cheer') return 'bgm_cheer';
+    return 'menu_bgm';
+  }
+  function gameTarget() {
+    return (enabled && !paused) ? volume * (LEVEL[game.name] || 0.52) * game.duck : 0;
   }
 
   function applyBgmGain() {
-    const c = getCtx();
+    const c = resumeCtx();
     if (!c) return;
-    if (bgmGain) bgmGain.gain.setTargetAtTime((enabled && !paused) ? volume : 0, c.currentTime, 0.06);
-    if (game.gain) game.gain.gain.setTargetAtTime(gameTarget(), c.currentTime, 0.06);
+    if (bgmGain) safeRamp(bgmGain, (enabled && !paused) ? volume : 0, 0.06, c);
+    if (game.gain) safeRamp(game.gain, gameTarget(), 0.06, c);
+  }
+
+  function ensureWatchdog() {
+    if (game.watchdogId || typeof setInterval !== 'function') return;
+    game.watchdogId = setInterval(() => {
+      if (!game.wantedKind || !enabled || paused) return;
+      const c = resumeCtx();
+      if (!c) return;
+      if (!game.src && !game.loading) {
+        startGameBgm(game.wantedKind, true);
+      } else if (game.gain && c.state === 'running') {
+        const tgt = gameTarget();
+        if (tgt > 0.01 && game.gain.gain.value < tgt * 0.15) {
+          safeRamp(game.gain, tgt, 0.25, c);
+        }
+      }
+    }, 4000);
+  }
+
+  function clearWatchdog() {
+    if (game.watchdogId) {
+      clearInterval(game.watchdogId);
+      game.watchdogId = null;
+    }
   }
 
   function setEnabled(flag) {
     enabled = Boolean(flag);
     try { if (root.localStorage) root.localStorage.setItem(KEY_ON, enabled ? '1' : '0'); } catch (e) {}
+    if (enabled && !paused) {
+      resumeCtx();
+      if (game.wantedKind && !game.src && !game.loading) startGameBgm(game.wantedKind, true);
+    }
     applyBgmGain();
   }
   function isEnabled() { return enabled; }
@@ -85,13 +160,16 @@
   function getVolume() { return volume; }
   function setPaused(flag) {
     paused = Boolean(flag);
+    if (!paused && enabled) {
+      resumeCtx();
+      if (game.wantedKind && !game.src && !game.loading) startGameBgm(game.wantedKind, true);
+    }
     applyBgmGain();
   }
 
-  // 僅在選單播放 Tanner Helland 原創曲 Daybreak（無縫 28 秒循環）
   function startMenuBgm() {
     if (!enabled || paused || bgmSrc) return;
-    const c = getCtx();
+    const c = resumeCtx();
     if (!c) return;
     loadTrack('menu_bgm').then((buf) => {
       if (!buf || bgmSrc || !enabled || paused) return;
@@ -102,21 +180,24 @@
       bgmSrc.loop = true;
       bgmSrc.connect(bgmGain);
       bgmGain.connect(c.destination);
+      bgmSrc.onended = () => { if (bgmSrc) bgmSrc = null; };
       bgmSrc.start();
     });
   }
 
   function stopMenuBgm() {
     if (bgmSrc) {
-      try { bgmSrc.stop(); } catch (e) {}
+      const s = bgmSrc;
       bgmSrc = null;
+      s.onended = null;
+      try { s.stop(); } catch (e) {}
     }
     bgmGain = null;
   }
 
   function playJingle(name, gainScale = 0.9) {
     if (!enabled || paused) return;
-    const c = getCtx();
+    const c = resumeCtx();
     if (!c) return;
     const buf = buffers.get(name);
     if (!buf) {
@@ -138,46 +219,109 @@
   function playHomeRunFanfare() { playJingle('jingle_hr', 1.1); }
   function playEndFanfare() { playJingle('jingle_end', 1.05); }
 
-  // 比賽配樂：兩首循環，攻守交換時交叉淡入淡出。duck(true) 時降低音量（投球那一刻讓擊球聲、接球聲清楚）
-  const game = { name: '', src: null, gain: null, duck: 1 };
-  const LEVEL = { bgm_cheer: 0.75, menu_bgm: 0.45 };
-  function gameTarget() { return (enabled && !paused) ? volume * (LEVEL[game.name] || 0.5) * game.duck : 0; }
-  function startGameBgm(kind) {
-    const name = kind === 'cheer' ? 'bgm_cheer' : 'menu_bgm';
-    const c = getCtx();
-    if (!c || game.name === name) return;
-    const old = game.src, oldGain = game.gain;
-    game.name = name; game.src = null; game.gain = null;
-    if (old && oldGain) {
-      oldGain.gain.setTargetAtTime(0, c.currentTime, 0.4);
-      setTimeout(() => { try { old.stop(); } catch (e) {} }, 2500);
+  function fadeOutOld(oldSrc, oldGain, c) {
+    if (!oldSrc) return;
+    oldSrc.onended = null;
+    if (oldGain && c) {
+      safeRamp(oldGain, 0, 0.35, c);
+      setTimeout(() => { try { oldSrc.stop(); } catch (e) {} }, 1800);
+    } else {
+      try { oldSrc.stop(); } catch (e) {}
     }
+  }
+
+  function startGameBgm(kind, forceRestart) {
+    const wanted = kind || 'stadium';
+    const name = trackNameFor(wanted);
+    game.wantedKind = wanted;
+    ensureWatchdog();
+    const c = resumeCtx();
+    if (!c) return;
+    // 只有當同一首且音源真的活著才跳過，避免載入失敗或中斷後永久靜音
+    if (!forceRestart && game.name === name && game.src) {
+      applyBgmGain();
+      return;
+    }
+    const reqId = ++game.reqId;
+    const oldSrc = game.src;
+    const oldGain = game.gain;
+    game.name = name;
+    game.src = null;
+    game.gain = null;
+    game.loading = true;
+    fadeOutOld(oldSrc, oldGain, c);
+
     loadTrack(name).then((buf) => {
-      if (!buf || game.name !== name || game.src) return;
-      const g = c.createGain();
+      if (reqId !== game.reqId || game.name !== name) return;
+      game.loading = false;
+      if (!buf) {
+        // 若新曲失敗，回退到 menu_bgm 確保不靜音
+        if (name !== 'menu_bgm' && buffers.has('menu_bgm')) {
+          game.name = 'menu_bgm';
+          buf = buffers.get('menu_bgm');
+        } else {
+          return;
+        }
+      }
+      const curCtx = resumeCtx();
+      if (!curCtx || reqId !== game.reqId) return;
+      const g = curCtx.createGain();
       g.gain.value = 0;
-      const src = c.createBufferSource();
-      src.buffer = buf; src.loop = true;
-      src.connect(g); g.connect(c.destination);
+      const src = curCtx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(g);
+      g.connect(curCtx.destination);
+      src.onended = () => {
+        if (game.src === src) {
+          game.src = null;
+          game.gain = null;
+          if (game.wantedKind && enabled && !paused) {
+            setTimeout(() => {
+              if (game.wantedKind && !game.src && !game.loading && enabled && !paused) {
+                startGameBgm(game.wantedKind, true);
+              }
+            }, 400);
+          }
+        }
+      };
       src.start();
-      game.src = src; game.gain = g;
-      g.gain.setTargetAtTime(gameTarget(), c.currentTime, 0.5);
+      game.src = src;
+      game.gain = g;
+      safeRamp(g, gameTarget(), 0.45, curCtx);
     });
   }
+
   function stopGameBgm() {
     const c = getCtx();
-    if (game.src && game.gain && c) {
-      const s = game.src; game.gain.gain.setTargetAtTime(0, c.currentTime, 0.3);
-      setTimeout(() => { try { s.stop(); } catch (e) {} }, 1500);
-    }
-    game.name = ''; game.src = null; game.gain = null;
+    game.reqId += 1;
+    game.wantedKind = '';
+    game.loading = false;
+    clearWatchdog();
+    const oldSrc = game.src;
+    const oldGain = game.gain;
+    game.name = '';
+    game.src = null;
+    game.gain = null;
+    fadeOutOld(oldSrc, oldGain, c);
   }
+
   function duckGameBgm(on) {
-    const d = on ? 0.45 : 1;
+    const d = on ? 0.48 : 1;
     if (game.duck === d) return;
     game.duck = d;
     const c = getCtx();
-    if (c && game.gain) game.gain.gain.setTargetAtTime(gameTarget(), c.currentTime, on ? 0.08 : 0.6);
+    if (c && game.gain) safeRamp(game.gain, gameTarget(), on ? 0.08 : 0.55, c);
+  }
+
+  function ensurePlaying() {
+    if (!enabled || paused) return;
+    resumeCtx();
+    if (game.wantedKind && !game.src && !game.loading) {
+      startGameBgm(game.wantedKind, true);
+    } else {
+      applyBgmGain();
+    }
   }
 
   root.BBMusic = {
@@ -190,6 +334,7 @@
     startGameBgm,
     stopGameBgm,
     duckGameBgm,
+    ensurePlaying,
     playInningInterlude,
     playHitFanfare,
     playRunFanfare,

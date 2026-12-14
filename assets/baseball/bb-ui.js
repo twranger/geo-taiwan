@@ -278,8 +278,18 @@
     st.activePitch = null; st.fieldAnim = null; st.fieldingSession = null;
     st.joyVec.x = 0; st.joyVec.z = 0; st.pitchMeterActive = false; st.pitchMeterPos = 0.5; st.stealQueued = false;
     st.showTimingRing = cfg.timingRing; st.easyHintDot = cfg.difficulty === 'easy'; st.difficulty = cfg.difficulty;
-    // 比賽配樂：阿美族進攻放應援團，對手進攻放球場音樂
-    if (Music && Music.startGameBgm) Music.startGameBgm(Engine.getOffenseKey(game) === 'home' ? 'cheer' : 'stadium');
+    // 比賽配樂：全壘打大賽 / 滿壘 / 後半局緊繃比分放關鍵熱血曲，其餘依攻守放應援團或球場音樂
+    if (Music && Music.startGameBgm) {
+      const basesLoaded = Boolean(game.bases && game.bases[0] && game.bases[1] && game.bases[2]);
+      const lateClose = game.inning >= Math.max(2, (game.totalInnings || 9) - 2) && Math.abs((game.teams.home.score || 0) - (game.teams.away.score || 0)) <= 2;
+      const bgmKind = (cfg.mode === 'derby' || basesLoaded || lateClose) ? 'clutch' : (Engine.getOffenseKey(game) === 'home' ? 'cheer' : 'stadium');
+      Music.startGameBgm(bgmKind);
+      const rallyKey = `${game.inning}_${game.half}`;
+      if (Sound && Sound.playOrganCharge && st.lastOrganKey !== rallyKey && (basesLoaded || ((game.outs || 0) === 2 && game.bases && (game.bases[1] || game.bases[2])))) {
+        st.lastOrganKey = rallyKey;
+        Sound.playOrganCharge();
+      }
+    }
     const bat = Engine.getCurrentBatter(game);
     const paKey = `${game.inning}_${game.half}_${bat ? bat.player.id : ''}_${game.outs}`;
     if (paKey !== st.lastPaKey) { st.lastPaKey = paKey; st.earlyHintShownThisPA = false; }
@@ -781,7 +791,10 @@
     showBanner('half', '三人出局・攻守交換', `${half}　${off.name} 進攻`, `${A.shortName} ${A.score} : ${H.score} ${H.shortName}`);
     st.phase = 'transition'; st.transT = 2.6; st.transDone = done;
     if (director3D) director3D.startSequence('inning', {}, 1);
-    if (Music && Music.startGameBgm) Music.startGameBgm(Engine.getOffenseKey(game) === 'home' ? 'cheer' : 'stadium');
+    if (Music && Music.startGameBgm) {
+      const lateClose = game.inning >= Math.max(2, (game.totalInnings || 9) - 2) && Math.abs((game.teams.home.score || 0) - (game.teams.away.score || 0)) <= 2;
+      Music.startGameBgm((cfg.mode === 'derby' || lateClose) ? 'clutch' : (Engine.getOffenseKey(game) === 'home' ? 'cheer' : 'stadium'));
+    }
   }
   // 下一棒上場：打者特寫＋左下名牌 2 秒
   function startBatterIntro() {
@@ -825,6 +838,7 @@
     st.phase = 'end'; stopLoop(); setBodyInGame(false);
     if (Sound) Sound.stopCrowdAmbience();
     if (Music && Music.stopGameBgm) Music.stopGameBgm();
+    if (Sound && Sound.playWalkOffHorn && game && game.half === 'bottom' && game.winner === 'home') Sound.playWalkOffHorn();
     if (Music && Music.playEndFanfare) Music.playEndFanfare();
     const mvp = Engine.pickMvp ? Engine.pickMvp(game) : null;
     if (director3D) {
@@ -857,7 +871,7 @@
     if (!res) return;
     st.pickoffAttempts += 1;
     st.stealPenalty = res.outcome === 'safe' ? res.stealPenalty : 0;
-    if (Sound) { if (res.outcome === 'out') Sound.playStrikeout(); else if (res.outcome === 'error') Sound.playFoul(); else Sound.playStrike(); }
+    if (Sound) { if (Sound.playPickoffSnap) Sound.playPickoffSnap(res.outcome); else if (res.outcome === 'out') Sound.playStrikeout(); else if (res.outcome === 'error') Sound.playFoul(); else Sound.playStrike(); }
     if (Log) Log.pushEntry({ inning, half, badge: res.badge, text: res.text, score: `${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}` });
     Hud.renderChyron($('bbChyron'), res.badge, res.text, '', res.outcome === 'out' ? 'out' : 'info');
     syncHud();
@@ -903,9 +917,9 @@
           });
         }
       }
-      if (Sound) Sound.playStrikeout();
+      if (Sound) { if (Sound.playAbsChime) Sound.playAbsChime(true); else Sound.playStrikeout(); }
     } else if (Sound) {
-      Sound.playBall();
+      if (Sound.playAbsChime) Sound.playAbsChime(false); else Sound.playBall();
     }
     if (Log) {
       const scoreTxt = `${game.teams.away.shortName} ${game.teams.away.score}:${game.teams.home.score} ${game.teams.home.shortName}`;
@@ -1518,8 +1532,12 @@
     });
     root.addEventListener('blur',()=>{st.keysDown.clear();st.pitchMeterActive=false;st.joyVec.x=0;st.joyVec.z=0;if(st.fieldingSession){st.fieldingSession.input.chargeBase=0;st.fieldingSession.input.chargeTime=0;}});
     document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !st.paused && Sound && Sound.unlock) Sound.unlock();
       if (Sound) Sound.setPaused(document.hidden || st.paused);
-      if (Music) Music.setPaused(document.hidden || st.paused);
+      if (Music) {
+        Music.setPaused(document.hidden || st.paused);
+        if (!document.hidden && !st.paused && Music.ensurePlaying) Music.ensurePlaying();
+      }
       if (document.hidden) stopLoop();
       else if (!st.paused && st.phase !== 'menu') startLoop();
     });
