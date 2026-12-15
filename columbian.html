@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>哥倫布大交換｜海佃地圖</title>
+<meta name="description" content="1492 年以後，美洲和歐洲、非洲、亞洲之間交換了作物、動物、疾病、人和白銀。地瓜、鳳梨、辣椒的老家在哪？臺灣在這張網上的哪裡？交換的代價由誰承擔？">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/columbian/columbian.css?v=1">
+<link rel="stylesheet" href="assets/site-nav.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=7">
+<nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
+<script src="assets/site-nav.js?v=10" defer></script>
+<script src="assets/present.js?v=4" defer></script>
+<script src="assets/refs.js?v=1" defer></script>
+<script src="assets/columbian/columbian.js?v=1" defer></script>
+
+<header class="top">
+  <div class="wrap">
+    <h1>哥倫布大交換</h1>
+    <p class="lede">1492 年哥倫布的船隊到了美洲。之後幾百年，美洲和歐洲、非洲、亞洲之間，交換了作物、動物、疾病、人和白銀。歷史學家把這件事叫做「哥倫布大交換」。可是「交換」聽起來很公平，真的是這樣嗎？</p>
+  </div>
+</header>
+
+<nav class="rail" aria-label="段落">
+  <div class="wrap">
+    <a href="#what">交換了什麼</a>
+    <a href="#routes">三條海上的路</a>
+    <a href="#sort">老家在哪裡</a>
+    <a href="#taiwan">臺灣也在網上</a>
+    <a href="#cost">好處和代價</a>
+    <a href="#myth">對還是不對</a>
+    <a href="#more">想一想</a>
+  </div>
+</nav>
+
+<main>
+<section class="unit" id="what">
+  <div class="wrap">
+    <h2>交換了哪些東西？</h2>
+    <p class="sub">不只是食物。點一類，看它從哪裡往哪裡走，又改變了什麼。</p>
+    <div class="cats" id="cats" role="group" aria-label="選一類交換的東西"></div>
+    <div class="cat-card" id="catCard" aria-live="polite"><p class="state">載入中…</p></div>
+    <p class="src-line">Britannica〈Columbian Exchange〉；Nunn 與 Qian（2010）〈The Columbian Exchange: A History of Disease, Food, and Ideas〉；<a href="https://www.britannica.com/event/Columbian-exchange" target="_blank" rel="noopener">Britannica</a>、<a href="https://www.aeaweb.org/articles?id=10.1257/jep.24.2.163" target="_blank" rel="noopener">Nunn 與 Qian</a></p>
+  </div>
+</section>
+
+<section class="unit" id="routes">
+  <div class="wrap">
+    <h2>三條海上的路</h2>
+    <p class="sub">東西不是一次運到的，而是沿著三片海洋，一站一站轉手。點一條路，看它連起哪些地方、運了什麼。</p>
+    <div class="mapscroll">
+      <div class="mapwrap">
+        <div class="land" aria-hidden="true"></div>
+        <svg id="routeSvg" viewBox="0 0 1080 312" role="img" aria-label="大西洋、印度洋、太平洋三條航線的世界地圖"></svg>
+      </div>
+    </div>
+    <p class="note">手機上可以左右滑動地圖。路線是示意，不是某一艘船的真實航跡。</p>
+    <div class="routes" id="routeBtns" role="group" aria-label="選一條海上的路"></div>
+    <div class="route-card" id="routeCard" aria-live="polite"></div>
+    <p class="src-line">馬尼拉大帆船 1565–1815 年：Smithsonian 館藏〈中國與馬尼拉貿易歷史資料〉；Exploring the Columbian Exchange: plant introductions to Taiwan in the 17th century（2026）；<a href="https://www.tandfonline.com/doi/full/10.1080/23818107.2026.2709382" target="_blank" rel="noopener">Taylor &amp; Francis</a></p>
+  </div>
+</section>
+
+<section class="unit" id="sort">
+  <div class="wrap">
+    <h2>它的老家在哪裡？</h2>
+    <p class="sub">下面這些今天到處都有。猜猜看，它們的老家在美洲，還是在歐洲、非洲、亞洲（舊大陸）？</p>
+    <ol class="sortgrid" id="sortGrid"><li class="state">載入中…</li></ol>
+    <p class="tally" id="sortTally" aria-live="polite"></p>
+    <p class="src-line">Britannica；Nunn 與 Qian（2010）；Contributions of African Crops to American Culture and Beyond（2020）；<a href="https://www.frontiersin.org/journals/sustainable-food-systems/articles/10.3389/fsufs.2020.586340/full" target="_blank" rel="noopener">Frontiers</a>、<a href="https://dcc.newberry.org/?p=14426" target="_blank" rel="noopener">Newberry〈Foods of the Columbian Exchange〉</a></p>
+  </div>
+</section>
+
+<section class="unit" id="taiwan">
+  <div class="wrap">
+    <h2>臺灣也在這張網上</h2>
+    <p class="sub">臺灣在中國沿海、菲律賓、日本、東南亞的航線交會處。美洲的作物，常常是經過好幾手才傳到臺灣，不一定是荷蘭人直接帶來的。</p>
+    <ul class="twcards" id="twCards"></ul>
+    <div class="tl">
+      <h3>哪些算「大交換」那個時代？</h3>
+      <p class="tl-key"><span><i></i>大航海時代（16、17 世紀）</span><span><i class="late"></i>三百年後才引進的</span></p>
+      <div class="tl-bar" id="tlBar" role="img" aria-label="時間軸：1492、1565、1624、1662 年，和 1946、1954、1979 年"></div>
+      <p class="note">吳郭魚、愛文芒果、福壽螺也是從外國引進的，但比大交換晚了三百多年，不能算同一批。</p>
+    </div>
+    <div class="think">
+      <p><b>想一想：</b>為什麼很多作物，我們查不到「是誰第一個帶進臺灣」？</p>
+    </div>
+    <p class="back"><a href="unit4.html#plants">看第四單元「400 年前，哪些水果和作物傳進臺灣？」的路線地圖</a></p>
+    <p class="back"><a href="voc.html#leftover">看「芒果、黃牛是荷蘭人帶來的嗎？」</a></p>
+    <p class="src-line">國史館〈物競與人擇：荷治與明鄭時期臺灣的農業發展與環境改造〉；Exploring the Columbian Exchange（2026）；農業部〈愛文〉〈吳郭魚引進的故事〉〈稻田福壽螺整合性防治〉；<a href="https://www.drnh.gov.tw/var/file/3/1003/img/10/353711375.pdf" target="_blank" rel="noopener">國史館</a>、<a href="https://kmweb.moa.gov.tw/subject/subject.php?id=10694" target="_blank" rel="noopener">農業部：愛文</a>、<a href="https://kmweb.moa.gov.tw/subject/subject.php?id=16554" target="_blank" rel="noopener">農業部：吳郭魚</a>、<a href="https://www.moa.gov.tw/ws.php?id=2445916" target="_blank" rel="noopener">農業部：福壽螺</a></p>
+  </div>
+</section>
+
+<section class="unit" id="cost">
+  <div class="wrap">
+    <h2>好處的背後，是誰付出代價？</h2>
+    <p class="sub">每一張卡片上面是大家常說的好處。按「看代價」，看看背後發生了什麼事。</p>
+    <ul class="flips" id="flips"></ul>
+    <div class="callout">
+      <p><b>原住民族人口大量減少，不是因為「身體比較弱」。</b>美洲的人以前沒有碰過天花、麻疹這些病，所以沒有抵抗力；而且生病的同時，還發生戰爭、被迫搬家、被強迫工作、沒有東西吃。好幾件事一起來，才造成很多社會人口大量減少。</p>
+      <p>到底少了多少人？各地方、各時間差很多，沒有一個數字能代表全美洲。</p>
+    </div>
+    <p class="src-line">SlaveVoyages〈資料庫與估計方法〉；Mercury, Mining, and Empire；臺灣原住民族事典〈尤羅伯〉；國立臺灣圖書館〈與鹿相關的原住民族歷史〉；<a href="https://www.slavevoyages.org/blog/the-transatlantic-slave-trade-database/166" target="_blank" rel="noopener">SlaveVoyages</a>、<a href="https://www.jstor.org/stable/j.ctt16gzm2m" target="_blank" rel="noopener">Mercury, Mining, and Empire</a>、<a href="https://indigenapedia-alcd.nccu.edu.tw/detail?id=11878&amp;search=&amp;cat=0&amp;race=0&amp;writer=" target="_blank" rel="noopener">原住民族事典</a>、<a href="https://www.ntl.edu.tw/public/Attachment/411141782216.pdf" target="_blank" rel="noopener">國立臺灣圖書館</a></p>
+  </div>
+</section>
+
+<section class="unit" id="myth">
+  <div class="wrap">
+    <h2>這句話對嗎？</h2>
+    <p class="sub">下面是常聽到的說法。每一句選「對」或「不對」，看看比較準確的說法是什麼。</p>
+    <ol class="sortgrid" id="mythList"><li class="state">載入中…</li></ol>
+    <p class="tally" id="mythTally" aria-live="polite"></p>
+    <p class="src-line">Max Planck 研究所〈Syphilis had its roots in the Americas〉（2024）；Pre-European contact leprosy in the Americas（Science，2025）；Smithsonian〈A Forgotten Asian History of Oregon〉；<a href="https://www.mpg.de/23906941/syphilis-had-its-roots-in-the-americas" target="_blank" rel="noopener">Max Planck</a>、<a href="https://www.science.org/doi/10.1126/science.adu7144" target="_blank" rel="noopener">Science</a>、<a href="https://folklife.si.edu/magazine/asian-history-oregon-no-no-boy-1603" target="_blank" rel="noopener">Smithsonian</a></p>
+  </div>
+</section>
+
+<section class="unit" id="more">
+  <div class="wrap">
+    <h2>想一想</h2>
+    <ol class="disc">
+      <li>今天的午餐裡，有哪些東西的老家在美洲？挑一樣，查查看它怎麼來到臺灣。</li>
+      <li>歷史學家說「交換」這兩個字會讓人誤會。你覺得要怎麼說才比較準確？</li>
+      <li>糖、白銀讓有些人變有錢。辛苦工作、付出代價的又是誰？</li>
+      <li>原住民族不只是「收到」新作物，他們自己選擇要種什麼、留種、交換。這和「被帶來」的說法有什麼不一樣？</li>
+    </ol>
+    <h3 style="margin-top:32px;font-size:22px">網站上相關的頁面</h3>
+    <ul class="links">
+      <li><a href="unit4.html#plants">400 年前，哪些水果和作物傳進臺灣？</a><span>12 種水果作物的原產地、傳來的路、證據有多強。</span></li>
+      <li><a href="voc.html">一家會打仗的公司</a><span>荷蘭東印度公司在臺灣賺多少錢，芒果、黃牛真的是荷蘭人帶來的嗎。</span></li>
+      <li><a href="unit4.html#deerskin">鹿皮去哪裡了</a><span>臺灣的鹿皮怎麼一船一船運到日本。</span></li>
+      <li><a href="unit4.html#hub">東亞海上的十字路口</a><span>大員港口連起中國、日本、南洋的航線。</span></li>
+    </ul>
+    <p class="back"><a href="unit4.html#ch4">回到「大航海時代的臺灣」第四章</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>書和網站列在上面的「資料來源」。世界地圖的陸地是 GMT earth_mask（和海平面頁同一份）。</p>
+    <p class="credit">海佃地圖 ｜ Haidian Hidden Library ｜ 2026</p>
+  </div>
+</footer>
