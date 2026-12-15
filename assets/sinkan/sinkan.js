@@ -93,4 +93,26 @@ function initWho(){
 }
 
 initDoc();initQuiz();initWho();
+/* 發音：用裝置內建的語音，依語言挑聲音；沒有那種語言的聲音就說清楚，不用別的語言硬唸 */
+function initSay(){
+  const ss=window.speechSynthesis;
+  document.querySelectorAll('.say').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const box=b.parentNode;let msg=box.querySelector('.say-msg');
+      const tell=t=>{if(!msg){msg=document.createElement('p');msg.className='say-msg';msg.setAttribute('aria-live','polite');box.after(msg);}msg.textContent=t;};
+      if(!ss){tell('這個瀏覽器不能發音，換 Chrome、Edge 或 Safari 試試看。');return;}
+      const lang=b.dataset.lang,pre=lang.slice(0,2);
+      const v=ss.getVoices().find(x=>x.lang.replace('_','-')===lang)||ss.getVoices().find(x=>x.lang.toLowerCase().startsWith(pre));
+      if(!v){tell(pre==='nl'?'這台裝置沒有荷蘭文的語音，所以不能唸。可以換一台平板或手機試試看。':'這台裝置沒有英文語音，所以不能唸。');return;}
+      ss.cancel();
+      const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang=lang;u.voice=v;u.rate=.8;
+      document.querySelectorAll('.say').forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');u.onend=u.onerror=()=>b.setAttribute('aria-pressed','false');
+      if(msg)msg.textContent='';
+      ss.speak(u);
+    });
+  });
+  if(ss&&ss.getVoices().length===0&&'onvoiceschanged' in ss)ss.onvoiceschanged=()=>{};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSay);else initSay();
 })();

@@ -172,3 +172,11 @@ footer{padding-block:32px 48px;color:var(--muted);font-size:15px}
 footer p{max-width:46em}
 footer p+p{margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 發音鈕（瀏覽器語音，2026-12-15） */
+.says{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.say{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:16px;transition:border-color .15s,background-color .15s}
+.say:hover{border-color:var(--ink)}
+.say:active{transform:translateY(1px)}
+.say[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.say-msg{font-size:15px;color:var(--muted);margin-top:4px}
