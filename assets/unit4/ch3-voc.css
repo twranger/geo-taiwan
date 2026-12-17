@@ -17,3 +17,29 @@
 #voc .vocline b { color: #8A5A00; }
 #voc .tally { margin-top: 18px; font-size: 20px; }
 #voc .tally:empty { display: none; }
+
+/* 第三章 #profit：1649 年賺錢排行（2026-12-17 從 voc.html 搬來，程式 voc.js；投影字級最小 18px） */
+#profit .guess { display: flex; flex-wrap: wrap; gap: 12px; }
+#profit .guess button { min-height: 56px; padding: 0 24px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 19px var(--f-body); cursor: pointer; transition: border-color .15s, background-color .15s; }
+#profit .guess button:hover { border-color: var(--ink); }
+#profit .guess button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#profit .reveal { margin-top: 24px; max-width: 46em; font-size: 19px; }
+#profit .reveal .big { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 12px 0; }
+#profit .reveal .big span { font-size: 18px; color: var(--muted); }
+#profit .reveal .big b { display: block; font-family: var(--f-num); font-size: 34px; color: var(--ink); line-height: 1.2; }
+#profit figure { margin: 24px 0 0; }
+#profit .chart { max-width: 760px; }
+#profit .chart figcaption b { display: block; font-size: 20px; }
+#profit .chart figcaption span { display: block; font-size: 18px; color: var(--muted); margin-top: 2px; }
+#profit .bars { display: grid; gap: 14px; margin-top: 16px; }
+#profit .bar-row { display: grid; grid-template-columns: 12em minmax(0, 1fr); gap: 12px; align-items: center; }
+@media (max-width: 600px) { #profit .bar-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+#profit .bar-lab { font-size: 18px; font-weight: 500; }
+#profit .bar-track { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#profit .bar { display: block; height: 36px; border-radius: 4px; background: var(--muted); flex: none; max-width: calc(100% - 4.5em); }
+#profit .bar.tw { background: #D55E00; }
+#profit .bar-track b { font-size: 18px; font-weight: 600; }
+#profit .why { margin: 16px 0 0; padding-left: 1.3em; max-width: 44em; display: grid; gap: 8px; font-size: 19px; }
+#profit .think { margin-top: 24px; padding: 16px 20px; border-radius: 10px; background: var(--surface-2); max-width: 46em; font-size: 20px; }
+#profit .note { font-size: 18px; color: var(--muted); margin-top: 16px; }
+#profit .think p + p { margin-top: 10px; }

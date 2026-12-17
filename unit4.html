@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-  <link rel="stylesheet" href="assets/site-nav.css?v=1">
+  <link rel="stylesheet" href="assets/site-nav.css?v=2">
   <link rel="stylesheet" href="assets/unit4/u4-core.css?v=5">
   <link rel="stylesheet" href="assets/unit4/u4-shell.css?v=5">
   <link rel="stylesheet" href="assets/unit4/ch1.css?v=4">
@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="assets/unit4/ch4-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch4-plants.css?v=1">
   <link rel="stylesheet" href="assets/unit4/ch4-pacht.css?v=3">
-  <link rel="stylesheet" href="assets/unit4/ch3-voc.css?v=1">
+  <link rel="stylesheet" href="assets/unit4/ch3-voc.css?v=2">
   <link rel="stylesheet" href="assets/unit4/ch5-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch6-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch7-v3.css?v=4">
@@ -26,7 +26,7 @@
 </head>
 <body>
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
-<script src="assets/site-nav.js?v=10" defer></script>
+<script src="assets/site-nav.js?v=11" defer></script>
 <script src="assets/present.js?v=4" defer></script>
 <script src="assets/refs.js?v=1" defer></script>
 
@@ -278,8 +278,43 @@
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>1649 年，臺灣是這家公司在亞洲第二賺錢的地方，只輸給日本。公司最在乎賺錢，這會讓它管臺灣的方式，和一個國家來管有什麼不一樣？</div>
         <p class="src-line">周婉窈《少年臺灣史》第二篇 2；吳宜蓉《開箱臺灣史》第二篇〈史上首家跨國公司上線啦！〉〈荷蘭豆、土檨仔、黃牛〉；黃震南《臺灣史上最有梗的臺灣史》第 2 章；<a href="https://en.wikipedia.org/wiki/Dutch_East_India_Company" target="_blank" rel="noopener">英文維基百科〈Dutch East India Company〉</a></p>
-        <div class="u4-more">延伸閱讀：<a href="voc.html">一家會打仗的公司（賺錢排行、芒果和黃牛的證據）</a></div>
+        <div class="u4-more">延伸閱讀：<a href="columbian.html#leftover">芒果、黃牛是荷蘭人帶來的嗎？</a></div>
       </div>
+    </div>
+  </section>
+
+  <section class="unit" id="profit">
+    <div class="wrap">
+        <div class="unit-head">
+          <div class="badge" style="background:#0072B2">賺</div>
+          <h2>1649 年，臺灣在公司裡賺錢排第幾？</h2>
+          <p class="sub">那一年，公司在亞洲各地的據點有 10 個賺錢、9 個賠錢。賠錢的包括錫蘭（今天的斯里蘭卡）、暹羅（今天的泰國）。你猜臺灣排第幾？</p>
+        </div>
+      <div class="guess" id="pGuess" role="group" aria-label="猜臺灣排第幾">
+        <button type="button" data-v="1">第一名</button>
+        <button type="button" data-v="2">第二名</button>
+        <button type="button" data-v="5">第五名左右</button>
+        <button type="button" data-v="0">賠錢</button>
+      </div>
+      <div class="reveal" id="pOut" aria-live="polite" hidden></div>
+      <div id="pChart" hidden>
+        <figure class="chart">
+          <figcaption><b>1649 年，賺錢的據點各占多少利潤</b><span>史料紀錄：公司的帳，歷史學家整理。</span></figcaption>
+          <div class="bars" id="pSvg" role="img" aria-label="日本 38.8%，臺灣 25.6%，其他 8 個賺錢的據點合計 35.6%"></div>
+        </figure>
+        <h3 style="margin-top:28px;font-size:22px">臺灣為什麼好賺？</h3>
+        <ul class="why">
+          <li><b>轉手生意：</b>中國的生絲、瓷器，日本的白銀，南洋的香料，都在大員的港口進出。公司在這裡買進、再運去別的地方賣。去<a href="#hub">第二章「東亞海上的十字路口」</a>看路線。</li>
+          <li><b>鹿皮：</b>一船一船運到日本。去<a href="#deerskin">第四章「鹿皮去哪裡了」</a>。</li>
+          <li><b>蔗糖：</b>公司找漢人來種甘蔗、做糖。去<a href="#sugar-kuo">第四章「從蔗糖帳本到 1652 郭懷一事件」</a>看每年做了多少糖。</li>
+        </ul>
+        <div class="think">
+          <p><b>想一想：</b>公司賺的錢，是誰辛苦做出來的？打鹿的原住民族、種甘蔗的漢人農夫，他們分到多少？</p>
+            <p>1635 年攻打麻豆社的是公司的士兵。對麻豆社的人來說，來打他們的是「荷蘭」，還是「一家公司」？這樣的差別重要嗎？</p>
+        </div>
+      </div>
+      <p class="note">「其他 8 個據點」的 35.6%，是用 100% 減掉日本和臺灣算出來的。</p>
+      <p class="src-line">吳宜蓉《開箱臺灣史》第二篇〈荷蘭豆、土檨仔、黃牛〉；<a href="https://zh.wikipedia.org/zh-tw/%E5%8F%B0%E7%81%A3%E7%B6%93%E6%BF%9F%E5%8F%B2" target="_blank" rel="noopener">維基百科〈台灣經濟史〉</a></p>
     </div>
   </section>
 
@@ -504,7 +539,7 @@
       </div>
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>番薯、番茄、番石榴、番薑的名字裡都有「番」，荷蘭豆的名字裡有「荷蘭」。看名字就能知道它是誰帶來的嗎？要找什麼證據？</div>
-        <div class="u4-more">延伸閱讀：<a href="voc.html#leftover">芒果、黃牛是荷蘭人帶來的嗎？</a> <a href="#before">美洲的作物怎麼傳到全世界（第一章）</a></div>
+        <div class="u4-more">延伸閱讀：<a href="columbian.html#leftover">芒果、黃牛是荷蘭人帶來的嗎？</a> <a href="#before">美洲的作物怎麼傳到全世界（第一章）</a></div>
       </div>
     </div>
   </section>

@@ -12,9 +12,20 @@ const SITE=[
    {f:'sealevel.html',n:'如果海平面上升了',d:'拉動海平面，看看哪些地方會淹水'},
    {f:'energy.html',n:'臺灣現在用什麼發電？',d:'台電即時資料和發電廠地圖'}]},
  {u:'第三單元',t:'尋根探源話臺灣',pages:[
-   {f:'unit3.html',n:'尋根探源話臺灣',d:'史前文化、考古遺址、原住民族'},
-   {f:'prehistory.html',n:'史前生存大冒險',d:'走進 3D 的史前村落，完成生存任務'}]},
- {u:'第四單元',t:'大航海時代的臺灣',pages:[{f:'unit4.html',n:'大航海時代的臺灣',d:'荷蘭、西班牙、鄭氏，臺江內海的變化'},{f:'spanish-north.html',n:'西班牙人在北臺灣',d:'巴賽人、三張古地圖，1642 年該投降還是打到底'},{f:'villages-1650.html',n:'400 年前的臺灣村社',d:'1650 年荷蘭人記下的村落，今天在哪裡'},{f:'voc.html',n:'一家會打仗的公司',d:'荷蘭東印度公司能做什麼、在臺灣賺多少，芒果和黃牛真的是荷蘭人帶來的嗎'},{f:'columbian.html',n:'哥倫布大交換',d:'1492 年以後交換了作物、動物、疾病、人和白銀；地瓜、鳳梨的老家在哪，代價由誰承擔'},{f:'sinkan.html',n:'用羅馬字寫自己的話',d:'新港文書：打開一份 1756 年的雙語賣地契'},{f:'koxinga-faces.html',n:'好多個鄭成功',d:'清朝、日本、國民黨、共產黨各自挑了鄭成功哪一段'},{f:'tuntian.html',n:'從地名找回鄭氏的兵營',d:'用史料在地圖上找營盤地名，看屯田對原住民族村社、移民、糖和米的影響'},{f:'pingpu.html',n:'平埔族群去哪裡了？',d:'用日治戶口簿和 1956 年普查，檢查「有唐山公，無唐山媽」，看平埔族群怎麼從統計表上消失'},{f:'nmth-quest.html',n:'臺史博：閉館之後',d:'第三、四單元複習：晚上拿手電筒看展品，重寫七張說明卡'}]},
+   {h:'主課',f:'unit3.html',n:'尋根探源話臺灣',d:'史前文化、考古遺址、原住民族'},
+   {h:'延伸',f:'geo03.html',n:'阿美族棒球夢幻隊',d:'59 位阿美族球員，排出你的先發陣容'},
+   {h:'互動任務',f:'prehistory.html',n:'史前生存大冒險',d:'走進 3D 的史前村落，完成生存任務'},
+   {f:'nmth-quest.html',n:'臺史博：閉館之後',d:'第三、四單元複習'}]},
+ {u:'第四單元',t:'大航海時代的臺灣',pages:[
+   {h:'主課',f:'unit4.html',n:'大航海時代的臺灣',d:'荷蘭、西班牙、鄭氏，臺江內海的變化'},
+   {h:'延伸：荷蘭、西班牙時期',f:'spanish-north.html',n:'西班牙人在北臺灣',d:'巴賽人、三張古地圖，1642 年該投降還是打到底'},
+   {f:'columbian.html',n:'哥倫布大交換',d:'作物、動物、疾病、人和白銀；芒果、黃牛是荷蘭人帶來的嗎'},
+   {h:'延伸：平埔族群',f:'villages-1650.html',n:'400 年前的臺灣村社',d:'1650 年荷蘭人記下的村落，今天在哪裡'},
+   {f:'sinkan.html',n:'用羅馬字寫自己的話',d:'新港文書：打開一份 1756 年的雙語賣地契'},
+   {f:'pingpu.html',n:'平埔族群去哪裡了？',d:'用日治戶口簿和 1956 年普查，檢查「有唐山公，無唐山媽」，看平埔族群怎麼從統計表上消失'},
+   {h:'延伸：鄭氏時期',f:'koxinga-faces.html',n:'好多個鄭成功',d:'清朝、日本、國民黨、共產黨各自挑了鄭成功哪一段'},
+   {f:'tuntian.html',n:'從地名找回鄭氏的兵營',d:'用史料在地圖上找營盤地名，看屯田對原住民族村社、移民、糖和米的影響'},
+   {h:'互動任務',f:'nmth-quest.html',n:'臺史博：閉館之後',d:'第三、四單元複習'}]},
  {u:'主題探究',t:'守護臺灣最美的風景',pages:[{f:'explore.html',n:'守護臺灣最美的風景',d:'選景點、查資料、做出你的推薦表'}]}];
 const here=document.documentElement.dataset.page||location.pathname.split('/').pop()||'index.html';
 const cur=SITE.findIndex(g=>g.pages.some(p=>p.f===here));const curP=cur>=0?SITE[cur].pages.find(p=>p.f===here):null;
@@ -24,7 +35,7 @@ const I={chev:'<svg class="gn-i" viewBox="0 0 16 16" aria-hidden="true"><path d=
  here:'<svg class="gn-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="currentColor"/></svg>',
  mark:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#10313b"/><path d="M19.5 5.5c-2.6 1.4-4.8 4.6-6.3 8.4-1.2 3-2.9 6.4-5.7 9.6 3.2.4 6.2-.6 8.2-2.6 2.3-2.3 3.9-5.9 4.6-9.6.4-2.1.2-4.2-.8-5.8z" fill="#b8c79f"/><circle cx="21.5" cy="23" r="2.3" fill="#E69F00"/></svg>'};
 const nav=document.getElementById('gnav');if(!nav)return;
-const link=p=>`<a class="gn-pg" href="${BASE}${p.f==='index.html'?'':p.f}"${p.f===here?' aria-current="page"':''}><span class="gn-pn">${p.f===here?I.here:''}${p.n}</span><span class="gn-pd">${p.d}</span></a>`;
+const link=p=>(p.h?`<div class="gn-sub">${p.h}</div>`:'')+`<a class="gn-pg" href="${BASE}${p.f==='index.html'?'':p.f}"${p.f===here?' aria-current="page"':''}><span class="gn-pn">${p.f===here?I.here:''}${p.n}</span><span class="gn-pd">${p.d}</span></a>`;
 nav.innerHTML=`<div class="gn-in">
  <a class="gn-brand" href="${BASE}">${I.mark}<span>海佃地圖</span></a>
  ${curP?`<span class="gn-where" aria-hidden="true">${SITE[cur].u}<span>›</span>${curP.n}</span>`:''}

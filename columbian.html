@@ -6,13 +6,14 @@
 <meta name="description" content="1492 年以後，美洲和歐洲、非洲、亞洲之間交換了作物、動物、疾病、人和白銀。地瓜、鳳梨、辣椒的老家在哪？臺灣在這張網上的哪裡？交換的代價由誰承擔？">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="assets/columbian/columbian.css?v=1">
-<link rel="stylesheet" href="assets/site-nav.css?v=1">
+<link rel="stylesheet" href="assets/columbian/columbian.css?v=2">
+<link rel="stylesheet" href="assets/site-nav.css?v=2">
 <link rel="stylesheet" href="assets/site.css?v=7">
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
-<script src="assets/site-nav.js?v=10" defer></script>
+<script src="assets/site-nav.js?v=11" defer></script>
 <script src="assets/present.js?v=4" defer></script>
 <script src="assets/refs.js?v=1" defer></script>
+<script src="assets/voc/voc.js?v=4" defer></script>
 <script src="assets/columbian/columbian.js?v=1" defer></script>
 
 <header class="top">
@@ -28,6 +29,7 @@
     <a href="#routes">三條海上的路</a>
     <a href="#sort">老家在哪裡</a>
     <a href="#taiwan">臺灣也在網上</a>
+    <a href="#leftover">芒果、黃牛</a>
     <a href="#cost">好處和代價</a>
     <a href="#myth">對還是不對</a>
     <a href="#more">想一想</a>
@@ -87,8 +89,22 @@
       <p><b>想一想：</b>為什麼很多作物，我們查不到「是誰第一個帶進臺灣」？</p>
     </div>
     <p class="back"><a href="unit4.html#plants">看第四單元「400 年前，哪些水果和作物傳進臺灣？」的路線地圖</a></p>
-    <p class="back"><a href="voc.html#leftover">看「芒果、黃牛是荷蘭人帶來的嗎？」</a></p>
+    <p class="back"><a href="#leftover">往下看「芒果、黃牛是荷蘭人帶來的嗎？」</a></p>
     <p class="src-line">國史館〈物競與人擇：荷治與明鄭時期臺灣的農業發展與環境改造〉；Exploring the Columbian Exchange（2026）；農業部〈愛文〉〈吳郭魚引進的故事〉〈稻田福壽螺整合性防治〉；<a href="https://www.drnh.gov.tw/var/file/3/1003/img/10/353711375.pdf" target="_blank" rel="noopener">國史館</a>、<a href="https://kmweb.moa.gov.tw/subject/subject.php?id=10694" target="_blank" rel="noopener">農業部：愛文</a>、<a href="https://kmweb.moa.gov.tw/subject/subject.php?id=16554" target="_blank" rel="noopener">農業部：吳郭魚</a>、<a href="https://www.moa.gov.tw/ws.php?id=2445916" target="_blank" rel="noopener">農業部：福壽螺</a></p>
+  </div>
+</section>
+
+<section class="unit" id="leftover">
+  <div class="wrap">
+    <h2>芒果、黃牛是荷蘭人帶來的嗎？</h2>
+    <p class="sub">這一段原本在「一家會打仗的公司」那一頁。常聽人說「芒果、荷蘭豆、黃牛是荷蘭人帶來的」。這些說法的證據一樣強嗎？每一張卡片，選一種你覺得最像的證據。</p>
+    <p class="legend3" aria-hidden="true">
+      <span><i class="shape s-rec"></i>有當時的紀錄</span>
+      <span><i class="shape s-name"></i>只是名字這樣叫</span>
+      <span><i class="shape s-mix"></i>不同資料說法不一樣</span>
+    </p>
+    <div class="ev" id="evBox"><p class="state">載入中…</p></div>
+    <p class="tally" id="evTally" aria-live="polite"></p>
   </div>
 </section>
 
@@ -122,12 +138,13 @@
       <li>今天的午餐裡，有哪些東西的老家在美洲？挑一樣，查查看它怎麼來到臺灣。</li>
       <li>歷史學家說「交換」這兩個字會讓人誤會。你覺得要怎麼說才比較準確？</li>
       <li>糖、白銀讓有些人變有錢。辛苦工作、付出代價的又是誰？</li>
+      <li>《臺灣府志》把芒果寫成「從荷蘭移來」，其實荷蘭種不出芒果。寫書的人為什麼會這樣寫？史料也會寫錯的時候，我們怎麼辦？</li>
       <li>原住民族不只是「收到」新作物，他們自己選擇要種什麼、留種、交換。這和「被帶來」的說法有什麼不一樣？</li>
     </ol>
     <h3 style="margin-top:32px;font-size:22px">網站上相關的頁面</h3>
     <ul class="links">
       <li><a href="unit4.html#plants">400 年前，哪些水果和作物傳進臺灣？</a><span>12 種水果作物的原產地、傳來的路、證據有多強。</span></li>
-      <li><a href="voc.html">一家會打仗的公司</a><span>荷蘭東印度公司在臺灣賺多少錢，芒果、黃牛真的是荷蘭人帶來的嗎。</span></li>
+      <li><a href="unit4.html#voc">統治臺灣南部的，是一家公司</a><span>荷蘭東印度公司能做什麼，1649 年臺灣在公司裡賺錢排第幾。</span></li>
       <li><a href="unit4.html#deerskin">鹿皮去哪裡了</a><span>臺灣的鹿皮怎麼一船一船運到日本。</span></li>
       <li><a href="unit4.html#hub">東亞海上的十字路口</a><span>大員港口連起中國、日本、南洋的航線。</span></li>
     </ul>
