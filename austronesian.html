@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>臺灣給世界的禮物：南島語族｜海佃地圖</title>
+<meta name="description" content="從復活節島到馬達加斯加，一千多種語言有同一個老家，很可能就是臺灣。跟著航程走一遍，比一比「五」和「眼睛」在各地怎麼說。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/austronesian/an.css?v=1">
+<link rel="stylesheet" href="assets/site-nav.css?v=2">
+<link rel="stylesheet" href="assets/site.css?v=7">
+<nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
+<script src="assets/site-nav.js?v=12" defer></script>
+<script src="assets/present.js?v=4" defer></script>
+<script src="assets/refs.js?v=1" defer></script>
+<script src="assets/austronesian/an.js?v=1" defer></script>
+
+<header class="top">
+  <div class="wrap">
+    <h1>臺灣給世界的禮物</h1>
+    <p class="lede">從太平洋東邊的復活節島，到非洲旁邊的馬達加斯加，有一千多種語言是一家人，叫做「南島語系」。這一大家人的老家在哪裡？越來越多學者說：很可能就是臺灣。</p>
+  </div>
+</header>
+
+<nav class="rail" aria-label="段落">
+  <div class="wrap">
+    <a href="#voyage">跟著船走一趟</a>
+    <a href="#words">同一個字</a>
+    <a href="#why">為什麼是臺灣</a>
+    <a href="#now">這份禮物還在嗎</a>
+  </div>
+</nav>
+
+<main>
+<section class="unit" id="voyage">
+  <div class="wrap">
+    <h2>跟著船走一趟</h2>
+    <p class="sub">沒有指南針，也沒有鐵釘，坐的是獨木舟。按「下一站」，看南島語族花了幾千年，走到半個地球。</p>
+    <div class="voyage">
+      <div class="vmap">
+        <div class="vwrap">
+          <div class="vland" aria-hidden="true"></div>
+          <svg id="vSvg" viewBox="0 0 750 240" role="img" aria-label="南島語族從臺灣往太平洋與印度洋擴散的地圖"></svg>
+        </div>
+      </div>
+      <div class="vpanel" aria-live="polite">
+        <p class="vyear" id="vYear"></p>
+        <div class="vtext"><h3 id="vTitle"></h3><p id="vBody"></p></div>
+      </div>
+      <div class="vctl">
+        <button type="button" id="vPrev">上一站</button>
+        <button type="button" class="vnext" id="vNext">下一站</button>
+        <button type="button" id="vAll">全部畫出來</button>
+        <div class="vdots" id="vDots" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="note">手機上可以左右滑動地圖。路線是示意，年代是大約的數字，學者之間還有不同看法。</p>
+    <p class="src-line">周婉窈《少年臺灣史》第一篇〈臺灣給世界的禮物〉〈臺灣早期居民與南島語族〉；Gray、Drummond、Greenhill（2009）〈Language Phylogenies Reveal Expansion Pulses and Pauses in Pacific Settlement〉，<i>Science</i> 323；Adelaar〈The Indonesian migrations to Madagascar〉</p>
+  </div>
+</section>
+
+<section class="unit" id="words">
+  <div class="wrap">
+    <h2>同一個字，隔著一個大洋</h2>
+    <p class="sub">這些地方相隔上萬公里，有的一千多年沒有往來，數到「五」卻還是差不多。</p>
+    <div class="wordtabs" role="tablist" aria-label="選一個字">
+      <button type="button" role="tab" aria-selected="true" data-w="five">五</button>
+      <button type="button" role="tab" aria-selected="false" data-w="eye">眼睛</button>
+      <button type="button" role="tab" aria-selected="false" data-w="two">二</button>
+    </div>
+    <ul class="words" id="wordList" aria-live="polite"></ul>
+    <p class="words-note" id="wordNote"></p>
+    <p class="note">用拼音字母寫出來比較。底色比較深的兩格在臺灣。</p>
+    <p class="src-line">Austronesian Basic Vocabulary Database（ABVD）；Blust 與 Trussel《Austronesian Comparative Dictionary》；<a href="https://abvd.eva.mpg.de/" target="_blank" rel="noopener">ABVD</a></p>
+  </div>
+</section>
+
+<section class="unit" id="why">
+  <div class="wrap">
+    <h2>為什麼說老家在臺灣？</h2>
+    <p class="sub">語言學家用一個道理找老家：一家人越早分開，說話差得越多；所以話差最多的地方，通常就是最早住的地方。</p>
+    <div class="tree"><svg id="tree" viewBox="0 0 900 400" role="img" aria-label="南島語系的家族樹：臺灣的語言很早就分開，臺灣以外的一千多種語言擠在同一枝上"></svg></div>
+    <div class="treebtns" role="group" aria-label="看家族樹的哪一部分">
+      <button type="button" aria-pressed="false" data-t="tw">臺灣的語言</button>
+      <button type="button" aria-pressed="false" data-t="out">臺灣以外的語言</button>
+    </div>
+    <p class="treecap" id="treeCap" aria-live="polite">點上面的按鈕，看看家族樹的兩邊。</p>
+    <p class="note">手機上可以左右滑動。家族樹是簡化的示意，只畫出部分語言；臺灣的語言怎麼分組，學者還在討論。</p>
+    <p class="src-line">周婉窈《少年臺灣史》小事典〈南島語的起源地〉（李壬癸的研究）；李壬癸《臺灣南島民族的族群與遷徙》</p>
+  </div>
+</section>
+
+<section class="unit" id="now">
+  <div class="wrap">
+    <h2>這份禮物還在嗎？</h2>
+    <p class="sub">東南亞還有幾億人說南島語。可是在老家臺灣，有的語言快要沒有人說了。</p>
+    <div class="clock">
+      <div><b>七十年</b><span>如果爸媽不再教小孩、平常也不說，一種語言大約七十年後就會消失。</span></div>
+      <div><b>五十年</b><span>語言學家李壬癸說，照現在流失的速度，臺灣的南島語五十年後可能會消失。</span></div>
+      <div><b>真正的人</b><span>泰雅語 Tayal balay、賽德克語 Sediq balay，都是「真正的人」。兩種話很像，又不一樣。</span></div>
+    </div>
+    <div class="qbox think">
+      <h3>想一想</h3>
+      <ol class="disc">
+        <li>你的阿公阿嬤說什麼話？你會說幾句？</li>
+        <li>五千年前，臺灣送給世界語言、種田和做陶的方法。今天的臺灣，可以送給世界什麼？</li>
+      </ol>
+    </div>
+    <h3 class="sec" style="margin-top:32px">接著看</h3>
+    <ul class="links">
+      <li><a href="prehistory.html">史前生存大冒險</a><span>走進 3D 的史前村落，完成生存任務</span></li>
+      <li><a href="sinkan.html">新港文書</a><span>西拉雅人用羅馬字寫自己的話</span></li>
+      <li><a href="unit3.html">回到第三單元</a><span>尋根探源話臺灣：史前文化、考古遺址、原住民族</span></li>
+    </ul>
+    <p class="src-line">周婉窈《少年臺灣史》第一篇〈臺灣早期居民與南島語族〉</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>書和網站列在上面的「資料來源」。地圖的陸地是 GMT earth_mask（和海平面頁同一份）。</p>
+    <p class="credit">海佃地圖 ｜ Haidian Hidden Library ｜ 2026</p>
+  </div>
+</footer>
