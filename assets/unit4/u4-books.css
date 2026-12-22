@@ -149,3 +149,17 @@
 .pw-rule strong { font-weight: 700; }
 .pw-q { font-weight: 700; }
 .pw-rule ul { margin: 6px 0 0; padding-left: 1.3em; }
+.ev { margin-top: 24px; }
+.ev h4 { font-size: 22px; }
+.ev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .ev-grid { grid-template-columns: minmax(0, 1fr); } }
+.ev-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.ev-era { font: 400 26px var(--f-display); }
+.ev-say, .ev-do { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 10px; align-items: start; font-size: 19px; line-height: 1.65; }
+.ev-say b, .ev-do b { font-size: 18px; padding-top: 2px; }
+.ev-say b { color: var(--b-ink2); }
+.ev-do { padding-top: 12px; border-top: 1px solid var(--line); }
+.ev-k { margin-top: auto; background: var(--surface-2); border-radius: 10px; padding: 10px 14px; font-size: 18px; line-height: 1.6; }
+.ev-fair { margin-top: 16px; font-size: 20px; line-height: 1.7; max-width: 46em; }
+.ev-fair strong { font-weight: 700; }
+.pz-on .ev-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
