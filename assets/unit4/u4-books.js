@@ -192,4 +192,81 @@
     });
     score.textContent = '每一句選一種來源。';
   })();
+  // ================= #confucius 孔子的話怎麼來到臺灣 =================
+  (function () {
+    var road = document.getElementById('cfRoad'), card = document.getElementById('cfCard'); if (!road) return;
+    var T = [
+      { y: '1666', n: '鄭氏', t: '陳永華蓋孔廟、設學校',
+        b: '鄭經把治理交給陳永華。陳永華在臺南蓋了「先師聖廟」，旁邊設學校「明倫堂」，大約 1666 年完成。從這時開始，臺灣有了教漢字和儒家經典的官辦學校，也開始舉辦考試、選人當官。' },
+      { y: '1685', n: '清朝', t: '變成臺灣府學，讀書要考試',
+        b: '清朝接手後，把這裡改成「臺灣府學」。想當官，先要考進儒學當「秀才」，再搭船到福建的福州參加考試。1710 年代，清官陳璸用自己的收入大修孔廟，說好不花公家的錢、不向百姓收錢。' },
+      { y: '1895', n: '日本時代', t: '當過兵營，也當過小學教室',
+        b: '日本軍隊剛來的時候，孔廟被拿來駐兵、當官員宿舍，也當過「臺南第一公學校」的教室。1917 年，臺南的日本官員和地方人士一起出錢出力，把孔廟大修了一次。' },
+      { y: '今天', n: '現在', t: '古蹟，也是教師節的祭典',
+        b: '孔子的生日 9 月 28 日是臺灣的教師節，臺南孔廟每年這天清早舉行祭孔典禮。平常它是古蹟和公園，大成殿、泮池、明倫堂都還在，可以走進去看。' }
+    ];
+    T.forEach(function (x, i) {
+      var b = h('button', 'cr-stop', '<b>' + x.y + '</b><span>' + x.n + '</span>');
+      b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'cfTab' + i; b.setAttribute('aria-controls', 'cfCard');
+      b.addEventListener('click', function () { show(i); });
+      road.appendChild(b);
+    });
+    function show(n) {
+      [].forEach.call(road.children, function (b, i) { b.setAttribute('aria-selected', i === n ? 'true' : 'false'); });
+      card.setAttribute('aria-labelledby', 'cfTab' + n);
+      var x = T[n];
+      card.innerHTML = '<div class="cr-who"><b>' + x.y + '　' + x.t + '</b></div><p class="cf-body">' + x.b + '</p>' +
+        (n < T.length - 1 ? '<button type="button" class="cr-next">下一個時代：' + T[n + 1].n + '</button>' : '');
+      var nx = card.querySelector('.cr-next'); if (nx) nx.addEventListener('click', function () { show(n + 1); road.children[n + 1].focus(); });
+    }
+    show(0);
+
+    var list = document.getElementById('cfList'), score = document.getElementById('cfScore');
+    var K = [{ k: 'yes', n: '原文就是這樣' }, { k: 'half', n: '只說對一半' }, { k: 'no', n: '孔子沒這樣說' }];
+    var Q = [
+      { t: '孔子說：別人傷害你，你要用恩惠回報他（以德報怨）。', a: 'no',
+        o: '或曰：「以德報怨，何如？」子曰：「何以報德？以直報怨，以德報德。」——《論語・憲問》',
+        e: '「以德報怨」是別人問孔子的。孔子反問：那別人對你好，你又拿什麼回報？他說要「以直報怨」：用正直、公正的態度處理，不是報復，也不是一味忍耐。' },
+      { t: '孔子說：臣子要對君主忠心。', a: 'half',
+        o: '君使臣以禮，臣事君以忠。——《論語・八佾》',
+        e: '後半句是「臣事君以忠」，可是前半句是「君使臣以禮」：君主也要用禮對待臣子。只講後半句，就少了一半。' },
+      { t: '孔子說：讀書只要把書背熟就好。', a: 'no',
+        o: '學而不思則罔，思而不學則殆。——《論語・為政》',
+        e: '孔子說：只讀書不思考，會迷惘；只空想不讀書，會出問題。他要學習和思考一起來。' },
+      { t: '孔子說：父母在，不遠遊。', a: 'half',
+        o: '父母在，不遠遊，遊必有方。——《論語・里仁》',
+        e: '後面還有「遊必有方」：要出遠門，就讓家人知道你去哪裡。不是說一輩子不能離開家。' },
+      { t: '「不孝有三，無後為大」是孔子說的。', a: 'no',
+        o: '不孝有三，無後為大。——《孟子・離婁上》',
+        e: '這句出自《孟子》，是孟子說的，不是孔子。引用之前，先查清楚是誰說的。' },
+      { t: '孔子說：三人行，必有我師焉。', a: 'yes',
+        o: '三人行，必有我師焉：擇其善者而從之，其不善者而改之。——《論語・述而》',
+        e: '這句真的是孔子說的：幾個人走在一起，一定有值得我學習的人。好的地方跟著學，不好的地方拿來檢查自己。' }
+    ];
+    var ans = {};
+    list.innerHTML = '';
+    Q.forEach(function (q, i) {
+      var li = h('li', 'tp-item');
+      li.innerHTML = '<p class="tp-claim">' + q.t + '</p><div class="tp-btns" role="group" aria-label="這句話是不是孔子說的"></div><div class="tp-res" aria-live="polite"></div>';
+      var bx = li.querySelector('.tp-btns');
+      K.forEach(function (c) {
+        var b = h('button', null, c.n); b.type = 'button'; b.dataset.k = c.k;
+        b.addEventListener('click', function () {
+          ans[i] = c.k;
+          bx.querySelectorAll('button').forEach(function (x) {
+            x.disabled = true;
+            x.classList.toggle('right', x.dataset.k === q.a);
+            x.classList.toggle('wrong', x.dataset.k === c.k && c.k !== q.a);
+          });
+          var right = K.filter(function (z) { return z.k === q.a; })[0];
+          li.querySelector('.tp-res').innerHTML = '<p class="cf-orig">' + q.o + '</p><p><b>' + (c.k === q.a ? '對，' : '答案是') + '「' + right.n + '」。</b>' + q.e + '</p>';
+          var n = Object.keys(ans).length, r = Q.filter(function (z, j) { return ans[j] === z.a; }).length;
+          score.textContent = n < Q.length ? '已經看了 ' + n + ' 句，還有 ' + (Q.length - n) + ' 句。' : '六句都看完了，你判斷對了 ' + r + ' 句。';
+        });
+        bx.appendChild(b);
+      });
+      list.appendChild(li);
+    });
+    score.textContent = '每一句選一個。';
+  })();
 })();
