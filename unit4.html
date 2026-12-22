@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="assets/unit4/ch5-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch6-v3.css?v=4">
   <link rel="stylesheet" href="assets/unit4/ch7-v3.css?v=4">
-  <link rel="stylesheet" href="assets/unit4/u4-books.css?v=2">
+  <link rel="stylesheet" href="assets/unit4/u4-books.css?v=3">
   <link rel="stylesheet" href="assets/unit4/u4-readable.css?v=8">
   <link rel="stylesheet" href="assets/site.css?v=7">
 </head>
@@ -737,10 +737,47 @@
       <div class="unit-head">
         <div class="badge" style="background:#8a5a00">學</div>
         <h2>孔子的話，怎麼來到臺灣？</h2>
-        <p class="sub">鄭經的時候，陳永華在臺南蓋了孔廟，旁邊設學校。這座廟到今天還在，走過了四個時代。點年份，看它每個時代在做什麼。</p>
+        <p class="sub">鄭經的時候，陳永華在臺南蓋了孔廟，旁邊設學校。這座廟到今天還在，走過了四個時代。點年份，看它每個時代在做什麼；再想想：為什麼每個統治者都要它？</p>
       </div>
       <div class="cr-road cf-road" id="cfRoad" role="tablist" aria-label="選一個時代"></div>
       <div class="cr-card" id="cfCard" role="tabpanel" aria-live="polite"><p>載入中…</p></div>
+      </div>
+      <div class="cf-power">
+        <h3>為什麼換了好幾個統治者，大家都推崇孔子？</h3>
+        <p class="cf-lead">鄭氏、清朝、日本，三個不一樣的統治者，都修過臺南孔廟。他們可能真的尊敬孔子，可是孔子的話也很「好用」。下面每一排，先看統治者最喜歡的那一半，再按按鈕看常被跳過的另一半。</p>
+        <ol class="pw-list" id="pwList">
+          <li>
+            <div class="pw-a"><b>讓大家相信「我有資格管你們」</b><p>蓋孔廟、辦祭典，等於告訴大家：我不是靠搶來的，我是有文化、有道德的統治者。</p></div>
+            <button type="button" class="pw-btn" aria-expanded="false" aria-controls="pw1">看被跳過的另一半</button>
+            <div class="pw-b" id="pw1" hidden><b>孔子說：要讓人民吃得飽、國家安全、人民相信你</b><p>「足食，足兵，民信之矣。」人民的信任，要靠把事情做好、說話算話，不是靠典禮辦得多隆重。——《論語・顏淵》</p></div>
+          </li>
+          <li>
+            <div class="pw-a"><b>讓人聽話</b><p>教大家「忠」和「孝」：臣子要忠心、孩子要孝順、百姓要守本分。大家都乖乖聽話，最好管。</p></div>
+            <button type="button" class="pw-btn" aria-expanded="false" aria-controls="pw2">看被跳過的另一半</button>
+            <div class="pw-b" id="pw2" hidden><b>上面的人也有責任</b><p>孔子說「君使臣以禮，臣事君以忠」，君主要先用禮對待臣子。孟子更直接：鬧饑荒時，百姓餓死，君主的倉庫卻滿滿的，這是在上位的人害了下面的人，不能反過來怪百姓不忠心。——《論語・八佾》《孟子・梁惠王下》</p></div>
+          </li>
+          <li>
+            <div class="pw-a"><b>讓最會讀書的人來幫忙管</b><p>想當官，就要考儒家的書。全臺灣最聰明的年輕人，都把力氣花在讀同一套書、坐船到福州考試，最後變成替朝廷做事的人。</p></div>
+            <button type="button" class="pw-btn" aria-expanded="false" aria-controls="pw3">看被跳過的另一半</button>
+            <div class="pw-b" id="pw3" hidden><b>好官要敢說真話</b><p>學生問怎麼服侍君主，孔子說「勿欺也，而犯之」：不要騙他，也要敢當面指出他的錯。只會說好話的官，不是孔子要的。——《論語・憲問》</p></div>
+          </li>
+          <li>
+            <div class="pw-a"><b>改一改，換一個方向用</b><p>日本統治時，學校教《教育敕語》，把「忠」「孝」連在一起，最後要大家效忠日本天皇。同樣的字，意思被轉了方向。</p></div>
+            <button type="button" class="pw-btn" aria-expanded="false" aria-controls="pw4">看被跳過的另一半</button>
+            <div class="pw-b" id="pw4" hidden><b>自己做不到，命令就沒人真心聽</b><p>「其身正，不令而行；其身不正，雖令不從。」在上位的人自己行得正，不用命令大家也會跟；自己不正，下了命令也沒人真心服從。——《論語・子路》</p></div>
+          </li>
+        </ol>
+        <div class="pw-rule">
+          <h4>權力的一個老規則</h4>
+          <p>只靠軍隊和懲罰管人，花錢又不穩，大家心裡不服，一有機會就反抗。如果能讓大家心裡相信「本來就應該聽他的」，就省力又長久。所以掌權的人常會借用大家尊敬的東西：偉人、神明、傳統、英雄故事。</p>
+          <p>這不代表孔子的話是假的，也不代表每個尊孔的人都在騙人；真心尊敬和拿來利用，常常同時存在。重點是：<strong>同一句話，可以拿來要求百姓，也可以拿來檢查統治者。誰有權解釋它，誰就占上風。</strong></p>
+          <p class="pw-q">下次看到有人大力推崇一位偉人，可以問三件事：</p>
+          <ul>
+            <li>他要求別人做的事，自己做到了嗎？</li>
+            <li>大家可以用這位偉人的話，反過來批評他嗎？</li>
+            <li>他引用的話，是不是只說了一半？</li>
+          </ul>
+        </div>
       </div>
       <div class="cf-two">
         <h3>「全臺首學」，真的是臺灣第一所學校嗎？</h3>
@@ -758,7 +795,7 @@
       </div>
       <div class="st-foot">
         <div class="qbox"><b>想一想</b>被同學欺負時，孔子說的「以直報怨」要你怎麼做？不是打回去，也不是假裝沒事；那是什麼？另外，孔子說對君主要「勿欺也，而犯之」：不要騙他，也要敢當面勸他。尊敬一個人，和指出他做錯，可以同時做到嗎？</div>
-        <p class="src-line">周婉窈《少年臺灣史》第二篇 4〈明鄭的統治〉；黃震南《臺灣史上最有梗的臺灣史》第 3 章；賴祥蔚《穿越臺灣趣歷史 1》〈康熙誇為古今第一清廉的陳璸〉；黃啟書〈大正時期臺南孔廟整修之兩位主要人物：枝德二、許廷光〉，《成大中文學報》第 50 期（2015）；《論語》〈為政〉〈八佾〉〈里仁〉〈述而〉〈憲問〉、《孟子》〈離婁上〉，<a href="https://ctext.org/analects/zh" target="_blank" rel="noopener">中國哲學書電子化計劃</a></p>
+        <p class="src-line">周婉窈《少年臺灣史》第二篇 4〈明鄭的統治〉；黃震南《臺灣史上最有梗的臺灣史》第 3 章；賴祥蔚《穿越臺灣趣歷史 1》〈康熙誇為古今第一清廉的陳璸〉；林聰舜〈漢代儒學的一個側面——思想、統治與權力運作〉，《清華中文學報》第 6 期（2011）；教育百科〈教育勅語〉；黃啟書〈大正時期臺南孔廟整修之兩位主要人物：枝德二、許廷光〉，《成大中文學報》第 50 期（2015）；《論語》〈為政〉〈八佾〉〈里仁〉〈述而〉〈顏淵〉〈子路〉〈憲問〉、《孟子》〈梁惠王下〉〈離婁上〉，<a href="https://ctext.org/analects/zh" target="_blank" rel="noopener">中國哲學書電子化計劃</a></p>
         <div class="u4-more">延伸閱讀：<a href="#temple">臺灣最早的上帝公廟，是鄭家蓋的？</a> <a href="sinkan.html">新港文書</a></div>
       </div>
     </div>
@@ -1082,7 +1119,7 @@
 <script src="assets/unit4/ch5-v3.js?v=5" defer></script>
 <script src="assets/unit4/ch6-v3.js?v=9" defer></script>
 <script src="assets/unit4/ch7-v3.js?v=5" defer></script>
-<script src="assets/unit4/u4-books.js?v=2" defer></script>
+<script src="assets/unit4/u4-books.js?v=3" defer></script>
 <script src="assets/unit4/old-quiz.js?v=4" defer></script>
 <script src="assets/unit4/u4-init.js?v=3" defer></script>
 </body>

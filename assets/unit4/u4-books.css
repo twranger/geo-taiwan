@@ -132,3 +132,20 @@
 #confucius .tp-score { margin-top: 14px; }
 #confucius { --b-ink2: #4c6670; }
 .pz-on .cf-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cf-power { margin-top: 36px; }
+.cf-power h3 { font-size: 24px; }
+.pw-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pw-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+@media (max-width: 900px) { .pw-list li { grid-template-columns: minmax(0, 1fr); align-items: start; } }
+.pw-a b, .pw-b b { display: block; font-size: 20px; margin-bottom: 4px; }
+.pw-a p, .pw-b p { font-size: 19px; line-height: 1.65; }
+.pw-b { border-left: 0; background: var(--surface-2); border-radius: 12px; padding: 12px 16px; }
+.pw-btn { min-height: 48px; padding: 4px 18px; border-radius: 999px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); font: 700 18px var(--f-body); cursor: pointer; white-space: nowrap; transition: background-color .15s, color .15s; }
+.pw-btn:hover { background: var(--surface-2); }
+.pw-list li.open .pw-btn { background: var(--ink); color: var(--paper); }
+.pw-rule { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; font-size: 20px; line-height: 1.7; }
+.pw-rule h4 { font-size: 22px; margin-bottom: 8px; }
+.pw-rule p + p { margin-top: 10px; }
+.pw-rule strong { font-weight: 700; }
+.pw-q { font-weight: 700; }
+.pw-rule ul { margin: 6px 0 0; padding-left: 1.3em; }

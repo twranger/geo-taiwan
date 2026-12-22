@@ -221,6 +221,14 @@
     }
     show(0);
 
+    document.querySelectorAll('#pwList .pw-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var box = document.getElementById(b.getAttribute('aria-controls')), open = box.hidden;
+        box.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        b.textContent = open ? '收起來' : '看被跳過的另一半';
+        b.closest('li').classList.toggle('open', open);
+      });
+    });
     var list = document.getElementById('cfList'), score = document.getElementById('cfScore');
     var K = [{ k: 'yes', n: '原文就是這樣' }, { k: 'half', n: '只說對一半' }, { k: 'no', n: '孔子沒這樣說' }];
     var Q = [
