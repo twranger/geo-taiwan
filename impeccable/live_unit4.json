@@ -98,7 +98,7 @@
     "category": "quality",
     "file": "https://geo.twranger.com/unit4.html",
     "line": 0,
-    "snippet": "4.49:1 (need 4.5:1) — text #0072b2 on #e9f0ef",
+    "snippet": "4.49:1 (need 4.5:1) — text #0072b2 on #e9f0ef (and 1 more)",
     "advisory": true,
     "selector": "p.sub > a"
   },
