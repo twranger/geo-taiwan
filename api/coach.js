@@ -6,7 +6,7 @@
      COACH_ENABLED=1            總開關。下課後改成 0 就關掉，不用刪金鑰。
      ANTHROPIC_API_KEY          Anthropic 的 API 金鑰。
      COACH_CLASS_PIN            課堂通行碼（至少 6 個字），老師上課時告訴學生。
-     COACH_MODEL                選填，預設 claude-haiku-5-5（啟用前請到 Console 確認這個代號）。
+     COACH_MODEL                選填，預設 claude-haiku-5-5。
      COACH_ALLOWED_ORIGINS      選填，逗號分隔，預設 https://geo.twranger.com。
      COACH_DAILY_LIMIT          選填，每天最多幾次，預設 600。
 

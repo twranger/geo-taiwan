@@ -37,7 +37,7 @@
     var empty = !s.q0 && !s.topic && !s.srcs.length;
     Inq.add(root, [
       h('div.iq-who', null,
-        Inq.field({ label: '班級', value: s.who.cls, max: 12, placeholder: '例如 五年三班', oninput: function (v) { S().who.cls = v; Inq.touch(); } }),
+        Inq.field({ label: '班級', value: s.who.cls, max: 12, placeholder: '例如 五年三班', hint: '寫班級就好。', oninput: function (v) { S().who.cls = v; Inq.touch(); } }),
         Inq.field({ label: '組別或座號', value: s.who.group, max: 20, placeholder: '例如 第 2 組', hint: '不要寫名字。', oninput: function (v) { S().who.group = v; Inq.touch(); } })),
       h('h3', null, '課本沒說完的問題'),
       h('p.iq-p', null, '選一個單元，看看有哪些問題課本只講了一半。選一題當起點，或是完全用自己想的也可以。'),
