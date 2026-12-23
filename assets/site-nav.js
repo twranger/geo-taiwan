@@ -27,7 +27,9 @@ const SITE=[
    {h:'延伸：鄭氏時期',f:'koxinga-faces.html',n:'好多個鄭成功',d:'清朝、日本、國民黨、共產黨各自挑了鄭成功哪一段'},
    {f:'tuntian.html',n:'從地名找回鄭氏的兵營',d:'用史料在地圖上找營盤地名，看屯田對原住民族村社、移民、糖和米的影響'},
    {h:'互動任務',f:'nmth-quest.html',n:'臺史博：閉館之後',d:'第三、四單元複習'}]},
- {u:'主題探究',t:'守護臺灣最美的風景',pages:[{f:'explore.html',n:'守護臺灣最美的風景',d:'選景點、查資料、做出你的推薦表'}]}];
+ {u:'主題探究',t:'自己找問題、查資料',pages:[
+   {h:'課本主題',f:'explore.html',n:'守護臺灣最美的風景',d:'選景點、查資料、做出你的推薦表'},
+   {h:'四個單元都能用',f:'inquiry.html',n:'專題探究五步驟',d:'從課本沒說完的問題出發：想題目、找資料、判斷資料、寫結論'}]}];
 const here=document.documentElement.dataset.page||location.pathname.split('/').pop()||'index.html';
 const cur=SITE.findIndex(g=>g.pages.some(p=>p.f===here));const curP=cur>=0?SITE[cur].pages.find(p=>p.f===here):null;
 const I={chev:'<svg class="gn-i" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
