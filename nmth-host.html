@@ -762,7 +762,7 @@ function open(sid){off();clearTimeout(drawT);drawT=0;lastH='';room$.hidden=false
    none at all when nothing visible changed, and the table keeps its scroll position. */
 let drawT=0,drawAt=0,lastH='',qrKey='',qrSvg='';
 function drawSoon(){if(!cur)return;const w=1500-(Date.now()-drawAt);if(w<=0||cur.ph==='lobby'){clearTimeout(drawT);drawT=0;calc();draw();return;}if(!drawT)drawT=setTimeout(()=>{drawT=0;if(cur){calc();draw();}},w);}
-function calc(){const g=GM(),mv=cur.moves||{};rows=raw.filter(v=>!(mv[v.cid]&&+mv[v.cid]!==v.seat)).map(v=>Object.assign({seat:v.seat,cid:v.cid,away:String(v.cid)[0]==='~',cur:v.cur||'',mode:v.mode==='s'?'現場':'教室',at:msv(v)},g.parse(v))).sort((a,b)=>a.seat-b.seat);liveEvents();}
+function calc(){const g=GM(),mv=cur.moves||{};rows=raw.filter(v=>!(mv[v.cid]&&+mv[v.cid]!==v.seat)).map(v=>Object.assign({seat:+v.seat||0,cid:v.cid,away:String(v.cid)[0]==='~',cur:v.cur||'',mode:v.mode==='s'?'現場':'教室',at:msv(v)},g.parse(v))).sort((a,b)=>a.seat-b.seat);liveEvents();}
 /* 史前生存大冒險: which eras this lesson opens. Stored on the room as span "a-b"; tablets follow it at once. */
 /* answer card for the teacher (only drawn after a teacher has signed in) */
 function keyUI(){if(cur.game!=='prehistory')return '';const row=r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`,tb=(t,rs)=>`<h4>${t}</h4><table class="nh-key"><thead><tr><th>要做的事</th><th>材料</th><th>動作</th><th>得到／解鎖</th></tr></thead><tbody>${rs.map(row).join('')}</tbody></table>`;
@@ -870,7 +870,7 @@ function rowsOf(se){const g=GAMES[se.game]||GAMES.nmth,mv=se.moves||{};
  const A=db.collection('nmth_live').where('sid','==',se.sid).get().then(q=>q.docs.map(d=>d.data()),()=>[]);
  const B=rt?rt.ref('cl_live/'+se.sid).once('value').then(s=>{const v=s.val()||{};return Object.keys(v).map(k=>v[k]).filter(Boolean);},()=>[]):Promise.resolve([]);
  return Promise.all([A,B]).then(([a,b])=>{const m={};a.concat(b).forEach(v=>{if(v&&v.cid)m[v.seat]=newer(m[v.seat],v);});
-  return Object.values(m).filter(v=>!(mv[v.cid]&&+mv[v.cid]!==v.seat)).map(v=>Object.assign({seat:v.seat,cid:v.cid,away:String(v.cid)[0]==='~',cur:v.cur||'',mode:v.mode==='s'?'現場':'教室',at:msv(v)},g.parse(v))).sort((x,y)=>x.seat-y.seat);});}
+  return Object.values(m).filter(v=>!(mv[v.cid]&&+mv[v.cid]!==v.seat)).map(v=>Object.assign({seat:+v.seat||0,cid:v.cid,away:String(v.cid)[0]==='~',cur:v.cur||'',mode:v.mode==='s'?'現場':'教室',at:msv(v)},g.parse(v))).sort((x,y)=>x.seat-y.seat);});}
 function cardsHtml(g,se,rs){const day=se.at?new Date(msv(se)).toLocaleDateString('zh-TW'):'';
  const body=rs.map(r=>{let rows='';
   if(g===GAMES.prehistory){rows=g.E.map((e,i)=>`<tr><th>${e}</th><td>${r.s.slice(i*3,i*3+3).map((n,k)=>`${g.T[i*3+k]} ${'★'.repeat(n)||'—'}`).join('<br>')}</td><td>${mmss(r.tm[i])}</td></tr>`).join('')
