@@ -2,7 +2,7 @@
 
 2026-12-24 資安修正。以前 `nmth_live`（Firestore）和 `cl_live`（Realtime Database）不用登入就能讀寫任何一個座號。
 現在學生的平板先匿名登入，`cid` 就是登入編號，只看得到、改得了自己的座號（`assets/class-seat.js`）；老師用 Google 登入看全班。
-geo.twranger.com 和 scape.twranger.com 共用同一個 Firebase 專案（orienteering-30fdc），兩邊的網頁都要先上線，才能發布新規則。
+geo.twranger.com 和 sound.twranger.com 共用同一個 Firebase 專案（orienteering-30fdc），兩邊的網頁都要先上線，才能發布新規則。
 
 ## 發布順序
 
@@ -19,11 +19,12 @@ geo.twranger.com 和 scape.twranger.com 共用同一個 Firebase 專案（orient
 ```json
 "cl_live": {
   "$sid": {
-    ".read": "auth != null && root.child('cl_rooms/'+$sid+'/owner').val() === auth.uid",
-    ".write": "auth != null && root.child('cl_rooms/'+$sid+'/owner').val() === auth.uid",
+    ".read": "auth != null && (auth.uid === 'VcRJHLcZZQQL15WYIXxOcfMlh9b2' || root.child('cl_rooms').child($sid).child('owner').val() === auth.uid)",
+    ".write": "!newData.exists() && auth != null && (auth.uid === 'VcRJHLcZZQQL15WYIXxOcfMlh9b2' || root.child('cl_rooms').child($sid).child('owner').val() === auth.uid)",
     "$seat": {
       ".read": "auth != null && (!data.exists() || data.child('cid').val() === auth.uid)",
-      ".write": "auth != null && newData.exists() && root.child('cl_rooms/'+$sid).exists() && ((data.child('cid').val() === auth.uid && (newData.child('cid').val() === auth.uid || newData.child('cid').val() === '~'+auth.uid || newData.child('cid').val() === '')) || (newData.child('cid').val() === auth.uid && root.child('cl_rooms/'+$sid+'/ph').val() !== 'closed' && (!data.exists() || data.child('cid').val() === '' || data.child('cid').val().beginsWith('~') || data.child('at').val() < now - 1200000)))"
+      ".write": "(auth != null && (auth.uid === 'VcRJHLcZZQQL15WYIXxOcfMlh9b2' || root.child('cl_rooms').child($sid).child('owner').val() === auth.uid)) || (auth != null && newData.exists() && root.child('cl_rooms').child($sid).exists() && ((data.child('cid').val() === auth.uid && (newData.child('cid').val() === auth.uid || newData.child('cid').val() === '~' + auth.uid || newData.child('cid').val() === '')) || (newData.child('cid').val() === auth.uid && root.child('cl_rooms').child($sid).child('ph').val() !== 'closed' && (!data.exists() || data.child('cid').val() === '' || data.child('cid').val().beginsWith('~') || data.child('at').val() < now - 1200000))))",
+      ".validate": "$seat.matches(/^([1-9]|[1-3][0-9]|40)$/) && newData.hasChildren(['seat', 'cid', 'd']) && newData.child('cid').isString() && newData.child('cid').val().length < 40 && newData.child('d').isString() && newData.child('d').val().length < 2000"
     }
   }
 }

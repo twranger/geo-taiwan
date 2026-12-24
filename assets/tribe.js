@@ -17,9 +17,11 @@ const TSV=()=>window.firebase&&firebase.database&&firebase.database.ServerValue?
 /* the server's clock. skew = server time minus this tablet's time, from .info/serverTimeOffset */
 let skew=0,skewOk=false;const NOW=()=>Date.now()+skew;
 /* ---------- network: Realtime Database ---------- */
+/* the connection belongs to class-live.js, which opens it under its own app name (ssclass) */
+const RDB=()=>(firebase.apps.find(a=>a.name==='ssclass')||firebase.app()).database();
 const NET={ref:null,ring:null,caught:null,sid:null,cid:null,up:false,
   on(sid,cid,e,onPal,onGone,onRing){this.off();if(!sid||!window.firebase||!firebase.database)return false;
-    const db=firebase.database();this.sid=sid;this.cid=cid;this.base='cl_pos/'+sid+'/'+e;this.hb='cl_hunt/'+sid+'/'+e;
+    const db=RDB();this.sid=sid;this.cid=cid;this.base='cl_pos/'+sid+'/'+e;this.hb='cl_hunt/'+sid+'/'+e;
     /* one small message per classmate who moved, not the whole list every time */
     this.ref=db.ref(this.base);const a=this.ref.on('child_added',s=>onPal(s.key,s.val()),()=>{}),b=this.ref.on('child_changed',s=>onPal(s.key,s.val()),()=>{}),c=this.ref.on('child_removed',s=>onGone(s.key),()=>{});
     this.ring=db.ref(this.hb+'/ring');const h2=this.ring.on('value',s=>onRing(s.val()||{}),()=>{});
@@ -30,8 +32,8 @@ const NET={ref:null,ring:null,caught:null,sid:null,cid:null,up:false,
     this._off=()=>{this.ref.off('child_added',a);this.ref.off('child_changed',b);this.ref.off('child_removed',c);this.ring.off('value',h2);so.off('value',h3);co.off('value',h4);};return true;},
   pos(v){if(this.mine)this.mine.set(v).catch(()=>{});},
   hold(v){if(this.mineR)(v?this.mineR.set(v):this.mineR.remove()).catch(()=>{});},
-  put(p,v){if(!window.firebase||!firebase.database)return;const r=firebase.database().ref(p);(v==null?r.remove():r.set(v)).catch(()=>{});},
-  watch(p,fn){const r=firebase.database().ref(p),h=r.on('value',s=>fn(s.val()),()=>{});(this.extra=this.extra||[]).push(()=>r.off('value',h));},
+  put(p,v){if(!window.firebase||!firebase.database)return;const r=RDB().ref(p);(v==null?r.remove():r.set(v)).catch(()=>{});},
+  watch(p,fn){const r=RDB().ref(p),h=r.on('value',s=>fn(s.val()),()=>{});(this.extra=this.extra||[]).push(()=>r.off('value',h));},
   off(){(this.extra||[]).forEach(u=>{try{u();}catch(e){}});this.extra=[];if(this._off)this._off();this._off=null;if(this.mine){this.mine.remove().catch(()=>{});try{this.mine.onDisconnect().cancel();}catch(e){}}if(this.mineR){this.mineR.remove().catch(()=>{});try{this.mineR.onDisconnect().cancel();}catch(e){}}this.mine=this.mineR=this.ref=this.ring=null;this.up=false;}};
 /* ---------- figures ---------- */
 const SK=['#8a5a3c','#9b6a48','#7a4e34','#a8774f'];
