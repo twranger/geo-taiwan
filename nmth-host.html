@@ -622,13 +622,36 @@ const RULES=`    // ── 全班一起玩（geo.twranger.com）──
       allow update: if isOrienteeringAdmin() || (isClassTeacher() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid);
       allow delete: if isOrienteeringAdmin() || (isClassTeacher() && resource.data.owner == request.auth.uid);
     }
+    // 學生的進度（2026-12-24 資安修正）：以前任何人不用登入就能讀寫任何一個座號。
+    // 現在學生的平板先匿名登入，cid 就是登入編號：只看得到、改得了自己坐的那一格；老師名單上的老師看得到全班。
+    // 別人的座號要「空的」才接得走：選錯退回（cid 空白）、存檔下課或老師放回（cid 開頭是 ~）、超過 20 分鐘沒動靜。
+    // 有期中測驗（mid）的任務單不適用 20 分鐘那一條，要老師按「放回座號」，免得交卷後被別人接走看答案。
+    function liveRoom(sid) {
+      return get(/databases/\$(database)/documents/nmth_rooms/\$(sid)).data;
+    }
+    function liveValid(doc) {
+      let v = request.resource.data;
+      return v.keys().hasOnly(['sid', 'seat', 'cid', 'mode', 'cur', 'd', 'done', 'stars', 'miss', 't', 'notes', 'at'])
+             && v.seat is int && v.seat >= 1 && v.seat <= 40
+             && v.sid is string && v.sid.size() < 30 && doc == v.sid + '_' + string(v.seat)
+             && v.cid is string && v.cid.size() < 60
+             && v.d is string && v.d.size() < 2000;
+    }
+    function liveFree(room) {
+      return resource.data.cid == '' || resource.data.cid[0:1] == '~'
+             || (resource.data.at < request.time - duration.value(20, 'm') && !room.get('acts', '').matches('(.*,)?mid(,.*)?'));
+    }
     match /nmth_live/{doc} {
-      allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['sid', 'seat', 'cid', 'mode', 'cur', 'd', 'done', 'stars', 'miss', 't', 'notes', 'at'])
-                    && request.resource.data.seat is int && request.resource.data.seat >= 1 && request.resource.data.seat <= 40
-                    && request.resource.data.sid is string && request.resource.data.sid.size() < 30
-                    && request.resource.data.d is string && request.resource.data.d.size() < 2000;
-      allow delete: if isOrienteeringAdmin() || (isClassTeacher() && get(/databases/$(database)/documents/nmth_rooms/$(resource.data.sid)).data.owner == request.auth.uid);
+      allow get: if (request.auth != null && (resource == null || resource.data.cid == request.auth.uid)) || isOrienteeringAdmin() || isClassTeacher();
+      allow list: if isOrienteeringAdmin() || isClassTeacher();
+      allow create: if liveValid(doc) && request.auth != null
+                    && (liveRoom(request.resource.data.sid).owner == request.auth.uid
+                        || (request.resource.data.cid == request.auth.uid && liveRoom(request.resource.data.sid).ph != 'closed'));
+      allow update: if liveValid(doc) && request.auth != null
+                    && ((resource.data.cid == request.auth.uid && request.resource.data.cid in [request.auth.uid, '~' + request.auth.uid, ''])
+                        || (request.resource.data.cid == request.auth.uid && liveRoom(resource.data.sid).ph != 'closed' && liveFree(liveRoom(resource.data.sid)))
+                        || liveRoom(resource.data.sid).owner == request.auth.uid);
+      allow delete: if isOrienteeringAdmin() || (isClassTeacher() && liveRoom(resource.data.sid).owner == request.auth.uid);
     }
 `;
 /* short link through is.gd (no account needed): hd + the 4-digit code, then a letter after it, then whatever is.gd picks */

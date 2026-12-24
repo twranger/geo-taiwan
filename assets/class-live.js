@@ -13,17 +13,18 @@ const GAMES={nmth:{n:'臺史博：閉館之後',page:'nmth-quest.html'},prehisto
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KC=(()=>{try{const c=new URLSearchParams(location.search).get('c');return c&&/^\d{4}$/.test(c)?c:'';}catch(e){return '';}})();
 const KQ=(()=>{try{const k=new URLSearchParams(location.search).get('k');return k&&/^[a-z0-9]{4,20}$/.test(k)?k:'';}catch(e){return '';}})();
-let seatUn=[],O=null,sess=null,db=null,rt=null,loading=null,unsub=[],tm=0,box=null,cid='',skew=0,restT=0;
+let seatUn=[],O=null,sess=null,db=null,rt=null,loading=null,unsub=[],tm=0,box=null,cid='',skew=0,restT=0,signed=false;
 /* tablet clocks in a classroom are often minutes off: compare record times with the server's clock, not the tablet's */
 const NOWS=()=>Date.now()+skew;
 try{cid=localStorage.getItem('hhl-nmth-cid')||'';if(!cid){cid=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);localStorage.setItem('hhl-nmth-cid',cid);}}catch(e){cid='x'+Math.random().toString(36).slice(2,10);}
+const own=cid,isMe=c=>!!c&&(c===cid||c===own);/* own: the id this tablet used before it signed in */
 const keep=()=>{try{sess?localStorage.setItem(O.store,JSON.stringify(sess)):localStorage.removeItem(O.store);}catch(e){}};
 const off=()=>{unsub.forEach(u=>{try{u();}catch(e){}});unsub=[];seatUn=[];};
 /* the free plan allows 100 tablets connected to the Realtime Database at once: a tablet that has left the task hangs up */
-const rest=()=>{clearTimeout(restT);restT=setTimeout(()=>{if(!sess&&rt){try{firebase.database().goOffline();}catch(e){}}},5000);};
-const wake=()=>{clearTimeout(restT);if(rt){try{firebase.database().goOnline();}catch(e){}}};
-const load=()=>loading||(loading=new Promise((ok,no)=>{const need=['app','firestore','database'].filter(n=>!(window.firebase&&(n==='app'||firebase[n]))).map(n=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}-compat.js`);
-  const next=()=>{const u=need.shift();if(!u){try{if(!firebase.apps.length)firebase.initializeApp(FB);db=firebase.firestore();try{rt=firebase.database();rt.ref('.info/serverTimeOffset').on('value',s=>{skew=+s.val()||0;},()=>{});}catch(e){rt=null;}ok(db);}catch(e){loading=null;no(e);}return;}
+const rest=()=>{clearTimeout(restT);restT=setTimeout(()=>{if(!sess&&rt){try{rt.goOffline();}catch(e){}}},5000);};
+const wake=()=>{clearTimeout(restT);if(rt){try{rt.goOnline();}catch(e){}}};
+const load=()=>loading||(loading=new Promise((ok,no)=>{const need=['app','auth','firestore','database'].filter(n=>!(window.firebase&&(n==='app'||firebase[n]))).map(n=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}-compat.js`);
+  const next=()=>{const u=need.shift();if(!u){try{const app=firebase.apps.find(a=>a.name==='ssclass')||firebase.initializeApp(FB,'ssclass');ClassSeat.signIn(app).then(u=>{if(u)cid=u;signed=!!u;db=app.firestore();try{rt=app.database();rt.ref('.info/serverTimeOffset').on('value',s=>{skew=+s.val()||0;},()=>{});}catch(e){rt=null;}ok(db);}).catch(e=>{loading=null;no(e);});}catch(e){loading=null;no(e);}return;}
    const sc=document.createElement('script');sc.src=u;sc.onload=next;sc.onerror=()=>{loading=null;no(new Error('net'));};document.head.appendChild(sc);};next();}));
 /* time of a record in ms, from either store */
 const ms=v=>!v||!v.at?0:typeof v.at==='number'?v.at:v.at.seconds?v.at.seconds*1000:0;
@@ -57,9 +58,14 @@ addEventListener('pagehide',()=>{if(sess&&sess.seat&&sess.on&&db)pushBoth().catc
 function roomWatch(sid,fn){let a=null,b=null,aS=false,bS=!rt;const emit=()=>{const r=newerR(a,b);if(r){fn(r,true);return;}if(aS&&bS)fn(null,true);};
   unsub.push(db.collection('nmth_rooms').doc(sid).onSnapshot(d=>{aS=true;a=d.exists?d.data():null;emit();},()=>{aS=true;a=null;emit();}));
   if(rt){const ref=rt.ref('cl_rooms/'+sid),h=ref.on('value',s=>{bS=true;b=s.val();emit();},()=>{bS=true;b=null;emit();});unsub.push(()=>ref.off('value',h));}}
-function seatsWatch(sid,fn,list){let A={},B={};const emit=()=>{const m={};new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{m[k]=newer(A[k],B[k]);});fn(m);};
-  const u1=db.collection('nmth_live').where('sid','==',sid).onSnapshot(q=>{A={};q.forEach(d=>{const v=d.data();A[v.seat]=v;});emit();},()=>{});(list||unsub).push(u1);unsub.includes(u1)||unsub.push(u1);
-  if(rt){const ref=rt.ref('cl_live/'+sid),h=ref.on('value',s=>{B={};const v=s.val()||{};Object.keys(v).forEach(k=>{if(v[k])B[v[k].seat||k]=v[k];});emit();},()=>{});const u2=()=>ref.off('value',h);(list||unsub).push(u2);unsub.includes(u2)||unsub.push(u2);}}
+/* only this tablet's own seat; gone() when the database says it belongs to another tablet now */
+function mineWatch(sid,n,fn,gone,list){let A=null,B=null;const emit=()=>{const v=newer(A,B);if(v)fn(v);},no=e=>{if(ClassSeat.denied(e))gone();};
+  const u1=db.collection('nmth_live').doc(sid+'_'+n).onSnapshot(d=>{A=d.exists?d.data():null;emit();},no);list.push(u1);unsub.push(u1);
+  if(rt){const ref=rt.ref('cl_live/'+sid+'/'+n),h=ref.on('value',s=>{B=s.val();emit();},()=>{});const u2=()=>ref.off('value',h);list.push(u2);unsub.push(u2);}}
+/* every seat, to grey out the taken ones. The database rules normally do not let a tablet read them: blind() then, and claiming a taken seat is refused instead */
+function seatsWatch(sid,fn,blind){let A={},B={};const emit=()=>{const m={};new Set([...Object.keys(A),...Object.keys(B)]).forEach(k=>{m[k]=newer(A[k],B[k]);});fn(m);};
+  const u1=db.collection('nmth_live').where('sid','==',sid).onSnapshot(q=>{A={};q.forEach(d=>{const v=d.data();A[v.seat]=v;});emit();},e=>{if(ClassSeat.denied(e))blind();});unsub.push(u1);
+  if(rt){const ref=rt.ref('cl_live/'+sid),h=ref.on('value',s=>{B={};const v=s.val()||{};Object.keys(v).forEach(k=>{if(v[k])B[v[k].seat||k]=v[k];});emit();},()=>{});unsub.push(()=>ref.off('value',h));}}
 function findRooms(q){const fs=(q.sid?db.collection('nmth_rooms').doc(q.sid).get().then(d=>d.exists?[Object.assign({sid:d.id},d.data())]:[]):db.collection('nmth_rooms').where('code','==',q.code).get().then(r=>r.docs.map(d=>Object.assign({sid:d.id},d.data()))));
   const rd=!rt?Promise.resolve([]):(q.sid?rt.ref('cl_rooms/'+q.sid).once('value').then(s=>s.val()?[Object.assign({sid:q.sid},s.val())]:[]):rt.ref('cl_rooms').orderByChild('code').equalTo(q.code).once('value').then(s=>{const v=s.val()||{};return Object.keys(v).map(k=>Object.assign({sid:k},v[k]));}));
   return Promise.all([fs.then(x=>({ok:1,x}),()=>({ok:0,x:[]})),rd.then(x=>({ok:1,x}),()=>({ok:0,x:[]}))]).then(([a,b])=>{if(!a.ok&&!b.ok)throw new Error('net');
@@ -103,12 +109,18 @@ function join(q){off();ui(`<h2>正在找這個任務</h2><p>等一下下。</p>`
 /* a seat whose cid starts with '~' was released by the teacher (reopened task, or a pupil who saved and left);
    a seat not heard from for 20 minutes is free as well. Picking one of these brings its progress back. */
 const idle=v=>!ms(v)||NOWS()-ms(v)>1200000;
-function seat(msg){const sid=sess.sid;let all={};
-  const draw=()=>{ui(`<h2>按下你的座號</h2>${msg?`<p class="cl-err" role="alert">${msg}</p>`:''}<p class="cl-sub">${esc(sess.label)}　灰色的已經有人選了，按錯請舉手</p><div class="cl-seats">${[...Array(40)].map((_,i)=>{const n=i+1,v=all[n],tk=v&&v.cid&&v.cid[0]!=='~'&&v.cid!==cid&&!idle(v);return `<button data-n="${n}" ${tk?'disabled':''}>${n}</button>`;}).join('')}</div>`);
-   box.querySelectorAll('.cl-seats button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,v=all[n];sess.seat=n;sess.on=0;keep();
-    if(v&&v.d&&v.d!=='[]'&&v.d!=='{}'&&(v.cid===cid||String(v.cid)[0]==='~'||idle(v))){try{O.onRestore&&O.onRestore(v);}catch(e){}}
-    pushBoth().catch(()=>{});wait();});};
-  off();draw();seatsWatch(sid,m=>{all=m;if(sess&&!sess.seat)draw();});}
+function seat(msg){const sid=sess.sid;let all={},blind=false;
+  const draw=()=>{ui(`<h2>按下你的座號</h2>${msg?`<p class="cl-err" role="alert">${msg}</p>`:''}<p class="cl-sub">${esc(sess.label)}　${blind?'如果有人選了，會請你再按一次':'灰色的已經有人選了'}，按錯請舉手</p><div class="cl-seats">${[...Array(40)].map((_,i)=>{const n=i+1,v=all[n],tk=v&&v.cid&&v.cid[0]!=='~'&&!isMe(v.cid)&&!idle(v);return `<button data-n="${n}" ${tk?'disabled':''}>${n}</button>`;}).join('')}</div>`);
+   box.querySelectorAll('.cl-seats button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;off();ui(`<h2>正在坐到 ${n} 號</h2><p>等一下下。</p>`);
+    Promise.all([ClassSeat.claimFs(db,sid,n,cid),ClassSeat.claimRt(rt,sid,n,cid)]).then(([a,b])=>{if(!sess||sess.sid!==sid)return;
+     /* Firestore decides; the live copy only when Firestore did not answer */
+     const st=a.st!=='err'?a.st:b.st;
+     if(st==='taken'){seat(signed?`${n} 號已經有人在用了。請再看一次你的座號；如果真的是你的，請舉手找老師。`:'這台平板還沒有連好。請重新整理這一頁，再按一次你的座號。');return;}
+     if(st==='err'){seat('網路太慢，還沒坐好。請再按一次你的座號。');return;}
+     sess.seat=n;sess.on=0;keep();const has=v=>v&&v.d&&v.d!=='[]'&&v.d!=='{}',L=[a.v,b.v].filter(has).sort((x,y)=>(y.t|0)-(x.t|0)||(y.done|0)-(x.done|0)),v=L[0];
+     if(v){try{O.onRestore&&O.onRestore(v);}catch(e){}}
+     pushBoth().catch(()=>{});wait();});});};
+  off();draw();seatsWatch(sid,m=>{if(blind)return;all=m;if(sess&&!sess.seat)draw();},()=>{blind=true;all={};if(sess&&!sess.seat)draw();});}
 function wait(quiet){const sid=sess.sid,t0=Date.now();off();
   if(!quiet){sess.on=0;keep();ui(`<div class="cl-big">${sess.seat}</div><h2 class="cl-c">${sess.seat} 號，你進大廳了</h2><p class="cl-c">看看大螢幕上有沒有你的座號。等老師按開始。</p><div class="cl-row c"><button class="cl-btn alt" id="clRe">選錯座號了</button></div>`);
    box.querySelector('#clRe').onclick=()=>{const old=sess.seat,blank={sid,seat:old,cid:'',mode:'c',cur:'left',d:'[]',done:0,stars:0,miss:0,t:0,notes:0};sess.seat=0;keep();
@@ -116,7 +128,8 @@ function wait(quiet){const sid=sess.sid,t0=Date.now();off();
     if(rt)rt.ref('cl_live/'+sid+'/'+old).set(Object.assign({},blank,{at:firebase.database.ServerValue.TIMESTAMP})).catch(()=>{});seat();};}
   /* someone else took this seat (two pupils tapped the same number): the later one keeps it, this tablet picks again.
      Needed in the lobby, and for the first 20 seconds of a pupil who came in late. */
-  if(sess&&!sess.on)seatsWatch(sid,m=>{const v=m[sess&&sess.seat];if(sess&&sess.seat&&sess.sid===sid&&(!sess.on||Date.now()-t0<20000)&&v&&v.cid&&v.cid[0]!=='~'&&v.cid!==cid&&ms(v)>NOWS()-60000){const n=sess.seat;sess.seat=0;sess.on=0;keep();seat(`${n} 號剛剛被另一台平板選走了。請再按一次你自己的座號。`);}},seatUn);
+  const lost=n=>{sess.seat=0;sess.on=0;keep();seat(`${n} 號剛剛被另一台平板選走了。請再按一次你自己的座號。`);};
+  if(sess&&!sess.on)mineWatch(sid,sess.seat,v=>{if(sess&&sess.seat&&sess.sid===sid&&(!sess.on||Date.now()-t0<20000)&&v&&v.cid&&v.cid[0]!=='~'&&!isMe(v.cid)&&ms(v)>NOWS()-60000)lost(sess.seat);},()=>{if(sess&&sess.seat&&sess.sid===sid&&(!sess.on||Date.now()-t0<20000))lost(sess.seat);},seatUn);
   roomWatch(sid,(r,known)=>{if(!sess||!known)return;r=r||{ph:'closed'};
    if(r.ph==='closed'){const was=sess.on,last=was?pushBoth().then(()=>1,()=>0):null;off();sess=null;keep();rest();try{O.onClosed&&O.onClosed(was);}catch(e){}if(!was){ask('這個任務已經結束了。');return;}
     /* say so on the tablet: otherwise 30 pupils keep playing and nobody knows the lesson part is over */
