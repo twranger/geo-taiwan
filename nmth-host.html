@@ -616,6 +616,14 @@ const RULES=`    // ── 全班一起玩（geo.twranger.com）──
                     && get(teacherDoc()).data.get('off', false) != true
                     && !existsAfter(teacherDoc());
     }
+    // 任務是哪位老師發的（2026-12-24 資安修正）：nmth_rooms 誰都讀得到，老師的 email 不能放在那裡，改放這裡，只有本人和管理者讀得到
+    match /nmth_owners/{uid} {
+      allow read, delete: if isOrienteeringAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if isOrienteeringAdmin()
+                            || (isClassTeacher() && request.auth.uid == uid
+                                && request.resource.data.keys().hasOnly(['email', 'at'])
+                                && request.resource.data.email == request.auth.token.email.lower());
+    }
     match /nmth_rooms/{doc} {
       allow read: if true;
       allow create: if isOrienteeringAdmin() || (isClassTeacher() && request.resource.data.owner == request.auth.uid);
@@ -666,13 +674,24 @@ let user=null,cur=null,unsub=[],rows=[],sessions=[],isAdmin=false,teachers=[];
 const off=()=>{unsub.forEach(u=>{try{u();}catch(e){}});unsub=[];};
 const GM=()=>GAMES[cur&&cur.game]||GAMES.nmth;
 const mail=()=>String(user&&user.email||'').toLowerCase();
+/* who owns which uid. nmth_rooms can be read by anyone (pupils look a task up by its code), so a teacher's email must never be written there;
+   it is kept in nmth_owners/{uid}, which only that teacher and the admin can read */
+let owners={};
+const ownerOf=x=>owners[x.owner]||x.ownerEmail||'';
+const ownerSave=(uid,email)=>rtOk(db.collection('nmth_owners').doc(uid).set({email,at:TS()}));
+function ownersLoad(){return db.collection('nmth_owners').get().then(q=>{q.docs.forEach(d=>{owners[d.id]=d.data().email||'';});return true;},()=>false);}
+/* admin only: tasks made before 2026-12-24 still carry the email. Move it to nmth_owners first, and take it off the task only once that is saved */
+function ownersTidy(rooms){const old=rooms.filter(r=>r.ownerEmail&&r.owner),by={};old.forEach(r=>{by[r.owner]=r.ownerEmail;});
+ return Promise.all(Object.keys(by).map(u=>owners[u]?u:ownerSave(u,by[u]).then(k=>{if(k)owners[u]=by[u];return k?u:null;}))).then(ok=>{
+  const L=old.filter(r=>ok.includes(r.owner)),jobs=[];for(let i=0;i<L.length;i+=400){const bt=db.batch();L.slice(i,i+400).forEach(r=>bt.update(db.collection('nmth_rooms').doc(r.sid),{ownerEmail:firebase.firestore.FieldValue.delete()}));jobs.push(rtOk(bt.commit()));}
+  return Promise.all(jobs);});}
 auth.onAuthStateChanged(u=>{user=u;off();cur=null;isAdmin=false;room$.hidden=list$.hidden=true;
  if(!u){auth$.innerHTML=`<p class="nh-big">用老師的 Google 帳號登入</p><p>第一次使用的老師：登入後輸入管理者給你的註冊序號。</p><div class="nh-row"><button class="nh-btn" id="nhIn">用 Google 登入</button></div><p class="nh-msg err" id="nhErr"></p>`;
   $('#nhIn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$('#nhErr').textContent=e.code==='auth/unauthorized-domain'?'這個網域還沒加進 Firebase 的登入網域。請到 Firebase 主控台 → Authentication → Settings → Authorized domains，加入 geo.twranger.com。':'登入失敗：'+e.message;});return;}
  auth$.innerHTML=`<div class="nh-row" style="margin-top:0;justify-content:space-between"><span>已登入：<b>${esc(u.email||u.uid)}</b><span id="nhRole"></span></span><button class="nh-btn alt" id="nhOut">登出</button></div><div id="nhSetup"></div>`;
  $('#nhOut').onclick=()=>auth.signOut();
- db.collection('nmth_teachers').doc('_admin').set({at:TS()}).then(()=>{isAdmin=true;$('#nhRole').textContent='（管理者）';loadList();syncTeachers();})
-  .catch(()=>db.collection('nmth_teachers').doc(mail()).get().then(d=>{if(d.exists&&!d.data().off){loadList();acctUI(d.data());return;}if(d.exists){$('#nhSetup').innerHTML='<p class="nh-msg err">這個帳號已經停用。有問題請聯絡管理者。</p>';return;}throw new Error('no');})
+ db.collection('nmth_teachers').doc('_admin').set({at:TS()}).then(()=>{isAdmin=true;$('#nhRole').textContent='（管理者）';ownerSave(user.uid,mail());ownersLoad().then(loadList);syncTeachers();})
+  .catch(()=>db.collection('nmth_teachers').doc(mail()).get().then(d=>{if(d.exists&&!d.data().off){ownerSave(user.uid,mail());loadList();acctUI(d.data());return;}if(d.exists){$('#nhSetup').innerHTML='<p class="nh-msg err">這個帳號已經停用。有問題請聯絡管理者。</p>';return;}throw new Error('no');})
   .catch(e=>joinForm(u)));});
 /* a teacher with the shared code signs up by herself; the database rules only let it through while there are seats left */
 /* a teacher can remove herself: every session she ran, every pupil record in them, her place on the list (the seat comes back) and her sign-in */
@@ -684,6 +703,7 @@ function acctUI(me){$('#nhSetup').innerHTML=`<details class="nh-acct"><summary>�
   db.collection('nmth_rooms').where('owner','==',uid).get().then(q=>{sids=q.docs.map(d=>d.id);},()=>0)
    .then(()=>rt?rt.ref('cl_rooms').orderByChild('owner').equalTo(uid).once('value').then(s=>{Object.keys(s.val()||{}).forEach(k=>{if(!sids.includes(k))sids.push(k);});},()=>0):0)
    .then(()=>sids.reduce((p,sid)=>p.then(()=>{msg.textContent=`刪除任務中……（還有 ${sids.length-sids.indexOf(sid)} 場）`;return delSession(sid).catch(()=>{});}),Promise.resolve()))
+   .then(()=>rtOk(db.collection('nmth_owners').doc(uid).delete()))
    .then(()=>db.collection('nmth_teachers').doc(m).get()).then(d=>{const code=d.exists&&d.data().code;const bt=db.batch();bt.delete(db.collection('nmth_teachers').doc(m));if(code)bt.update(db.collection('nmth_invites').doc(code),{n:firebase.firestore.FieldValue.increment(-1)});
      return bt.commit().then(()=>{if(!rt)return;const up={};up['cl_teachers/'+ekey(m)]=null;if(code)up['cl_invites/'+code+'/n']=firebase.database.ServerValue.increment(-1);return rt.ref().update(up).catch(()=>{});});})
    .then(()=>Promise.resolve().then(()=>user.delete()).catch(e=>e&&e.code==='auth/requires-recent-login'?user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>user.delete()):Promise.reject(e)).catch(()=>auth.signOut()))
@@ -696,7 +716,7 @@ function joinForm(u){$('#nhSetup').innerHTML=`<p class="nh-big" style="margin-to
   b.disabled=true;msg.className='nh-msg';msg.textContent='註冊中……';
   const bt=db.batch();bt.set(db.collection('nmth_teachers').doc(m),{name:nm,uid:user.uid,code,at:TS()});bt.update(db.collection('nmth_invites').doc(code),{n:firebase.firestore.FieldValue.increment(1)});
   bt.commit().then(()=>{const up={};up['cl_teachers/'+ekey(m)]=code;up['cl_invites/'+code+'/n']=firebase.database.ServerValue.increment(1);return rt?rt.ref().update(up).catch(()=>{}):0;})
-   .then(()=>{msg.className='nh-msg ok';msg.textContent='註冊好了！';setTimeout(()=>{$('#nhSetup').innerHTML='';loadList();acctUI({code});},600);})
+   .then(()=>{msg.className='nh-msg ok';msg.textContent='註冊好了！';setTimeout(()=>{$('#nhSetup').innerHTML='';ownerSave(user.uid,m);loadList();acctUI({code});},600);})
    .catch(()=>{b.disabled=false;msg.className='nh-msg err';msg.textContent='註冊不了：序號不對，或是名額已經滿了。';});};}
 /* the Realtime Database rules check the teacher list there, so it mirrors the Firestore list */
 function syncTeachers(){if(!rt)return;db.collection('nmth_teachers').get().then(q=>{const m={};q.docs.forEach(d=>{if(d.id[0]!=='_'){const v=d.data();m[ekey(d.id)]=v.off?false:(v.code||true);}});return rt.ref('cl_teachers').set(m);}).catch(()=>{});}
@@ -708,11 +728,11 @@ function teacherPanel(){if(!isAdmin)return '';
   <p>給老師的使用說明：打開 <b>geo.twranger.com/nmth-host.html</b>（遊戲頁最下面也有「老師入口」），用這個 email 的 Google 帳號登入。</p></details>`;}
 function teacherBind(){if(!isAdmin)return;
  const draw=()=>db.collection('nmth_teachers').get().then(q=>{teachers=q.docs.filter(d=>d.id!=='_admin').map(d=>Object.assign({email:d.id},d.data()));
-  return db.collection('nmth_rooms').get().then(r=>{const cnt={};r.docs.forEach(d=>{const v=d.data(),k=v.ownerEmail||'';cnt[k]=(cnt[k]||0)+1;});return cnt;},()=>({})).then(cnt=>{
+  return db.collection('nmth_rooms').get().then(r=>{const cnt={};r.docs.forEach(d=>{const k=ownerOf(d.data());cnt[k]=(cnt[k]||0)+1;});return cnt;},()=>({})).then(cnt=>{
   $('#nhTList').innerHTML=teachers.length?teachers.map(t=>`<li class="${t.off?'nh-off':''}"><span><b>${esc(t.name||'')}</b>　${esc(t.email)}<small>${t.code?'用序號註冊':'管理者加入'}・${cnt[t.email]||0} 場任務${t.off?'・已停用':''}</small></span><span class="nh-row" style="margin:0">${t.off?`<button class="nh-btn alt" data-on="${esc(t.email)}">恢復</button>`:`<button class="nh-btn alt" data-off="${esc(t.email)}">停用</button>`}<button class="nh-btn alt nh-del" data-wipe="${esc(t.email)}">停用並刪除他的全部任務</button></span></li>`).join(''):'<li>還沒有其他老師。</li>';
   $$('#nhTList [data-off]').forEach(b=>b.onclick=()=>{if(!confirm('停用 '+b.dataset.off+'？他就不能再登入發任務。他發過的任務和學生紀錄會留著。'))return;b.disabled=true;teacherOff(b.dataset.off).then(draw,e=>{alert('停用不了：'+(e.code||e.message));draw();});});
   $$('#nhTList [data-on]').forEach(b=>b.onclick=()=>{b.disabled=true;const m=b.dataset.on,t=teachers.find(x=>x.email===m)||{};db.collection('nmth_teachers').doc(m).update({off:false}).then(()=>rt?rt.ref('cl_teachers/'+ekey(m)).set(t.code||true).catch(()=>{}):0).then(()=>t.code?bump(t.code,1):0).then(draw,e=>{alert('恢復不了：'+(e.code||e.message));draw();});});
-  $$('#nhTList [data-wipe]').forEach(b=>b.onclick=()=>{const m=b.dataset.wipe,t=teachers.find(x=>x.email===m)||{};const mine=x=>x.ownerEmail===m||(t.uid&&x.owner===t.uid);
+  $$('#nhTList [data-wipe]').forEach(b=>b.onclick=()=>{const m=b.dataset.wipe,t=teachers.find(x=>x.email===m)||{};const mine=x=>ownerOf(x)===m||(t.uid&&x.owner===t.uid);
    db.collection('nmth_rooms').get().then(r=>{const sids=r.docs.filter(d=>mine(d.data())).map(d=>d.id);
     if(!confirm(`停用 ${m}，並刪除他發過的 ${sids.length} 場任務和所有學生紀錄？\n刪掉就救不回來。`))return;b.disabled=true;b.textContent='刪除中……';
     return (rt?rt.ref('cl_rooms').once('value').then(s=>{const v=s.val()||{};Object.keys(v).forEach(k=>{if(mine(v[k])&&!sids.includes(k))sids.push(k);});},()=>0):Promise.resolve())
@@ -739,7 +759,7 @@ function newCode(){const used=new Set(sessions.map(s=>s.code)),live=new Set(sess
  do{code=String(1000+Math.floor(Math.random()*9000));k++;}while((k<300?used.has(code):live.has(code)));return code;}
 function loadList(){list$.hidden=false;list$.innerHTML='<p>讀取中……</p>';
  const A=db.collection('nmth_rooms').get().then(q=>q.docs.filter(d=>d.id[0]!=='_').map(d=>Object.assign({sid:d.id},d.data())),()=>null),Bq=rt?rt.ref('cl_rooms').once('value').then(s=>{const v=s.val()||{};return Object.keys(v).map(k=>Object.assign({sid:k},v[k]));},()=>null):Promise.resolve(null);
- Promise.all([A,Bq]).then(([a,b])=>{if(!a&&!b)throw new Error('兩個資料庫都讀不到');const m={};(a||[]).concat(b||[]).forEach(r=>{m[r.sid]=newerR(m[r.sid],r);});
+ Promise.all([A,Bq]).then(([a,b])=>{if(!a&&!b)throw new Error('兩個資料庫都讀不到');if(isAdmin&&a)ownersTidy(a);const m={};(a||[]).concat(b||[]).forEach(r=>{m[r.sid]=newerR(m[r.sid],r);});
   sessions=Object.values(m).sort((x,y)=>msv(y)-msv(x));
   const mine=isAdmin?sessions:sessions.filter(s=>s.owner===user.uid);
   const day=s=>msv(s)?new Date(msv(s)).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
@@ -748,11 +768,11 @@ function loadList(){list$.hidden=false;list$.innerHTML='<p>讀取中……</p>';
    <p class="nh-big" style="margin-top:26px">${isAdmin?'所有場次':'我的場次'}</p>
    ${mine.length?`<div class="nh-row"><button class="nh-btn" id="nhZip">一鍵下載全部成就（ZIP）</button><span class="nh-msg" id="nhZipMsg"></span></div>`:''}
    <p>上次沒玩完的班級：打開那一場，按「再開一次，接續進度」。學生選回同一個座號，星星和進度就會回來。</p>
-   ${mine.length?`<ul class="nh-list">${mine.map(s=>`<li><span><b>${esc(s.label||'（沒寫班級）')}</b>　${esc((GAMES[s.game]||GAMES.nmth).n)}　${day(s)}　${s.ph==='closed'?'已結束':s.ph==='play'?'進行中':'大廳'}${isAdmin&&s.ownerEmail&&s.ownerEmail!==mail()?`　<small>${esc(s.ownerEmail)}</small>`:''}</span><span class="nh-row" style="margin:0"><button class="nh-btn alt" data-open="${s.sid}">打開</button><button class="nh-btn alt nh-del" data-del="${s.sid}">刪除</button></span></li>`).join('')}</ul>`:'<p>還沒有場次。</p>'}
+   ${mine.length?`<ul class="nh-list">${mine.map(s=>`<li><span><b>${esc(s.label||'（沒寫班級）')}</b>　${esc((GAMES[s.game]||GAMES.nmth).n)}　${day(s)}　${s.ph==='closed'?'已結束':s.ph==='play'?'進行中':'大廳'}${isAdmin&&ownerOf(s)&&ownerOf(s)!==mail()?`　<small>${esc(ownerOf(s))}</small>`:''}</span><span class="nh-row" style="margin:0"><button class="nh-btn alt" data-open="${s.sid}">打開</button><button class="nh-btn alt nh-del" data-del="${s.sid}">刪除</button></span></li>`).join('')}</ul>`:'<p>還沒有場次。</p>'}
    ${teacherPanel()}`;
   $('#nhNew').onclick=()=>{const label=$('#nhLabel').value.trim();if(!label){$('#nhLabel').focus();return;}
    const code=newCode(),sid=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4),game=$('#nhGame').value;
-   Promise.all([rtOk(db.collection('nmth_rooms').doc(sid).set({code,label,game,ph:'lobby',owner:user.uid,ownerEmail:mail(),at:TS(),up:TS()})),roomMirror(sid,{code,label,game,ph:'lobby',owner:user.uid})]).then(([a,b])=>{if(!a&&!b)throw {code:'兩個資料庫都寫不進去'};open(sid);makeShort(sid,GAMES[game],code);})
+   Promise.all([rtOk(db.collection('nmth_rooms').doc(sid).set({code,label,game,ph:'lobby',owner:user.uid,at:TS(),up:TS()})),roomMirror(sid,{code,label,game,ph:'lobby',owner:user.uid})]).then(([a,b])=>{if(!a&&!b)throw {code:'兩個資料庫都寫不進去'};open(sid);makeShort(sid,GAMES[game],code);})
     .catch(e=>alert('發不出任務：'+e.code));};
   $('#nhLabel').onkeydown=e=>{if(e.key==='Enter')$('#nhNew').click();};
   list$.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
