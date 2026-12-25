@@ -14,6 +14,14 @@ geo.twranger.com 和 sound.twranger.com 共用同一個 Firebase 專案（orient
 
 有問題時把第 3、4 步的舊規則貼回去就會恢復，網頁不用動。
 
+## 老師的 Email（`nmth_owners`，2026-12-24）
+
+`nmth_rooms` 誰都讀得到（學生用代碼找任務），以前每一場都寫著發任務老師的 `ownerEmail`。現在改記在 `nmth_owners/{老師的 uid}`，只有本人和管理者讀得到。
+
+1. 先在 Firestore 規則加上 `nmth-host.html` 的 `RULES` 裡 `match /nmth_owners/{uid}` 那一段，再讓新網頁上線。
+2. 管理者登入 nmth-host.html 一次：舊任務的 `ownerEmail` 會先搬到 `nmth_owners`，存好了才從任務上拿掉。
+3. 不要再把 Email 寫回 `nmth_rooms` 或 `cl_rooms`；要知道是誰的任務，用 `owner`（uid）查。
+
 ## Realtime Database 的 `cl_live`
 
 ```json
