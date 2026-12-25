@@ -115,3 +115,11 @@ section.refs h3{font-family:var(--f-body);font-weight:700;font-size:16px;margin:
 section.refs ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
 section.refs li{font-size:14px;line-height:1.6;color:var(--muted)}
 section.refs a{color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}
+
+/* 連到另一站（sound.twranger.com 海佃聲景地圖）的延伸連結：每一頁長相一樣，放在內容相關的段落最後 */
+.ext-link.to-sound{margin-top:18px;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+.ext-link.to-sound a{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.ext-link.to-sound a:hover{opacity:1;text-decoration-thickness:3px}
+.ext-link.to-sound span{font-size:15px;color:var(--muted)}
+/* 投影時收起來：多一行連結會讓原本一頁放得下的小單元被分成好幾頁 */
+.pz-on .ext-link.to-sound{display:none}
