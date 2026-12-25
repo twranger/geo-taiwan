@@ -177,3 +177,37 @@ footer p+p{margin-top:8px}
 .tree{overflow-x:auto}
 .tree svg{min-width:680px}
 @media (max-width:760px){.words{grid-template-columns:repeat(3,minmax(0,1fr))}.words li{padding:14px 12px}.words .w{font-size:30px}.words .lang{font-size:15px}.words .where{font-size:13px}}
+
+/* ---- 十個大家族（langs.js） ---- */
+.famguess{display:flex;flex-wrap:wrap;gap:12px}
+.famguess button{min-height:56px;min-width:96px;padding:0 24px;border-radius:999px;border:2px solid var(--ink);background:var(--surface);font-weight:700;font-size:20px;transition:background-color .15s}
+.famguess button:hover:enabled{background:var(--surface-2)}
+.famguess button:active:enabled{transform:translateY(1px)}
+.famguess button:disabled{cursor:default;color:var(--muted);border-color:var(--line)}
+.famguess button.mine{border-color:var(--ink);color:var(--ink)}
+.famguess button.right{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.famans{margin:16px 0;font-size:20px;font-weight:700;max-width:40em}
+.famans.err{color:var(--no)}
+.fammaps{display:grid;grid-template-columns:minmax(0,1fr) 300px;background:var(--night);border-radius:16px;overflow:hidden;align-items:center}
+.famtw{border-left:1px solid rgba(238,244,242,.16);padding:12px}
+.famtw svg{display:block;width:100%;height:auto;max-height:380px}
+@media (max-width:900px){.fammaps{grid-template-columns:minmax(0,1fr)}.famtw{border-left:0;border-top:1px solid rgba(238,244,242,.16)}.famtw svg{height:340px}}
+.fm-land{fill:var(--land-n);opacity:.3}
+.fm-dot{fill:none;stroke:var(--route-2);stroke-linecap:round;stroke-width:3.4;transition:opacity .2s}
+.fm-dot.out{stroke:#eef4f2;stroke-width:2.2;opacity:.8}
+.fm-dot.dim{opacity:.16}
+.fm-dot.on{opacity:1;stroke-width:4.4}
+.fm-dot.out.on{stroke-width:2.6}
+#famTw .fm-dot{stroke-width:9}
+#famTw .fm-dot.on{stroke-width:13}
+.fm-t{font-size:16px;font-weight:700;fill:#fff;paint-order:stroke;stroke:var(--night);stroke-width:4px;stroke-linejoin:round}
+.famcap{margin:16px 0;max-width:40em;min-height:3.4em}
+.famlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.famlist button{min-height:64px;padding:8px 16px;text-align:left;border-radius:10px;border:1px solid var(--line);background:var(--surface);transition:background-color .15s,border-color .15s}
+.famlist button:hover{border-color:var(--ink)}
+.famlist button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.famlist b,.famlist span{display:block;line-height:1.4}
+.famlist span{font-size:14px;color:var(--muted)}
+.famlist button[aria-pressed="true"] span{color:inherit}
+@media (max-width:480px){.famguess{gap:8px}.famguess button{flex:1;min-width:0;padding:0 8px}.famlist{grid-template-columns:repeat(2,minmax(0,1fr))}.famlist button{padding:8px 12px}}
+@media (prefers-reduced-motion:reduce){.fm-dot{transition:none}}
