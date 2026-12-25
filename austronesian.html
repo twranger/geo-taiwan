@@ -6,7 +6,7 @@
 <meta name="description" content="從復活節島到馬達加斯加，一千多種語言有同一個老家，很可能就是臺灣。跟著航程走一遍，比一比「五」和「眼睛」在各地怎麼說。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="assets/austronesian/an.css?v=1">
+<link rel="stylesheet" href="assets/austronesian/an.css?v=2">
 <link rel="stylesheet" href="assets/site-nav.css?v=2">
 <link rel="stylesheet" href="assets/site.css?v=7">
 <nav class="gnav" id="gnav" aria-label="網站導覽"></nav>
@@ -14,6 +14,7 @@
 <script src="assets/present.js?v=4" defer></script>
 <script src="assets/refs.js?v=1" defer></script>
 <script src="assets/austronesian/an.js?v=1" defer></script>
+<script src="assets/austronesian/langs.js?v=1" defer></script>
 
 <header class="top">
   <div class="wrap">
@@ -27,6 +28,7 @@
     <a href="#voyage">跟著船走一趟</a>
     <a href="#words">同一個字</a>
     <a href="#why">為什麼是臺灣</a>
+    <a href="#family">十個大家族</a>
     <a href="#now">這份禮物還在嗎</a>
   </div>
 </nav>
@@ -87,6 +89,37 @@
     <p class="treecap" id="treeCap" aria-live="polite">點上面的按鈕，看看家族樹的兩邊。</p>
     <p class="note">手機上可以左右滑動。家族樹是簡化的示意，只畫出部分語言；臺灣的語言怎麼分組，學者還在討論。</p>
     <p class="src-line">周婉窈《少年臺灣史》小事典〈南島語的起源地〉（李壬癸的研究）；李壬癸《臺灣南島民族的族群與遷徙》</p>
+  </div>
+</section>
+
+<section class="unit" id="family">
+  <div class="wrap">
+    <h2>一千多種語言，分成十個大家族</h2>
+    <p class="sub">語言學家把南島語系的 1,280 種語言一層一層分家。第一次分家就分成十支。猜猜看，這十支裡有幾支「只在臺灣」？</p>
+    <div id="fam">
+      <div class="famguess" id="famGuess" role="group" aria-label="猜幾支只在臺灣">
+        <button type="button" data-n="1" disabled>1 支</button>
+        <button type="button" data-n="3" disabled>3 支</button>
+        <button type="button" data-n="6" disabled>6 支</button>
+        <button type="button" data-n="9" disabled>9 支</button>
+      </div>
+      <p class="famans" id="famAns" aria-live="polite">正在讀取語言資料…</p>
+      <div id="famShow" hidden>
+        <div class="fammaps">
+          <div class="vmap">
+            <div class="vwrap">
+              <div class="vland" aria-hidden="true"></div>
+              <svg id="famWorld" viewBox="0 0 750 240" role="img" aria-label="南島語系 1,280 種語言的位置，從馬達加斯加到復活節島"></svg>
+            </div>
+          </div>
+          <div class="famtw"><svg id="famTw" viewBox="-85 -10 345 375" role="img" aria-label="放大臺灣：22 種南島語言的位置"></svg></div>
+        </div>
+        <p class="famcap" id="famCap" aria-live="polite"></p>
+        <div class="famlist" id="famList" role="group" aria-label="十支語言，按一支看它在哪裡"></div>
+        <p class="note">一個點是一種語言，放在大約的中心位置。22 種臺灣的語言裡，有的已經沒有人說了，例如凱達格蘭語、龜崙語。怎麼分家，學者還在討論；這裡用的是 Glottolog 這份世界語言目錄的分法，別的書可能分成不一樣多支。</p>
+      </div>
+    </div>
+    <p class="src-line">Hammarström、Forkel、Haspelmath、Bank《Glottolog 5.4》，Max Planck Institute for Evolutionary Anthropology，CC BY 4.0；<a href="https://glottolog.org/resource/languoid/id/aust1307" target="_blank" rel="noopener">南島語系</a></p>
   </div>
 </section>
 
