@@ -26,6 +26,8 @@
 
 ## 共用元件紀錄
 
+- **全班一起玩的座號上鎖（2026-12-24 資安修正）**：學生的平板先做 Firebase 匿名登入，`cid` 就是登入編號；坐座號一律走 `assets/class-seat.js` 的 `claimFs`／`claimRt`，不要再列出全班的 `nmth_live`／`cl_live`。規則在 `nmth-host.html` 的 `RULES`，發布順序與 Realtime Database 的規則見 `docs/class-rules.md`。
+
 - **投影模式（2026-11-30）**：`assets/present.js` 會在每個 `section.unit` 右上角加「全螢幕」按鈕。全螢幕時自動縮放（CSS `zoom`，並設 `--pz-z` 變數），讓整個小單元剛好放進螢幕、不用捲動；內容太長時自動分成幾頁，下方有「上一頁／下一頁」（簡報筆的 PageUp/PageDown 也可以）。分頁時，`.duo`、`.mapbox`、`.tabs`、`p`、`ul` 等不會被切開（清單在 `present.js` 的 `ATOM`）。新頁面只要照樣用 `section.unit` 並在 `site-nav.js` 後面引入 `present.js` 就有。全螢幕時不要用 `vh` 訂元件高度（會和自動縮放互相影響），改用固定高度，例如 `assets/timewalk.js` 的 `.pz-on .tw-stage{height:560px}`。
 
 - **第四單元七章外殼（2026-12-03）**：`unit4.html` 的程式全部搬到 `assets/unit4/`（`u4-data.js`、`u4-common.js`、每個舊小單元一個 `old-<id>.js`）。`<main>` 分成 `div.chap#ch1`～`#ch7`，每章一個 `chN.js`。各章只改自己的 `div.chap`；分工、引用格式（兩本書不能放進專案）寫在 `docs/unit4-redesign.md`。

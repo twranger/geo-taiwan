@@ -1,6 +1,6 @@
 # 網站製作規範（twranger 全部網站共用）
 
-**版本 3 ・ 2026-12-01**　　適用：twranger.com 底下所有網站，任何 AI 對話串或人來改都一樣。
+**版本 4 ・ 2026-12-15**　　適用：twranger.com 底下所有網站，任何 AI 對話串或人來改都一樣。
 
 這份是「通用規則」。各專案自己的設計（色票、字體、版面）寫在該專案的 `DESIGN.md`，
 專案的檔案分工與指令寫在 `CLAUDE.md`。三份有衝突時：專案的 `DESIGN.md` ＞ 這一份 ＞ 你的習慣。
@@ -49,7 +49,7 @@
 4. **不依賴滑鼠移過去才出現的提示**。手機和平板沒有游標。
 5. **只有圖示的按鈕要有看得到的字**（放不下才用 `aria-label`）。同一個圖示全站只代表一個意思。
 6. **手機上每個可點項目至少 44×44px**，相鄰項目間距至少 8px。
-7. **每個可點項目都有三種回饋**：游標經過、按下、鍵盤焦點（看得見的外框）。
+7. **每個可點項目都有三種回饋**：游標經過、按下、鍵盤焦點（看得見的外框）。**回饋出現時，它自己和旁邊的東西都不能被推動**：不要在游標經過或選到時才加框線、加內距、把字變粗；改顏色、陰影、外框（`outline`）或 `transform`，要框線就平常先留一條透明的。
 8. **按鈕文字說清楚會發生什麼事**：寫「進入聲音地景」，不寫「開始」「了解更多」。同一個動作全站同一個說法。
 9. **五種狀態都要設計**：一般、停用、載入中、失敗、沒有資料。載入中和失敗都要有字，失敗時說明怎麼辦，不留空白。
 10. **第一次用會看不懂的東西**（地圖上的數字圓點、專有名詞），要嘛換成白話，要嘛第一次出現時說明一次，看過就不再出現。
@@ -116,11 +116,11 @@
 
 ## 9. 參考工具（做設計工作前先查有沒有新版）
 
-| 工具 | 用途 | 2026-12-01 查到的版本 |
+| 工具 | 用途 | 2026-12-15 查到的版本 |
 |---|---|---|
-| [Impeccable](https://github.com/pbakaus/impeccable) | 掃出 AI 味、對比、小字等問題：`npx impeccable@latest detect`；上線基本功清單：`npx impeccable@latest foundations` | 4.12.1（11 月從 4.9 更新到 4.12，更新很頻繁；4.12.1 的檢查規則清單和 4.11.1 相同） |
-| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 依產品類型查配色、字體、UX 準則 | 2.2.3（1 月後沒有新版） |
-| [Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md) | 參考知名產品的設計規格寫法：`npx getdesign@latest add <名稱>` | getdesign 0.6.26（10 月後沒有新版） |
+| [Impeccable](https://github.com/pbakaus/impeccable) | 掃出 AI 味、對比、小字等問題：`npx impeccable@latest detect`；上線基本功清單：`npx impeccable@latest foundations` | 4.13.16（12 月上半從 4.12.1 更新到 4.13.16，更新很頻繁；比 4.12.1 多一條檢查 `hover-layout-shift`，只在掃網址時有效） |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 依產品類型查配色、字體、UX 準則 | 2.2.3（uipro-cli，1 月後沒有新版） |
+| [Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md) | 參考知名產品的設計規格寫法：`npx getdesign@latest add <名稱>` | getdesign 0.6.27（12 月 5 日） |
 | Framelink Figma MCP | 有 Figma 設計稿時，讓 AI 直接讀版面資料照稿實作 | 有設計稿時再設定 |
 
 檢測工具會誤判（例如把公開的 Firebase apiKey 當成密碼、把執行時才填入的圖片當成壞圖）。結果要自己判斷，不是每一項都照改。
@@ -129,6 +129,7 @@
 
 ## 版本紀錄
 
+- **版本 4（2026-12-15）**：Impeccable 4.12.1 → 4.13.16，用 `detect --list-rules` 比對，62 條變 63 條，新增 `hover-layout-shift`（游標經過或選到時版面跳動），其餘條文沒有改寫；據此在第 2 節第 7 條補上「回饋出現時不能推動旁邊的東西」。getdesign 0.6.26 → 0.6.27（沒有檢查規則，只更新版本表）；UI UX Pro Max 沒有新版。
 - **版本 3（2026-12-01）**：只更新第 9 節的工具版本表：Impeccable 4.11.1 → 4.12.1（用 `detect --list-rules` 比對，62 條檢查規則沒有增減或改寫），另外兩個工具沒有新版。規則條文沒有改。
 - **版本 2（2026-11-26）**：改成全部網站共用。依 Impeccable 4.11 新增：標題上方小標籤一律不做、不用 emoji 當圖示、幽靈卡片、硬邊陰影、條紋格線背景、等寬字裝科技感、瀏覽器預設樣式要顧、五種狀態、少用彈出視窗；新增第 5 節「上線基本功」。新增「東西多的時候」「第一次開站下載量」「部署要使用者同意」「量不到的數字不要報」。
 - **版本 1（2026-11-11）**：海佃溪遊記專案內的 `DESIGN.md`／`CLAUDE.md`：互動十條、通用設計、操作效率、檔案分工。

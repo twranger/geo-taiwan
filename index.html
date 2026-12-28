@@ -151,6 +151,25 @@ section.unit{padding-block:56px 36px;border-bottom:1px solid var(--line);scroll-
 /* Typhoon */
 .ty-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:960px){.ty-layout{grid-template-columns:minmax(0,1fr)}}
+.tyh-layout{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:start;margin-top:14px}
+@media (max-width:760px){.tyh-layout{grid-template-columns:minmax(0,1fr)}.tyh-map{max-width:360px;margin:0 auto}}
+.tyh-map svg{display:block;width:100%;height:auto;border-radius:12px}
+.tyh-ring{fill:color-mix(in srgb,var(--typhoon) 12%,transparent);stroke:var(--typhoon);stroke-width:1.5;stroke-dasharray:4 3}
+.tyh-pin{fill:var(--typhoon);stroke:var(--surface);stroke-width:2}
+.tyh-trk{fill:none;stroke-width:1.6;stroke-opacity:.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.tyh-h{font-size:22px;margin:0 0 6px}
+.tyh-sum{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.tyh-rose{width:150px;height:150px;flex:none}
+.tyh-rose-bg{fill:var(--surface-2);stroke:var(--line)}
+.tyh-wedge{fill:var(--typhoon);fill-opacity:.8}
+.tyh-rose-t{font-size:14px;fill:var(--muted);font-weight:700}
+.tyh-cats{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:17px}
+.tyh-sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tyh-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-height:260px;overflow:auto}
+.tyh-item{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 12px;min-height:44px;font-size:16px;text-align:left;display:flex;flex-direction:column;justify-content:center}
+.tyh-item:hover{border-color:var(--ink)}
+.tyh-item:focus-visible{outline:2px solid var(--typhoon);outline-offset:2px}
+.tyh-c{font-size:13px;color:var(--muted)}
 .map-box{background:var(--sea);border-radius:18px;overflow:hidden;border:1px solid var(--line);position:relative}
 #tymap{width:100%;height:auto;display:block}
 .m-land{fill:var(--land);stroke:var(--land-ink);stroke-width:.5}
@@ -552,6 +571,18 @@ footer p+p{margin-top:6px}
       <div class="panel pad card" id="tyCard" aria-live="polite"></div>
     </div>
     <p class="note" style="margin-top:14px">颱風路徑：1945–2024 年來自國際颱風最佳路徑資料庫（IBTrACS），2026 年來自日本氣象廳，最新資料日後可能微調；2025 年為簡化路徑，僅供參考。強度依最大持續風速（秒速）分級：輕度 17.2–32.6 m/s、中度 32.7–50.9 m/s、強烈 51 m/s 以上，採臺灣中央氣象署的標準。</p>
+    <div class="panel pad tyh" id="tyHome" style="margin-top:20px">
+      <h3>點我家，看颱風中心經過幾次</h3>
+      <p class="sub" style="margin-top:6px">在臺灣地圖上點你家的位置，或選一個城市。算出上面這些颱風裡，颱風中心曾經走到那裡 50 公里內的有幾個、從哪個方向靠近。</p>
+      <div class="tyh-layout">
+        <div class="map-box tyh-map"><svg id="tyhMap" viewBox="0 0 360 460" role="img" aria-label="臺灣地圖，點一下選擇地點"></svg></div>
+        <div>
+          <div class="chips" id="tyhPlaces" role="group" aria-label="選擇城市"></div>
+          <div style="margin-top:10px"><button class="btn ghost" id="tyhGeo" type="button">用我的位置</button> <span class="note" id="tyhGeoMsg">位置只在這台裝置上計算，不會送出。</span></div>
+          <div id="tyhOut" aria-live="polite" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </div>
     <div class="ext-link"><a href="https://typhoon.twranger.com/" target="_blank" rel="noopener">看即時颱風路徑與預報（臺灣颱風預報站）↗</a><span>外部網站，預報資料以該站為準</span></div>
     <div class="ext-link"><a href="https://geo.twranger.com/energy.html" style="color:var(--wind)">颱風來了，風力和太陽能發電會變怎樣？看臺灣即時發電比例 →</a><span>同一個網站的補充頁，資料來自台電</span></div>
   </div>
@@ -614,6 +645,7 @@ footer p+p{margin-top:6px}
       ① 凱米颱風來之前，曾文水庫只裝了一半的水，颱風過後變成多少？<br>
       ② 康芮颱風過後，德基水庫和日月潭的蓄水率反而下降，為什麼？（提示：颱風來之前，水庫會先放掉一些水，空出位置裝大雨；日月潭的水也會用來發電。）<br>
       ③ 這個星期的颱風過後，北部和南部的水庫哪邊漲得比較多？和颱風走的路線有沒有關係？</div>
+    <div class="ext-link"><a id="resTrip" href="https://sound.twranger.com/rain-trip.html?res=30502" style="color:var(--water)">我家的水是哪一座水庫的？看<span id="resTripName">曾文</span>水庫的水送到哪些地方 →</a><span>海佃聲景地圖的延伸頁「一滴雨的旅行」：點地圖上任何一點，看雨水一路流到哪裡</span></div>
     <p class="note" style="margin-top:14px" id="resSrc">蓄水率 = 有效蓄水量 ÷ 有效容量 × 100%。超過 100% 通常是豪雨時水位暫時高過滿水位，或是用來計算的有效容量是比較舊的測量值。圖中的藍色只表示水庫裝了多少水，和經濟部水利署公布的「水情燈號」不同。資料來自經濟部水利署開放資料；2020 年以來的歷史紀錄每月 1、8、15、22 日各一筆。</p>
   </div>
 </section>
@@ -1758,6 +1790,7 @@ const RS_STORY={
   danas:'丹娜絲颱風 7 月 6 日深夜在嘉義沿海登陸，是少見從臺灣海峽上岸的颱風。南部的曾文水庫從 81% 升到 98%；北部雨不多，翡翠和石門水庫幾乎沒有變化。'
 };
 let rsLive=RES_SNAP, rsFromSite=false, rsMode='now', rsPhase='a', rsSel='曾文', rsRange='all';
+window.GeoRes={sel:()=>rsSel};
 const rsShort=n=>n.replace(/水庫$/,'');
 const rsIdByName={};Object.entries(RES_POS).forEach(([id,v])=>rsIdByName[v[3]]=id);
 const rsFmt=v=>v==null?'—':v.toFixed(1)+'%';
@@ -1942,5 +1975,7 @@ window.addEventListener('resize',setActive);setActive();
 
 /* theme change → recolor JS-set colors */
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{tsvg.selectAll('.trk').attr('stroke',function(){return catColor(+this.getAttribute('data-c'));});if(tySel)tyCard.innerHTML=tyCardHtml(tySel);else tyCard.innerHTML=tyDefaultHtml();});
+window.GeoHub={STORMS,TWD_F,ISL_F,segsOf,catColor,CAT,RES_POS,selectTy:d=>selectTy(d),resSel:()=>window.GeoRes?GeoRes.sel():null};
 })();
 </script>
+<script src="assets/ty-home.js?v=1"></script>
