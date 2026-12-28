@@ -90,7 +90,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .iq-radios.stack .iq-opts{flex-direction:column;max-width:46em}
 .iq-opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 18px 6px 12px;border:1.5px solid var(--field);border-radius:10px;background:var(--surface);cursor:pointer;transition:border-color .15s}
 .iq-opt:hover{border-color:var(--ink)}
-.iq-opt:has(input:checked){border-color:var(--ink);background:var(--surface-2);font-weight:700}
+.iq-opt:has(input:checked){border-color:var(--ink);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--ink)}
 .iq-opt input,.iq-check input,.iq-checks input,.iq-cell input{accent-color:var(--ink)}
 .iq-check{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;cursor:pointer}
 
