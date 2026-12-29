@@ -690,11 +690,13 @@ auth.onAuthStateChanged(u=>{user=u;off();cur=null;isAdmin=false;room$.hidden=lis
   $('#nhIn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$('#nhErr').textContent=e.code==='auth/unauthorized-domain'?'這個網域還沒加進 Firebase 的登入網域。請到 Firebase 主控台 → Authentication → Settings → Authorized domains，加入 geo.twranger.com。':'登入失敗：'+e.message;});return;}
  auth$.innerHTML=`<div class="nh-row" style="margin-top:0;justify-content:space-between"><span>已登入：<b>${esc(u.email||u.uid)}</b><span id="nhRole"></span></span><button class="nh-btn alt" id="nhOut">登出</button></div><div id="nhSetup"></div>`;
  $('#nhOut').onclick=()=>auth.signOut();
- db.collection('nmth_teachers').doc('_admin').set({at:TS()}).then(()=>{isAdmin=true;$('#nhRole').textContent='（管理者）';ownerSave(user.uid,mail());ownersLoad().then(loadList);syncTeachers();})
+ db.collection('nmth_teachers').doc('_admin').set({at:TS()}).then(()=>{isAdmin=true;$('#nhRole').textContent='（管理者）';infoLink();ownerSave(user.uid,mail());ownersLoad().then(loadList);syncTeachers();})
   .catch(()=>db.collection('nmth_teachers').doc(mail()).get().then(d=>{if(d.exists&&!d.data().off){ownerSave(user.uid,mail());loadList();acctUI(d.data());return;}if(d.exists){$('#nhSetup').innerHTML='<p class="nh-msg err">這個帳號已經停用。有問題請聯絡管理者。</p>';return;}throw new Error('no');})
   .catch(e=>joinForm(u)));});
 /* a teacher with the shared code signs up by herself; the database rules only let it through while there are seats left */
 /* a teacher can remove herself: every session she ran, every pupil record in them, her place on the list (the seat comes back) and her sign-in */
+/* 資訊偵探是另一個網站，有自己的老師密碼，所以入口只給管理者看 */
+function infoLink(){$('#nhSetup').innerHTML='<div class="nh-row"><a class="nh-btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="https://info-detective.yhzkiki-2c6.workers.dev/teacher" target="_blank" rel="noopener">資訊偵探：看作業與評分</a><span>會開新分頁，用資訊偵探的老師密碼登入。</span></div>';}
 function acctUI(me){$('#nhSetup').innerHTML=`<details class="nh-acct"><summary>我的帳號</summary><p>不再使用的話，可以刪除你的帳號。你發過的每一場任務、所有學生的進度和成績都會一起刪掉，救不回來。需要的話，先在每一場任務裡下載 ZIP 備份。</p>
   <div class="nh-row"><input class="nh-in" id="nhDelMe" placeholder="輸入「刪除」兩個字" aria-label="輸入刪除確認" style="width:200px"><button class="nh-btn alt nh-del" id="nhDelGo">刪除我的帳號和全部資料</button></div><p class="nh-msg" id="nhDelMsg"></p></details>`;
  $('#nhDelGo').onclick=()=>{const msg=$('#nhDelMsg'),b=$('#nhDelGo');if($('#nhDelMe').value.trim()!=='刪除'){msg.className='nh-msg err';msg.textContent='請在框裡輸入「刪除」兩個字。';return;}
